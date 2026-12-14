@@ -1455,7 +1455,7 @@ html[data-ui-theme="dark"] .set-theme .shot i[data-light]{background:#f2f4f8}
         <span class="brandname">WebForge</span><span class="brandtag">Studio</span>
       </div>
       <h1>Build a real website, with room to be exact.</h1>
-      <p class="wlead">This is not a hosted product. It is a complete design studio inside one file, with finished templates, precise controls and a clean export. Nothing is uploaded, nothing is locked, and no account exists to cancel.</p>
+      <p class="wlead">This is not a hosted product. It is a complete design studio inside one file, with finished templates, precise controls and a clean export. Nothing is uploaded unless you turn on the optional cloud copy, nothing is locked, and no account exists to cancel.</p>
       <div class="wgrid">
         <button class="wopt" id="welStore"><span class="wtag">Recommended</span><b>Browse the template store</b><span>Dozens of complete sites with live previews, from coursework to studios and shops.</span></button>
         <button class="wopt" id="welCollege"><span class="wtag">For study</span><b>Load the college project</b><span>Four linked pages with a menu, ready for an assignment submission.</span></button>
@@ -1594,6 +1594,10 @@ html[data-ui-theme="dark"] .set-theme .shot i[data-light]{background:#f2f4f8}
           <div class="set-row">
             <div class="set-meta"><b>Folder backup</b><small id="backupNote">Keep an automatic copy outside this browser. Chrome and Edge.</small></div>
             <div class="set-actions"><button class="btn sm" type="button" id="setBackupDir">Choose folder</button><button class="btn sm" type="button" id="setBackupNow">Back up now</button></div>
+          </div>
+          <div class="set-row">
+            <div class="set-meta"><b>Cloud copy <span style="display:inline-block;margin-left:6px;padding:1px 6px;border:1px solid #f0dcb4;background:#fdf6e9;color:#96590a;border-radius:99px;font-size:9.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;vertical-align:1px">Experimental</span></b><small id="wfCloudNote">Off. Your work stays in this browser.</small></div>
+            <div class="set-actions"><button class="btn sm" type="button" id="wfCloudSetup">Turn on</button><button class="btn sm" type="button" id="wfCloudSync" hidden>Sync now</button><button class="btn sm" type="button" id="wfCloudOff" hidden>Turn off</button></div>
           </div>
           <div class="set-row">
             <div class="set-meta"><b>Restore a backup</b><small>Adds the websites and files in a backup file. Nothing is removed.</small></div>
@@ -4941,6 +4945,7 @@ function initWelcome(){
 
 SD.bind({state,pageHref,curPage});
 let hadDraft=false,bootRoute=true;
+window.wfActiveProject=function(){return activeProjectId};
 (async function boot(){
   loadPrefs();
   await initStorage();
@@ -5004,5 +5009,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
 <script src="js/studio-responsive.js"></script>
 <script src="js/studio-pro.js"></script>
 <script src="js/studio-backup.js"></script>
+<script src="js/wf-cloud-config.js"></script>
+<script src="js/studio-cloud.js"></script>
 </body>
 </html>

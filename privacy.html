@@ -73,8 +73,9 @@
       <ul>
         <li>There is no WebForge account, sign-in or user profile.</li>
         <li>There is no analytics, advertising, session recording or tracking pixel.</li>
-        <li>Your websites stay in this browser unless you export them.</li>
+        <li>Your websites stay in this browser unless you export them or turn on the optional cloud copy.</li>
         <li>There is no WebForge application server that receives your projects.</li>
+        <li>The optional cloud copy is off by default. When you turn it on, the copy goes to your own Google Drive, not to WebForge.</li>
       </ul>
       <p>WebForge is a static website and a browser-side editor. It has no backend database, so the usual reasons a design tool collects data do not apply here.</p>
 
@@ -86,6 +87,17 @@
         <li><strong>Offline application files.</strong> If you allow the service worker, Cache Storage keeps the studio files on your device so it can open without a connection.</li>
       </ul>
       <p>That data stays on your device until you delete a website from the dashboard, clear this site's data in your browser, or uninstall the app. Clearing site data is permanent unless you exported a project file or ZIP first. Export is the backup.</p>
+
+      <h2 id="cloud-copy">Optional cloud copy (experimental)</h2>
+      <p>The studio has an optional cloud copy. It is off until you turn it on in Settings, Data. When you turn it on:</p>
+      <ul>
+        <li>The studio asks Google for permission to use one folder in your own Google Drive, called <strong>WebForge</strong>.</li>
+        <li>The studio writes a JSON file for each website into that folder. The files are not encrypted, so Google can read them like the rest of your Drive.</li>
+        <li>Google processes that data under its own privacy policy. WebForge keeps no copy and has no server.</li>
+        <li>The Google sign-in token stays in this browser tab. It is removed when the tab closes or when you press Turn off.</li>
+        <li>The app can only see files it created. It cannot see the rest of your Drive.</li>
+      </ul>
+      <p>If you press Turn off, no more files are sent. The files already in Drive stay there until you delete them.</p>
 
       <h2 id="not-collected">What we do not collect</h2>
       <ul>
@@ -100,6 +112,7 @@
       <p>The studio is static. These are the requests that can leave the page:</p>
       <ul>
         <li><strong>Fonts.</strong> The Inter, Bricolage Grotesque and JetBrains Mono files are served from this site. Exported pages carry the font data inside the page. No font request goes to Google or any other font service.</li>
+        <li><strong>Google sign-in and Drive.</strong> Only if you turn on the cloud copy and press Connect. The studio loads Google's sign-in script and talks to the Google Drive API. It does not load either one on a normal page load.</li>
         <li><strong>Links you follow.</strong> XPDevs, GitHub and any other link you choose open on their own sites under their own privacy policies.</li>
         <li><strong>Content you add.</strong> An image, script or embed you paste into a project can load from the address you supplied when the canvas or an exported page is viewed.</li>
         <li><strong>Forms and checkout.</strong> A form only posts to the endpoint you configure. A store checkout only opens the payment link you provide. WebForge does not receive those submissions or payments.</li>

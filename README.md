@@ -6,6 +6,8 @@ A manual visual website builder that runs entirely in your browser. Compose page
 
 Version 3.6 makes the studio faster and safer. A save now writes only the website that changed instead of the whole library. A style slider repaints once per frame instead of once per event, and each block is measured once per paint. The studio reconnects to the browser database if another tab closes it, saves when the tab is hidden, and keeps the undo history free of duplicate restore points. Projects stay in this browser until you export them.
 
+This build adds an **optional cloud copy** for testing. It is off by default. When the user turns it on, the studio keeps one JSON file per website in a `WebForge` folder in their own Google Drive and pulls newer copies on any device. There is no WebForge account and no WebForge server. The files are not encrypted, so Google can read them. See [CLOUD.md](CLOUD.md) for setup and for the client secret question.
+
 ## Contents
 
 - [At a glance](#at-a-glance)
@@ -177,6 +179,16 @@ Ten local tools in one dialog. Nothing is uploaded.
 - Per format preview and copy, with the page count, element count and total size.
 - The ZIP includes one HTML file per page, tablet rules below 1024 pixels, mobile rules below 640 pixels, page CSS, robots.txt, sitemap.xml and a README.
 - The routed website file switches pages with hash addresses and works from a folder or a static host.
+
+### Cloud copy (experimental)
+
+- Off by default, in Settings, Data. The Google script loads only after a click.
+- One JSON file per website in a `WebForge` folder in the user's own Google Drive, plus `webforge-manifest.json`.
+- A save uploads only the website that changed. **Sync now** pulls newer copies, then sends local changes.
+- Two devices that change one website keep the newer copy, and the older local copy is renamed `Name (this device)`.
+- The Google sign-in lasts about one hour, because a static site cannot keep a refresh token.
+- No encryption, so Google can read the files. No WebForge server is involved.
+- Setup, limits and the client secret rule: [CLOUD.md](CLOUD.md).
 
 ### Versions, history and recovery
 
@@ -482,8 +494,8 @@ The same model is written into exported websites: when a site uses its fallback 
 
 | Question | Answer |
 | --- | --- |
-| **Where are projects saved?** | IndexedDB in this browser. The studio falls back to local storage if the database is blocked. |
-| **Is anything uploaded?** | No. There is no WebForge application server, database or account. |
+| **Where are projects saved?** | IndexedDB in this browser. The studio falls back to local storage if the database is blocked. If the optional cloud copy is on, one JSON file per website also goes to the user's own Google Drive. |
+| **Is anything uploaded?** | Not by default. The optional cloud copy sends the files to the user's own Google Drive, with their permission. There is still no WebForge application server, database or account. |
 | **Do I need an account?** | No. |
 | **Is there analytics or tracking?** | No analytics, advertising, session recording or tracking pixels. |
 | **What leaves the browser?** | Links you follow, and content or form endpoints you add yourself. The fonts are served from this site. |
