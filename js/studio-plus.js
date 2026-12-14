@@ -419,6 +419,12 @@
       commitUI('Heights matched at ' + tallest + ' pixels');
     });
 
+  add('layout-equal-space', 'Layout', 'Equal space with spacers', 'Add a spacer block between each selected block so every gap is the same height.',
+    function () {
+      if (typeof window.wfEqualSpace !== 'function') return toastMsg('The equal space tool is unavailable');
+      window.wfEqualSpace();
+    });
+
   add('layout-space-above', 'Layout', 'Add space above', 'Push the selected block twenty four pixels further down.',
     function () {
       var el = requireEl(); if (!el || !requireDesktop()) return;
