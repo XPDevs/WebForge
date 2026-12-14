@@ -5,6 +5,10 @@
   "released": "2026-12-14",
   "notes": [
     {
+      "type": "new",
+      "text": "An equal space button adds a spacer block between the selected blocks, with the same gap everywhere"
+    },
+    {
       "type": "improved",
       "text": "Saving writes only the website that changed, so a large library saves faster and the store is never cleared first"
     },
@@ -23,6 +27,10 @@
     {
       "type": "improved",
       "text": "The dashboard search waits for a pause in typing, so a large library stays responsive"
+    },
+    {
+      "type": "improved",
+      "text": "The screen buttons and the responsive panel stay in step after a new, opened or imported website"
     },
     {
       "type": "new",

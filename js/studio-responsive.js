@@ -551,12 +551,17 @@
 
   function setDevice(dev) {
     if (dev !== 'd' && dev !== 't' && dev !== 'm') return;
-    var btn = document.querySelector('#vpGroup [data-vp="' + dev + '"]');
-    if (btn) {
-      if (!btn.classList.contains('on')) btn.click();
+    /* Always set the screen, even when the button already looks active. The
+       button can lag behind the canvas after a new or opened website. */
+    if (typeof window.wfSetViewport === 'function') {
+      window.wfSetViewport(dev);
     } else {
-      var st = getState();
-      if (st) { st.vp = dev; doRender(); fitCanvas(); }
+      var btn = document.querySelector('#vpGroup [data-vp="' + dev + '"]');
+      if (btn) btn.click();
+      else {
+        var st = getState();
+        if (st) { st.vp = dev; doRender(); fitCanvas(); }
+      }
     }
     refresh(true);
   }

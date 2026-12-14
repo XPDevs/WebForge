@@ -1092,6 +1092,7 @@ html[data-ui-theme="dark"] .set-theme .shot i[data-light]{background:#f2f4f8}
         <button data-align="t" title="Align top edges" aria-label="Align top edges"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 4h18M7 8v10M12 8v13M17 8v7"/></svg></button>
         <button data-align="cy" title="Centre vertically" aria-label="Centre vertically"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12h18M7 6v12M12 4v16M17 7v10"/></svg></button>
         <button data-align="b" title="Align bottom edges" aria-label="Align bottom edges"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 20h18M7 6v10M12 3v13M17 9v7"/></svg></button>
+        <button type="button" data-space="1" title="Add equal space with spacers" aria-label="Add a spacer with equal space between the selected blocks"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16M4 19h16M12 8v8M9.5 10.5L12 8l2.5 2.5M9.5 13.5L12 16l2.5-2.5"/></svg></button>
       </div>
       <button class="btn sm panel-toggle" id="rightToggle" aria-controls="right" aria-expanded="false"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M4 12h16M4 17h7"/><circle cx="18" cy="7" r="2"/><circle cx="14" cy="17" r="2"/></svg><span class="ptxt">Inspector</span></button>
       <div class="menu-wrap" id="stageMoreWrap">
@@ -2089,6 +2090,21 @@ function initPages(){
 
 /* Canvas helpers */
 function canvasW(){return state.vp==='t'?834:state.vp==='m'?390:state.theme.width}
+/* The device buttons, the width label and state.vp always agree. Every path
+   that changes the screen goes through these functions, so a new website or a
+   page switch cannot leave the controls on the wrong screen. */
+function syncViewportUi(){
+  qa('#vpGroup button').forEach(x=>x.classList.toggle('on',x.dataset.vp===state.vp));
+  const w=$('vpWidth');if(w)w.textContent=canvasW();
+}
+function setViewport(vp,skipRender){
+  state.vp=vp==='t'||vp==='m'?vp:'d';
+  syncViewportUi();
+  if(skipRender)return;
+  render();fitZoom();if(state.sel)syncStyle();
+}
+window.wfSetViewport=setViewport;
+window.wfSyncViewport=syncViewportUi;
 function selected(){return state.els.find(e=>e.id===state.sel)||null}
 function selIds(){
   const out=[];
@@ -2601,6 +2617,41 @@ function alignSel(kind){
   });
   render();syncPositionFields();commit();
 }
+/* Add one spacer block between each selected block and give every gap the
+   same height, so the blocks are spaced evenly. Running the tool again
+   replaces the spacers it added before. */
+function equalSpace(){
+  if(devMode())return toast('Switch to desktop to add equal space between blocks');
+  const list=selectedEls().filter(e=>!e.locked&&e.type!=='spacer').sort((a,b)=>(a.y||0)-(b.y||0)||(a.x||0)-(b.x||0));
+  if(list.length<2)return toast('Select two or more blocks to space them equally');
+  const gaps=[];
+  for(let i=1;i<list.length;i++){
+    const gap=(list[i].y||0)-((list[i-1].y||0)+elHeight(list[i-1]));
+    if(isFinite(gap)&&gap>0)gaps.push(gap);
+  }
+  gaps.sort((a,b)=>a-b);
+  /* The middle gap keeps the page close to the spacing you already chose. */
+  const gap=clamp(Math.round(gaps.length?gaps[Math.floor(gaps.length/2)]:24),8,240);
+  state.els=state.els.filter(e=>!e.equalSpace);
+  const added=[];
+  let prev=list[0];
+  let cursor=(prev.y||0)+elHeight(prev);
+  list.slice(1).forEach(el=>{
+    added.push({id:'e'+(idc++),type:'spacer',x:Math.round(Math.min(prev.x||0,el.x||0)),y:Math.round(cursor),
+      w:Math.round(Math.max(prev.w||320,el.w||320)),h:gap,zidx:1,visible:true,locked:false,name:'Equal space',
+      text:'',src:'',alt:'',href:'',ph:'',ff:'inherit',fs:'',fw:'',lh:'',ls:'',ta:'',col:'',bg:'',gr:'',op:100,br:'',bd:'',bs:'',pad:'',mxw:'',ov:'visible',
+      tf:'',fi:'',tr:'',bm:'',an:'',css:'',fsi:false,tdu:false,tds:false,fit:'stretch',scPct:100,equalSpace:true});
+    el.y=Math.round(cursor+gap);
+    cursor=el.y+elHeight(el);
+    prev=el;
+  });
+  state.els.push.apply(state.els,added);
+  if(!state.els.some(e=>e.id===state.sel)){state.sel=list[list.length-1].id;state.multi=list.slice(0,-1).map(e=>e.id)}
+  state.multi=(state.multi||[]).filter(id=>state.els.some(e=>e.id===id));
+  render();renderLayers();syncStyle();commit();
+  toast(added.length+' spacer'+(added.length===1?'':'s')+' added, every gap is '+gap+' pixels');
+}
+window.wfEqualSpace=equalSpace;
 function orderLayer(dir){
   const els=selectedEls();if(!els.length)return;
   els.forEach(el=>{if(dir==='up')el.zidx=(el.zidx||1)+1;else el.zidx=Math.max(0,(el.zidx||1)-1)});
@@ -2776,7 +2827,7 @@ function syncStyle(){
 function devicePanelHTML(el){
   const dev=state.vp,r=(el.resp&&el.resp[dev])||{};
   if(dev==='d')return `<div class="sec"><button class="sec-h" type="button">Device versions<svg class="caret" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="sec-b">
-    <div class="stroke-note">Desktop is the master layout. Switch to Tablet or Mobile in the top bar to hide, reorder, resize or restyle this block for that screen. Each screen keeps its own overrides and receives them as media queries in the export.</div>
+    <div class="stroke-note">Desktop is the master layout. Switch to Tablet or Mobile in the stage bar above the canvas to hide, reorder, resize or restyle this block for that screen. Each screen keeps its own overrides and receives them as media queries in the export.</div>
     <div class="meta-box" style="margin-top:7px">${['t','m'].map(k=>{const o=(el.resp&&el.resp[k])||{};const n=Object.keys(o).filter(x=>o[x]!=='' && o[x]!==undefined && o[x]!==false).length;return '<div class="row between"><b>'+(k==='t'?'Tablet':'Mobile')+'</b><span>'+(n?n+' overrides':'Inherits desktop')+'</span></div>'}).join('')}</div>
   </div></div>`;
   const name=dev==='t'?'Tablet':'Mobile';
@@ -3086,10 +3137,7 @@ function renderInsert(cat,q){
 /* View controls */
 function initViewControls(){
   qa('#vpGroup button').forEach(b=>b.addEventListener('click',()=>{
-    qa('#vpGroup button').forEach(x=>x.classList.toggle('on',x===b));
-    state.vp=b.dataset.vp;render();fitZoom();
-    $('vpWidth').textContent=canvasW();
-    if(state.sel)syncStyle();
+    setViewport(b.dataset.vp);
     toast(state.vp==='d'?'Desktop layout':state.vp==='t'?'Tablet version, 834 pixels':'Mobile version, 390 pixels');
   }));
   $('zoomIn').addEventListener('click',()=>{state.autofit=false;state.zoom=clamp(Math.round((state.zoom+.1)*10)/10,.25,1.5);render()});
@@ -3099,6 +3147,7 @@ function initViewControls(){
   $('gridBtn').addEventListener('click',()=>{state.grid=!state.grid;$('gridBtn').classList.toggle('on',state.grid);prefs.grid=state.grid;savePrefs();syncSettingsUI();render()});
   $('snapBtn').addEventListener('click',()=>{state.snap=!state.snap;$('snapBtn').classList.toggle('on',state.snap);prefs.snap=state.snap;savePrefs();syncSettingsUI();toast(state.snap?'Smart guides on':'Smart guides off')});
   qa('#alignTools [data-align]').forEach(b=>b.addEventListener('click',()=>alignSel(b.dataset.align)));
+  qa('#alignTools [data-space]').forEach(b=>b.addEventListener('click',equalSpace));
   $('leftToggle').addEventListener('click',()=>{$('left').classList.contains('open')?closePanels():openPanel('left')});
   $('rightToggle').addEventListener('click',()=>{$('right').classList.contains('open')?closePanels():openPanel('right')});
   qa('[data-closepanel]').forEach(b=>b.addEventListener('click',closePanels));
@@ -4707,7 +4756,7 @@ function newBlankProject(){
   state.theme=freshTheme();state.meta=freshMeta();state.collections=[];
   hist=[];histMeta=[];hidx=-1;
   applyTheme();$('projName').value=state.name;
-  showEditor();syncPage();renderPages();render();renderLayers();syncStyle();commit();save(true);fitZoom();
+  showEditor();syncPage();renderPages();render();renderLayers();syncStyle();commit();save(true);setViewport('d',true);fitZoom();
   syncStudioUrl();
   qa('.ptab[data-pane="insert"]')[0].click();
   toast('Blank website ready');
@@ -4722,7 +4771,7 @@ function newProjectFromTemplate(t){
   hist=[];histMeta=[];hidx=-1;
   $('projName').value=state.name;
   showEditor();syncRegistry();
-  syncPage();renderPages();render();renderLayers();syncStyle();updHistButtons();fitZoom();commit();save(true);
+  syncPage();renderPages();render();renderLayers();syncStyle();updHistButtons();setViewport('d',true);fitZoom();commit();save(true);
   syncStudioUrl();
   toast(t.name+' added to your websites');
 }
@@ -4733,7 +4782,7 @@ function openProjectById(id){
   state.sel=null;state.vp='d';
   hist=[snapshot()];histMeta=[{t:new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}),p:curPage()?curPage().name:'Page',n:state.els.length}];hidx=0;
   applyTheme();showEditor();$('projName').value=state.name;
-  syncPage();renderPages();render();renderLayers();syncStyle();updHistButtons();fitZoom();
+  syncPage();renderPages();render();renderLayers();syncStyle();updHistButtons();setViewport('d',true);fitZoom();
   try{if(window.wfRestoreUndo)wfRestoreUndo()}catch(e){}
   toast('Opened '+state.name);
 }
@@ -4964,6 +5013,7 @@ let hadDraft=false,bootRoute=true;
   hadDraft=state.els.length>0;
   rememberActive();
   initApp();
+  syncViewportUi();
   templateFromQuery();
   applyStudioRoute();
   bootRoute=false;

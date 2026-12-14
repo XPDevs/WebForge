@@ -31,7 +31,7 @@ Version 3.6 makes the studio faster and safer. A save now writes only the websit
 | **Templates** | 276 complete sites across 49 categories |
 | **Blocks** | 382 in the registry |
 | **Library size** | 469 finished pages and 3,334 placed blocks |
-| **Studio+ actions** | 190 across 12 categories |
+| **Studio+ actions** | 191 across 12 categories |
 | **Storage** | IndexedDB, with local storage fallback |
 | **Account required** | No |
 | **Export formats** | ZIP package, one routed HTML file, project JSON |
@@ -52,11 +52,11 @@ Everything the studio and this website can do, grouped by area. Every step runs 
 
 ### Editor and canvas
 
-- Desktop 1280, tablet 834 and mobile 390 canvases.
+- Desktop 1280, tablet 834 and mobile 390 canvases. The screen buttons and the responsive panel always agree, even after a new, opened or imported website.
 - Zoom out, zoom in, actual size and fit to screen.
 - Drag, resize from eight handles, hold Shift to resize proportionally, and edit text in place.
 - Smart guides, layout grid, marquee selection, Shift click multi-select, lock, hide and layer order.
-- Six alignment tools: left edges, centre horizontally, right edges, top edges, centre vertically and bottom edges.
+- Six alignment tools: left edges, centre horizontally, right edges, top edges, centre vertically and bottom edges. A seventh button adds a spacer between the selected blocks so every gap is the same height.
 - Undo and redo, 80 steps of history, autosave in this browser and a status bar with the selection and history count. Undo history survives a reload for seven days.
 - Save icon in the top bar and Ctrl S save the website at once, without a download. A short note under the icon confirms the save and says autosave is on, then fades away after a few seconds.
 - Review mode shows the built site full screen with page controls, so a finished site can be checked on a phone or tablet.
@@ -120,11 +120,11 @@ Everything the studio and this website can do, grouped by area. Every step runs 
 - Run checks, fix titles in one action and a list of results.
 - Checks for missing titles and descriptions, heading order, alt text, links, forms and page weight.
 
-### Studio+ actions (190 in 12 groups)
+### Studio+ actions (191 in 12 groups)
 
-Open the panel with Alt P, the Studio+ button or the command palette. Search all 190 actions and read the report each one returns.
+Open the panel with Alt P, the Studio+ button or the command palette. Search all 191 actions and read the report each one returns.
 
-- **Layout (24):** Align left edge, Centre horizontally, Align right edge, Align to the top, Centre vertically, Align to the bottom, Distribute horizontally, Distribute vertically, Tidy the whole page, Arrange as a row, Arrange as a column, Swap with the next block, Snap everything to the 8px grid, Make full width, Match the widest block, Rewrite the layer order, Centre every block, Equal block heights, Add space above, Close the gap above, Reset every position, Fit the 1200 pixel frame, Lock or unlock this block, Show or hide this block.
+- **Layout (25):** Align left edge, Centre horizontally, Align right edge, Align to the top, Centre vertically, Align to the bottom, Distribute horizontally, Distribute vertically, Tidy the whole page, Arrange as a row, Arrange as a column, Swap with the next block, Snap everything to the 8px grid, Make full width, Match the widest block, Rewrite the layer order, Centre every block, Equal block heights, Equal space with spacers, Add space above, Close the gap above, Reset every position, Fit the 1200 pixel frame, Lock or unlock this block, Show or hide this block.
 - **Typography (28):** Increase the text size, Decrease the text size, Use the default size, Bold on or off, Italic on or off, Underline on or off, Strikethrough on or off, Uppercase, Lowercase, Title case, Sentence case, Tighten letter spacing, Loosen letter spacing, Tighten line height, Loosen line height, Normalise heading sizes, Strip formatting, Reading time report, Word count for this page, Set a reading measure, Use curly quotation marks, Fix double spaces, Use the heading font, Use the body font, Cycle the font weight, Cycle the text alignment, Highlight this text, Serif and sans toggle.
 - **Colour (17):** Colour the text with the accent, Fill with the accent, Tint the background, Shade the background, Use the muted text colour, Switch to a dark theme, Return to a light theme, Soften to a pastel theme, Use a single ink palette, Complement the accent, Try the next palette, Copy the colour value, Check text contrast, List every colour in the site, Swap text and background, Deepen a weak accent, Accent underline. Eight palettes: Forge blue, Forest, Clay, Plum, Ocean, Rose, Graphite and Citrus.
 - **Spacing (23):** Remove the padding, Small padding, Medium padding, Large padding, Square corners, Fully rounded corners, Add a one pixel border, Add a raised shadow, Set fifty percent opacity, Restore full opacity, Full width, Three quarter width, Half width, One third width, Wide 16 by 9 shape, Square 1 by 1 shape, Reset width and height, Grow by five percent, Shrink by five percent, Make a tall section, Frosted glass surface, Make it circular, Clear transforms and filters.
@@ -304,7 +304,7 @@ It works from a folder, a static host or a USB stick. Keep the files together: t
 | `js/studio-templates.js` | 180 generated sector templates: 24 sectors by page format, each with its own palette, copy and 1 to 4 pages |
 | `js/studio-more.js` | Folders, tags, bulk actions, named versions, size report, weight panel and publish checklist |
 | `js/studio-tools.js` | Content packs, collections, code editor, motion timeline, SVG and image studios, languages, form endpoints, layout presets and the deployment assistant |
-| `js/studio-plus.js` | 190 local Studio+ actions across 12 categories, with its own searchable panel and command palette entries |
+| `js/studio-plus.js` | 191 local Studio+ actions across 12 categories, with its own searchable panel and command palette entries |
 | `js/studio-import.js` | Project JSON importer and the HTML importer that turns every element in a page into its own block |
 | `js/studio-pro.js` | Publishing studio: blog posts, store settings, form endpoints, site search, audits and a handoff report |
 | `js/studio-responsive.js` | Desktop, tablet and mobile overrides with live preview and exported media rules |
@@ -384,7 +384,7 @@ Desktop stays the master layout. Select a block, switch to tablet or mobile, and
 
 ### Studio+ actions
 
-Press `Alt P`, use the Studio+ button in the canvas bar, or search the command palette. The panel groups **190 actions** into Layout, Typography, Colour, Spacing, Pages, Content, SEO, Accessibility, Media, Export, Workflow and Site.
+Press `Alt P`, use the Studio+ button in the canvas bar, or search the command palette. The panel groups **191 actions** into Layout, Typography, Colour, Spacing, Pages, Content, SEO, Accessibility, Media, Export, Workflow and Site.
 
 Examples include distribution, matching sizes, case transforms, palette contrast checks, page splitting and merging, sitemap and JSON-LD generation, alt text audits, named snapshots, version diffs, CSS and JS export, a table of contents, a 404 page and a content inventory. Every action edits the project in this browser; nothing is sent anywhere.
 
