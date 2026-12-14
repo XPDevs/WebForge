@@ -4,7 +4,7 @@
    /terms, /sitemap) resolve to the real .html files so the address bar never has
    to show the extension. */
 
-const CACHE = 'webforge-v20';
+const CACHE = 'webforge-v19';
 const CORE = [
   './index.html',
   './dashboard.html',
@@ -31,8 +31,6 @@ const CORE = [
   './js/studio-responsive.js',
   './js/studio-update.js',
   './js/studio-backup.js',
-  './js/wf-cloud-config.js',
-  './js/studio-cloud.js',
   './css/fonts.css',
   './assets/fonts/inter.woff2',
   './assets/fonts/bricolage-grotesque.woff2',
