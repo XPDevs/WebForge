@@ -1,10 +1,10 @@
-/* WebForge Studio service worker, v18.
+/* WebForge Studio service worker, v19.
    Offline-first for the studio files, network-first for pages and updates.json.
    Clean navigation paths (/index, /dashboard, /studio, /store, /guide, /privacy,
    /terms, /sitemap) resolve to the real .html files so the address bar never has
    to show the extension. */
 
-const CACHE = 'webforge-v18';
+const CACHE = 'webforge-v19';
 const CORE = [
   './index.html',
   './dashboard.html',

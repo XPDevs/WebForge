@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="wf-version" content="3.5.0">
+<meta name="wf-version" content="3.6.0">
 <title>WebForge Studio — the editor</title>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <meta name="description" content="A local-first visual website builder. Start from a blank page or 276 templates, import an existing HTML site, add responsive rules, then export clean HTML and CSS you can host anywhere. No account, tracking or AI.">
@@ -1438,7 +1438,7 @@ html[data-ui-theme="dark"] .set-theme .shot i[data-light]{background:#f2f4f8}
           <p>There is no hosting, form handling or database. Forms are visual only until you connect them yourself. Export gives you the files, so you stay in control.</p>
         </div>
       </div>
-      <div class="about-ver"><span>Version 3.5.0, local-first studio</span><span>Made for the open web</span></div>
+      <div class="about-ver"><span>Version 3.6.0, local-first studio</span><span>Made for the open web</span></div>
     </div>
     <div class="modal-f">
       <button class="btn" data-open="m-shortcuts">Keyboard shortcuts</button>
@@ -1736,7 +1736,7 @@ Object.defineProperty(state,'els',{
   get(){const p=state.pages.find(x=>x.id===state.pageId)||state.pages[0];return p?p.els:[]},
   set(v){const p=state.pages.find(x=>x.id===state.pageId)||state.pages[0];if(p)p.els=v}
 });
-let hist=[],histMeta=[],hidx=-1,idc=1,clipboard=null,saveTimer=null,drag=null,resize=null,guideTimer=null,resizeFrame=0;
+let hist=[],histMeta=[],hidx=-1,idc=1,clipboard=null,saveTimer=null,drag=null,resize=null,guideTimer=null,resizeFrame=0,renderFrame=0;
 const CLIP_KEY='webforge.clipboard.v1';
 function readClipboard(){
   try{
@@ -1931,8 +1931,12 @@ function load(){
 /* History */
 function snapshot(){return JSON.stringify({pages:state.pages,pageId:state.pageId,theme:state.theme,meta:state.meta,name:state.name,collections:state.collections||[]})}
 function commit(){
+  const snap=snapshot();
+  /* An edit that changes nothing must not add a restore point. This keeps the
+     history and the saves light when a field is set to its current value. */
+  if(hidx>=0&&hist[hidx]===snap){updStatus();save();return}
   hist=hist.slice(0,hidx+1);histMeta=histMeta.slice(0,hidx+1);
-  hist.push(snapshot());
+  hist.push(snap);
   histMeta.push({t:new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}),p:curPage()?curPage().name:'Page',n:state.els.length});
   if(hist.length>80){hist.shift();histMeta.shift()}
   hidx=hist.length-1;
@@ -2101,6 +2105,12 @@ function devMode(){return state.vp==='t'||state.vp==='m'}
 function devOf(el){return (el.resp&&devMode())?el.resp[state.vp]:null}
 function devOrder(el,i){const r=devOf(el);return r&&r.order!==undefined&&r.order!==''?+r.order:i}
 function elVisibleHere(el){const r=devOf(el);return el.visible!==false&&!(r&&r.hide)}
+/* A slider fires many events in a second. One paint per frame keeps the canvas
+   smooth instead of rebuilding it for every step. */
+function scheduleRender(){
+  if(renderFrame)return;
+  renderFrame=requestAnimationFrame(()=>{renderFrame=0;render()});
+}
 function render(){
   const cv=$('canvas');
   let pageCssTag=document.getElementById('wfPageScopeCss');
@@ -2134,6 +2144,7 @@ function render(){
 
   const entries=state.els.map((e,i)=>({e,i}));
   entries.sort((a,b)=>flow?devOrder(a.e,a.i)-devOrder(b.e,b.i):(((a.e.zidx||1)-(b.e.zidx||1))||(a.i-b.i)));
+  const measures=[];
   entries.map(x=>x.e).forEach(rawEl=>{
     if(!elVisibleHere(rawEl))return;
     const el=resolveEl(rawEl);
@@ -2193,8 +2204,14 @@ function render(){
       startDrag(ev,el.id);
     });
     host.appendChild(wrap);
-    if(flow&&sc!==1)content.style.width=(wrap.clientWidth/sc)+'px';
-    el._h=wrap.offsetHeight;
+    measures.push({wrap,content,el,flow,sc});
+  });
+  /* Read the sizes once, after every block is in the page. Reading a size
+     inside the loop made the browser lay out the whole canvas again for each
+     block, which is slow on a long page. */
+  measures.forEach(m=>{
+    if(m.flow&&m.sc!==1)m.content.style.width=(m.wrap.clientWidth/m.sc)+'px';
+    m.el._h=m.wrap.offsetHeight;
   });
 
   if(flow){
@@ -2788,7 +2805,7 @@ function applyRespRaw(k,val,node){
   clearTimeout(applyRespRaw._t);applyRespRaw._t=setTimeout(()=>commit(),600);
   return out;
 }
-function applyProp(k,val,node){
+function applyProp(k,val,node,defer){
   const els=selectedEls();if(!els.length)return;
   const LOCAL=['x','y','w','h','zidx','visible','locked','name'];
   const multi=els.length>1;
@@ -2809,7 +2826,10 @@ function applyProp(k,val,node){
     else if(k==='col'){el.col=val;el.forceCol=!!String(val||'').trim()}
     else el[k]=val;
   });
-  render();renderLayers();
+  /* A slider fires many events in a second, so those wait for the next frame.
+     Every other field paints at once, like a direct edit should. */
+  if(defer)scheduleRender();else render();
+  renderLayers();
   if(['visible','locked','name'].includes(k)&&!multi)commit();
   if(node&&node.dataset.ty!=='tog'&&node.type!=='color'){
     qa(`[data-k="${k}"]`).forEach(n=>{if(n!==node&&n.tagName==='INPUT')n.value=val});
@@ -2833,7 +2853,7 @@ function initInspector(){
       else{const nv=normalizeHex(v,'');if(nv){const pick=qa(`[data-k="${k}"]`).find(o=>o.type==='color');if(pick)pick.value=nv;applyProp(k,nv,n);}else applyProp(k,v.trim(),n);}
       return;
     }
-    applyProp(k,n.dataset.ty==='num'?n.value:n.value,n);
+    applyProp(k,n.value,n,n.type==='range');
   });
   body.addEventListener('change',ev=>{
     const n=ev.target.closest('select[data-k],input[type=color][data-k]');if(!n)return;
@@ -4408,9 +4428,20 @@ const DB_NAME='webforge.studio';
 const PROJ_KEY='webforge.projects.v2';
 const ACTIVE_KEY='webforge.active';
 let activeProjectId='';
-let db=null,storeMode='local',projectsCache=[],settingsCache={},persistTimer=0,componentsCache=[],assetsCache=[];
+let db=null,dbOpening=null,storeMode='local',projectsCache=[],settingsCache={},persistTimer=0,componentsCache=[],assetsCache=[];
+let persistedSigs=null,persistQueue=Promise.resolve();
+function withStore(store,mode,work){
+  return openDB().then(ok=>{
+    if(!ok||!db)throw new Error('No database');
+    return new Promise((res,rej)=>{
+      try{const t=db.transaction(store,mode);work(t.objectStore(store),t,res,rej)}catch(e){rej(e)}
+    });
+  });
+}
 function openDB(){
-  return new Promise(resolve=>{
+  if(db)return Promise.resolve(true);
+  if(dbOpening)return dbOpening;
+  dbOpening=new Promise(resolve=>{
     let settled=false;
     const done=ok=>{if(!settled){settled=true;resolve(ok)}};
     if(!('indexedDB' in window)){done(false);return}
@@ -4423,36 +4454,54 @@ function openDB(){
         if(!d.objectStoreNames.contains('components'))d.createObjectStore('components',{keyPath:'id'});
         if(!d.objectStoreNames.contains('assets'))d.createObjectStore('assets',{keyPath:'id'});
       };
-      req.onsuccess=()=>{db=req.result;storeMode='indexeddb';done(true)};
+      req.onsuccess=()=>{
+        /* A late connection, after the fallback, must not stay open. */
+        if(settled){try{req.result.close()}catch(e){};return}
+        db=req.result;storeMode='indexeddb';
+        /* Another tab can upgrade or close the database. Drop the stale
+           connection so the next read or write opens it again. */
+        db.onversionchange=()=>{try{db.close()}catch(e){};db=null};
+        db.onclose=()=>{db=null};
+        done(true);
+      };
       req.onerror=()=>done(false);
       req.onblocked=()=>done(false);
       setTimeout(()=>done(false),4000);
     }catch(e){done(false)}
-  });
+  }).then(ok=>{dbOpening=null;return ok});
+  return dbOpening;
 }
 function dbAll(store){
-  return new Promise((res,rej)=>{
-    try{const t=db.transaction(store,'readonly'),r=t.objectStore(store).getAll();
-      r.onsuccess=()=>res(r.result||[]);r.onerror=()=>rej(r.error)}catch(e){rej(e)}
+  return withStore(store,'readonly',(st,t,res,rej)=>{
+    const r=st.getAll();
+    r.onsuccess=()=>res(r.result||[]);r.onerror=()=>rej(r.error);
   });
 }
 function dbPut(store,value){
-  return new Promise((res,rej)=>{
-    try{const t=db.transaction(store,'readwrite');t.objectStore(store).put(value);
-      t.oncomplete=()=>res(true);t.onerror=()=>rej(t.error)}catch(e){rej(e)}
+  return withStore(store,'readwrite',(st,t,res,rej)=>{
+    st.put(value);
+    t.oncomplete=()=>res(true);t.onerror=()=>rej(t.error);
   });
 }
 function dbDel(store,key){
-  return new Promise((res,rej)=>{
-    try{const t=db.transaction(store,'readwrite');t.objectStore(store).delete(key);
-      t.oncomplete=()=>res(true);t.onerror=()=>rej(t.error)}catch(e){rej(e)}
+  return withStore(store,'readwrite',(st,t,res,rej)=>{
+    st.delete(key);
+    t.oncomplete=()=>res(true);t.onerror=()=>rej(t.error);
   });
 }
 function dbReplace(store,rows){
-  return new Promise((res,rej)=>{
-    try{const t=db.transaction(store,'readwrite'),st=t.objectStore(store);
-      st.clear();rows.forEach(r=>st.put(r));
-      t.oncomplete=()=>res(true);t.onerror=()=>rej(t.error)}catch(e){rej(e)}
+  return withStore(store,'readwrite',(st,t,res,rej)=>{
+    st.clear();rows.forEach(r=>st.put(r));
+    t.oncomplete=()=>res(true);t.onerror=()=>rej(t.error);
+  });
+}
+/* Write the websites that changed and remove the ones that are gone, in one
+   transaction. The library is never cleared first. */
+function dbWriteProjects(rows,dels){
+  return withStore('projects','readwrite',(st,t,res,rej)=>{
+    (rows||[]).forEach(r=>st.put(r));
+    (dels||[]).forEach(id=>st.delete(id));
+    t.oncomplete=()=>res(true);t.onerror=()=>rej(t.error);
   });
 }
 function saveSetting(key,value){
@@ -4493,6 +4542,7 @@ async function initStorage(){
       try{const pr=JSON.parse(localStorage.getItem(PRESET_KEY)||'null');
         if(Array.isArray(pr)&&pr.length)saveSetting('presets',pr)}catch(e){}
     }
+    persistedSigs=new Map(projectsCache.map(p=>[p.id,projectSig(p)]));
   }catch(e){
     storeMode='local';
     projectsCache=legacyProjects();
@@ -4531,22 +4581,55 @@ function schedulePersist(){
   clearTimeout(persistTimer);
   persistTimer=setTimeout(persistNow,220);
 }
-async function persistNow(){
+/* A cheap signature says whether a website changed since the last write. */
+function projectSig(p){
+  return [p.id,p.updated||0,p.name||'',p.status||'',p.folder||'',(p.tags||[]).join(','),(p.versions||[]).length,(p.pages||[]).length,p.pageId||''].join('|');
+}
+function persistNow(){
   clearTimeout(persistTimer);persistTimer=0;
+  /* Saves run one after another, so two writes cannot overlap and leave an
+     older copy of a website in the database. */
+  persistQueue=persistQueue.then(persistWrite,persistWrite);
+  return persistQueue;
+}
+async function persistWrite(){
   if(storeMode!=='indexeddb'){
     try{localStorage.setItem(PROJ_KEY,JSON.stringify(projectsCache))}
     catch(e){toast('This browser could not store another website')}
     return;
   }
   try{
-    await dbReplace('projects',projectsCache);
+    if(!db&&!(await openDB()))throw new Error('No database');
+    if(!persistedSigs){
+      await dbReplace('projects',projectsCache);
+      persistedSigs=new Map(projectsCache.map(p=>[p.id,projectSig(p)]));
+      return;
+    }
+    /* Save only the websites that changed. Clearing and rewriting the whole
+       library on every save is slow when many websites are stored. */
+    const next=new Map(),puts=[],dels=[];
+    projectsCache.forEach(p=>{
+      const sig=projectSig(p);
+      next.set(p.id,sig);
+      if(persistedSigs.get(p.id)!==sig)puts.push(p);
+    });
+    persistedSigs.forEach((sig,id)=>{if(!next.has(id))dels.push(id)});
+    if(puts.length||dels.length)await dbWriteProjects(puts,dels);
+    persistedSigs=next;
   }catch(e){
     storeMode='local';
+    persistedSigs=null;
     try{localStorage.setItem(PROJ_KEY,JSON.stringify(projectsCache))}catch(err){}
     toast('The browser database refused the save, so this session falls back to local storage. Export a project file to keep it safe.');
   }
 }
 window.addEventListener('pagehide',()=>{if(persistTimer)persistNow()});
+/* A phone does not always run beforeunload. Save when the tab goes away. */
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState!=='hidden')return;
+  try{save(true)}catch(e){}
+  if(persistTimer)persistNow();
+});
 function makeId(){return 'w'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
 function rememberActive(){
   saveSetting('active',activeProjectId);

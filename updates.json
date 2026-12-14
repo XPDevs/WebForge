@@ -1,36 +1,32 @@
 {
-  "version": "3.5.0",
-  "build": "2026.12.10.2",
+  "version": "3.6.0",
+  "build": "2026.12.14.1",
   "channel": "stable",
-  "released": "2026-12-10",
+  "released": "2026-12-14",
   "notes": [
     {
+      "type": "improved",
+      "text": "Saving writes only the website that changed, so a large library saves faster and the store is never cleared first"
+    },
+    {
+      "type": "improved",
+      "text": "A style slider repaints once per frame, and each block is measured once per paint"
+    },
+    {
+      "type": "improved",
+      "text": "The studio reconnects to the browser database if another tab closes it, and saves when the tab is hidden"
+    },
+    {
+      "type": "improved",
+      "text": "An edit that changes nothing no longer adds a duplicate restore point, so the history stays light"
+    },
+    {
+      "type": "improved",
+      "text": "The dashboard search waits for a pause in typing, so a large library stays responsive"
+    },
+    {
       "type": "new",
-      "text": "A new home page for new users, with the latest version notes and browser support"
-    },
-    {
-      "type": "new",
-      "text": "A dashboard page for saved websites, with draft, review and ready filters and quick actions"
-    },
-    {
-      "type": "improved",
-      "text": "The studio is now the editor only, and opens your latest website straight away"
-    },
-    {
-      "type": "improved",
-      "text": "A website and a page keep a number, so a direct link opens that exact page"
-    },
-    {
-      "type": "new",
-      "text": "Copy and paste several selected blocks at once, with their layout, on any page"
-    },
-    {
-      "type": "improved",
-      "text": "Plain browser notes: the editor is tested in Chromium, and Firefox and Safari are not tested yet"
-    },
-    {
-      "type": "improved",
-      "text": "The service worker caches the new pages, so the dashboard and studio open offline"
+      "text": "The offline cache moves to version 19 for this release"
     }
   ],
   "minVersion": "3.0.0"
