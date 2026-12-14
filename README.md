@@ -1,10 +1,10 @@
-# WebForge Studio 3.4
+# WebForge Studio 3.6
 
 A manual visual website builder that runs entirely in your browser. Compose pages from real blocks, style every layer, and export plain HTML, CSS and JavaScript you can host anywhere.
 
 **No account. No backend. No AI-generated copy. No hosting lock-in.**
 
-Version 3.4 adds a full Studio settings dialog with light, dark and system themes, site theme and language controls, icons across the studio, centred dialogs that fit short windows and phones, and more reliable exports. Projects stay in this browser until you export them.
+Version 3.6 makes the studio faster and safer. A save now writes only the website that changed instead of the whole library. A style slider repaints once per frame instead of once per event, and each block is measured once per paint. The studio reconnects to the browser database if another tab closes it, saves when the tab is hidden, and keeps the undo history free of duplicate restore points. Projects stay in this browser until you export them.
 
 ## Contents
 
@@ -25,7 +25,7 @@ Version 3.4 adds a full Studio settings dialog with light, dark and system theme
 
 | Item | Detail |
 | --- | --- |
-| **Version** | 3.5.0 |
+| **Version** | 3.6.0 |
 | **Type** | Static browser app, no backend |
 | **Licence** | GNU General Public License, version 3 |
 | **Templates** | 276 complete sites across 49 categories |
@@ -185,6 +185,7 @@ Ten local tools in one dialog. Nothing is uploaded.
 - Version comparison shows added and removed pages, block counts, titles, descriptions, theme values and metadata.
 - Project statistics, session activity, storage report and an autosave pause.
 - Project file backup, import and reset this page.
+- A save writes only the website that changed, and the browser database reconnects by itself after another tab closes it.
 - Storage in IndexedDB with a local storage fallback, a saved size meter and storage warnings.
 - Folder backups: choose a folder once and the studio writes a full library copy there while work changes. Restore a backup file to merge its websites and assets back.
 - A storage protection request, so the browser keeps the library when disk space gets low.
@@ -520,7 +521,7 @@ On load, when the tab becomes visible after six hours, every six hours, when the
 
 ### Publishing a release
 
-1. Change `<meta name="wf-version" content="3.5.0">` in `studio.html`. Update the same value in `index.html` and `dashboard.html` if you want the pages to agree.
+1. Change `<meta name="wf-version" content="3.6.0">` in `studio.html`. Update the same value in `index.html` and `dashboard.html` if you want the pages to agree.
 2. Change `version`, `build`, `released` and `notes` in `updates.json`.
 
 Keep the files static; no server code is involved. Opening from `file://` reports local mode instead of trying to fetch.

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="wf-version" content="3.5.0">
+<meta name="wf-version" content="3.6.0">
 <title>Dashboard — WebForge Studio</title>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <meta name="description" content="Your WebForge dashboard. Open a saved website or page straight away, see draft, review and ready work, or start a new site. No account and nothing is uploaded.">
@@ -545,9 +545,13 @@ main{flex:1;padding:34px 0 50px}
     filter = b.getAttribute('data-f');
     paint();
   });
+  /* Wait for a pause in typing. A large library repaints once, not once per
+     key, so the search box stays responsive. */
+  var searchTimer = 0;
   qInput.addEventListener('input', function () {
     term = qInput.value.toLowerCase().trim();
-    paint();
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(paint, 120);
   });
   empty.addEventListener('click', function (ev) {
     if (!ev.target.closest('#clearView')) return;
