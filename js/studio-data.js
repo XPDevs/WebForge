@@ -290,15 +290,59 @@ REG.quantity={cat:'Forms',tag:'div',ic:'QTY',lb:'Quantity stepper',d:{w:200,h:'a
 REG.otp={cat:'Forms',tag:'div',ic:'OTP',lb:'Code input',d:{w:320,h:'auto',text:'Verify your email'},html:e=>D(e,'',`<p class="fs13 w600 mb8">${e.text||'Verify your email'}</p><div class="row gap8">${[0,1,2,3].map(i=>`<input class="input" maxlength="1" style="width:44px;height:48px;text-align:center;font-family:var(--wf-mono);font-size:17px">`).join('')}</div><p class="tiny mt12">We sent a four digit code to your inbox.</p>`)};
 REG.formTwoCol={cat:'Forms',tag:'form',ic:'F2C',lb:'Two column form',d:{w:760,h:'auto',text:'Request a demo'},html:e=>D(e,'card',`<h3 style="font-size:20px;margin-bottom:12px">${e.text||'Request a demo'}</h3><div class="g2"><div><label class="label">Full name</label><input class="input" type="text" placeholder="Your name"></div><div><label class="label">Company</label><input class="input" placeholder="Company name"></div></div><div class="g2 mt12"><div><label class="label">Email</label><input class="input" type="email" placeholder="you@company.com"></div><div><label class="label">Team size</label><select class="select"><option>One to ten</option><option>Eleven to fifty</option></select></div></div><div class="mt12"><label class="label">What would you like to see</label><textarea class="textarea" placeholder="A short note"></textarea></div><button class="btn mt12" type="button">Request demo</button>`)};
 
-/* Tables */
-REG.table={cat:'Tables',tag:'table',ic:'TBL',lb:'Data table',d:{w:820,h:'auto'},html:e=>D(e,'table-wrap',`<table><thead><tr><th>Customer</th><th>Plan</th><th>Status</th><th>Spend</th></tr></thead><tbody><tr><td>Northwind Labs</td><td>Growth</td><td><span class="badge ok">Active</span></td><td>$1,240</td></tr><tr><td>Acme Studio</td><td>Starter</td><td><span class="badge ok">Active</span></td><td>$420</td></tr><tr><td>Lumen Group</td><td>Enterprise</td><td><span class="badge warn">Review</span></td><td>$4,800</td></tr><tr><td>Orbit Systems</td><td>Growth</td><td><span class="badge ok">Active</span></td><td>$980</td></tr></tbody></table>`)};
-REG.tableCompare={cat:'Tables',tag:'table',ic:'CMP',lb:'Comparison table',d:{w:820,h:'auto'},html:e=>D(e,'table-wrap',`<table><thead><tr><th>Feature</th><th>Starter</th><th>Growth</th><th>Scale</th></tr></thead><tbody>${[['Projects','3','Unlimited','Unlimited'],['Team seats','2','10','50'],['Custom domain','No','Yes','Yes'],['Audit log','No','No','Yes'],['Support','Email','Priority','Dedicated']].map(r=>`<tr><td class="w600">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('')}</tbody></table>`)};
-REG.tablePricing={cat:'Tables',tag:'table',ic:'PRT',lb:'Pricing table',d:{w:760,h:'auto'},html:e=>D(e,'table-wrap',`<table><thead><tr><th>Plan</th><th>Monthly</th><th>Yearly</th><th></th></tr></thead><tbody><tr><td class="w600">Starter</td><td>$19</td><td>$190</td><td><a class="btn ghost sm" href="#">Choose</a></td></tr><tr><td class="w600">Growth</td><td>$49</td><td>$490</td><td><a class="btn sm" href="#">Choose</a></td></tr><tr><td class="w600">Scale</td><td>$129</td><td>$1,290</td><td><a class="btn ghost sm" href="#">Choose</a></td></tr></tbody></table>`)};
-REG.tableSchedule={cat:'Tables',tag:'table',ic:'SCH',lb:'Schedule table',d:{w:720,h:'auto'},html:e=>D(e,'table-wrap',`<table><thead><tr><th>Time</th><th>Session</th><th>Room</th></tr></thead><tbody><tr><td>09:00</td><td class="w600">Opening notes</td><td>Main hall</td></tr><tr><td>10:30</td><td class="w600">Designing systems</td><td>Studio A</td></tr><tr><td>13:00</td><td class="w600">Shipping with care</td><td>Studio B</td></tr><tr><td>15:30</td><td class="w600">Open workshop</td><td>Main hall</td></tr></tbody></table>`)};
-REG.tableSpecs={cat:'Tables',tag:'table',ic:'SPC',lb:'Specification table',d:{w:640,h:'auto'},html:e=>D(e,'table-wrap',`<table><tbody><tr><td class="w600">Dimensions</td><td>320 by 210 by 12 millimetres</td></tr><tr><td class="w600">Weight</td><td>680 grams</td></tr><tr><td class="w600">Material</td><td>Anodised aluminium</td></tr><tr><td class="w600">Warranty</td><td>Three years</td></tr></tbody></table>`)};
-REG.tableLeaderboard={cat:'Tables',tag:'table',ic:'LDR',lb:'Leaderboard',d:{w:600,h:'auto'},html:e=>D(e,'table-wrap',`<table><thead><tr><th>Rank</th><th>Name</th><th>Points</th></tr></thead><tbody>${[['1','Mara Ellis','9,820'],['2','Jonah Reed','9,140'],['3','Iris Chan','8,760'],['4','Theo Park','8,310']].map(r=>`<tr><td class="mono">${r[0]}</td><td class="w600">${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody></table>`)};
-REG.tableInvoice={cat:'Tables',tag:'table',ic:'INV',lb:'Invoice table',d:{w:700,h:'auto'},html:e=>D(e,'table-wrap',`<table><thead><tr><th>Description</th><th>Qty</th><th>Rate</th><th>Amount</th></tr></thead><tbody><tr><td>Brand system</td><td>1</td><td>$4,200</td><td>$4,200</td></tr><tr><td>Landing page</td><td>2</td><td>$1,800</td><td>$3,600</td></tr><tr><td>Content support</td><td>6</td><td>$240</td><td>$1,440</td></tr><tr><td class="w600">Total</td><td></td><td></td><td class="w600">$9,240</td></tr></tbody></table>`)};
-REG.tableUsers={cat:'Tables',tag:'table',ic:'USR',lb:'User table',d:{w:760,h:'auto'},html:e=>D(e,'table-wrap',`<table><thead><tr><th>Member</th><th>Role</th><th>Access</th></tr></thead><tbody>${[['Mara Ellis','Owner','Full'],['Jonah Reed','Editor','Content'],['Iris Chan','Viewer','Read only'],['Theo Park','Editor','Content']].map((r,i)=>`<tr><td><div class="avatar-cell"><img src="https://i.pravatar.cc/48?img=${i+21}" alt=""><span class="w600">${r[0]}</span></div></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody></table>`)};
+/* Tables are built from text: one row on each line, cells split by |.
+   The first line is the header row unless head is false. */
+const TBL_DEF={
+  table:{head:1,cls:['','','badge',''],text:'Customer|Plan|Status|Spend\nNorthwind Labs|Growth|Active|$1,240\nAcme Studio|Starter|Active|$420\nLumen Group|Enterprise|Review|$4,800\nOrbit Systems|Growth|Active|$980'},
+  tableCompare:{head:1,cls:['w600','','',''],text:'Feature|Starter|Growth|Scale\nProjects|3|Unlimited|Unlimited\nTeam seats|2|10|50\nCustom domain|No|Yes|Yes\nAudit log|No|No|Yes\nSupport|Email|Priority|Dedicated'},
+  tablePricing:{head:1,cls:['w600','','','btn'],text:'Plan|Monthly|Yearly|\nStarter|$19|$190|Choose\nGrowth|$49|$490|Choose\nScale|$129|$1,290|Choose'},
+  tableSchedule:{head:1,cls:['','w600',''],text:'Time|Session|Room\n09:00|Opening notes|Main hall\n10:30|Designing systems|Studio A\n13:00|Shipping with care|Studio B\n15:30|Open workshop|Main hall'},
+  tableSpecs:{head:0,cls:['w600',''],text:'Dimensions|320 by 210 by 12 millimetres\nWeight|680 grams\nMaterial|Anodised aluminium\nWarranty|Three years'},
+  tableLeaderboard:{head:1,cls:['mono','w600',''],text:'Rank|Name|Points\n1|Mara Ellis|9,820\n2|Jonah Reed|9,140\n3|Iris Chan|8,760\n4|Theo Park|8,310'},
+  tableInvoice:{head:1,cls:['','','',''],text:'Description|Qty|Rate|Amount\nBrand system|1|$4,200|$4,200\nLanding page|2|$1,800|$3,600\nContent support|6|$240|$1,440\nTotal|||$9,240'},
+  tableUsers:{head:1,cls:['avatar','',''],text:'Member|Role|Access\nMara Ellis|Owner|Full\nJonah Reed|Editor|Content\nIris Chan|Viewer|Read only\nTheo Park|Editor|Content'}
+};
+function tableRows(text,def){
+  const raw=String(text==null?'':text).replace(/\r/g,'');
+  const src=raw.trim()?raw:def;
+  return src.split('\n').map(r=>r.split('|').map(c=>c.trim())).filter(r=>r.some(c=>c!==''));
+}
+function tableBlock(e,key){
+  const def=TBL_DEF[key],rows=tableRows(e.text,def.text);
+  if(!rows.length)return D(e,'table-wrap','<table><tbody><tr><td>Add rows in the Content panel.</td></tr></tbody></table>');
+  const cols=Math.min(24,rows.reduce((m,r)=>Math.max(m,r.length),0));
+  const thead=def.head?rows[0]:null,body=def.head?rows.slice(1):rows;
+  const pad=r=>{const out=r.slice(0,cols);while(out.length<cols)out.push('');return out};
+  const td=(txt,cls,i,j,isTotal)=>{
+    if(!txt)return `<td${cls?` class="${cls}"`:''}></td>`;
+    const h=esc(txt);
+    if(cls==='badge'){
+      const kind=/^(active|paid|done|complete|completed|approved|online)$/i.test(txt)?'ok':/^(review|pending|overdue|inactive|paused|draft|failed)$/i.test(txt)?'warn':'';
+      return kind?`<td><span class="badge ${kind}">${h}</span></td>`:`<td>${h}</td>`;
+    }
+    if(cls==='avatar')return `<td><div class="avatar-cell"><img src="https://i.pravatar.cc/48?img=${(i%40)+21}" alt=""><span class="w600">${h}</span></div></td>`;
+    if(cls==='btn')return `<td><a class="btn${i===0?' ghost':''} sm" href="#">${h}</a></td>`;
+    if(isTotal&&(j===0||j===cols-1))cls='w600';
+    return `<td${cls?` class="${cls}"`:''}>${h}</td>`;
+  };
+  let html='<table>';
+  if(thead)html+='<thead><tr>'+pad(thead).map(c=>`<th>${esc(c)||'&nbsp;'}</th>`).join('')+'</tr></thead>';
+  html+='<tbody>';
+  body.forEach((r,i)=>{
+    const cells=pad(r);
+    const isTotal=key==='tableInvoice'&&i===body.length-1&&/^(total|subtotal|balance|sum|amount due)$/i.test(String(cells[0]||'').trim());
+    html+='<tr>'+cells.map((c,j)=>td(c==null?'':String(c),(def.cls&&def.cls[j])||'',i,j,isTotal)).join('')+'</tr>';
+  });
+  return D(e,'table-wrap',html+'</tbody></table>');
+}
+REG.table={cat:'Tables',tag:'table',ic:'TBL',lb:'Data table',d:{w:820,h:'auto',text:TBL_DEF.table.text},html:e=>tableBlock(e,'table')};
+REG.tableCompare={cat:'Tables',tag:'table',ic:'CMP',lb:'Comparison table',d:{w:820,h:'auto',text:TBL_DEF.tableCompare.text},html:e=>tableBlock(e,'tableCompare')};
+REG.tablePricing={cat:'Tables',tag:'table',ic:'PRT',lb:'Pricing table',d:{w:760,h:'auto',text:TBL_DEF.tablePricing.text},html:e=>tableBlock(e,'tablePricing')};
+REG.tableSchedule={cat:'Tables',tag:'table',ic:'SCH',lb:'Schedule table',d:{w:720,h:'auto',text:TBL_DEF.tableSchedule.text},html:e=>tableBlock(e,'tableSchedule')};
+REG.tableSpecs={cat:'Tables',tag:'table',ic:'SPC',lb:'Specification table',d:{w:640,h:'auto',head:false,text:TBL_DEF.tableSpecs.text},html:e=>tableBlock(e,'tableSpecs')};
+REG.tableLeaderboard={cat:'Tables',tag:'table',ic:'LDR',lb:'Leaderboard',d:{w:600,h:'auto',text:TBL_DEF.tableLeaderboard.text},html:e=>tableBlock(e,'tableLeaderboard')};
+REG.tableInvoice={cat:'Tables',tag:'table',ic:'INV',lb:'Invoice table',d:{w:700,h:'auto',text:TBL_DEF.tableInvoice.text},html:e=>tableBlock(e,'tableInvoice')};
+REG.tableUsers={cat:'Tables',tag:'table',ic:'USR',lb:'User table',d:{w:760,h:'auto',text:TBL_DEF.tableUsers.text},html:e=>tableBlock(e,'tableUsers')};
 /* Components */
 REG.navbar={cat:'Components',tag:'nav',ic:'NAV',lb:'Navbar dark',d:{w:1180,h:'auto',text:'Forge|Product|Solutions|Pricing|Docs',bg:'#101318',col:'#ffffff'},html:e=>D(e,'nav',`<span class="brand">${(e.text||'Forge').split('|')[0]}</span><div class="links">${split(e,'Forge|Product|Solutions|Pricing|Docs').slice(1).map(i=>`<a href="#">${i.trim()}</a>`).join('')}<a class="btn sm" href="#" style="color:#fff">Start free</a></div>`)};
 REG.navbarLight={cat:'Components',tag:'nav',ic:'NVL',lb:'Navbar light',d:{w:1180,h:'auto',text:'Lumen|Work|Studio|Journal|Contact',bg:'#ffffff',col:'#101318'},html:e=>D(e,'nav',`<span class="brand">${(e.text||'Lumen').split('|')[0]}</span><div class="links">${split(e,'Lumen|Work|Studio|Journal|Contact').slice(1).map(i=>`<a href="#">${i.trim()}</a>`).join('')}</div>`)};

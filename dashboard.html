@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="wf-version" content="3.7.0">
+<meta name="wf-version" content="3.8.0">
 <title>Dashboard — WebForge Studio</title>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <meta name="description" content="Your WebForge dashboard. Open a saved website or page straight away, see draft, review and ready work, or start a new site. No account and nothing is uploaded.">
@@ -153,6 +153,16 @@ main{flex:1;padding:34px 0 50px}
 .ov-actions .danger{background:var(--dg);border-color:var(--dg);color:#fff}
 .ov-actions .danger:hover{background:#a82424;border-color:#a82424}
 
+/* shared asset library */
+.lib-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.lib-card{display:flex;align-items:center;gap:10px;background:var(--sf);border:1px solid var(--line);border-radius:10px;padding:9px 11px;box-shadow:var(--sh1);min-width:0}
+.lib-thumb{width:44px;height:44px;flex:none;border-radius:7px;border:1px solid var(--line);background:var(--sf3) center/cover no-repeat;display:grid;place-items:center;font-family:var(--mo);font-size:9px;font-weight:700;color:var(--mu);overflow:hidden}
+.lib-meta{min-width:0}
+.lib-meta b{display:block;font-size:12px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lib-meta span{display:block;font-size:10.5px;color:var(--mu);margin-top:2px}
+.lib-foot{margin-top:10px;font-size:11.5px;color:var(--mu);line-height:1.6}
+#libSection[hidden]{display:none}
+
 @media (max-width:980px){
   .nav a span{display:none}
   .nav a{padding:0 9px}
@@ -262,6 +272,17 @@ main{flex:1;padding:34px 0 50px}
       <div id="message" class="msg" hidden></div>
       <p class="small-note">Each website and page has a number that stays the same. A direct link looks like <code>studio.html#/project/1/page/2</code>. The studio shows the address for the page you have open, so you can copy it and return later.</p>
     </section>
+
+    <section id="libSection" aria-labelledby="libTitle" hidden>
+      <div class="list-head">
+        <h2 id="libTitle">Shared asset library</h2>
+        <span class="count" id="libCount"></span>
+        <span class="space"></span>
+        <span class="note">Used by every website in this browser</span>
+      </div>
+      <div class="lib-grid" id="libGrid"></div>
+      <p class="lib-foot" id="libFoot"></p>
+    </section>
   </div>
 </main>
 
@@ -314,7 +335,7 @@ main{flex:1;padding:34px 0 50px}
   var dlgInput = document.getElementById('dlgInput');
   var dlgOk = document.getElementById('dlgOk');
   var dlgCancel = document.getElementById('dlgCancel');
-  var all = [], mode = 'local', filter = 'all', term = '', pending = null;
+  var all = [], libAssets = [], libComponents = [], mode = 'local', filter = 'all', term = '', pending = null;
 
   function esc(value) {
     return String(value == null ? '' : value).replace(/[&<>"]/g, function (c) {
@@ -368,6 +389,40 @@ main{flex:1;padding:34px 0 50px}
       req.onerror = function () { finish({ list: legacy(), mode: 'local' }); };
       req.onblocked = function () { finish({ list: legacy(), mode: 'local' }); };
       setTimeout(function () { finish({ list: legacy(), mode: 'local' }); }, 4000);
+    });
+  }
+
+  /* Read the shared asset and component stores from the same database. */
+  function readLibrary() {
+    return new Promise(function (resolve) {
+      var empty = { assets: [], components: [] };
+      if (!('indexedDB' in window)) return resolve(empty);
+      var settled = false;
+      var finish = function (v) { if (!settled) { settled = true; resolve(v); } };
+      var req;
+      try { req = indexedDB.open(DB_NAME, 2); } catch (e) { return finish(empty); }
+      req.onupgradeneeded = function () {
+        var d = req.result;
+        if (!d.objectStoreNames.contains('projects')) d.createObjectStore('projects', { keyPath: 'id' });
+        if (!d.objectStoreNames.contains('settings')) d.createObjectStore('settings', { keyPath: 'key' });
+        if (!d.objectStoreNames.contains('components')) d.createObjectStore('components', { keyPath: 'id' });
+        if (!d.objectStoreNames.contains('assets')) d.createObjectStore('assets', { keyPath: 'id' });
+      };
+      req.onsuccess = function () {
+        var d = req.result, out = { assets: [], components: [] }, names = ['assets', 'components'], pending = names.length;
+        var close = function () { if (--pending <= 0) { try { d.close(); } catch (e) {} finish(out); } };
+        names.forEach(function (name) {
+          if (!d.objectStoreNames.contains(name)) { close(); return; }
+          try {
+            var r = d.transaction(name, 'readonly').objectStore(name).getAll();
+            r.onsuccess = function () { out[name] = r.result || []; close(); };
+            r.onerror = close;
+          } catch (e) { close(); }
+        });
+      };
+      req.onerror = function () { finish(empty); };
+      req.onblocked = function () { finish(empty); };
+      setTimeout(function () { finish(empty); }, 4000);
     });
   }
 
@@ -463,6 +518,46 @@ main{flex:1;padding:34px 0 50px}
     });
   }
 
+  function fmtSize(n) { n = Number(n) || 0; return n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : n >= 1024 ? Math.round(n / 1024) + ' KB' : n + ' B'; }
+  function assetUse() {
+    var map = {};
+    function add(v, siteId) { if (!v || typeof v !== 'string') return; var u = map[v] || (map[v] = { count: 0, sites: {} }); u.count++; if (siteId) u.sites[siteId] = true; }
+    function addEl(e, siteId) {
+      if (!e) return;
+      add(e.src, siteId);
+      if (typeof e.bg === 'string' && e.bg.indexOf('data:') === 0) add(e.bg, siteId);
+      if (typeof e.gr === 'string' && e.gr.indexOf('data:') !== -1) add(e.gr, siteId);
+      if (e.mediaSwap && typeof e.mediaSwap === 'object') Object.keys(e.mediaSwap).forEach(function (k) { add(e.mediaSwap[k], siteId); });
+    }
+    libComponents.forEach(function (m) { if (m && m.el) addEl(m.el, ''); });
+    all.forEach(function (p) {
+      (p.pages || []).forEach(function (pg) { (pg.els || []).forEach(function (e) { addEl(e, p.id); }); });
+      if (p.theme && p.theme.bgImage) add(p.theme.bgImage, p.id);
+    });
+    return map;
+  }
+  function renderLibrary() {
+    var section = document.getElementById('libSection');
+    if (!section) return;
+    var grid = document.getElementById('libGrid');
+    if (!libAssets.length) { section.hidden = true; grid.innerHTML = ''; return; }
+    var uses = assetUse(), unused = 0, total = 0;
+    libAssets.forEach(function (a) { total += Number(a.size) || 0; if (!uses[a.data]) unused++; });
+    document.getElementById('libCount').textContent = libAssets.length + (libAssets.length === 1 ? ' asset' : ' assets') + ' · ' + fmtSize(total);
+    document.getElementById('libFoot').textContent = unused ? unused + (unused === 1 ? ' asset is' : ' assets are') + ' not used on any website yet.' : 'Every asset is used on a website.';
+    grid.innerHTML = libAssets.map(function (a) {
+      var isImg = /^image\//.test(a.type) || /\.svg$/i.test(a.name || '');
+      var use = uses[a.data], sites = use ? Object.keys(use.sites).length : 0;
+      var where = use ? (sites ? 'Used in ' + sites + (sites === 1 ? ' website' : ' websites') : 'Used in a component') : 'Not used yet';
+      var ext = (String(a.name || '').match(/\.([a-z0-9]+)$/i) || [])[1];
+      return '<div class="lib-card">' +
+        (isImg ? '<span class="lib-thumb" style="background-image:url(\'' + String(a.data || '').replace(/'/g, '%27') + '\')" role="img" aria-label="' + esc(a.name || 'Asset') + '"></span>' : '<span class="lib-thumb">' + esc((ext ? ext.toUpperCase() : 'FILE').slice(0, 4)) + '</span>') +
+        '<div class="lib-meta"><b title="' + esc(a.name || 'Asset') + '">' + esc(a.name || 'Asset') + '</b><span>' + fmtSize(a.size) + ' · ' + where + '</span></div>' +
+      '</div>';
+    }).join('');
+    section.hidden = false;
+  }
+
   function showMessage(text, bad) {
     message.textContent = text;
     message.className = 'msg' + (bad ? ' bad' : '');
@@ -484,6 +579,7 @@ main{flex:1;padding:34px 0 50px}
     var shown = visible();
     count.textContent = !all.length ? '' : (shown.length === all.length ? all.length + (all.length === 1 ? ' website' : ' websites') : shown.length + ' of ' + all.length + ' websites');
     storeNote.textContent = mode === 'indexeddb' ? 'IndexedDB in this browser' : 'Local storage in this browser';
+    renderLibrary();
 
     if (!all.length) {
       sites.innerHTML = '';
@@ -637,6 +733,11 @@ main{flex:1;padding:34px 0 50px}
     paint();
     showMessage('The browser could not read the saved websites. Open the studio to check them.', true);
   });
+  readLibrary().then(function (lib) {
+    libAssets = lib.assets || [];
+    libComponents = lib.components || [];
+    renderLibrary();
+  }).catch(function () {});
 })();
 </script>
 

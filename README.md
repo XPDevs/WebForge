@@ -1,10 +1,10 @@
-# WebForge Studio 3.7
+# WebForge Studio 3.8
 
 A manual visual website builder that runs entirely in your browser. Compose pages from real blocks, style every layer, and export plain HTML, CSS and JavaScript you can host anywhere.
 
 **No account. No backend. No AI-generated copy. No hosting lock-in.**
 
-Version 3.7 makes template elements easier to make your own. Turn on **Keep formatting, replace media** in the Insert panel and new elements keep their layout, text and styles while your own pictures from the Assets tab replace the sample media. Blocks now always stay inside the page frame: dragging, resizing and aligning keep them in view, changing the content width fits wide blocks to the new page, and templates always lay out at the full desktop width of their own theme. This release also carries the equal space button and the screen button fix from 3.6.
+Version 3.8 makes tables editable and brings the element and asset libraries together. Every table block now builds from plain text: one row on each line and a vertical bar between cells, in the Content panel. Components show preview cards with rename, duplicate, delete, search and a library file for export and import. The asset library is shared by every website: **Save to Assets** copies the pictures in a block into it, use counts cover all websites and components, and the dashboard lists the library. Saving is safer too: a large project no longer fails when the draft copy is full, and a database error retries on the next save.
 
 ## Contents
 
@@ -25,7 +25,7 @@ Version 3.7 makes template elements easier to make your own. Turn on **Keep form
 
 | Item | Detail |
 | --- | --- |
-| **Version** | 3.7.0 |
+| **Version** | 3.8.0 |
 | **Type** | Static browser app, no backend |
 | **Licence** | GNU General Public License, version 3 |
 | **Templates** | 276 complete sites across 49 categories |
@@ -71,7 +71,8 @@ Everything the studio and this website can do, grouped by area. Every step runs 
 - Search blocks by name, with live thumbnails and a category filter.
 - Insert option **Keep formatting, replace media**: new elements keep their layout, text and styles, and their sample pictures are replaced with images from your Assets tab, newest first.
 - 276 templates in 49 categories, each a real editable site rather than a picture.
-- Components: turn any selection into a reusable block, edit one copy and every copy on every page follows, and detach a copy to break the link.
+- Components library: save any selection as a reusable component. Components show preview cards in the Insert panel with rename, duplicate, delete and search, can be dragged to the canvas, edit one master and every copy on every page follows, and detach a copy to break the link. Export and import the library as one file.
+- Editable tables: all 8 table blocks build from text in the Content panel, one row per line with a vertical bar between cells. The header row and the style of each table (badges, avatars, buttons and totals) stay.
 - Block type switcher and a per block custom CSS field.
 - Code editor for site CSS, head tags, page CSS and a body script. Upload a .js file or add a ready function for a block: scroll to, show, hide, toggle, change text, copy text, current year, smooth links and reveal on scroll.
 
@@ -112,7 +113,9 @@ Everything the studio and this website can do, grouped by area. Every step runs 
 
 - Upload images, SVG and web fonts (WOFF, WOFF2, TTF, OTF), held in the browser database.
 - Large photos are resized to 1600 pixels and converted to WebP before they enter the library. Paste an image from the clipboard to add it to the canvas.
-- Asset library with file size, usage count, unused filter and delete.
+- Shared asset library used by every website in this browser: file size, use count across all websites and components, unused filter and delete.
+- **Save to Assets** on any picture or media block copies its pictures into the library, including template pictures and pasted images.
+- The dashboard lists the shared asset library, with a preview and the number of websites that use each asset.
 - Media list for the current page with alt text editing and image replacement.
 - Exports carry the image data itself, so a site never depends on a missing file.
 
@@ -188,6 +191,7 @@ Ten local tools in one dialog. Nothing is uploaded.
 - Project statistics, session activity, storage report and an autosave pause.
 - Project file backup, import and reset this page.
 - A save writes only the website that changed, and the browser database reconnects by itself after another tab closes it.
+- The local draft copy is optional: a project too large for local storage saves straight to the browser database, and a database error retries on the next save instead of falling back for the rest of the session.
 - Storage in IndexedDB with a local storage fallback, a saved size meter and storage warnings.
 - Folder backups: choose a folder once and the studio writes a full library copy there while work changes. Restore a backup file to merge its websites and assets back.
 - A storage protection request, so the browser keeps the library when disk space gets low.
@@ -523,7 +527,7 @@ On load, when the tab becomes visible after six hours, every six hours, when the
 
 ### Publishing a release
 
-1. Change `<meta name="wf-version" content="3.7.0">` in `studio.html`. Update the same value in `index.html` and `dashboard.html` if you want the pages to agree.
+1. Change `<meta name="wf-version" content="3.8.0">` in `studio.html`. Update the same value in `index.html` and `dashboard.html` if you want the pages to agree.
 2. Change `version`, `build`, `released` and `notes` in `updates.json`.
 
 Keep the files static; no server code is involved. Opening from `file://` reports local mode instead of trying to fetch.
