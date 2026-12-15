@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="wf-version" content="3.9.0">
+<meta name="wf-version" content="3.10.0">
 <title>WebForge Studio — build a website in your browser</title>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <meta name="description" content="WebForge Studio is a local-first visual website builder. Choose a template or a blank page, edit every block and colour, and export real files. No account and nothing is uploaded.">
@@ -252,6 +252,11 @@ main{flex:1;padding:38px 0 50px}
           <h3>Private by design</h3>
           <p>No account and no server. Websites stay in this browser until you export or publish them yourself.</p>
         </article>
+        <article class="card">
+          <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6l-5 6 5 6"/><path d="M16 6l5 6-5 6"/><path d="M13 4l-2 16"/></svg></span>
+          <h3>Code builder</h3>
+          <p>Write HTML, CSS and JS in virtual files with a live preview. Split, code-only, preview-only or full screen, then export a ZIP or one clean HTML file.</p>
+        </article>
       </div>
     </section>
 
@@ -271,19 +276,20 @@ main{flex:1;padding:38px 0 50px}
       <div class="release">
         <div>
           <span class="tag">Latest version</span>
-          <h2>Version 3.9.0</h2>
+          <h2>Version 3.10.0</h2>
           <div class="when">15 December 2026, stable</div>
-          <p class="desc">This release adds a table builder with spreadsheet paste and a full right-click menu. Exported code is much cleaner and smaller by default: fonts sit in one shared folder instead of inside every page.</p>
+          <p class="desc">This release adds a full manual code builder and a deep code guide. Switch the studio to Code mode to write HTML, CSS and JavaScript in virtual files with a live preview, four layouts including full screen, and clean export. Then learn the languages from the ground up in 19 chapters.</p>
           <div class="more">
-            <a class="btn primary" href="studio.html#/new">Try it now</a>
-            <a class="btn" href="guide.html">Read the guide</a>
+            <a class="btn primary" href="studio.html?mode=code">Open the code builder</a>
+            <a class="btn" href="code-guide.html">Read the code guide</a>
+            <a class="btn" href="guide.html">Builder guide</a>
           </div>
         </div>
         <ul>
-          <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span><b>Table builder.</b> Type in a grid of cells and paste from a spreadsheet: tabs, commas and copied web tables fill rows and columns at once. Open it from Insert, the Style panel or the right-click menu, and edit existing tables without losing their style.</span></li>
-          <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span><b>A full right-click menu.</b> Right-click a block or layer for cut, copy, paste, duplicate, delete, stack order, lock, hide, centre, style, component and table builder actions. Right-click the empty canvas for undo, grid and zoom controls, preview and save.</span></li>
-          <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span><b>Clean, minimal code.</b> Exported pages and styles drop comments, empty attributes and extra spaces, and each block carries one id. Font files are stored once in a fonts folder and shared by every page, so pages drop from about 120 KB to a few KB. The single website file still carries its own fonts.</span></li>
-          <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span><b>Calm retries.</b> A component or asset write retries three times. If it still fails, the studio stops retrying and shows one clear warning instead of looping silently.</span></li>
+          <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span><b>Manual code builder.</b> Switch between Visual and Code from the top bar. Write HTML, CSS and JavaScript in virtual files with syntax colour, line numbers, Tab indentation and a live preview on the right.</span></li>
+          <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span><b>Virtual files, layouts and export.</b> Add, rename and delete files and folders. Choose Split, Code, Preview or Full screen and test Desktop, Tablet and Mobile widths. Export one HTML file with CSS and JS inline, or a ZIP of every file.</span></li>
+          <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span><b>Code guide.</b> A new 19-chapter guide teaches HTML, CSS and JavaScript in depth, from the first tag to publishing, with examples for every idea and a full reference.</span></li>
+          <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span><b>Still here from 3.9.</b> Table builder with spreadsheet paste, a full right-click menu and clean, minimal code export.</span></li>
         </ul>
       </div>
     </section>
@@ -311,6 +317,7 @@ main{flex:1;padding:38px 0 50px}
     <a href="studio.html">Studio</a>
     <a href="store.html">Templates</a>
     <a href="guide.html">Guide</a>
+    <a href="code-guide.html">Code guide</a>
     <a href="privacy.html">Privacy</a>
     <a href="terms.html">Terms</a>
   </div>

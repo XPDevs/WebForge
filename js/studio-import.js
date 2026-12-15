@@ -181,6 +181,7 @@
         theme: theme,
         meta: meta,
         collections: Array.isArray(src.collections) ? src.collections : [],
+        code: (src.code && Array.isArray(src.code.files)) ? src.code : undefined,
         tags: Array.isArray(src.tags) ? src.tags : [],
         folder: txt(src.folder || ''),
         status: txt(src.status || 'draft'),

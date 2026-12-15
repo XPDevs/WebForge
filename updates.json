@@ -1,28 +1,24 @@
 {
-  "version": "3.9.0",
-  "build": "2026.12.15.3",
+  "version": "3.10.0",
+  "build": "2026.12.15.4",
   "channel": "stable",
   "released": "2026-12-15",
   "notes": [
     {
       "type": "new",
-      "text": "Table builder. Open it from the Build table button beside the Tables group in Insert, the button under a table text box, or the right-click menu. Type in the grid, set rows and columns, then paste cells from a spreadsheet: tabs, commas and copied web tables fill rows and columns at once."
+      "text": "Code builder. Switch the studio to Code mode from the Visual / Code switch in the top bar, the top bar menu or studio?mode=code. Write HTML, CSS and JavaScript in virtual files with syntax colour, line numbers, Tab indentation and a live preview that inlines your local CSS, JS and SVG files. Navigate between your own HTML pages inside the preview."
     },
     {
       "type": "new",
-      "text": "A full right-click menu for blocks and layers: cut, copy, paste, duplicate, delete, stack order, lock, hide, centre, copy and reset style, save as a component or detach it, open tables in the builder and save pictures to Assets. Right-click the empty canvas for undo, redo, grid and guide switches, zoom, table builder, add a block, find and replace, preview and save."
-    },
-    {
-      "type": "improved",
-      "text": "Exported code is much cleaner and smaller. Clean, minimal code is on by default: pages and styles drop comments, empty attributes and extra spaces, and each block carries only one id attribute. Font files are stored once in a shared fonts folder instead of inside every page. The single website file still keeps its fonts inside the file."
-    },
-    {
-      "type": "improved",
-      "text": "Failed component and asset writes retry three times. If the database still fails, the studio stops retrying and shows one clear warning that asks you to export the project."
+      "text": "Virtual files, layouts and export. Add, rename and delete files and folders in the project. Choose Split, Code, Preview or Full screen, test Desktop, Tablet and Mobile widths, export one HTML file with CSS and JS inline, or download a ZIP of every virtual file. Virtual files are saved with the project and its backup."
     },
     {
       "type": "new",
-      "text": "The offline cache moves to version 22 for this release"
+      "text": "Code guide. A new 19-chapter guide teaches HTML, CSS and JavaScript in depth, from how the web works to publishing, with examples, callouts, a search box, chapter navigation and a full reference. Open it from the code builder or at code-guide."
+    },
+    {
+      "type": "new",
+      "text": "The offline cache moves to version 23 for this release"
     }
   ],
   "minVersion": "3.0.0"
