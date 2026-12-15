@@ -1,32 +1,24 @@
 {
-  "version": "3.6.0",
-  "build": "2026.12.14.1",
+  "version": "3.7.0",
+  "build": "2026.12.15.1",
   "channel": "stable",
-  "released": "2026-12-14",
+  "released": "2026-12-15",
   "notes": [
     {
       "type": "new",
+      "text": "Inserted elements can keep their formatting and use your own pictures instead of the template media. Turn it on with the new option in the Insert panel."
+    },
+    {
+      "type": "improved",
+      "text": "Blocks stay inside the page frame when you drag, resize or align them, and changing the content width fits wide blocks to the new page"
+    },
+    {
+      "type": "improved",
+      "text": "Templates always lay out at the full desktop width of their own theme, even after working on the tablet or mobile screen"
+    },
+    {
+      "type": "new",
       "text": "An equal space button adds a spacer block between the selected blocks, with the same gap everywhere"
-    },
-    {
-      "type": "improved",
-      "text": "Saving writes only the website that changed, so a large library saves faster and the store is never cleared first"
-    },
-    {
-      "type": "improved",
-      "text": "A style slider repaints once per frame, and each block is measured once per paint"
-    },
-    {
-      "type": "improved",
-      "text": "The studio reconnects to the browser database if another tab closes it, and saves when the tab is hidden"
-    },
-    {
-      "type": "improved",
-      "text": "An edit that changes nothing no longer adds a duplicate restore point, so the history stays light"
-    },
-    {
-      "type": "improved",
-      "text": "The dashboard search waits for a pause in typing, so a large library stays responsive"
     },
     {
       "type": "improved",
@@ -34,7 +26,7 @@
     },
     {
       "type": "new",
-      "text": "The offline cache moves to version 19 for this release"
+      "text": "The offline cache moves to version 20 for this release"
     }
   ],
   "minVersion": "3.0.0"

@@ -1,10 +1,10 @@
-# WebForge Studio 3.6
+# WebForge Studio 3.7
 
 A manual visual website builder that runs entirely in your browser. Compose pages from real blocks, style every layer, and export plain HTML, CSS and JavaScript you can host anywhere.
 
 **No account. No backend. No AI-generated copy. No hosting lock-in.**
 
-Version 3.6 makes the studio faster and safer. A save now writes only the website that changed instead of the whole library. A style slider repaints once per frame instead of once per event, and each block is measured once per paint. The studio reconnects to the browser database if another tab closes it, saves when the tab is hidden, and keeps the undo history free of duplicate restore points. Projects stay in this browser until you export them.
+Version 3.7 makes template elements easier to make your own. Turn on **Keep formatting, replace media** in the Insert panel and new elements keep their layout, text and styles while your own pictures from the Assets tab replace the sample media. Blocks now always stay inside the page frame: dragging, resizing and aligning keep them in view, changing the content width fits wide blocks to the new page, and templates always lay out at the full desktop width of their own theme. This release also carries the equal space button and the screen button fix from 3.6.
 
 ## Contents
 
@@ -25,7 +25,7 @@ Version 3.6 makes the studio faster and safer. A save now writes only the websit
 
 | Item | Detail |
 | --- | --- |
-| **Version** | 3.6.0 |
+| **Version** | 3.7.0 |
 | **Type** | Static browser app, no backend |
 | **Licence** | GNU General Public License, version 3 |
 | **Templates** | 276 complete sites across 49 categories |
@@ -57,6 +57,7 @@ Everything the studio and this website can do, grouped by area. Every step runs 
 - Drag, resize from eight handles, hold Shift to resize proportionally, and edit text in place.
 - Smart guides, layout grid, marquee selection, Shift click multi-select, lock, hide and layer order.
 - Six alignment tools: left edges, centre horizontally, right edges, top edges, centre vertically and bottom edges. A seventh button adds a spacer between the selected blocks so every gap is the same height.
+- Blocks always stay inside the page frame when you drag, resize or align them. Changing the content width fits wide blocks to the new page, and a template lays out at the full desktop width of its own theme.
 - Undo and redo, 80 steps of history, autosave in this browser and a status bar with the selection and history count. Undo history survives a reload for seven days.
 - Save icon in the top bar and Ctrl S save the website at once, without a download. A short note under the icon confirms the save and says autosave is on, then fades away after a few seconds.
 - Review mode shows the built site full screen with page controls, so a finished site can be checked on a phone or tablet.
@@ -68,6 +69,7 @@ Everything the studio and this website can do, grouped by area. Every step runs 
 
 - 382 blocks in 17 insert categories: Layout, Text, Lists, Media, Shapes, Interactive, Forms, Tables, Components, Sections, Data, Commerce, Editorial, Blog, Academic, Trust and Semantic.
 - Search blocks by name, with live thumbnails and a category filter.
+- Insert option **Keep formatting, replace media**: new elements keep their layout, text and styles, and their sample pictures are replaced with images from your Assets tab, newest first.
 - 276 templates in 49 categories, each a real editable site rather than a picture.
 - Components: turn any selection into a reusable block, edit one copy and every copy on every page follows, and detach a copy to break the link.
 - Block type switcher and a per block custom CSS field.
@@ -521,7 +523,7 @@ On load, when the tab becomes visible after six hours, every six hours, when the
 
 ### Publishing a release
 
-1. Change `<meta name="wf-version" content="3.6.0">` in `studio.html`. Update the same value in `index.html` and `dashboard.html` if you want the pages to agree.
+1. Change `<meta name="wf-version" content="3.7.0">` in `studio.html`. Update the same value in `index.html` and `dashboard.html` if you want the pages to agree.
 2. Change `version`, `build`, `released` and `notes` in `updates.json`.
 
 Keep the files static; no server code is involved. Opening from `file://` reports local mode instead of trying to fetch.

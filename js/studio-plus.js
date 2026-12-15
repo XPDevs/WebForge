@@ -2146,6 +2146,7 @@
       var steps = [1080, 1200, 1280, 1440];
       var i = steps.indexOf(Number(state.theme.width));
       state.theme.width = steps[(i + 1) % steps.length];
+      if (typeof window.wfFitBlocksToPage === 'function') window.wfFitBlocksToPage();
       themeRefresh('Content width set to ' + state.theme.width + ' pixels');
     });
 

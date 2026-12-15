@@ -1782,9 +1782,27 @@ function fitImages(html, el) {
     return '<img' + attrs.replace(/\/\s*$/, '') + ' style="' + decl + '"' + (selfClose ? '/' : '') + '>';
   });
 }
+/* Sample pictures from a template use these hosts. When a user swaps template
+   media for their own images, el.mediaSwap maps each sample address to the
+   asset data, so the canvas, previews and exports all show the new pictures. */
+const DEMO_MEDIA_RE = /^https?:\/\/(?:picsum\.photos|i\.pravatar\.cc|placehold\.co|placehold\.it|via\.placeholder\.com|dummyimage\.com|loremflickr\.com|source\.unsplash\.com)\//i;
+function isDemoMedia(url) {
+  return DEMO_MEDIA_RE.test(String(url || '').trim());
+}
+function swapMedia(html, map) {
+  if (!map || typeof map !== 'object') return html;
+  let out = String(html);
+  Object.keys(map).forEach(function (from) {
+    const to = map[from];
+    if (from && to) out = out.split(from).join(to);
+  });
+  return out;
+}
 function blockHtml(el) {
-  try { return fitImages((REG[el.type] && REG[el.type].html ? REG[el.type].html : (x => `<div class="wfc">${esc(x.text || '')}</div>`))(el), el); }
-  catch (err) { return ''; }
+  try {
+    const src = REG[el.type];
+    return swapMedia(fitImages((src && src.html ? src.html : (x => `<div class="wfc">${esc(x.text || '')}</div>`))(el), el), el && el.mediaSwap);
+  } catch (err) { return ''; }
 }
 function elMarkup(el, opt) {
   opt = opt || {};
@@ -2146,7 +2164,7 @@ if (typeof document !== 'undefined' && document.head) {
 
 window.StudioData = {
   REG, TPL, TPL_THEMES, SHADOWS, tokenVars, freshTheme, tplTheme, tplPages, tplCounts, templatePages, elFromTemplate,
-  cs, S, D, T, esc, split, mix, hexToRgb, normalizeHex, clamp, elHeight, fitImages,
+  cs, S, D, T, esc, split, mix, hexToRgb, normalizeHex, clamp, elHeight, fitImages, isDemoMedia, swapMedia, blockHtml,
   BLOCK_CSS, RUNTIME_CSS, RESPONSIVE_CSS, ANIM_CSS, FONT_LINK, canvasDeviceCSS, deviceRules, richHtml,
   buildDoc, previewDoc, pageSection, elMarkup, siteRuntime,
   bind: function (o) {
