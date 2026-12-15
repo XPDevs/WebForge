@@ -1,10 +1,10 @@
-# WebForge Studio 3.9
+# WebForge Studio 3.10
 
 A manual visual website builder that runs entirely in your browser. Compose pages from real blocks, style every layer, and export plain HTML, CSS and JavaScript you can host anywhere.
 
 **No account. No backend. No AI-generated copy. No hosting lock-in.**
 
-Version 3.9 adds a table builder with paste from a spreadsheet and a full right-click menu, and makes exported code much cleaner and smaller. Clean, minimal code is on by default: pages and styles drop comments, empty attributes and extra spaces, and each page links to one shared fonts folder instead of carrying 120 KB of fonts. A component or asset write that keeps failing now retries three times, then stops with one clear warning. Tables stay editable from text as in 3.8, and every table can also open in the builder.
+Version 3.10 adds a full manual code builder and a deep code guide. Switch the studio to Code mode to write HTML, CSS and JavaScript in virtual files with a live preview on the right, choose Split, Code, Preview or Full screen, test Desktop, Tablet and Mobile widths, and export one HTML file with CSS and JS inline or a ZIP of every file. The new 19-chapter code guide teaches HTML, CSS and JavaScript from the first tag to publishing, with examples for the code builder. Everything from 3.9 stays, including the table builder, the full right-click menu and clean, minimal code export.
 
 ## Contents
 
@@ -25,7 +25,7 @@ Version 3.9 adds a table builder with paste from a spreadsheet and a full right-
 
 | Item | Detail |
 | --- | --- |
-| **Version** | 3.9.0 |
+| **Version** | 3.10.0 |
 | **Type** | Static browser app, no backend |
 | **Licence** | GNU General Public License, version 3 |
 | **Templates** | 276 complete sites across 49 categories |
@@ -64,6 +64,17 @@ Everything the studio and this website can do, grouped by area. Every step runs 
 - Command palette (Ctrl K) that searches project, edit, view, site, file, theme and Studio+ actions, and every block.
 - Preview overlay at 1440, 1280, 834 and 390 pixels, with a page picker, refresh, open in a tab and print.
 - 21 keyboard shortcuts: Undo (Ctrl Z), Redo (Ctrl Y), command palette (Ctrl K), duplicate (Ctrl D), copy (Ctrl C), cut (Ctrl X), paste (Ctrl V), delete (Del), deselect (Esc), nudge one pixel (arrow keys), nudge ten pixels (Shift and arrow keys), bring forward (Ctrl ]), send backward (Ctrl [), preview (Ctrl Enter), save the website (Ctrl S), download ZIP (Ctrl Shift S), close any panel (Esc), open template store (palette), run site check (palette), find and replace (Ctrl Shift F) and studio settings (Ctrl ,).
+
+### Code builder and code guide
+
+- Visual / Code switch in the top bar, the top bar menu and the command palette. `studio?mode=code` opens the code builder directly. The switch remembers your choice.
+- Virtual files stored with the project: a new project starts with `index.html`, `styles.css` and `script.js`. Add, rename, copy and delete files, including files in folders such as `pages/about.html`. Allowed types are HTML, CSS, JS, JSON, SVG, XML, text and Markdown.
+- Code editor with syntax colour for HTML, CSS, JS, JSON and SVG, line numbers, current line and column, Tab and Shift Tab indentation, smart Enter indentation, Ctrl Enter to run the preview immediately and Ctrl S to save.
+- Live preview that inlines local CSS links and `@import`, local scripts (keeping `defer` and module type), local SVG images and CSS `url()` SVG files. Internal links between your own HTML files navigate the preview and update the page selector.
+- Layouts: Split (files, code and preview), Code only, Preview only and Full screen. Preview widths: Desktop, Tablet at 834 pixels and Mobile at 390 pixels. Open tab renders the inlined page in a new browser tab.
+- Export HTML writes the preview page as one file with CSS and JS inlined. Export ZIP writes every virtual file with its folder structure kept.
+- Virtual files are saved in the project, the website registry, project backups and project files, and load back with the project.
+- Code guide at `code-guide`: 19 chapters and 121 sections covering how the web works, HTML, forms, patterns, CSS, the box model, typography, flexbox, grid, responsive design, design tokens, accessibility, JavaScript core, the DOM, events, storage, fetch, modules, common widgets, debugging, safety, publishing and a reference. Search, chapter navigation, page outline, reading time and previous/next links work like the studio guide.
 
 ### Blocks, templates and components
 
@@ -295,7 +306,8 @@ It works from a folder, a static host or a USB stick. Keep the files together: t
 | `dashboard.html` | Dashboard: every saved website with its status, number and a direct link to each page |
 | `studio.html` | The editor only: canvas, pages, tablet and mobile versions, site check, history and updates |
 | `store.html` | Standalone template store with 276 complete websites, live previews and filters |
-| `guide.html` | Desktop-first documentation site with search, chapter sidebar, in-page contents and print styles |
+| `guide.html` | Desktop-first builder documentation with search, chapter sidebar, in-page contents and print styles |
+| `code-guide.html` | Deep code guide for HTML, CSS and JavaScript: 19 chapters, code examples and a reference, sharing the guide layout and behaviour |
 | `sitemap.html` | HTML site map listing every public page, guide chapter and legal page |
 | `privacy.html` | Privacy policy for the studio and this website |
 | `terms.html` | Terms of service |
@@ -475,6 +487,7 @@ App navigation uses clean addresses, not file extensions:
 | `/studio` | `studio.html` |
 | `/store` | `store.html` |
 | `/guide` | `guide.html` |
+| `/code-guide` | `code-guide.html` |
 | `/privacy` | `privacy.html` |
 | `/terms` | `terms.html` |
 | `/sitemap` | `sitemap.html` |
@@ -483,7 +496,7 @@ How it works:
 
 1. On a static host, `_redirects`, `netlify.toml` or `vercel.json` serves the matching file.
 2. On a host without rewrite support, `404.html` contains a small router that loads the requested page file, keeps the clean address and refuses unknown or path-traversal requests.
-3. The studio keeps `studio.html` in its own address, so a reload always works. The store and guide rewrite a direct `.html` visit to the clean address without a reload.
+3. The studio keeps `studio.html` in its own address, so a reload always works. The store, guide and code guide rewrite a direct `.html` visit to the clean address without a reload.
 4. Opening the folder with `file://` keeps normal file links, because a file URL has no server to rewrite.
 
 The same model is written into exported websites: when a site uses its fallback router, `/about` loads `about.html`, while the files remain readable and uploadable anywhere.
@@ -531,7 +544,7 @@ On load, when the tab becomes visible after six hours, every six hours, when the
 
 ### Publishing a release
 
-1. Change `<meta name="wf-version" content="3.9.0">` in `studio.html`. Update the same value in `index.html` and `dashboard.html` if you want the pages to agree.
+1. Change `<meta name="wf-version" content="3.10.0">` in `studio.html`. Update the same value in `index.html` and `dashboard.html` if you want the pages to agree.
 2. Change `version`, `build`, `released` and `notes` in `updates.json`.
 
 Keep the files static; no server code is involved. Opening from `file://` reports local mode instead of trying to fetch.

@@ -205,6 +205,7 @@
     <a href="dashboard.html" data-app-link="dashboard">Websites</a>
     <a href="store" data-app-link="store">Templates</a>
     <a href="guide" data-app-link="guide">Guide</a>
+    <a href="code-guide" data-app-link="code-guide">Code guide</a>
   </nav>
 </header>
 
@@ -223,6 +224,7 @@
           <a class="btn primary" href="studio" data-app-link="studio">Open the studio</a>
           <a class="btn" href="store" data-app-link="store">Browse templates</a>
           <a class="btn" href="guide" data-app-link="guide">Read the guide</a>
+          <a class="btn" href="code-guide" data-app-link="code-guide">Code guide</a>
         </div>
         <div class="links">
           <a class="link" href="dashboard.html" data-app-link="dashboard"><b>Your websites</b><span>Open saved projects, imports and exports.</span></a>
@@ -250,6 +252,7 @@
           <li><a href="store" data-app-link="store">Templates</a></li>
           <li><a href="studio" data-app-link="studio">Studio</a></li>
           <li><a href="guide" data-app-link="guide">Guide</a></li>
+          <li><a href="code-guide" data-app-link="code-guide">Code guide</a></li>
         </ul>
       </div>
       <div class="sf-col">
@@ -260,6 +263,7 @@
           <li><a href="guide#publish" data-app-link="guide">Export and publish</a></li>
           <li><a href="guide#shortcuts" data-app-link="guide">Keyboard shortcuts</a></li>
           <li><a href="guide#accessibility" data-app-link="guide">Accessibility</a></li>
+          <li><a href="code-guide" data-app-link="code-guide">HTML, CSS and JS</a></li>
         </ul>
       </div>
       <div class="sf-col">
@@ -293,7 +297,7 @@
 (function () {
   'use strict';
 
-  var pages = { index: 'index.html', dashboard: 'dashboard.html', studio: 'studio.html', store: 'store.html', guide: 'guide.html', privacy: 'privacy.html', terms: 'terms.html', sitemap: 'sitemap.html' };
+  var pages = { index: 'index.html', dashboard: 'dashboard.html', studio: 'studio.html', store: 'store.html', guide: 'guide.html', 'code-guide': 'code-guide.html', privacy: 'privacy.html', terms: 'terms.html', sitemap: 'sitemap.html' };
   var path = location.pathname.replace(/\/+$/, '');
   var last = path.split('/').pop() || '';
   var name = last.replace(/\.html?$/i, '');

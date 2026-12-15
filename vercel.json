@@ -6,7 +6,8 @@
     { "source": "/dashboard", "destination": "/dashboard.html" },
     { "source": "/studio", "destination": "/studio.html" },
     { "source": "/store", "destination": "/store.html" },
-    { "source": "/guide", "destination": "/guide.html" }
+    { "source": "/guide", "destination": "/guide.html" },
+    { "source": "/code-guide", "destination": "/code-guide.html" }
   ],
   "headers": [
     {

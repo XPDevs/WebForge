@@ -23,9 +23,10 @@ test.describe('Home page and dashboard', () => {
     await expect(page.locator('a[href="studio.html#/new"]').first()).toBeVisible();
     await expect(page.locator('a[href="dashboard.html"]').first()).toBeVisible();
     await expect(page.locator('a[href="store.html"]').first()).toBeVisible();
-    await expect(page.locator('.release h2')).toHaveText('Version 3.9.0');
-    await expect(page.locator('.release')).toContainText('Table builder');
-    await expect(page.locator('.release')).toContainText('Clean, minimal code');
+    await expect(page.locator('.release h2')).toHaveText('Version 3.10.0');
+    await expect(page.locator('.release')).toContainText('Manual code builder');
+    await expect(page.locator('.release')).toContainText('Code guide');
+    await expect(page.locator('a[href="code-guide.html"]').first()).toBeVisible();
     await expect(page.locator('.browsers')).toContainText('Firefox');
     await expect(page.locator('#mine')).toBeHidden();
     expect(errors).toEqual([]);
