@@ -481,6 +481,7 @@
     });
     state.pageId = state.pages[0].id;
     applyTheme();
+    try { if (window.wfSetViewport) window.wfSetViewport('d', true); } catch (e) {}
     var nameBox = document.getElementById('projName');
     if (nameBox) nameBox.value = state.name;
     showEditor();

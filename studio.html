@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="wf-version" content="3.6.0">
+<meta name="wf-version" content="3.7.0">
 <title>WebForge Studio — the editor</title>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <meta name="description" content="A local-first visual website builder. Start from a blank page or 276 templates, import an existing HTML site, add responsive rules, then export clean HTML and CSS you can host anywhere. No account, tracking or AI.">
@@ -112,6 +112,10 @@ a.btn{text-decoration:none}
 .search input{width:100%;height:32px;border:1px solid var(--line);border-radius:6px;background:var(--sf2);padding:0 10px 0 30px;font-size:12px;transition:.15s}
 .search input:focus{border-color:var(--ac);background:#fff;box-shadow:0 0 0 3px var(--acs)}
 .search svg{position:absolute;left:20px;top:50%;transform:translateY(-50%);color:var(--li);pointer-events:none}
+.ins-opt{display:flex;align-items:flex-start;gap:7px;margin:0 10px 8px;padding:7px 8px;border:1px solid var(--line);border-radius:6px;background:var(--sf2);font-size:10.5px;line-height:1.35;color:var(--ink2);cursor:pointer;user-select:none}
+.ins-opt input{accent-color:var(--ac);margin:1px 0 0;flex:none;width:13px;height:13px;cursor:pointer}
+.ins-opt b{display:block;font-weight:700;color:var(--ink)}
+.ins-opt em{display:block;font-style:normal;color:var(--mu);font-size:9.5px;margin-top:1px}
 .chips{display:flex;gap:5px;padding:0 10px 10px;flex-wrap:wrap}
 .chip{height:23px;padding:0 9px;border-radius:99px;border:1px solid var(--line);background:var(--sf);font-size:10px;font-weight:600;color:var(--mu);transition:.15s;display:inline-flex;align-items:center}
 .chip:hover{border-color:var(--line2);color:var(--ink)}
@@ -1037,6 +1041,10 @@ html[data-ui-theme="dark"] .set-theme .shot i[data-light]{background:#f2f4f8}
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
         <input id="elSearch" placeholder="Search elements, blocks and templates" autocomplete="off">
       </div>
+      <label class="ins-opt" for="insUseMedia" title="New elements keep their layout, text and styles. Their sample pictures are replaced with pictures from the Assets tab.">
+        <input type="checkbox" id="insUseMedia">
+        <span><b>Keep formatting, replace media</b><em id="insMediaNote">Use your images from Assets</em></span>
+      </label>
       <div class="chips" id="catChips"></div>
       <div id="elList"></div>
     </div>
@@ -1092,6 +1100,7 @@ html[data-ui-theme="dark"] .set-theme .shot i[data-light]{background:#f2f4f8}
         <button data-align="t" title="Align top edges" aria-label="Align top edges"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 4h18M7 8v10M12 8v13M17 8v7"/></svg></button>
         <button data-align="cy" title="Centre vertically" aria-label="Centre vertically"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12h18M7 6v12M12 4v16M17 7v10"/></svg></button>
         <button data-align="b" title="Align bottom edges" aria-label="Align bottom edges"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 20h18M7 6v10M12 3v13M17 9v7"/></svg></button>
+        <button type="button" data-space="1" title="Add equal space with spacers" aria-label="Add a spacer with equal space between the selected blocks"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16M4 19h16M12 8v8M9.5 10.5L12 8l2.5 2.5M9.5 13.5L12 16l2.5-2.5"/></svg></button>
       </div>
       <button class="btn sm panel-toggle" id="rightToggle" aria-controls="right" aria-expanded="false"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M4 12h16M4 17h7"/><circle cx="18" cy="7" r="2"/><circle cx="14" cy="17" r="2"/></svg><span class="ptxt">Inspector</span></button>
       <div class="menu-wrap" id="stageMoreWrap">
@@ -1438,7 +1447,7 @@ html[data-ui-theme="dark"] .set-theme .shot i[data-light]{background:#f2f4f8}
           <p>There is no hosting, form handling or database. Forms are visual only until you connect them yourself. Export gives you the files, so you stay in control.</p>
         </div>
       </div>
-      <div class="about-ver"><span>Version 3.6.0, local-first studio</span><span>Made for the open web</span></div>
+      <div class="about-ver"><span>Version 3.7.0, local-first studio</span><span>Made for the open web</span></div>
     </div>
     <div class="modal-f">
       <button class="btn" data-open="m-shortcuts">Keyboard shortcuts</button>
@@ -1717,7 +1726,7 @@ const firstPage=newPage('Home','home');
 const freshTheme=()=>({accent:'#2f5bea',ink:'#101318',mu:'#6d7480',line:'#e4e7ec',tint:'#f8f9fb',head:"'Bricolage Grotesque',Georgia,serif",body:'Inter,system-ui,sans-serif',radius:10,width:1280,bg:'#ffffff',bgImage:''});
 const freshMeta=()=>({lang:'en',favicon:'',og:'',css:'',head:'',author:'',org:'',version:'',date:'',notes:'',sizing:'stretch'});
 const PREF_KEY='webforge.studio.settings.v1';
-const DEFAULT_PREFS={uiTheme:'light',density:'comfortable',motion:true,grid:true,snap:true,dots:true,fit:true,expFluid:true,expSplit:false,expMin:false,expProject:true,expReadme:true,expSingle:false,expName:''};
+const DEFAULT_PREFS={uiTheme:'light',density:'comfortable',motion:true,grid:true,snap:true,dots:true,fit:true,expFluid:true,expSplit:false,expMin:false,expProject:true,expReadme:true,expSingle:false,expName:'',useMedia:false};
 let prefs=Object.assign({},DEFAULT_PREFS);
 function loadPrefs(){
   let saved=null;
@@ -1911,6 +1920,7 @@ function applyProject(d){
     state.pages=[page];state.pageId=page.id;
   }else return false;
   state.name=d.name||'Untitled project';state.theme=Object.assign(freshTheme(),d.theme||{});
+  fitBlocksToPage();
   state.collections=Array.isArray(d.collections)?d.collections:[];
   state.meta=meta;delete state.meta.title;delete state.meta.desc;state.meta.sizing='stretch';
   if(Array.isArray(d.components)&&d.components.length){
@@ -2089,6 +2099,32 @@ function initPages(){
 
 /* Canvas helpers */
 function canvasW(){return state.vp==='t'?834:state.vp==='m'?390:state.theme.width}
+/* The device buttons, the width label and state.vp always agree. Every path
+   that changes the screen goes through these functions, so a new website or a
+   page switch cannot leave the controls on the wrong screen. */
+function syncViewportUi(){
+  qa('#vpGroup button').forEach(x=>x.classList.toggle('on',x.dataset.vp===state.vp));
+  const w=$('vpWidth');if(w)w.textContent=canvasW();
+}
+function setViewport(vp,skipRender){
+  state.vp=vp==='t'||vp==='m'?vp:'d';
+  syncViewportUi();
+  if(skipRender)return;
+  render();fitZoom();if(state.sel)syncStyle();
+}
+window.wfSetViewport=setViewport;
+window.wfSyncViewport=syncViewportUi;
+/* Keep every block inside the page when the page width changes. A block wider
+   than the new page is narrowed to the page, so it can still be placed. */
+function fitBlocksToPage(){
+  const W=Number(state.theme.width)||1280;
+  state.pages.forEach(p=>(p.els||[]).forEach(e=>{
+    const w=e.w||320;
+    if(w>W){e.w=W;e.x=0;}
+    else e.x=clamp(e.x||0,0,Math.max(0,W-w));
+  }));
+}
+window.wfFitBlocksToPage=fitBlocksToPage;
 function selected(){return state.els.find(e=>e.id===state.sel)||null}
 function selIds(){
   const out=[];
@@ -2182,7 +2218,7 @@ function render(){
     }
     if(el.forceCol&&el.col){content.style.color=el.col;content.classList.add('wf-col')}
     content.dataset.fit=el.fit||'stretch';
-    try{content.innerHTML=SD.fitImages((REG[el.type]?.html||(x=>`<div class="wfc">${esc(x.text||'')}</div>`))(el),el);}
+    try{content.innerHTML=SD.swapMedia(SD.fitImages((REG[el.type]?.html||(x=>`<div class="wfc">${esc(x.text||'')}</div>`))(el),el),el.mediaSwap);}
     catch(err){content.innerHTML='<div class="wfc" style="padding:10px;color:#c02b2b;font-size:12px">This element needs a value.</div>';}
     wrap.appendChild(content);
 
@@ -2353,7 +2389,8 @@ function applyResize(ev){
       if(grabT)top=bottom-h;else bottom=top+h;
     }
   }
-  el.w=Math.round(w);el.x=Math.round(left);el.y=Math.round(top);
+  /* A block never grows or stays outside the page, even when it started wider than the frame. */
+  el.w=Math.min(Math.round(w),canvasW());el.x=Math.round(clamp(left,0,Math.max(0,canvasW()-el.w)));el.y=Math.round(top);
       const vertical=grabT||grabB||ev.shiftKey;
     if(vertical||typeof el.h==='number')el.h=Math.round(h);
     /* Stretch is the default, like Canva: the frame changes and the content keeps
@@ -2376,7 +2413,7 @@ function applyResize(ev){
       else{c.style.width='100%';c.style.height='100%';c.style.zoom=''}
       if(resize.texty&&resize.paintedFs!==el.fs){
         resize.paintedFs=el.fs;
-        try{const rv=resolveEl(el);c.innerHTML=SD.fitImages((REG[el.type]?.html||(x=>`<div class="wfc">${esc(x.text||'')}</div>`))(rv),rv)}catch(err){}
+        try{const rv=resolveEl(el);c.innerHTML=SD.swapMedia(SD.fitImages((REG[el.type]?.html||(x=>`<div class="wfc">${esc(x.text||'')}</div>`))(rv),rv),rv.mediaSwap)}catch(err){}
       }
     }
   }
@@ -2405,7 +2442,9 @@ function onMove(ev){
       const minX=Math.min.apply(null,items.map(i=>i.x));
       const maxRight=Math.max.apply(null,items.map(i=>i.x+i.w));
       const minY=Math.min.apply(null,items.map(i=>i.y));
-      const dx=clamp(nx-(el.x||0),-minX,Math.max(0,canvasW()-maxRight));
+      /* An oversized group can still slide between the two page edges. */
+      const lo=-minX,hi=canvasW()-maxRight;
+      const dx=clamp(nx-(el.x||0),Math.min(lo,hi),Math.max(lo,hi));
       const dy=Math.max(ny-(el.y||0),-minY);
       if(Math.abs(dx)>.01||Math.abs(dy)>.01)drag.moved=true;
       items.forEach(it=>{
@@ -2419,7 +2458,8 @@ function onMove(ev){
       syncPositionFields();
       return;
     }
-    nx=clamp(nx,0,canvasW()-w);ny=Math.max(0,ny);
+    const maxX=Math.max(0,canvasW()-w);
+    nx=clamp(nx,0,maxX);ny=Math.max(0,ny);
     const targets=state.els.filter(e=>e.id!==el.id&&e.visible!==false);
     let vs=null,hs=null;
     if(state.snap){
@@ -2442,6 +2482,8 @@ function onMove(ev){
       if(Math.abs(nx+w/2-canvasW()/2)<tol){nx=canvasW()/2-w/2;vs=canvasW()/2;}
       if(Math.abs(nx)<tol){nx=0;vs=0}
     }
+    /* Guides can point at a block outside the frame. Keep the dragged block inside the page. */
+    nx=clamp(nx,0,maxX);
     const ox=el.x,oy=el.y;
     el.x=Math.round(nx);el.y=Math.round(ny);
     if(el.x!==ox||el.y!==oy)drag.moved=true;
@@ -2473,17 +2515,56 @@ function onUp(){
 document.addEventListener('mousemove',onMove);
 document.addEventListener('mouseup',onUp);
 
+/* Template elements ship with sample pictures. The insert option keeps the
+   element's layout, text and styles and swaps those sample pictures for the
+   user's own images from the Assets tab, newest first. */
+function imageAssets(){
+  try{return assetsCache.filter(a=>a&&a.data&&(/^image\//.test(a.type||'')||/\.svg$/i.test(a.name||'')))}catch(e){return[]}
+}
+function syncInsertMediaOpt(){
+  const cb=$('insUseMedia'),note=$('insMediaNote');
+  if(!cb)return;
+  cb.checked=!!prefs.useMedia;
+  const n=imageAssets().length;
+  if(note)note.textContent=n?n+' picture'+(n===1?'':'s')+' in Assets, newest first':'No pictures in Assets yet. Upload some in the Assets tab.';
+}
+function useOwnMedia(el){
+  const imgs=imageAssets();
+  const srcDemo=!!(el.src&&SD.isDemoMedia(el.src));
+  let html='';try{html=SD.blockHtml(Object.assign({},el,{mediaSwap:null}))||''}catch(e){html=''}
+  const urls=[];
+  const add=u=>{if(u&&SD.isDemoMedia(u)&&!urls.includes(u))urls.push(u);return u};
+  html.replace(/\b(?:src|poster|href)=["']([^"']+)["']/gi,(m,u)=>{add(u);return m});
+  html.replace(/url\(\s*["']?([^"')]+)["']?\s*\)/gi,(m,u)=>{add(u);return m});
+  if(!imgs.length)return (srcDemo||urls.length)?-1:0;
+  let used=0;const next=()=>imgs[used++%imgs.length];
+  if(srcDemo){
+    const a=next();el.src=a.data;
+    if(!el.alt&&a.name)el.alt=a.name.replace(/\.[a-z0-9]+$/i,'').replace(/[-_]+/g,' ');
+  }
+  const map={};
+  urls.forEach(u=>{map[u]=next().data});
+  if(Object.keys(map).length)el.mediaSwap=Object.assign({},el.mediaSwap||{},map);
+  return used;
+}
 /* Element operations */
 function addEl(type,extra){
   const r=REG[type];if(!r)return;
   const d=r.d||{};
-  const el={id:'e'+(idc++),type,x:40,y:Math.round(stackBottom()+24),w:d.w||600,h:d.h===undefined?'auto':d.h,zidx:1,
+  /* The page width, even while the tablet or mobile version is on screen. */
+  const pageW=Number(state.theme.width)||1280;
+  const defW=Math.min(d.w||600,pageW);
+  const el={id:'e'+(idc++),type,x:Math.min(40,Math.max(0,pageW-defW)),y:Math.round(stackBottom()+24),w:defW,h:d.h===undefined?'auto':d.h,zidx:1,
     visible:true,locked:false,name:'',text:d.text||'',src:d.src||'',alt:'',href:'',ph:d.ph||'',
     ff:'inherit',fs:d.fs||'',fw:d.fw||'',lh:'',ls:'',ta:d.ta||'',col:d.col||'',bg:d.bg||'',gr:d.gr||'',op:100,br:d.br||'',bd:d.bd||'',bs:d.bs||'',pad:d.pad||'',mxw:'',ov:'visible',
     tf:'',fi:'',tr:'',bm:'',an:'',css:'',fsi:false,tdu:false,tds:false,fit:'stretch',scPct:100};
   Object.assign(el,extra||{});
-  if(extra&&extra.x===undefined&&extra.y===undefined){el.x=40;el.y=Math.round(stackBottom()+24)}
-  if(el.x===undefined||el.x===null)el.x=40;
+  if(extra&&extra.x===undefined&&extra.y===undefined)el.y=Math.round(stackBottom()+24);
+  /* Keep every new block inside the page, even when the page is narrower than the block's usual width. */
+  if((el.w||320)>pageW)el.w=pageW;
+  if(el.x===undefined||el.x===null)el.x=Math.min(40,Math.max(0,pageW-(el.w||320)));
+  el.x=clamp(el.x,0,Math.max(0,pageW-(el.w||320)));
+  const own=prefs.useMedia?useOwnMedia(el):0;
   state.els.push(el);
   select(el.id);
   render();renderLayers();commit();
@@ -2491,7 +2572,10 @@ function addEl(type,extra){
   if(window.innerWidth<=1080)closePanels();
   const node=qa('.cel').find(n=>n.dataset.id===el.id);
   if(node)node.scrollIntoView({block:'center',behavior:'smooth'});
-  toast((REG[type]?.lb||'Element')+' added');
+  let msg=(REG[type]?.lb||'Element')+' added';
+  if(own>0)msg+=' with your pictures';
+  else if(own<0)msg='Upload pictures in the Assets tab to swap the template media';
+  toast(msg);
 }
 function delEl(id){
   if(groupSelection(id))return delSelection();
@@ -2584,7 +2668,7 @@ function clearSel(){
 function centerSel(){
   const els=selectedEls();if(!els.length)return;
   if(devMode())return toast('Switch to desktop to move blocks on the canvas');
-  els.forEach(el=>{el.x=Math.round((canvasW()-(el.w||320))/2)});
+  els.forEach(el=>{el.x=Math.max(0,Math.round((canvasW()-(el.w||320))/2))});
   render();commit();syncPositionFields();
 }
 function alignSel(kind){
@@ -2593,14 +2677,49 @@ function alignSel(kind){
   els.forEach(el=>{
     const w=el.w||320,h=elHeight(el);
     if(kind==='l')el.x=0;
-    if(kind==='cx')el.x=Math.round((canvasW()-w)/2);
-    if(kind==='r')el.x=Math.round(canvasW()-w);
+    if(kind==='cx')el.x=Math.max(0,Math.round((canvasW()-w)/2));
+    if(kind==='r')el.x=Math.max(0,Math.round(canvasW()-w));
     if(kind==='t')el.y=0;
     if(kind==='cy')el.y=Math.max(0,Math.round((stackBottom()-h)/2));
     if(kind==='b')el.y=Math.max(0,Math.round(stackBottom()-h));
   });
   render();syncPositionFields();commit();
 }
+/* Add one spacer block between each selected block and give every gap the
+   same height, so the blocks are spaced evenly. Running the tool again
+   replaces the spacers it added before. */
+function equalSpace(){
+  if(devMode())return toast('Switch to desktop to add equal space between blocks');
+  const list=selectedEls().filter(e=>!e.locked&&e.type!=='spacer').sort((a,b)=>(a.y||0)-(b.y||0)||(a.x||0)-(b.x||0));
+  if(list.length<2)return toast('Select two or more blocks to space them equally');
+  const gaps=[];
+  for(let i=1;i<list.length;i++){
+    const gap=(list[i].y||0)-((list[i-1].y||0)+elHeight(list[i-1]));
+    if(isFinite(gap)&&gap>0)gaps.push(gap);
+  }
+  gaps.sort((a,b)=>a-b);
+  /* The middle gap keeps the page close to the spacing you already chose. */
+  const gap=clamp(Math.round(gaps.length?gaps[Math.floor(gaps.length/2)]:24),8,240);
+  state.els=state.els.filter(e=>!e.equalSpace);
+  const added=[];
+  let prev=list[0];
+  let cursor=(prev.y||0)+elHeight(prev);
+  list.slice(1).forEach(el=>{
+    added.push({id:'e'+(idc++),type:'spacer',x:Math.round(Math.min(prev.x||0,el.x||0)),y:Math.round(cursor),
+      w:Math.round(Math.max(prev.w||320,el.w||320)),h:gap,zidx:1,visible:true,locked:false,name:'Equal space',
+      text:'',src:'',alt:'',href:'',ph:'',ff:'inherit',fs:'',fw:'',lh:'',ls:'',ta:'',col:'',bg:'',gr:'',op:100,br:'',bd:'',bs:'',pad:'',mxw:'',ov:'visible',
+      tf:'',fi:'',tr:'',bm:'',an:'',css:'',fsi:false,tdu:false,tds:false,fit:'stretch',scPct:100,equalSpace:true});
+    el.y=Math.round(cursor+gap);
+    cursor=el.y+elHeight(el);
+    prev=el;
+  });
+  state.els.push.apply(state.els,added);
+  if(!state.els.some(e=>e.id===state.sel)){state.sel=list[list.length-1].id;state.multi=list.slice(0,-1).map(e=>e.id)}
+  state.multi=(state.multi||[]).filter(id=>state.els.some(e=>e.id===id));
+  render();renderLayers();syncStyle();commit();
+  toast(added.length+' spacer'+(added.length===1?'':'s')+' added, every gap is '+gap+' pixels');
+}
+window.wfEqualSpace=equalSpace;
 function orderLayer(dir){
   const els=selectedEls();if(!els.length)return;
   els.forEach(el=>{if(dir==='up')el.zidx=(el.zidx||1)+1;else el.zidx=Math.max(0,(el.zidx||1)-1)});
@@ -2776,7 +2895,7 @@ function syncStyle(){
 function devicePanelHTML(el){
   const dev=state.vp,r=(el.resp&&el.resp[dev])||{};
   if(dev==='d')return `<div class="sec"><button class="sec-h" type="button">Device versions<svg class="caret" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="sec-b">
-    <div class="stroke-note">Desktop is the master layout. Switch to Tablet or Mobile in the top bar to hide, reorder, resize or restyle this block for that screen. Each screen keeps its own overrides and receives them as media queries in the export.</div>
+    <div class="stroke-note">Desktop is the master layout. Switch to Tablet or Mobile in the stage bar above the canvas to hide, reorder, resize or restyle this block for that screen. Each screen keeps its own overrides and receives them as media queries in the export.</div>
     <div class="meta-box" style="margin-top:7px">${['t','m'].map(k=>{const o=(el.resp&&el.resp[k])||{};const n=Object.keys(o).filter(x=>o[x]!=='' && o[x]!==undefined && o[x]!==false).length;return '<div class="row between"><b>'+(k==='t'?'Tablet':'Mobile')+'</b><span>'+(n?n+' overrides':'Inherits desktop')+'</span></div>'}).join('')}</div>
   </div></div>`;
   const name=dev==='t'?'Tablet':'Mobile';
@@ -2936,6 +3055,13 @@ function initLayers(){
 
 /* Insert panel */
 function buildInsert(){
+  if($('insUseMedia')){
+    $('insUseMedia').addEventListener('change',e=>{
+      prefs.useMedia=!!e.target.checked;savePrefs();syncInsertMediaOpt();
+      toast(prefs.useMedia?'New elements will keep their formatting and use your pictures':'New elements use the template media');
+    });
+    syncInsertMediaOpt();
+  }
   const chips=$('catChips');
   chips.innerHTML=['All',...CATS].map(c=>`<button class="chip ${c==='All'?'on':''}" data-cat="${c}">${c}</button>`).join('');
   chips.addEventListener('click',ev=>{
@@ -3086,10 +3212,7 @@ function renderInsert(cat,q){
 /* View controls */
 function initViewControls(){
   qa('#vpGroup button').forEach(b=>b.addEventListener('click',()=>{
-    qa('#vpGroup button').forEach(x=>x.classList.toggle('on',x===b));
-    state.vp=b.dataset.vp;render();fitZoom();
-    $('vpWidth').textContent=canvasW();
-    if(state.sel)syncStyle();
+    setViewport(b.dataset.vp);
     toast(state.vp==='d'?'Desktop layout':state.vp==='t'?'Tablet version, 834 pixels':'Mobile version, 390 pixels');
   }));
   $('zoomIn').addEventListener('click',()=>{state.autofit=false;state.zoom=clamp(Math.round((state.zoom+.1)*10)/10,.25,1.5);render()});
@@ -3099,6 +3222,7 @@ function initViewControls(){
   $('gridBtn').addEventListener('click',()=>{state.grid=!state.grid;$('gridBtn').classList.toggle('on',state.grid);prefs.grid=state.grid;savePrefs();syncSettingsUI();render()});
   $('snapBtn').addEventListener('click',()=>{state.snap=!state.snap;$('snapBtn').classList.toggle('on',state.snap);prefs.snap=state.snap;savePrefs();syncSettingsUI();toast(state.snap?'Smart guides on':'Smart guides off')});
   qa('#alignTools [data-align]').forEach(b=>b.addEventListener('click',()=>alignSel(b.dataset.align)));
+  qa('#alignTools [data-space]').forEach(b=>b.addEventListener('click',equalSpace));
   $('leftToggle').addEventListener('click',()=>{$('left').classList.contains('open')?closePanels():openPanel('left')});
   $('rightToggle').addEventListener('click',()=>{$('right').classList.contains('open')?closePanels():openPanel('right')});
   qa('[data-closepanel]').forEach(b=>b.addEventListener('click',closePanels));
@@ -3531,12 +3655,14 @@ function newEl(type,extra){
   return Object.assign(el,extra||{});
 }
 function flowStack(silent){
+  /* Blocks are always stacked at the desktop page width, whatever screen is on view. */
+  const W=Number(state.theme.width)||1280;
   let y=0;
   state.els.forEach(e=>{
-    let w=e.w||canvasW();
-    if(w>=900)w=canvasW();
+    let w=Math.min(e.w||W,W);
+    if(w>=900)w=W;
     e.w=w;
-    e.x=w>=canvasW()?0:Math.round((canvasW()-w)/2);
+    e.x=w>=W?0:Math.round((W-w)/2);
     e.y=Math.round(y);
   });
   render();
@@ -3557,6 +3683,11 @@ function loadTemplate(t){
   applyTemplate(t);
 }
 function applyTemplate(t){
+  /* Lay the template out at the desktop width of its own theme, not the width
+     or the screen of the website that was open before. */
+  state.theme=Object.assign(freshTheme(),tplTheme(t));
+  state.vp='d';
+  applyTheme();
   if(Array.isArray(t.pages)&&t.pages.length){
     pidc=1;pageNum=1;
     const pages=t.pages.map(pg=>({id:'p'+(pidc++),num:pageNum++,name:pg.name,slug:slugify(pg.slug||pg.name,'page'),title:pg.title||pg.name,desc:pg.desc||'',els:[]}));
@@ -3571,14 +3702,12 @@ function applyTemplate(t){
     const pg=curPage();
     pg.els=t.els.map(([type,props])=>newEl(type,props));
   }
-  state.theme=Object.assign(freshTheme(),tplTheme(t));
-  applyTheme();
   state.name=t.name;state.sel=null;state.multi=[];
   $('projName').value=state.name;
   const first=curPage();
   if(first&&!first.title)first.title=t.name;
   if(first&&!first.desc)first.desc=t.desc||'';
-  renderPages();syncPage();flowStack();renderLayers();syncStyle();commit();
+  renderPages();syncPage();flowStack();syncViewportUi();renderLayers();syncStyle();commit();
   toast(t.name+' loaded');
 }
 function stackAll(){flowStack();toast('Layers stacked into a page')}
@@ -3669,7 +3798,7 @@ function initPanels(){
   setToken('ink','themeInk');setToken('mu','themeMu');setToken('line','themeLine');setToken('tint','themeTint');
   $('themeBgImage').addEventListener('input',e=>{state.theme.bgImage=e.target.value.trim();applyTheme();render();save()});
   $('themeRadius').addEventListener('input',e=>{state.theme.radius=+e.target.value;applyTheme();render();save()});
-  $('themeWidth').addEventListener('input',e=>{state.theme.width=+e.target.value;applyTheme();render();save()});
+  $('themeWidth').addEventListener('input',e=>{state.theme.width=+e.target.value;fitBlocksToPage();applyTheme();render();save()});
   $('fontPairs').innerHTML=PAIRS.map(p=>`<button type="button" class="font-pair ${p.h===state.theme.head?'on':''}" data-h="${esc(p.h)}" data-b="${esc(p.b)}"><b style="font-family:${p.h}">${p.n}</b><i>${p.s}</i></button>`).join('');
   $('fontPairs').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;state.theme.head=b.dataset.h;state.theme.body=b.dataset.b;applyTheme();render();save()});
   renderPresets();
@@ -3828,6 +3957,7 @@ function assetUsage(){
 function extOf(name){const m=String(name||'').match(/\.([a-z0-9]+)$/i);return m?m[1].toUpperCase():'FILE'}
 function renderLibrary(){
   const box=$('libList');if(!box)return;
+  syncInsertMediaOpt();
   const uses=assetUsage();
   const all=assetsCache;
   const unused=all.filter(a=>!uses[a.data]);
@@ -4369,7 +4499,7 @@ function initSettings(){
   $('setBodyFont').addEventListener('change',e=>{state.theme.body=e.target.value;applyTheme();render();save();commit()});
   $('setRadius').addEventListener('input',e=>{state.theme.radius=+e.target.value;applyTheme();render();save();syncSettingsSite()});
   $('setRadius').addEventListener('change',()=>commit());
-  $('setWidth').addEventListener('input',e=>{state.theme.width=+e.target.value;applyTheme();render();save();syncSettingsSite()});
+  $('setWidth').addEventListener('input',e=>{state.theme.width=+e.target.value;fitBlocksToPage();applyTheme();render();save();syncSettingsSite()});
   $('setWidth').addEventListener('change',()=>commit());
   $('setOpenTheme').addEventListener('click',()=>{closeModal('m-settings');const t=qa('.ptab[data-rpane="theme"]')[0];if(t)t.click();openPanel('right')});
   $('setLang').addEventListener('change',e=>{
@@ -4707,7 +4837,7 @@ function newBlankProject(){
   state.theme=freshTheme();state.meta=freshMeta();state.collections=[];
   hist=[];histMeta=[];hidx=-1;
   applyTheme();$('projName').value=state.name;
-  showEditor();syncPage();renderPages();render();renderLayers();syncStyle();commit();save(true);fitZoom();
+  showEditor();syncPage();renderPages();render();renderLayers();syncStyle();commit();save(true);setViewport('d',true);fitZoom();
   syncStudioUrl();
   qa('.ptab[data-pane="insert"]')[0].click();
   toast('Blank website ready');
@@ -4722,7 +4852,7 @@ function newProjectFromTemplate(t){
   hist=[];histMeta=[];hidx=-1;
   $('projName').value=state.name;
   showEditor();syncRegistry();
-  syncPage();renderPages();render();renderLayers();syncStyle();updHistButtons();fitZoom();commit();save(true);
+  syncPage();renderPages();render();renderLayers();syncStyle();updHistButtons();setViewport('d',true);fitZoom();commit();save(true);
   syncStudioUrl();
   toast(t.name+' added to your websites');
 }
@@ -4733,7 +4863,7 @@ function openProjectById(id){
   state.sel=null;state.vp='d';
   hist=[snapshot()];histMeta=[{t:new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}),p:curPage()?curPage().name:'Page',n:state.els.length}];hidx=0;
   applyTheme();showEditor();$('projName').value=state.name;
-  syncPage();renderPages();render();renderLayers();syncStyle();updHistButtons();fitZoom();
+  syncPage();renderPages();render();renderLayers();syncStyle();updHistButtons();setViewport('d',true);fitZoom();
   try{if(window.wfRestoreUndo)wfRestoreUndo()}catch(e){}
   toast('Opened '+state.name);
 }
@@ -4964,6 +5094,7 @@ let hadDraft=false,bootRoute=true;
   hadDraft=state.els.length>0;
   rememberActive();
   initApp();
+  syncViewportUi();
   templateFromQuery();
   applyStudioRoute();
   bootRoute=false;
