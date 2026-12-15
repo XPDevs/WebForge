@@ -322,7 +322,7 @@
           <h2 id="preview-and-export">Preview the real site, then export</h2>
           <p>The canvas is an editing surface; the preview is the actual exported page. Open <strong>Preview</strong> from the stage bar to check the page at desktop, tablet and phone widths. Then use <strong>Export</strong> to choose the output:</p>
           <ul>
-            <li><strong>Website ZIP</strong> contains one HTML file per page, a sitemap, robots file and a README with the site settings.</li>
+            <li><strong>Website ZIP</strong> contains one HTML file per page, a sitemap, robots file, a README with the site settings and the used fonts once in a <code>fonts/</code> folder.</li>
             <li><strong>Single HTML file</strong> puts the whole site in one routed document. It is convenient for a small site or an email attachment.</li>
             <li><strong>Project file</strong> is the editable backup. Keep this even after you publish.</li>
           </ul>
@@ -459,6 +459,10 @@
             <li><strong>Arrow keys</strong> nudge the selected block by one pixel; hold <kbd>Shift</kbd> for larger steps.</li>
           </ul>
           <p>If a block jumps to an unexpected place, check the width and the x/y values in the Inspector. The canvas is absolute, so a block can sit partly outside the page if its coordinates are larger than the content width.</p>
+
+          <h2 id="right-click-builder">Right-click and the table builder</h2>
+          <p>Right-click a block on the canvas or a row in Layers to open its menu: cut, copy, paste, duplicate, delete, stack order, lock, hide, centre on canvas, copy or reset style, save as a component or detach it, and open a table in the builder. Right-click the empty canvas for paste, select all, undo, redo, the layout grid and smart guide switches, zoom to fit, the table builder, add a block, find and replace, preview and save. Arrow keys move through the menu; <kbd>Esc</kbd> closes it.</p>
+          <p>The table builder opens from <strong>Build table</strong> beside the Tables group in Insert, the button under a table text box, or the right-click menu. Set the rows and columns, then type in the grid and choose <strong>Insert table</strong>. To fill many cells at once, paste with <kbd>Ctrl</kbd> + <kbd>V</kbd> in a cell or choose <strong>Paste from spreadsheet</strong>: tabs, comma separated rows and copied web tables all work, and the grid grows to fit. Open an existing table in the builder to change its cells; its style and header rule stay.</p>
 
           <h2 id="resize-fit">Resize and fit modes</h2>
           <p>Resizing does not have to distort the content. The Inspector's element sizing section controls how a block responds when its frame changes.</p>
@@ -804,7 +808,7 @@
             <li>Use responsive image sources so a phone does not download the desktop crop.</li>
             <li>Avoid autoplaying video with sound; use a poster image and load the video on demand.</li>
             <li>Keep third-party embeds to a minimum. Each one adds a network connection and a privacy decision.</li>
-            <li>Use the export size reduction option for production files, but keep an unreduced copy for debugging.</li>
+            <li>Keep clean, minimal code on for production files. Turn it off only when you need to read the unminified output for debugging.</li>
             <li>Set long cache lifetimes for images, fonts and CSS on the host; HTML should revalidate.</li>
           </ul>
 
@@ -835,6 +839,7 @@
             </table>
           </div>
           <p>Keep the project file and the published ZIP separate. The ZIP is the public artifact; the project is how you edit it later. A ZIP cannot be reopened as a project, and a project file is not a website.</p>
+          <p><strong>Clean, minimal code</strong> is on by default. Exported pages and styles drop comments, empty attributes and extra spaces without changing how the site looks. Each block carries one id attribute, and each font file is stored once in the <code>fonts/</code> folder and linked by every page, so pages stay small. The single website file still keeps its fonts inside the one file. Turn the option off in the Export dialog or Studio settings to get the older, unminified output.</p>
 
           <h2 id="clean-url-hosting">Clean URLs on a host</h2>
           <p>A page's address should be <code>example.com/about</code>, not <code>example.com/about.html</code>. The file is still <code>about.html</code>; the host or router hides the extension.</p>
