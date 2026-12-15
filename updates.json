@@ -1,32 +1,32 @@
 {
-  "version": "3.7.0",
-  "build": "2026.12.15.1",
+  "version": "3.8.0",
+  "build": "2026.12.15.2",
   "channel": "stable",
   "released": "2026-12-15",
   "notes": [
     {
       "type": "new",
-      "text": "Inserted elements can keep their formatting and use your own pictures instead of the template media. Turn it on with the new option in the Insert panel."
+      "text": "Table blocks are editable. Put one row on each line and a vertical bar between cells in the Content panel. Headers, badges, avatars and buttons keep their style."
     },
     {
       "type": "improved",
-      "text": "Blocks stay inside the page frame when you drag, resize or align them, and changing the content width fits wide blocks to the new page"
-    },
-    {
-      "type": "improved",
-      "text": "Templates always lay out at the full desktop width of their own theme, even after working on the tablet or mobile screen"
+      "text": "Components show preview cards in the Insert panel with rename, duplicate and delete. Search finds them, drag a card to the canvas, and export or import the whole library as one file."
     },
     {
       "type": "new",
-      "text": "An equal space button adds a spacer block between the selected blocks, with the same gap everywhere"
+      "text": "Save to Assets copies the pictures in a block into the shared asset library. Use counts cover every website and component, and the dashboard shows the shared library."
     },
     {
       "type": "improved",
-      "text": "The screen buttons and the responsive panel stay in step after a new, opened or imported website"
+      "text": "Saving is safer. A large project no longer fails when the small draft copy is full, and a database error retries on the next save instead of switching to local storage for the session."
+    },
+    {
+      "type": "improved",
+      "text": "The Insert panel is cleaner. The components area is one slim row, and layers show component names"
     },
     {
       "type": "new",
-      "text": "The offline cache moves to version 20 for this release"
+      "text": "The offline cache moves to version 21 for this release"
     }
   ],
   "minVersion": "3.0.0"

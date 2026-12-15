@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="wf-version" content="3.7.0">
+<meta name="wf-version" content="3.8.0">
 <title>WebForge Studio — the editor</title>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <meta name="description" content="A local-first visual website builder. Start from a blank page or 276 templates, import an existing HTML site, add responsive rules, then export clean HTML and CSS you can host anywhere. No account, tracking or AI.">
@@ -550,12 +550,23 @@ body.wf-resizing,body.wf-resizing *{cursor:var(--wf-rs-cursor,nwse-resize)!impor
 #canvas.dev-m .el-tools,#canvas.dev-t .el-tools{left:0;right:auto;top:-19px}
 .dev-note{position:absolute;left:50%;transform:translateX(-50%);bottom:-26px;font-family:var(--mo);font-size:9px;color:var(--li);white-space:nowrap;pointer-events:none}
 
-.comp-list{display:flex;flex-direction:column;gap:4px}
-.comp-row{display:flex;align-items:center;gap:7px;width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--sf);cursor:pointer;text-align:left;font-size:11.5px;color:var(--ink2)}
-.comp-row:hover{border-color:var(--ac);color:var(--ink)}
-.comp-row .cmi{font-family:var(--mono);font-size:9px;color:var(--mu);background:var(--sf2);border-radius:4px;padding:2px 4px}
-.comp-row .cmx{margin-left:auto;color:var(--mu);display:grid;place-items:center;width:18px;height:18px;border-radius:4px}
-.comp-row .cmx:hover{background:var(--dgs);color:var(--dg)}
+.comp-bar{display:flex;align-items:center;gap:5px;padding:8px 10px;border-bottom:1px solid var(--line)}
+.comp-bar b{flex:1;min-width:0;font-size:9px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--li);white-space:nowrap}
+.comp-bar b span{font-family:var(--mono);font-weight:600;letter-spacing:0;color:var(--mu);margin-left:3px}
+.comp-bar .btn{flex:none;padding:4px 8px;font-size:10.5px;white-space:nowrap}
+.comp-bar .icb{flex:none;width:22px;height:22px;display:grid;place-items:center;padding:0;border:1px solid var(--line);border-radius:5px;background:var(--sf);color:var(--ink2);cursor:pointer}
+.comp-bar .icb:hover{border-color:var(--ab);background:var(--acs);color:var(--ink)}
+.comp-card{position:relative}
+.comp-acts{position:absolute;top:3px;right:3px;display:flex;gap:2px;opacity:0;pointer-events:none;transition:.12s}
+.comp-card:hover .comp-acts,.comp-card:focus-within .comp-acts{opacity:1;pointer-events:auto}
+@media (hover:none){.comp-acts{opacity:1;pointer-events:auto}}
+.comp-acts button{width:17px;height:17px;display:grid;place-items:center;padding:0;border:1px solid var(--line);border-radius:4px;background:var(--sf);color:var(--ink2);cursor:pointer;box-shadow:0 1px 2px rgba(16,24,40,.08)}
+.comp-acts button:hover{border-color:var(--ab);color:var(--ink)}
+.comp-acts button[data-compdel]:hover{border-color:var(--dg);background:var(--dgs);color:var(--dg)}
+.comp-acts svg{width:9px;height:9px;pointer-events:none}
+.src-row{display:flex;gap:5px;align-items:stretch}
+.src-row input{flex:1;min-width:0}
+.src-row .btn{flex:none;padding:6px 8px;font-size:10.5px;white-space:nowrap}
 .lib-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .lib-item{border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--sf);display:flex;flex-direction:column}
 .lib-item .lth{height:64px;background:var(--sf2) center/cover no-repeat;display:grid;place-items:center;font-family:var(--mono);font-size:9px;color:var(--mu)}
@@ -1031,11 +1042,12 @@ html[data-ui-theme="dark"] .set-theme .shot i[data-light]{background:#f2f4f8}
       <button class="pclose" data-closepanel="left" aria-label="Close the panel"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
     </div>
     <div class="pane" id="pane-insert">
-      <div class="page-sec" style="padding-bottom:6px">
-        <h4>Components <span class="count" id="compCount" style="float:right;font-size:9.5px;color:var(--mu)"></span></h4>
-        <div class="comp-list" id="compList"></div>
-        <button class="btn sm" id="compCreate" style="width:100%;margin-top:7px">Create from selection</button>
-        <div class="theme-note">Reusable blocks. Edit one instance and every copy on every page follows. Detach a copy to break the link.</div>
+      <div class="comp-bar">
+        <b>Components <span id="compCount">0</span></b>
+        <button type="button" class="btn sm" id="compCreate" title="Save the selected block as a reusable component">Save selection</button>
+        <button type="button" class="icb" id="compExport" title="Export components to a file" aria-label="Export components"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M8 11l4 4 4-4"/><path d="M5 19h14"/></svg></button>
+        <button type="button" class="icb" id="compImportBtn" title="Import components from a file" aria-label="Import components"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V8"/><path d="M8 12l4-4 4 4"/><path d="M5 5h14"/></svg></button>
+        <input type="file" id="compImport" accept=".json,application/json" hidden>
       </div>
       <div class="search">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
@@ -1447,7 +1459,7 @@ html[data-ui-theme="dark"] .set-theme .shot i[data-light]{background:#f2f4f8}
           <p>There is no hosting, form handling or database. Forms are visual only until you connect them yourself. Export gives you the files, so you stay in control.</p>
         </div>
       </div>
-      <div class="about-ver"><span>Version 3.7.0, local-first studio</span><span>Made for the open web</span></div>
+      <div class="about-ver"><span>Version 3.8.0, local-first studio</span><span>Made for the open web</span></div>
     </div>
     <div class="modal-f">
       <button class="btn" data-open="m-shortcuts">Keyboard shortcuts</button>
@@ -1745,7 +1757,7 @@ Object.defineProperty(state,'els',{
   get(){const p=state.pages.find(x=>x.id===state.pageId)||state.pages[0];return p?p.els:[]},
   set(v){const p=state.pages.find(x=>x.id===state.pageId)||state.pages[0];if(p)p.els=v}
 });
-let hist=[],histMeta=[],hidx=-1,idc=1,clipboard=null,saveTimer=null,drag=null,resize=null,guideTimer=null,resizeFrame=0,renderFrame=0;
+let hist=[],histMeta=[],hidx=-1,idc=1,clipboard=null,saveTimer=null,savePending=false,drag=null,resize=null,guideTimer=null,resizeFrame=0,renderFrame=0;
 const CLIP_KEY='webforge.clipboard.v1';
 function readClipboard(){
   try{
@@ -1844,12 +1856,12 @@ function createComponentFrom(el,name){
   toast('Component created, edits now update every copy');
   return m;
 }
-function insertComponent(id){
+function insertComponent(id,pos){
   const m=compById(id);if(!m)return;
   const page=curPage();if(!page)return;
-  const w=m.el.w||760;
+  const w=Math.min(m.el.w||760,canvasW());
   const y=state.els.reduce((mx,e)=>Math.max(mx,(e.y||0)+(typeof e.h==='number'?e.h:260)),0)+24;
-  const inst={id:'e'+(idc++),type:m.el.type,x:Math.max(0,Math.round((canvasW()-w)/2)),y:y,w:w,h:m.el.h||'auto',zidx:state.els.length+1,comp:id};
+  const inst={id:'e'+(idc++),type:m.el.type,x:pos?clamp(Math.round(pos.x),0,Math.max(0,canvasW()-w)):Math.max(0,Math.round((canvasW()-w)/2)),y:pos?Math.max(0,Math.round(pos.y)):y,w:w,h:m.el.h||'auto',zidx:state.els.length+1,comp:id};
   if(m.el.text)inst.text=m.el.text;
   state.pages.forEach(p=>{if(p.id===page.id)p.els.push(inst)});
   select(inst.id);render();renderLayers();syncStyle();commit();save();
@@ -1872,19 +1884,28 @@ function save(now){
   clearTimeout(saveTimer);
   $('saveState').textContent='Saving';
   const write=()=>{
-    try{localStorage.setItem(STORE,JSON.stringify(projectData()));}
+    savePending=false;
+    let draftOk=true;
+    const data=JSON.stringify(projectData());
+    try{localStorage.setItem(STORE,data);}
     catch(e){
-      $('saveState').textContent='Not saved';
-      toast('The browser could not save this draft. Export a project file to keep it safe.');
-      return;
+      /* The draft is only a safety copy. When the project is too big for local
+         storage, drop it and let the real save in the database continue. */
+      draftOk=false;
+      try{localStorage.removeItem(STORE)}catch(err){}
     }
     try{if(typeof syncRegistry==='function')syncRegistry();}catch(e){}
-    /* A full save writes the website list at once. A reload cannot catch a
-       half finished debounce and open an older copy. */
-    if(now){clearTimeout(persistTimer);try{persistNow()}catch(e){}}
-    $('saveState').textContent='Saved locally';
+    if(!draftOk&&storeMode!=='indexeddb'){
+      $('saveState').textContent='Not saved';
+      toast('The browser is out of space. Export a project file to keep your work safe.');
+      return;
+    }
+    clearTimeout(persistTimer);
+    try{persistNow()}catch(e){}
+    $('saveState').textContent=dbFailed?'Retrying save':'Saved locally';
   };
-  now?write():saveTimer=setTimeout(write,650);
+  if(now)write();
+  else{savePending=true;saveTimer=setTimeout(write,650)}
 }
 function showSaveTip(message){
   const tip=$('saveTip');if(!tip)return;
@@ -1907,7 +1928,13 @@ function applyProject(d){
   /* Projects saved before stretch resizing carry the old hard-coded Scale mode on
      every block. Move those to Stretch once, then respect whatever the user picks. */
   const migrateSizing=meta.sizing!=='stretch';
-  const migrateEl=e=>{if(migrateSizing&&e&&e.fit==='scale')e.fit='stretch';return e};
+  const migrateEl=e=>{
+    /* Tables now keep their rows in text. Older table blocks get the sample rows. */
+    const t=e&&REG[e.type];
+    if(t&&t.tag==='table'&&!e.text&&t.d&&t.d.text)e.text=t.d.text;
+    if(migrateSizing&&e&&e.fit==='scale')e.fit='stretch';
+    return e;
+  };
   if(Array.isArray(d.pages)&&d.pages.length){
     state.pages=d.pages.map(p=>({id:p.id||('p'+(pidc++)),num:Number(p.num)||0,name:p.name||'Page',slug:slugify(p.slug||p.name||'page','page'),title:p.title||'',desc:p.desc||'',css:String(p.css||''),head:String(p.head||''),els:(Array.isArray(p.els)?p.els:[]).filter(e=>e&&REG[e.type]).map(migrateEl)}));
     state.pageId=state.pages.some(p=>p.id===d.pageId)?d.pageId:state.pages[0].id;
@@ -1924,8 +1951,8 @@ function applyProject(d){
   state.collections=Array.isArray(d.collections)?d.collections:[];
   state.meta=meta;delete state.meta.title;delete state.meta.desc;state.meta.sizing='stretch';
   if(Array.isArray(d.components)&&d.components.length){
-    d.components.forEach(c=>{if(c&&c.id&&c.el){if(migrateSizing&&c.el.fit==='scale')c.el.fit='stretch';const i=componentsCache.findIndex(x=>x.id===c.id);if(i<0)componentsCache.push(c);else componentsCache[i]=c}});
-    if(storeMode==='indexeddb')componentsCache.forEach(c=>dbPut('components',c).catch(()=>{}));
+    d.components.forEach(c=>{if(c&&c.id&&c.el){if(migrateSizing&&c.el.fit==='scale')c.el.fit='stretch';const ct=REG[c.el.type];if(ct&&ct.tag==='table'&&!c.el.text&&ct.d&&ct.d.text)c.el.text=ct.d.text;const i=componentsCache.findIndex(x=>x.id===c.id);if(i<0)componentsCache.push(c);else componentsCache[i]=c}});
+    componentsCache.forEach(c=>libraryWrite('components','put',JSON.parse(JSON.stringify(c))));
   }
   idc=state.pages.reduce((m,p)=>p.els.reduce((mm,e)=>Math.max(mm,parseInt(String(e.id).replace(/\D/g,''))||0),m),0)+1;
   return true;
@@ -2838,8 +2865,13 @@ function fieldHTML(f,el){
     const opts=state.pages.map(p=>`<option value="#/${esc(p.slug)}" ${v==='#/'+p.slug?'selected':''}>${esc(p.name)}</option>`).join('');
     return `<div class="fg"><label class="fl">${f.l}</label><input class="fin" type="text" data-k="href" data-ty="text" value="${esc(v)}" placeholder="${f.ph||''}"><select class="fin" data-href-page="1" style="margin-top:4px" aria-label="Link to a page"><option value="">Link to a page</option>${opts}<option value="#/">Top of the site</option></select></div>`;
   }
+  if(f.ty==='text'&&f.k==='src'&&MEDIA_TYPES.has(el.type))return `<div class="fg"><label class="fl">${f.l}</label><div class="src-row"><input class="fin" type="text" data-k="src" data-ty="text" value="${esc(v)}" placeholder="${f.ph||''}"><button type="button" class="btn sm" id="saveSrcAsset" title="Save the pictures in this block to the shared Assets library">Save to Assets</button></div></div>`;
   if(f.ty==='text')return `<div class="fg"><label class="fl">${f.l}</label><input class="fin" type="text" data-k="${f.k}" data-ty="text" value="${esc(v)}" placeholder="${f.ph||''}"></div>`;
-  if(f.ty==='area')return `<div class="fg"><label class="fl">${f.l}</label><textarea class="fin" data-k="${f.k}" data-ty="text" placeholder="${f.ph||''}" rows="3">${esc(v)}</textarea></div>`;
+  if(f.ty==='area'){
+    const td=f.k==='text'&&REG[el.type]&&REG[el.type].tag==='table'?REG[el.type].d:null;
+    const hint=td&&td.text?`<div class="stroke-note" style="margin-top:2px">${td.head===false?'Table: one row on each line. Put | between cells.':'Table: one row on each line. Put | between cells. The first row is the header.'}</div>`:'';
+    return `<div class="fg"><label class="fl">${f.l}</label><textarea class="fin" data-k="${f.k}" data-ty="text" placeholder="${f.ph||''}" rows="3">${esc(v)}</textarea>${hint}</div>`;
+  }
   if(f.ty==='select')return `<div class="fg"><label class="fl">${f.l}</label><select class="fin" data-k="${f.k}" data-ty="text">${f.opts.map(o=>`<option value="${esc(o[0])}" ${String(v||'')===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></div>`;
   if(f.ty==='color')return `<div class="fg"><label class="fl">${f.l}</label><div class="color-row"><div class="sw"><input type="color" data-k="${f.k}" data-ty="text" value="${normalizeHex(v,'#ffffff')}"></div><input class="fin" type="text" data-k="${f.k}" data-ty="text" value="${esc(v||'')}" placeholder="transparent"></div></div>`;
   if(f.ty==='range'){const rv=v===undefined||v===''?(f.k==='scPct'?100:f.min):v;return `<div class="fg"><label class="fl">${f.l}<em data-out="${f.k}">${rv+(f.suf||'')}</em></label><div class="rng"><input type="range" data-k="${f.k}" data-ty="num" min="${f.min}" max="${f.max}" step="${f.step||1}" value="${rv}"></div></div>`}
@@ -2979,6 +3011,8 @@ function initInspector(){
     if(n.tagName==='SELECT')applyProp(n.dataset.k,n.value,n);
   });
   body.addEventListener('click',ev=>{
+    const sa=ev.target.closest('#saveSrcAsset');
+    if(sa){const el=selected();if(el)saveBlockToLibrary(el,sa);return}
     const sec=ev.target.closest('.sec-h');
     if(sec){sec.parentElement.classList.toggle('closed');return}
     const b=ev.target.closest('.bset:not([data-r]):not([data-multi])');
@@ -3026,14 +3060,15 @@ function initInspector(){
 }
 
 /* Layers */
+function layerName(e){const m=e.comp?compById(e.comp):null;return e.name||(m&&m.name)||REG[e.type]?.lb||e.type}
 function renderLayers(){
   const list=$('layerList'), q=($('layerSearch').value||'').toLowerCase().trim();
   if(!state.els.length){list.innerHTML='<div class="el-empty">No layers yet. Add an element from the insert panel.</div>';return}
-  const items=state.els.map((e,i)=>({e,i})).reverse().filter(({e})=>!q||(e.name||REG[e.type]?.lb||'').toLowerCase().includes(q));
+  const items=state.els.map((e,i)=>({e,i})).reverse().filter(({e})=>!q||layerName(e).toLowerCase().includes(q));
   if(!items.length){list.innerHTML='<div class="el-empty">No layers match that filter.</div>';return}
   list.innerHTML=items.map(({e,i})=>`<div class="layer ${isSelected(e.id)?'on':''}" data-id="${e.id}">
     <span class="lm">${esc((REG[e.type]?.ic||'EL').slice(0,3))}</span>
-    <span class="ln">${esc(e.name||REG[e.type]?.lb||e.type)}</span>
+    <span class="ln">${esc(layerName(e))}</span>
     <span class="la ${e.visible===false?'off':''}" data-eye="${e.id}" title="Show or hide layer">${e.visible===false?'<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3l18 18"/><path d="M10 6h.01"/><path d="M6.7 6.7A9.6 9.6 0 002 12s4 7 10 7a9.6 9.6 0 005.3-1.7"/></svg>':'<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>'}</span>
     <span class="la ${e.locked?'':'off'}" data-lock="${e.id}" title="Lock layer"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></span>
   </div>`).join('');
@@ -3094,10 +3129,18 @@ function syncInsertTheme(){
   set('--wf-mono',"'JetBrains Mono',monospace");set('--wf-bg',t.bg||'#fff');set('--wf-sh',SD.SHADOWS[t.shadow]||SD.SHADOWS.soft);
 }
 
+function compThumbHTML(m){
+  if(!m||!m.el)return '';
+  let out='';try{out=SD.blockHtml(resolveEl(Object.assign({},m.el,{id:'wft-thumb',x:0,y:0})))||''}catch(e){}
+  const r=REG[m.el.type];
+  return cleanThumb(out||`<div class="wfc" style="padding:10px;color:#6d7480;font:600 11px Inter,sans-serif">${esc(m.name||(r&&r.lb)||'Component')}</div>`);
+}
 function thumbHTML(type){
   const r=REG[type];if(!r)return '';
   let out='';try{out=(r.html||(x=>`<div class="wfc">${esc(x.text||'')}</div>`))(Object.assign({},r.d||{}))}catch(e){}
-  if(!out)out=`<div class="wfc" style="padding:10px;color:#6d7480;font:600 11px Inter,sans-serif">${esc(r.lb)}</div>`;
+  return cleanThumb(out||`<div class="wfc" style="padding:10px;color:#6d7480;font:600 11px Inter,sans-serif">${esc(r.lb)}</div>`);
+}
+function cleanThumb(out){
   const tpl=document.createElement('template');tpl.innerHTML=out;
   const c=tpl.content;
   c.querySelectorAll('script,style,link,meta,base,object,embed,source').forEach(n=>n.remove());
@@ -3141,13 +3184,15 @@ function thumbHTML(type){
 
 function renderThumb(node){
   if(!node||node.dataset.ready)return;
-  const type=node.dataset.thumb,r=REG[type];if(!r)return;
+  const comp=node.dataset.thumbComp?compById(node.dataset.thumbComp):null;
+  const type=comp&&comp.el?comp.el.type:node.dataset.thumb,r=REG[type];
+  if(!comp&&!r)return;
   node.dataset.ready='1';
   const cw=Math.max(80,node.clientWidth||116),ch=Math.max(40,node.clientHeight||64);
-  const rawW=Number(r.d&&r.d.w)||600,isShape=/^shape/.test(type),isText=r.cat==='Text';
+  const rawW=Number(comp?(comp.el.w||(r&&r.d&&r.d.w)):(r.d&&r.d.w))||600,isShape=/^shape/.test(type),isText=!!(r&&r.cat==='Text');
   const vw=isText?Math.max(240,Math.min(420,rawW)):Math.max(220,Math.min(900,rawW));
   const inner=document.createElement('div');inner.className='el-thumb-scale'+(isText?' is-text':'');
-  try{inner.innerHTML=thumbHTML(type)}catch(e){inner.innerHTML=`<div class="wfc" style="padding:10px;color:#6d7480;font:600 11px Inter,sans-serif">${esc(r.lb)}</div>`}
+  try{inner.innerHTML=comp?compThumbHTML(comp):thumbHTML(type)}catch(e){inner.innerHTML=`<div class="wfc" style="padding:10px;color:#6d7480;font:600 11px Inter,sans-serif">${esc((comp&&comp.name)||(r&&r.lb)||'Component')}</div>`}
   node.appendChild(inner);
   if(isShape){
     const sw=Math.max(40,Number(r.d.w)||160),sh=Math.max(40,Number(r.d.h)||sw),scale=Math.min(cw/sw,ch/sh);
@@ -3168,7 +3213,7 @@ function renderThumb(node){
 
 function observeThumbs(){
   const list=$('elList');if(!list)return;
-  const nodes=Array.from(list.querySelectorAll('.el-thumb[data-thumb]'));
+  const nodes=Array.from(list.querySelectorAll('.el-thumb[data-thumb],.el-thumb[data-thumb-comp]'));
   if(!('IntersectionObserver' in window)){nodes.forEach(renderThumb);return}
   if(!thumbObserver)thumbObserver=new IntersectionObserver(entries=>{
     entries.forEach(en=>{if(!en.isIntersecting)return;thumbObserver.unobserve(en.target);renderThumb(en.target)});
@@ -3183,27 +3228,45 @@ function insertCard(k,v){
 function renderInsert(cat,q){
   q=(q||'').toLowerCase().trim();
   syncInsertTheme();
-  const wrap=$('elList'), chips=qa('.chip');
+  const wrap=$('elList');
   const groups=CATS.map(c=>({c,items:Object.entries(REG).filter(([k,v])=>v.cat===c&&(cat==='All'||cat===c)&&(!q||v.lb.toLowerCase().includes(q)||k.toLowerCase().includes(q)))})).filter(g=>g.items.length);
-  if(!groups.length){wrap.innerHTML='<div class="el-empty">Nothing matches that search.<br>Try a shorter word, or clear the filter.</div>';return}
+  const comps=(cat==='All'||cat==='Components')?componentsCache.filter(m=>!q||String(m.name||'').toLowerCase().includes(q)||String((REG[m.el&&m.el.type]||{}).lb||'').toLowerCase().includes(q)):[];
+  if(!groups.length&&!comps.length){wrap.innerHTML='<div class="el-empty">Nothing matches that search.<br>Try a shorter word, or clear the filter.</div>';return}
+  const compHTML=comps.length?`<div class="el-group"><div class="el-head">Your components<span>${comps.length}</span></div><div class="el-grid">${comps.map(compCard).join('')}</div></div>`:'';
   const recent=!q&&cat==='All'?recentTypes():[];
   const recentHTML=recent.length?`<div class="el-group"><div class="el-head">Recent<span>${recent.length}</span></div><div class="el-grid">${recent.map(k=>insertCard(k,REG[k])).join('')}</div></div>`:'';
-  wrap.innerHTML=recentHTML+groups.map(g=>`<div class="el-group"><div class="el-head">${g.c}<span>${g.items.length}</span></div><div class="el-grid">${g.items.map(([k,v])=>insertCard(k,v)).join('')}</div></div>`).join('');
+  wrap.innerHTML=compHTML+recentHTML+groups.map(g=>`<div class="el-group"><div class="el-head">${g.c}<span>${g.items.length}</span></div><div class="el-grid">${g.items.map(([k,v])=>insertCard(k,v)).join('')}</div></div>`).join('');
   let dragType=null;
-  qa('.el-card').forEach(c=>{
+  qa('.el-card[data-type]').forEach(c=>{
     c.addEventListener('dragstart',ev=>{dragType=c.dataset.type;ev.dataTransfer.effectAllowed='copy';ev.dataTransfer.setData('text/plain',dragType)});
     c.addEventListener('click',()=>addEl(c.dataset.type));
     c.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();addEl(c.dataset.type)}});
+  });
+  qa('.comp-card').forEach(c=>{
+    const id=c.dataset.comp;
+    c.addEventListener('dragstart',ev=>{dragType='comp:'+id;ev.dataTransfer.effectAllowed='copy';ev.dataTransfer.setData('text/plain',dragType)});
+    c.addEventListener('click',ev=>{
+      if(ev.target.closest('[data-compren]'))return renameComponent(id);
+      if(ev.target.closest('[data-compdup]'))return dupComponent(id);
+      if(ev.target.closest('[data-compdel]'))return removeComponent(id);
+      insertComponent(id);
+    });
+    c.addEventListener('keydown',ev=>{
+      if(ev.target!==c)return;
+      if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();insertComponent(id)}
+    });
   });
   observeThumbs();
   const scroll=$('scroll');
   scroll.ondragover=ev=>ev.preventDefault();
   scroll.ondrop=ev=>{
     ev.preventDefault();
-    const type=ev.dataTransfer.getData('text/plain')||dragType;if(!type||!REG[type])return;
+    const type=ev.dataTransfer.getData('text/plain')||dragType;if(!type)return;
     const cv=$('canvas'),r=cv.getBoundingClientRect();
     const x=clamp(Math.round(((ev.clientX-r.left)/state.zoom-60)/8)*8,0,canvasW()-120);
     const y=Math.max(0,Math.round(((ev.clientY-r.top)/state.zoom-20)/8)*8);
+    if(type.startsWith('comp:')){insertComponent(type.slice(5),{x,y});dragType=null;return}
+    if(!REG[type])return;
     addEl(type,{x,y});
     dragType=null;
   };
@@ -3762,6 +3825,7 @@ function initPanels(){
     const p=b.dataset.pane;
     $('pane-insert').hidden=p!=='insert';
     $('pane-style').hidden=p!=='style';
+    if(p==='insert')refreshInsert();
   }));
   qa('.ptab[data-rpane]').forEach(b=>b.addEventListener('click',()=>{
     qa('.ptab[data-rpane]').forEach(x=>x.classList.toggle('on',x===b));
@@ -3869,9 +3933,57 @@ function syncTokenUI(){
 
 /* ---------- Reusable components ---------- */
 function renderComponents(){
-  const box=$('compList');if(!box)return;
-  if($('compCount'))$('compCount').textContent=componentsCache.length?componentsCache.length+' saved':'';
-  box.innerHTML=componentsCache.length?componentsCache.map(c=>`<button class="comp-row" type="button" data-comp="${c.id}"><span class="cmi">${esc((REG[c.el&&c.el.type]?.ic||'CMP').slice(0,3))}</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(c.name)}</span><span class="cmx" data-compdel="${c.id}" title="Delete component">x</span></button>`).join(''):'<div class="theme-note" style="margin:0">No components yet. Select a block on the canvas and save it as a component.</div>';
+  if($('compCount'))$('compCount').textContent=componentsCache.length||0;
+  refreshInsert();
+}
+function compCard(m){
+  return `<div class="el-card comp-card" role="button" tabindex="0" draggable="true" data-comp="${m.id}" title="${esc(m.name)}. Click or drag to the canvas to insert."><span class="el-thumb" data-thumb-comp="${m.id}" aria-hidden="true"></span><span class="lb">${esc(m.name)}</span><span class="comp-acts"><button type="button" data-compren="${m.id}" title="Rename component" aria-label="Rename ${esc(m.name)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg></button><button type="button" data-compdup="${m.id}" title="Duplicate component" aria-label="Duplicate ${esc(m.name)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5h10"/></svg></button><button type="button" data-compdel="${m.id}" title="Delete component" aria-label="Delete ${esc(m.name)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span></div>`;
+}
+function renameComponent(id){
+  const m=compById(id);if(!m)return;
+  askConfirm({title:'Rename component',msg:'The new name shows in the Insert panel and on its copies.',label:'Component name',value:m.name,ok:'Rename',onOk:(name)=>{
+    if(!name||!name.trim()||name.trim()===m.name)return;
+    m.name=name.trim();
+    persistComponent(m);renderLayers();syncStyle();commit();
+    toast('Component renamed to '+m.name);
+  }});
+}
+function dupComponent(id){
+  const m=compById(id);if(!m)return;
+  const copy=JSON.parse(JSON.stringify(m));
+  copy.id='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+  copy.name=(m.name||'Component')+' copy';
+  copy.created=Date.now();
+  persistComponent(copy);
+  toast('Component copied');
+}
+function exportComponents(){
+  if(!componentsCache.length)return toast('Save a block as a component first');
+  const version=(document.querySelector('meta[name="wf-version"]')||{}).content||'';
+  const data=JSON.stringify({app:'WebForge Studio',kind:'components',version,components:componentsCache},null,2);
+  download('webforge-components.json',data,'application/json');
+  toast(componentsCache.length+(componentsCache.length===1?' component':' components')+' exported');
+}
+function importComponents(file){
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=()=>{
+    let list=[];
+    try{const data=JSON.parse(String(reader.result||''));list=Array.isArray(data)?data:(data&&Array.isArray(data.components)?data.components:[])}catch(e){return toast('That file is not a WebForge component file')}
+    let added=0,skipped=0;
+    list.forEach(c=>{
+      if(!c||typeof c!=='object'||!c.el||typeof c.el!=='object'||!REG[c.el.type]||typeof c.id!=='string'||!c.id){skipped++;return}
+      if(componentsCache.some(x=>x.id===c.id)){skipped++;return}
+      const m={id:c.id,name:String(c.name||REG[c.el.type].lb||'Component').slice(0,80),el:c.el,created:Number(c.created)||Date.now()};
+      componentsCache.unshift(m);
+      libraryWrite('components','put',JSON.parse(JSON.stringify(m)));
+      added++;
+    });
+    renderComponents();render();save();
+    toast(added?added+(added===1?' component':' components')+' imported'+(skipped?', '+skipped+' skipped':''):(list.length?'Those components are already here or not valid':'No components found in that file'));
+  };
+  reader.onerror=()=>toast('The browser could not read that file');
+  reader.readAsText(file);
 }
 function removeComponent(id){
   const m=compById(id);if(!m)return;
@@ -3897,12 +4009,9 @@ function initComponents(){
       renderComponents();renderLayers();syncStyle();render();commit();save();
     }});
   });
-  $('compList').addEventListener('click',e=>{
-    const del=e.target.closest('[data-compdel]');
-    if(del){e.stopPropagation();removeComponent(del.dataset.compdel);return}
-    const row=e.target.closest('[data-comp]');
-    if(row)insertComponent(row.dataset.comp);
-  });
+  $('compExport').addEventListener('click',exportComponents);
+  $('compImportBtn').addEventListener('click',()=>$('compImport').click());
+  $('compImport').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';importComponents(f)});
 }
 
 
@@ -3943,17 +4052,109 @@ async function optimiseImage(file){
     try{return {data:await readAsDataURL(file),size:file.size,type:file.type||'application/octet-stream',name:file.name}}catch(e2){return null}
   }
 }
+function isPictureUrl(u,strict){
+  if(typeof u!=='string'||!u)return false;
+  if(/^data:image\//i.test(u)||/^blob:/i.test(u))return true;
+  if(!/^https?:\/\//i.test(u))return false;
+  if(/\.(mp4|webm|mov|mp3|wav|ogg|pdf)(\?|#|$)/i.test(u)||/(youtube\.com|youtu\.be|vimeo\.com|google\.[a-z.]+\/maps)/i.test(u))return false;
+  if(strict)return /\.(png|jpe?g|webp|gif|svg|avif|bmp)(\?|#|$)/i.test(u)||/(picsum\.photos|pravatar\.cc|unsplash\.com|placehold\.|dummyimage\.com)/i.test(u);
+  return true;
+}
+function assetSizeOf(data){return Math.round((String(data).length-String(data).indexOf(',')-1)*0.75)}
+/* Copy one picture into the shared library. Web pictures need a download that
+   the host site may block, so that case reports back and changes nothing. */
+async function saveImageToLibrary(src,name){
+  if(typeof src!=='string'||!src)return {ok:false};
+  if(/^data:/i.test(src)&&!/^data:image\//i.test(src))return {ok:false};
+  const base=(String(name||'Picture').trim()||'Picture').replace(/\.[a-z0-9]+$/i,'');
+  let data=src,type='image/png',size=0;
+  if(/^data:image\//i.test(src)){
+    type=(src.match(/^data:([^;,]+)/)||[])[1]||'image/png';
+    size=assetSizeOf(src);
+  }else{
+    try{
+      const res=await fetch(src);
+      if(!res.ok)throw new Error('http '+res.status);
+      const blob=await res.blob();
+      if(!/^image\//.test(blob.type)||blob.size>25*1024*1024)throw new Error('not a picture');
+      const ext=(blob.type.split('/')[1]||'png').toLowerCase().replace('jpeg','jpg').replace('svg+xml','svg');
+      const opt=await optimiseImage(new File([blob],base+'.'+ext,{type:blob.type}));
+      if(!opt)throw new Error('unreadable');
+      data=opt.data;type=opt.type||blob.type;size=opt.size||blob.size;
+    }catch(e){return {ok:false,blocked:true}}
+  }
+  const hash=hashStr(data);
+  if(assetsCache.some(a=>a.hash===hash||a.data===data))return {ok:true,dupe:true};
+  const ext=type==='image/svg+xml'?'svg':type==='image/jpeg'?'jpg':(type.split('/')[1]||'png').replace(/[^a-z0-9]/gi,'')||'png';
+  persistAsset({id:'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:base+'.'+ext,type,size,data,hash,created:Date.now()});
+  return {ok:true,added:true};
+}
+/* Save every picture in one block: its media, swapped template pictures,
+   inline images and background images. */
+async function saveBlockToLibrary(el,btn){
+  if(!el)return;
+  const src=resolveEl(el);
+  let html='';try{html=SD.blockHtml(src)||''}catch(e){}
+  const tpl=document.createElement('template');tpl.innerHTML=html;
+  const urls=[];
+  const add=(u,strict)=>{if(isPictureUrl(u,strict)&&!urls.includes(u))urls.push(u)};
+  const mediaRe=/url\(\s*['"]?([^'")]+)['"]?\s*\)/gi;
+  add(src.src,['video','audio','iframe','map','mockBrowser'].includes(src.type));
+  if(src.mediaSwap&&typeof src.mediaSwap==='object')Object.values(src.mediaSwap).forEach(u=>add(u));
+  if(typeof src.gr==='string'){let m;while((m=mediaRe.exec(src.gr)))add(m[1])}
+  tpl.content.querySelectorAll('img').forEach(n=>add(n.getAttribute('src')||''));
+  tpl.content.querySelectorAll('[style]').forEach(n=>{const s=n.getAttribute('style')||'';let m;while((m=mediaRe.exec(s)))add(m[1])});
+  if(!urls.length){toast('This block has no picture to save');return}
+  const label=btn?btn.textContent:'';
+  if(btn){btn.disabled=true;btn.textContent='Saving'}
+  let added=0,dupes=0,blocked=0;
+  const base=String(el.name||REG[src.type]?.lb||'Picture').replace(/[^\w \-]+/g,' ').trim()||'Picture';
+  for(let i=0;i<urls.length&&i<16;i++){
+    const r=await saveImageToLibrary(urls[i],urls.length>1?base+' '+(i+1):base);
+    if(r.ok&&r.dupe)dupes++;else if(r.ok)added++;else if(r.blocked)blocked++;
+  }
+  if(btn){btn.disabled=false;btn.textContent=label||'Save to Assets'}
+  if(!added&&!dupes){
+    toast(blocked?'The website that hosts this picture blocks copies. Upload the file in the Assets tab instead.':'This block has no picture to save.');
+    return;
+  }
+  renderLibrary();
+  toast(added+(added===1?' picture':' pictures')+' saved to Assets'+(dupes?', '+dupes+' already there':'')+(blocked?', '+blocked+' could not be copied':''));
+}
+/* Usage is counted across every website in this browser and every saved
+   component, so the "unused" filter in the shared library is accurate. */
 function assetUsage(){
   const map={};
-  const add=v=>{if(!v||typeof v!=='string')return;if(!map[v])map[v]={count:0};map[v].count++};
-  state.pages.forEach(p=>p.els.forEach(e=>{
-    add(e.src);
-    if(typeof e.bg==='string'&&e.bg.startsWith('data:'))add(e.bg);
-    if(typeof e.gr==='string'&&e.gr.includes('data:'))add(e.gr);
-  }));
-  if(state.theme.bgImage)add(state.theme.bgImage);
+  const add=(v,site)=>{
+    if(!v||typeof v!=='string')return;
+    const u=map[v]||(map[v]={count:0,sites:{}});
+    u.count++;
+    if(site)u.sites[site]=true;
+  };
+  const addEl=(e,site)=>{
+    if(!e)return;
+    add(e.src,site);
+    if(typeof e.bg==='string'&&e.bg.startsWith('data:'))add(e.bg,site);
+    if(typeof e.gr==='string'&&e.gr.includes('data:'))add(e.gr,site);
+    if(e.mediaSwap&&typeof e.mediaSwap==='object')Object.keys(e.mediaSwap).forEach(k=>add(e.mediaSwap[k],site));
+  };
+  componentsCache.forEach(m=>{if(m&&m.el)addEl(m.el,'')});
+  const seen={};
+  (projectsCache||[]).forEach(p=>{
+    if(!p)return;
+    seen[p.id]=true;
+    const live=p.id===activeProjectId;
+    const pages=live?state.pages:p.pages,theme=live?state.theme:p.theme;
+    (pages||[]).forEach(pg=>(pg.els||[]).forEach(e=>addEl(e,p.id)));
+    if(theme&&theme.bgImage)add(theme.bgImage,p.id);
+  });
+  if(activeProjectId&&!seen[activeProjectId]){
+    state.pages.forEach(pg=>pg.els.forEach(e=>addEl(e,activeProjectId)));
+    if(state.theme.bgImage)add(state.theme.bgImage,activeProjectId);
+  }
   return map;
 }
+function assetSiteCount(use){return use&&use.sites?Object.keys(use.sites).length:0}
 function extOf(name){const m=String(name||'').match(/\.([a-z0-9]+)$/i);return m?m[1].toUpperCase():'FILE'}
 function renderLibrary(){
   const box=$('libList');if(!box)return;
@@ -3966,12 +4167,13 @@ function renderLibrary(){
   if($('libSummary'))$('libSummary').innerHTML=all.length?`<b>${all.length}</b> asset${all.length===1?'':'s'}, <b>${fmtBytes(total)}</b> stored${unused.length?', <b style="color:var(--warn)">'+unused.length+' unused</b>':', every asset in use'}.`:'No assets yet. Upload an image or an SVG and it is stored in this browser database.';
   const list=libUnused?unused:all;
   if($('assetUnusedBtn'))$('assetUnusedBtn').textContent=libUnused?'Show all':'Show unused';
-  if(!list.length){box.innerHTML=all.length?'<div class="theme-note" style="grid-column:1/-1;margin:0">Every asset is in use on a page.</div>':'';return}
+  if(!list.length){box.innerHTML=all.length?'<div class="theme-note" style="grid-column:1/-1;margin:0">Every asset is in use on a website.</div>':'';return}
   box.innerHTML=list.map(a=>{
     const isImg=/^image\//.test(a.type)||/\.svg$/i.test(a.name);
     const thumb=isImg?`<div class="lth" style="background-image:url('${a.data}')"></div>`:`<div class="lth">${esc(extOf(a.name))}</div>`;
-    const used=(uses[a.data]||{}).count||0;
-    return `<div class="lib-item">${thumb}<div class="lmeta"><b title="${esc(a.name)}">${esc(a.name)}</b>${fmtBytes(a.size)} ${used?'in use, '+used:'unused'}</div>
+    const use=uses[a.data],used=use?use.count:0,sites=assetSiteCount(use);
+    const where=used?(sites?'in use on '+sites+(sites===1?' website':' websites'):'in use in a component'):'unused';
+    return `<div class="lib-item">${thumb}<div class="lmeta"><b title="${esc(a.name)}">${esc(a.name)}</b>${fmtBytes(a.size)} ${where}</div>
       <div class="lacts"><button type="button" data-ains="${a.id}" title="Insert or replace on the selected block">Insert</button><button type="button" data-arep="${a.id}" title="Use on the selected image block">Replace</button><button type="button" class="dg" data-adel="${a.id}" title="Delete asset">Delete</button></div></div>`;
   }).join('');
 }
@@ -4025,7 +4227,7 @@ function initLibrary(){
     if(del){
       const a=assetsCache.find(x=>x.id===del.dataset.adel);if(!a)return;
       const uses=(assetUsage()[a.data]||{}).count||0;
-      askConfirm({title:'Delete '+a.name,msg:uses?'This asset is used '+uses+' time'+(uses===1?'':'s')+'. Deleting it leaves those blocks with a broken image until you pick another one.':'This asset is not used anywhere. It is removed from the browser database.',ok:'Delete asset',onOk:()=>{dropAsset(a.id);render();commit();save();toast('Asset deleted')}});
+      askConfirm({title:'Delete '+a.name,msg:uses?'This asset is placed '+uses+' time'+(uses===1?'':'s')+' on your websites. Deleting it only removes it from the shared library. Placed pictures keep their own copy.':'This asset is not used on any website. It is removed from the browser database.',ok:'Delete asset',onOk:()=>{dropAsset(a.id);render();commit();save();toast('Asset deleted')}});
     }
   });
 }
@@ -4547,7 +4749,7 @@ function initApp(){
   $('elSearch').placeholder='Search '+total+' elements and blocks';
   const tips=['Tip, hold Shift while resizing to scale proportionally.','Tip, press Ctrl K to insert any of the '+total+' elements.','Tip, switch to Tablet or Mobile to set a version for that screen only.','Tip, the preview shows the real exported site at four device widths.','Tip, the website list keeps every project in this browser.','Tip, a ZIP export includes a sitemap, robots file and your project backup.','Tip, the Check tab reviews titles, alt text, contrast and links.'];
   let ti=0;setInterval(()=>{ti=(ti+1)%tips.length;$('statusTip').textContent=tips[ti]},9000);
-  window.addEventListener('beforeunload',()=>save(true));
+  window.addEventListener('beforeunload',()=>{if(savePending)save(true)});
   document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.shiftKey&&e.key.toLowerCase()==='f'){e.preventDefault();openModal('m-find');setTimeout(()=>$('findQ').focus(),60)}});
   if(!state.els.length)commit();
   else commit();
@@ -4667,6 +4869,8 @@ async function initStorage(){
       if(a)saveSetting('active',a);
     }
     try{componentsCache=await dbAll('components')}catch(e){componentsCache=[]}
+    /* Older components may hold table blocks without text. Give them the sample rows. */
+    componentsCache.forEach(c=>{const t=c&&c.el&&REG[c.el.type];if(t&&t.tag==='table'&&!c.el.text&&t.d&&t.d.text)c.el.text=t.d.text});
     try{assetsCache=await dbAll('assets')}catch(e){assetsCache=[]}
     if(!settingsCache.presets){
       try{const pr=JSON.parse(localStorage.getItem(PRESET_KEY)||'null');
@@ -4679,12 +4883,29 @@ async function initStorage(){
     try{settingsCache.active=localStorage.getItem(ACTIVE_KEY)||''}catch(e){}
   }
 }
+/* Components and assets live outside the website save. A failed row write is
+   kept and tried again, so a short database hiccup cannot lose it. */
+let libPending=[],libRetryTimer=0;
+function libraryWrite(store,op,val){
+  if(storeMode!=='indexeddb')return;
+  const work=op==='del'?dbDel(store,val):dbPut(store,val);
+  work.catch(()=>{libPending.push({store,op,val});if(!libRetryTimer)libRetryTimer=setTimeout(libraryFlush,1000)});
+}
+async function libraryFlush(){
+  libRetryTimer=0;
+  if(!libPending.length||storeMode!=='indexeddb')return;
+  const rows=libPending.slice();libPending=[];
+  for(const r of rows){
+    try{r.op==='del'?await dbDel(r.store,r.val):await dbPut(r.store,r.val)}
+    catch(e){libPending.push(r);libRetryTimer=setTimeout(libraryFlush,2000);return}
+  }
+}
 function persistComponent(m){
   if(!m)return;
   m.updated=Date.now();
   const i=componentsCache.findIndex(c=>c.id===m.id);
   if(i<0)componentsCache.unshift(m);else componentsCache[i]=m;
-  if(storeMode==='indexeddb')dbPut('components',JSON.parse(JSON.stringify(m))).catch(()=>{});
+  libraryWrite('components','put',JSON.parse(JSON.stringify(m)));
   renderComponents();
   render();
   save();
@@ -4693,16 +4914,16 @@ function persistAsset(a){
   if(!a)return;
   const i=assetsCache.findIndex(c=>c.id===a.id);
   if(i<0)assetsCache.unshift(a);else assetsCache[i]=a;
-  if(storeMode==='indexeddb')dbPut('assets',a).catch(()=>{});
+  libraryWrite('assets','put',a);
 }
 function dropComponent(id){
   componentsCache=componentsCache.filter(c=>c.id!==id);
-  if(storeMode==='indexeddb')dbDel('components',id).catch(()=>{});
+  libraryWrite('components','del',id);
   renderComponents();
 }
 function dropAsset(id){
   assetsCache=assetsCache.filter(a=>a.id!==id);
-  if(storeMode==='indexeddb')dbDel('assets',id).catch(()=>{});
+  libraryWrite('assets','del',id);
   renderLibrary();
 }
 function projectList(){return projectsCache}
@@ -4722,10 +4943,14 @@ function persistNow(){
   persistQueue=persistQueue.then(persistWrite,persistWrite);
   return persistQueue;
 }
+let dbFailed=false;
 async function persistWrite(){
   if(storeMode!=='indexeddb'){
     try{localStorage.setItem(PROJ_KEY,JSON.stringify(projectsCache))}
-    catch(e){toast('This browser could not store another website')}
+    catch(e){
+      $('saveState').textContent='Not saved';
+      toast('The browser is out of space. Export a project file to keep your work safe.');
+    }
     return;
   }
   try{
@@ -4733,32 +4958,42 @@ async function persistWrite(){
     if(!persistedSigs){
       await dbReplace('projects',projectsCache);
       persistedSigs=new Map(projectsCache.map(p=>[p.id,projectSig(p)]));
-      return;
+    }else{
+      /* Save only the websites that changed. Clearing and rewriting the whole
+         library on every save is slow when many websites are stored. */
+      const next=new Map(),puts=[],dels=[];
+      projectsCache.forEach(p=>{
+        const sig=projectSig(p);
+        next.set(p.id,sig);
+        if(persistedSigs.get(p.id)!==sig)puts.push(p);
+      });
+      persistedSigs.forEach((sig,id)=>{if(!next.has(id))dels.push(id)});
+      if(puts.length||dels.length)await dbWriteProjects(puts,dels);
+      persistedSigs=next;
     }
-    /* Save only the websites that changed. Clearing and rewriting the whole
-       library on every save is slow when many websites are stored. */
-    const next=new Map(),puts=[],dels=[];
-    projectsCache.forEach(p=>{
-      const sig=projectSig(p);
-      next.set(p.id,sig);
-      if(persistedSigs.get(p.id)!==sig)puts.push(p);
-    });
-    persistedSigs.forEach((sig,id)=>{if(!next.has(id))dels.push(id)});
-    if(puts.length||dels.length)await dbWriteProjects(puts,dels);
-    persistedSigs=next;
+    if(dbFailed){dbFailed=false;$('saveState').textContent='Saved locally'}
   }catch(e){
-    storeMode='local';
-    persistedSigs=null;
-    try{localStorage.setItem(PROJ_KEY,JSON.stringify(projectsCache))}catch(err){}
-    toast('The browser database refused the save, so this session falls back to local storage. Export a project file to keep it safe.');
+    /* A closed or busy connection is not a reason to stop using the database.
+       Keep the pending changes and try again on the next save. */
+    try{if(db)db.close()}catch(err){}
+    db=null;
+    if(!('indexedDB' in window)){storeMode='local';persistedSigs=null;return}
+    $('saveState').textContent='Retrying save';
+    if(!dbFailed){
+      dbFailed=true;
+      toast('The save did not finish. Your work is kept and the studio will try again on the next change. Export a project file if you need a copy now.');
+    }
   }
 }
-window.addEventListener('pagehide',()=>{if(persistTimer)persistNow()});
+function flushSave(){
+  if(savePending){try{save(true)}catch(e){}}
+  else if(persistTimer)persistNow();
+}
+window.addEventListener('pagehide',flushSave);
 /* A phone does not always run beforeunload. Save when the tab goes away. */
 document.addEventListener('visibilitychange',()=>{
   if(document.visibilityState!=='hidden')return;
-  try{save(true)}catch(e){}
-  if(persistTimer)persistNow();
+  flushSave();
 });
 function makeId(){return 'w'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
 function rememberActive(){
@@ -4784,7 +5019,7 @@ function syncRegistry(){
   const list=projectList();
   const i=list.findIndex(p=>p.id===activeProjectId);
   const d=projectData();
-  const base={id:activeProjectId,name:state.name,status:(i>=0?list[i].status:'draft'),created:(i>=0?list[i].created:Date.now()),updated:Date.now(),theme:d.theme,meta:d.meta,pages:d.pages,pageId:d.pageId,collections:d.collections};
+  const base={id:activeProjectId,name:state.name,status:(i>=0?list[i].status:'draft'),created:(i>=0?list[i].created:Date.now()),updated:Math.max(Date.now(),(i>=0?Number(list[i].updated)||0:0)+1),theme:d.theme,meta:d.meta,pages:d.pages,pageId:d.pageId,collections:d.collections};
   if(i<0){base.num=WFRoutes.nextProjectNum(list);list.unshift(base)}else list[i]=Object.assign(list[i],base);
   writeProjects(list);rememberActive();
   if(!settingsCache.initialized)saveSetting('initialized',true);
