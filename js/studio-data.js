@@ -116,9 +116,10 @@ function btnCS(e){
   if(e.bleft)s.push('border-left:'+bdval(e.bleft));
   return s.join(';');
 }
-const S=(e,cls,inner)=>`<div class="wfc"><section class="${cls||''}" style="${fillBox(e)}${cs(e)}">${inner}</section></div>`;
-const D=(e,cls,inner)=>`<div class="wfc"><div class="${cls||''}" style="${fillBox(e)}${cs(e)}">${inner}</div></div>`;
-const T=(e,tag,inner)=>`<div class="wfc"><${tag} style="${fillBox(e)}${cs(e)}">${inner}</${tag}></div>`;
+const boxStyle=e=>{const s=fillBox(e)+cs(e);return s?` style="${s}"`:''};
+const S=(e,cls,inner)=>`<div class="wfc"><section class="${cls||''}"${boxStyle(e)}>${inner}</section></div>`;
+const D=(e,cls,inner)=>`<div class="wfc"><div class="${cls||''}"${boxStyle(e)}>${inner}</div></div>`;
+const T=(e,tag,inner)=>`<div class="wfc"><${tag}${boxStyle(e)}>${inner}</${tag}></div>`;
 const rep=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
 
 /* Inline rich text is allowed only through this small allowlist. */
@@ -311,7 +312,8 @@ function tableBlock(e,key){
   const def=TBL_DEF[key],rows=tableRows(e.text,def.text);
   if(!rows.length)return D(e,'table-wrap','<table><tbody><tr><td>Add rows in the Content panel.</td></tr></tbody></table>');
   const cols=Math.min(24,rows.reduce((m,r)=>Math.max(m,r.length),0));
-  const thead=def.head?rows[0]:null,body=def.head?rows.slice(1):rows;
+  const hasHead=!!def.head&&!e.nohead;
+  const thead=hasHead?rows[0]:null,body=hasHead?rows.slice(1):rows;
   const pad=r=>{const out=r.slice(0,cols);while(out.length<cols)out.push('');return out};
   const td=(txt,cls,i,j,isTotal)=>{
     if(!txt)return `<td${cls?` class="${cls}"`:''}></td>`;
@@ -1583,8 +1585,8 @@ function deviceRules(pages) {
       m: Object.assign({}, rules.m || rules.mobile || {}, (el.resp && el.resp.m) || {})
     };
     const a = overrideDecls(resp.t), b = overrideDecls(resp.m);
-    if (a) t += `[data-wf-id="${el.id}"],[data-e="${el.id}"]{${a}}`;
-    if (b) m += `[data-wf-id="${el.id}"],[data-e="${el.id}"]{${b}}`;
+    if (a) t += `[data-wf-id="${el.id}"]{${a}}`;
+    if (b) m += `[data-wf-id="${el.id}"]{${b}}`;
   }));
   return (t ? `@media (max-width:1024px){${t}}` : '') + (m ? `@media (max-width:640px){${m}}` : '');
 }
@@ -1781,10 +1783,14 @@ function pruneCss(css, ctx) {
 }
 /* The font families this site sets or renders. */
 const FONT_FAMILIES = {
-  bricolage: { family: 'Bricolage Grotesque', weights: '400 800', google: 'family=Bricolage+Grotesque:opsz,wght@12..96,400;500;600;700;800' },
-  inter: { family: 'Inter', weights: '400 700', google: 'family=Inter:wght@400;500;600;700' },
-  mono: { family: 'JetBrains Mono', weights: '400 500', google: 'family=JetBrains+Mono:wght@400;500' }
+  bricolage: { family: 'Bricolage Grotesque', weights: '400 800', file: 'bricolage-grotesque.woff2', google: 'family=Bricolage+Grotesque:opsz,wght@12..96,400;500;600;700;800' },
+  inter: { family: 'Inter', weights: '400 700', file: 'inter.woff2', google: 'family=Inter:wght@400;500;600;700' },
+  mono: { family: 'JetBrains Mono', weights: '400 500', file: 'jetbrains-mono.woff2', google: 'family=JetBrains+Mono:wght@400;500' }
 };
+/* The font files an exported page needs, so a ZIP can store each one once. */
+function fontFiles(theme, markup, css) {
+  return fontKeys(theme, markup, css).map(k => ({ key: k, file: FONT_FAMILIES[k].file, family: FONT_FAMILIES[k].family }));
+}
 function fontKeys(theme, markup, css) {
   const t = theme || {};
   const keys = [];
@@ -1800,13 +1806,15 @@ function fontFamilies(theme, markup, css) {
 }
 /* An exported page carries its fonts as data URLs. It needs no font service
    and no extra files, and it also works from a blob or a single file. */
-function embeddedFontCss(theme, markup, css) {
+function embeddedFontCss(theme, markup, css, mode) {
   const data = typeof window !== 'undefined' && window.WFFontData;
-  if (!data) return '';
+  const shared = mode === 'files';
+  if (!data && !shared) return '';
   return fontKeys(theme, markup, css).map(k => {
-    const f = FONT_FAMILIES[k], src = data[k];
-    if (!f || !src) return '';
-    return `@font-face{font-family:'${f.family}';font-style:normal;font-weight:${f.weights};font-display:swap;src:url(${src}) format('woff2')}`;
+    const f = FONT_FAMILIES[k], src = data && data[k];
+    if (!f || (!shared && !src)) return '';
+    const url = shared ? `fonts/${f.file}` : src;
+    return `@font-face{font-family:'${f.family}';font-style:normal;font-weight:${f.weights};font-display:swap;src:url(${url}) format('woff2')}`;
   }).filter(Boolean).join('\n');
 }
 
@@ -1851,7 +1859,7 @@ function blockHtml(el) {
 function elMarkup(el, opt) {
   opt = opt || {};
   const inner = blockHtml(el);
-  const eid = el.id ? ` data-e="${el.id}" data-wf-id="${el.id}"` : '';
+  const eid = el.id ? ` data-wf-id="${el.id}"` : '';
   /* A block resized on the canvas keeps its content scale in the export. */
   const pct = Number(el.scPct);
   const sc = el.fit !== 'reflow' && pct && pct !== 100 ? Math.min(3, Math.max(.35, pct / 100)) : 1;
@@ -1908,11 +1916,11 @@ a{color:${t.accent}}
 .wf-page .page.flow>.wfe{width:100%}
 @media (max-width:1024px){
   .wf-page .page{display:flex;flex-direction:column;gap:14px;padding:16px;min-height:0!important}
-  .wf-page .page>[data-e]{position:static!important;width:auto!important;height:auto!important;z-index:auto!important;margin:0!important}
+  .wf-page .page>[data-wf-id]{position:static!important;width:auto!important;height:auto!important;z-index:auto!important;margin:0!important}
 }
 @media (max-width:640px){
   .wf-page .page{display:flex;flex-direction:column;gap:12px;padding:12px;min-height:0!important}
-  .wf-page .page>[data-e]{position:static!important;width:auto!important;height:auto!important;z-index:auto!important;margin:0!important}
+  .wf-page .page>[data-wf-id]{position:static!important;width:auto!important;height:auto!important;z-index:auto!important;margin:0!important}
 }
 @media print{.wf-page{display:block!important;break-after:page;page-break-after:always}}
 ${anim}
@@ -1927,8 +1935,9 @@ function headBlock(theme, meta, title, desc, css, deviceRulesCSS, ctx) {
   const m = meta || {};
   const style = themeCSS(theme, (css || '') + (m.css || '') + (deviceRulesCSS || ''), ctx);
   const fontHref = fontFamilies(theme, ctx ? ctx.raw : '', style);
-  const embed = !!(ctx && ctx.localFonts === 'embed');
-  const fontCss = embed ? embeddedFontCss(theme, ctx.raw, style) : '';
+  const sharedFonts = !!(ctx && ctx.localFonts === 'files');
+  const embed = !!(ctx && ctx.localFonts === 'embed') || sharedFonts;
+  const fontCss = sharedFonts ? embeddedFontCss(theme, ctx.raw, style, 'files') : embed ? embeddedFontCss(theme, ctx.raw, style) : '';
   return `<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>${esc(title)}</title>
@@ -2210,7 +2219,7 @@ window.StudioData = {
   REG, TPL, TPL_THEMES, SHADOWS, tokenVars, freshTheme, tplTheme, tplPages, tplCounts, templatePages, elFromTemplate,
   cs, S, D, T, esc, split, mix, hexToRgb, normalizeHex, clamp, elHeight, fitImages, isDemoMedia, swapMedia, blockHtml,
   BLOCK_CSS, RUNTIME_CSS, RESPONSIVE_CSS, ANIM_CSS, FONT_LINK, canvasDeviceCSS, deviceRules, richHtml,
-  buildDoc, previewDoc, pageSection, elMarkup, siteRuntime,
+  fontFiles, buildDoc, previewDoc, pageSection, elMarkup, siteRuntime,
   bind: function (o) {
     if (o.state) state = o.state;
     if (o.pageHref) PAGEFN = o.pageHref;

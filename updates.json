@@ -1,32 +1,28 @@
 {
-  "version": "3.8.0",
-  "build": "2026.12.15.2",
+  "version": "3.9.0",
+  "build": "2026.12.15.3",
   "channel": "stable",
   "released": "2026-12-15",
   "notes": [
     {
       "type": "new",
-      "text": "Table blocks are editable. Put one row on each line and a vertical bar between cells in the Content panel. Headers, badges, avatars and buttons keep their style."
-    },
-    {
-      "type": "improved",
-      "text": "Components show preview cards in the Insert panel with rename, duplicate and delete. Search finds them, drag a card to the canvas, and export or import the whole library as one file."
+      "text": "Table builder. Open it from the Build table button beside the Tables group in Insert, the button under a table text box, or the right-click menu. Type in the grid, set rows and columns, then paste cells from a spreadsheet: tabs, commas and copied web tables fill rows and columns at once."
     },
     {
       "type": "new",
-      "text": "Save to Assets copies the pictures in a block into the shared asset library. Use counts cover every website and component, and the dashboard shows the shared library."
+      "text": "A full right-click menu for blocks and layers: cut, copy, paste, duplicate, delete, stack order, lock, hide, centre, copy and reset style, save as a component or detach it, open tables in the builder and save pictures to Assets. Right-click the empty canvas for undo, redo, grid and guide switches, zoom, table builder, add a block, find and replace, preview and save."
     },
     {
       "type": "improved",
-      "text": "Saving is safer. A large project no longer fails when the small draft copy is full, and a database error retries on the next save instead of switching to local storage for the session."
+      "text": "Exported code is much cleaner and smaller. Clean, minimal code is on by default: pages and styles drop comments, empty attributes and extra spaces, and each block carries only one id attribute. Font files are stored once in a shared fonts folder instead of inside every page. The single website file still keeps its fonts inside the file."
     },
     {
       "type": "improved",
-      "text": "The Insert panel is cleaner. The components area is one slim row, and layers show component names"
+      "text": "Failed component and asset writes retry three times. If the database still fails, the studio stops retrying and shows one clear warning that asks you to export the project."
     },
     {
       "type": "new",
-      "text": "The offline cache moves to version 21 for this release"
+      "text": "The offline cache moves to version 22 for this release"
     }
   ],
   "minVersion": "3.0.0"

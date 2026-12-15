@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="wf-version" content="3.8.0">
+<meta name="wf-version" content="3.9.0">
 <title>WebForge Studio — the editor</title>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <meta name="description" content="A local-first visual website builder. Start from a blank page or 276 templates, import an existing HTML site, add responsive rules, then export clean HTML and CSS you can host anywhere. No account, tracking or AI.">
@@ -960,6 +960,35 @@ html[data-ui-theme="dark"] ::-webkit-scrollbar-thumb{background:#3d4a5b;backgrou
 html[data-ui-theme="dark"] ::-webkit-scrollbar-thumb:hover{background:#4d5c70;background-clip:content-box}
 html[data-ui-theme="dark"] .theme-note,html[data-ui-theme="dark"] .meta-box{background:var(--sf2)}
 html[data-ui-theme="dark"] .set-theme .shot i[data-light]{background:#f2f4f8}
+/* Right-click menu */
+.ctx-menu{position:fixed;z-index:520;min-width:220px;max-width:300px;max-height:min(78vh,580px);overflow-y:auto;background:var(--sf);border:1px solid var(--line);border-radius:11px;box-shadow:0 18px 44px rgba(12,16,24,.22),0 2px 8px rgba(12,16,24,.1);padding:5px;font-size:12.5px}
+.ctx-menu[hidden]{display:none}
+.ctx-head{padding:5px 9px 4px;font-size:9px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--li);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ctx-item{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;padding:6px 9px;border-radius:7px;color:var(--ink);font:inherit;font-size:12.5px;text-align:left;cursor:pointer;white-space:nowrap}
+.ctx-item:hover:not(:disabled),.ctx-item:focus-visible{background:var(--sf2);outline:0}
+.ctx-item:disabled{opacity:.42;cursor:default}
+.ctx-item.danger{color:#c0392b}
+.ctx-item.danger:hover:not(:disabled){background:#fdecea}
+.ctx-ic{width:15px;text-align:center;font-size:11px;color:var(--mu);flex:0 0 15px}
+.ctx-k{margin-left:auto;padding-left:14px;font-family:var(--mo,ui-monospace,monospace);font-size:9.5px;color:var(--li)}
+.ctx-sep{height:1px;background:var(--line);margin:4px 5px}
+/* Table builder */
+.tb-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.tb-opt{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink2);cursor:pointer}
+.tb-opt input{accent-color:var(--ac)}
+.tb-note{font-size:10.5px;color:var(--mu)}
+.tb-num{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--mu);font-weight:700}
+.tb-num .fin{width:58px;padding:5px 6px;text-align:center}
+.tb-sp{flex:1 1 auto}
+.tb-scroll{margin-top:10px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--sf2);overflow:auto;max-height:46vh}
+.tb-grid{display:grid;gap:4px;min-width:min-content}
+.tb-cell{width:100%;min-width:88px;padding:6px 7px;border:1px solid var(--line);border-radius:6px;background:var(--sf);color:var(--ink);font:inherit;font-size:12px}
+.tb-cell:focus{outline:2px solid var(--ac);outline-offset:-1px;border-color:var(--ac)}
+.tb-cell.tb-h{background:var(--sf2);font-weight:700}
+.tb-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:9px}
+.el-head span{margin-left:auto}
+.el-head .tb-launch{margin-left:8px;border:1px solid var(--line);background:var(--sf);color:var(--ink2);border-radius:6px;font:inherit;font-size:9px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:3px 7px;cursor:pointer}
+.el-head .tb-launch:hover{border-color:var(--ac);color:var(--ac)}
 </style>
 <link rel="stylesheet" href="css/site-footer.css">
 <link rel="manifest" href="manifest.webmanifest">
@@ -1379,7 +1408,7 @@ html[data-ui-theme="dark"] .set-theme .shot i[data-light]{background:#f2f4f8}
         <label class="opt-row"><input type="checkbox" id="optSingle"><span><b>Single file site instead of a folder</b><small>One HTML file with hash links for every page. Best for a quick upload.</small></span></label>
         <label class="opt-row"><input type="checkbox" id="optFluid" checked><span><b>Fill the browser window</b><small>Blocks keep their place from the left and right edges. A block at the side in the studio sits at the side in the browser, not in a centred column.</small></span></label>
         <label class="opt-row"><input type="checkbox" id="optSplit"><span><b>Separate CSS and JS files</b><small>Write styles.css and script.js next to the page instead of inline. The folder stays ready to host as it is.</small></span></label>
-        <label class="opt-row"><input type="checkbox" id="optMin"><span><b>Reduce the file size</b><small>Strip comments and extra whitespace from every exported page. The site looks the same.</small></span></label>
+        <label class="opt-row"><input type="checkbox" id="optMin"><span><b>Clean, minimal code</b><small>Remove comments, extra spaces and empty attributes. Fonts go in one shared folder, not inside every page.</small></span></label>
         <div class="hintline" style="margin-top:2px">Only the styles and script features this site uses are included. Unused blocks add no code.</div>
         <div class="zip-list" id="zipPrev"></div>
       </div>
@@ -1398,7 +1427,7 @@ html[data-ui-theme="dark"] .set-theme .shot i[data-light]{background:#f2f4f8}
           <button class="btn" type="button" id="dlSplitCss"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M8 11l4 4 4-4M5 19h14"/></svg>Download styles.css</button>
           <button class="btn" type="button" id="dlSplitJs"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M8 11l4 4 4-4M5 19h14"/></svg>Download script.js</button>
         </div>
-        <div class="tool-note" style="margin-top:8px">The page keeps the style and script links, so keep all three files in the same folder. A site with no script has no script.js.</div>
+        <div class="tool-note" style="margin-top:8px">The page links to styles.css and script.js, so keep them in the same folder as the pages, with the fonts folder beside them. A site with no script has no script.js.</div>
         <div class="zip-list" id="splitPrev"></div>
       </div>
     </div>
@@ -1434,6 +1463,37 @@ html[data-ui-theme="dark"] .set-theme .shot i[data-light]{background:#f2f4f8}
     </div>
   </div>
 </div>
+<div class="overlay" id="m-table">
+  <div class="modal" style="max-width:760px">
+    <div class="modal-h">
+      <div><h2 id="tbTitle">Table builder</h2><p id="tbSub">Fill the grid, or paste rows from a spreadsheet, then choose Insert table.</p></div>
+      <button type="button" class="icon-btn close" data-close="m-table" aria-label="Close"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="modal-b">
+      <div class="tb-bar">
+        <label class="tb-opt"><input type="checkbox" id="tbHead" checked> <span>First row is a header</span></label>
+        <span class="tb-note" id="tbHeadNote"></span>
+        <span class="tb-sp"></span>
+        <label class="tb-num">Rows <input class="fin" type="number" id="tbRows" min="1" max="30" value="4"></label>
+        <label class="tb-num">Columns <input class="fin" type="number" id="tbCols" min="1" max="12" value="4"></label>
+      </div>
+      <div class="tb-scroll"><div class="tb-grid" id="tbGrid" role="grid" aria-label="Table cells"></div></div>
+      <div class="tb-tools">
+        <button type="button" class="btn sm" id="tbAddRow">+ Row</button>
+        <button type="button" class="btn sm" id="tbAddCol">+ Column</button>
+        <button type="button" class="btn sm" id="tbRemRow">- Row</button>
+        <button type="button" class="btn sm" id="tbRemCol">- Column</button>
+        <span class="tb-sp"></span>
+        <button type="button" class="btn sm" id="tbPaste" title="Paste rows and columns from a spreadsheet">Paste from spreadsheet</button>
+      </div>
+      <div class="stroke-note" style="margin-top:9px">Paste with Ctrl V in any cell to fill many rows and columns at once. Copied spreadsheet cells, tabs and comma-separated text all work. A vertical bar inside a cell becomes a broken bar so the table keeps its shape.</div>
+    </div>
+    <div class="modal-f">
+      <button type="button" class="btn" data-close="m-table">Cancel</button>
+      <button type="button" class="btn primary" id="tbInsert">Insert table</button>
+    </div>
+  </div>
+</div>
 <div class="overlay" id="m-about">
   <div class="modal">
     <div class="modal-h">
@@ -1459,7 +1519,7 @@ html[data-ui-theme="dark"] .set-theme .shot i[data-light]{background:#f2f4f8}
           <p>There is no hosting, form handling or database. Forms are visual only until you connect them yourself. Export gives you the files, so you stay in control.</p>
         </div>
       </div>
-      <div class="about-ver"><span>Version 3.8.0, local-first studio</span><span>Made for the open web</span></div>
+      <div class="about-ver"><span>Version 3.9.0, local-first studio</span><span>Made for the open web</span></div>
     </div>
     <div class="modal-f">
       <button class="btn" data-open="m-shortcuts">Keyboard shortcuts</button>
@@ -1599,7 +1659,7 @@ html[data-ui-theme="dark"] .set-theme .shot i[data-light]{background:#f2f4f8}
           <div class="set-field"><label>File name</label><input class="fin" id="setExpName" placeholder="mysite"></div>
           <div class="set-row"><div class="set-meta"><b>Fill the browser window</b><small>Keep blocks at the left and right edges.</small></div><input type="checkbox" id="setOptFluid" checked style="width:16px;height:16px;accent-color:var(--ac)"></div>
           <div class="set-row"><div class="set-meta"><b>Separate CSS and JS files</b><small>Write styles.css and script.js beside the page.</small></div><input type="checkbox" id="setOptSplit" style="width:16px;height:16px;accent-color:var(--ac)"></div>
-          <div class="set-row"><div class="set-meta"><b>Reduce the file size</b><small>Strip comments and extra whitespace.</small></div><input type="checkbox" id="setOptMin" style="width:16px;height:16px;accent-color:var(--ac)"></div>
+          <div class="set-row"><div class="set-meta"><b>Clean, minimal code</b><small>Remove comments, extra spaces and empty attributes. Fonts go in one shared folder.</small></div><input type="checkbox" id="setOptMin" style="width:16px;height:16px;accent-color:var(--ac)"></div>
           <div class="set-row"><div class="set-meta"><b>Include the project file</b><small>Keep every layer and page in the ZIP.</small></div><input type="checkbox" id="setOptProject" checked style="width:16px;height:16px;accent-color:var(--ac)"></div>
           <div class="set-row"><div class="set-meta"><b>Include a README</b><small>Page list, colours, fonts and notes.</small></div><input type="checkbox" id="setOptReadme" checked style="width:16px;height:16px;accent-color:var(--ac)"></div>
           <div class="set-row"><div class="set-meta"><b>Single file site</b><small>Put every page in one routed HTML file.</small></div><input type="checkbox" id="setOptSingle" style="width:16px;height:16px;accent-color:var(--ac)"></div>
@@ -1715,6 +1775,7 @@ html[data-ui-theme="dark"] .set-theme .shot i[data-light]{background:#f2f4f8}
 </div>
 
 <div id="toast"><b></b><span id="toastMsg">Ready</span></div>
+<div id="ctxMenu" class="ctx-menu" role="menu" aria-label="Block menu" hidden></div>
 <script src="js/studio-routes.js"></script>
 <script src="js/studio-fonts.js"></script>
 <script src="js/studio-data.js"></script>
@@ -1738,13 +1799,12 @@ const firstPage=newPage('Home','home');
 const freshTheme=()=>({accent:'#2f5bea',ink:'#101318',mu:'#6d7480',line:'#e4e7ec',tint:'#f8f9fb',head:"'Bricolage Grotesque',Georgia,serif",body:'Inter,system-ui,sans-serif',radius:10,width:1280,bg:'#ffffff',bgImage:''});
 const freshMeta=()=>({lang:'en',favicon:'',og:'',css:'',head:'',author:'',org:'',version:'',date:'',notes:'',sizing:'stretch'});
 const PREF_KEY='webforge.studio.settings.v1';
-const DEFAULT_PREFS={uiTheme:'light',density:'comfortable',motion:true,grid:true,snap:true,dots:true,fit:true,expFluid:true,expSplit:false,expMin:false,expProject:true,expReadme:true,expSingle:false,expName:'',useMedia:false};
+const DEFAULT_PREFS={uiTheme:'light',density:'comfortable',motion:true,grid:true,snap:true,dots:true,fit:true,expFluid:true,expSplit:false,expMin:true,expProject:true,expReadme:true,expSingle:false,expName:'',useMedia:false};
 let prefs=Object.assign({},DEFAULT_PREFS);
 function loadPrefs(){
   let saved=null;
   try{saved=JSON.parse(localStorage.getItem(PREF_KEY)||'null')}catch(e){}
   if(saved&&typeof saved==='object')prefs=Object.assign({},DEFAULT_PREFS,saved);
-  if(!saved){try{prefs.expMin=localStorage.getItem('webforge.optimise')==='1'}catch(e){}}
   if(!['light','dark','system'].includes(prefs.uiTheme))prefs.uiTheme='light';
   if(!['comfortable','compact'].includes(prefs.density))prefs.density='comfortable';
   try{localStorage.setItem('webforge.optimise',prefs.expMin?'1':'0')}catch(e){}
@@ -2653,7 +2713,7 @@ function bringFwd(id){
   const group=groupSelection(id);
   const els=group?selectedEls():state.els.filter(e=>e.id===id);
   if(!els.length)return;
-  els.forEach(el=>{el.zidx=(el.zidx||1)+1});
+  els.forEach(el=>{el.zidx=(el.zidx===undefined?1:el.zidx)+1});
   render();renderLayers();commit();
   if(group)toast(els.length+' blocks brought forward');
 }
@@ -2661,7 +2721,7 @@ function sendBck(id){
   const group=groupSelection(id);
   const els=group?selectedEls():state.els.filter(e=>e.id===id);
   if(!els.length)return;
-  els.forEach(el=>{el.zidx=Math.max(0,(el.zidx||1)-1)});
+  els.forEach(el=>{el.zidx=Math.max(0,(el.zidx===undefined?1:el.zidx)-1)});
   render();renderLayers();commit();
   if(group)toast(els.length+' blocks sent backward');
 }
@@ -2869,7 +2929,7 @@ function fieldHTML(f,el){
   if(f.ty==='text')return `<div class="fg"><label class="fl">${f.l}</label><input class="fin" type="text" data-k="${f.k}" data-ty="text" value="${esc(v)}" placeholder="${f.ph||''}"></div>`;
   if(f.ty==='area'){
     const td=f.k==='text'&&REG[el.type]&&REG[el.type].tag==='table'?REG[el.type].d:null;
-    const hint=td&&td.text?`<div class="stroke-note" style="margin-top:2px">${td.head===false?'Table: one row on each line. Put | between cells.':'Table: one row on each line. Put | between cells. The first row is the header.'}</div>`:'';
+    const hint=td&&td.text?`<div class="stroke-note" style="margin-top:2px">${td.head===false?'Table: one row on each line. Put | between cells.':'Table: one row on each line. Put | between cells. The first row is the header.'}<div style="margin-top:5px"><button type="button" class="btn sm" data-open-tablebuilder>Open in table builder</button></div></div>`:'';
     return `<div class="fg"><label class="fl">${f.l}</label><textarea class="fin" data-k="${f.k}" data-ty="text" placeholder="${f.ph||''}" rows="3">${esc(v)}</textarea>${hint}</div>`;
   }
   if(f.ty==='select')return `<div class="fg"><label class="fl">${f.l}</label><select class="fin" data-k="${f.k}" data-ty="text">${f.opts.map(o=>`<option value="${esc(o[0])}" ${String(v||'')===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></div>`;
@@ -3013,6 +3073,7 @@ function initInspector(){
   body.addEventListener('click',ev=>{
     const sa=ev.target.closest('#saveSrcAsset');
     if(sa){const el=selected();if(el)saveBlockToLibrary(el,sa);return}
+    if(ev.target.closest('[data-open-tablebuilder]')){const el=selected();if(el&&REG[el.type]&&REG[el.type].tag==='table')openTableBuilder(el);return}
     const sec=ev.target.closest('.sec-h');
     if(sec){sec.parentElement.classList.toggle('closed');return}
     const b=ev.target.closest('.bset:not([data-r]):not([data-multi])');
@@ -3235,7 +3296,7 @@ function renderInsert(cat,q){
   const compHTML=comps.length?`<div class="el-group"><div class="el-head">Your components<span>${comps.length}</span></div><div class="el-grid">${comps.map(compCard).join('')}</div></div>`:'';
   const recent=!q&&cat==='All'?recentTypes():[];
   const recentHTML=recent.length?`<div class="el-group"><div class="el-head">Recent<span>${recent.length}</span></div><div class="el-grid">${recent.map(k=>insertCard(k,REG[k])).join('')}</div></div>`:'';
-  wrap.innerHTML=compHTML+recentHTML+groups.map(g=>`<div class="el-group"><div class="el-head">${g.c}<span>${g.items.length}</span></div><div class="el-grid">${g.items.map(([k,v])=>insertCard(k,v)).join('')}</div></div>`).join('');
+  wrap.innerHTML=compHTML+recentHTML+groups.map(g=>`<div class="el-group"><div class="el-head">${g.c}<span>${g.items.length}</span>${g.c==='Tables'?'<button type="button" class="tb-launch" data-tablebuilder title="Open the table builder">Build table</button>':''}</div><div class="el-grid">${g.items.map(([k,v])=>insertCard(k,v)).join('')}</div></div>`).join('');
   let dragType=null;
   qa('.el-card[data-type]').forEach(c=>{
     c.addEventListener('dragstart',ev=>{dragType=c.dataset.type;ev.dataTransfer.effectAllowed='copy';ev.dataTransfer.setData('text/plain',dragType)});
@@ -3257,6 +3318,7 @@ function renderInsert(cat,q){
     });
   });
   observeThumbs();
+  wrap.querySelectorAll('[data-tablebuilder]').forEach(b=>b.addEventListener('click',ev=>{ev.stopPropagation();openTableBuilder(null)}));
   const scroll=$('scroll');
   scroll.ondragover=ev=>ev.preventDefault();
   scroll.ondrop=ev=>{
@@ -3343,23 +3405,49 @@ function buildHtml(){
   return lazyImages(SD.buildDoc({mode:'site',theme:state.theme,meta:state.meta,pages:pages,page:resolveEl(start),
     title:start.title||state.name||'Untitled project',desc:start.desc||'',fluid:fluidOn(),localFonts:'embed'}));
 }
-function buildPageDoc(page){
+function buildPageDoc(page,fontMode){
   const prevSlug=ACTIVE_PREVIEW_SLUG;
   ACTIVE_PREVIEW_SLUG=page.slug;SD.setActiveSlug(page.slug);EXPORT_MODE='file';
   try{
     return lazyImages(SD.buildDoc({mode:'page',theme:state.theme,meta:state.meta,pages:[resolveEl(page)],page:resolveEl(page),
-      title:page.title||page.name,desc:page.desc||'',fluid:fluidOn(),localFonts:'embed'}));
+      title:page.title||page.name,desc:page.desc||'',fluid:fluidOn(),localFonts:fontMode||'embed'}));
   }finally{ACTIVE_PREVIEW_SLUG=prevSlug;SD.setActiveSlug(prevSlug||'');EXPORT_MODE='hash'}
 }
 let ACTIVE_PREVIEW_SLUG='';
 function pageFileName(page){return isHomePage(page)?'index.html':page.slug+'.html'}
 function pageFiles(){return state.pages.map(p=>({name:pageFileName(p),text:buildPageDoc(p)}))}
+/* Folder exports keep the fonts in one shared fonts/ folder. Every page links
+   to those files, so a page is a few kilobytes instead of a font bundle. */
+function folderSiteDoc(){
+  const start=curPage();
+  const pages=resolvePages(state.pages);
+  return lazyImages(SD.buildDoc({mode:'site',theme:state.theme,meta:state.meta,pages:pages,page:resolveEl(start),
+    title:start.title||state.name||'Untitled project',desc:start.desc||'',fluid:fluidOn(),localFonts:'files'}));
+}
+function folderPageFiles(){return state.pages.map(p=>({name:pageFileName(p),text:buildPageDoc(p,'files')}))}
+function fontBytes(key){
+  const src=(window.WFFontData||{})[key]||'';
+  const i=src.indexOf(',');
+  if(i<0)return new Uint8Array(0);
+  const bin=atob(src.slice(i+1)),out=new Uint8Array(bin.length);
+  for(let k=0;k<bin.length;k++)out[k]=bin.charCodeAt(k);
+  return out;
+}
+function fontFileEntries(htmls){
+  const docs=htmls.map(h=>{
+    const m=/<style>([\s\S]*?)<\/style>/i.exec(h);
+    return {raw:h.replace(/<style>[\s\S]*?<\/style>/gi,'').replace(/<script[\s\S]*?<\/script>/gi,''),css:m?m[1]:''};
+  });
+  const list=SD.fontFiles(state.theme,docs.map(d=>d.raw).join('\n'),docs.map(d=>d.css).join('\n'))||[];
+  return list.map(f=>({name:'fonts/'+f.file,bytes:fontBytes(f.key),font:true}));
+}
+function fileSize(f){return f.bytes?f.bytes.length:(f.text||'').length}
 const CRC_TABLE=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
 function crc32(bytes){let c=0xFFFFFFFF;for(let i=0;i<bytes.length;i++)c=CRC_TABLE[(c^bytes[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
 function zipStore(files){
   const enc=new TextEncoder(),locals=[],central=[];let offset=0;
   files.forEach(f=>{
-    const name=enc.encode(f.name),data=enc.encode(f.text),crc=crc32(data);
+    const name=enc.encode(f.name),data=f.bytes||enc.encode(f.text||''),crc=crc32(data);
     const head=new Uint8Array(30+name.length),dv=new DataView(head.buffer);
     dv.setUint32(0,0x04034b50,true);dv.setUint16(4,20,true);dv.setUint16(6,0x0800,true);dv.setUint16(8,0,true);
     dv.setUint16(10,0,true);dv.setUint16(12,0x21,true);dv.setUint32(14,crc,true);
@@ -3495,6 +3583,7 @@ function siteReadme(){
   if(state.meta.date)lines.push('  Date '+state.meta.date);
   lines.push('','Responsive versions','  Tablet rules apply below 1024 pixels.','  Mobile rules apply below 640 pixels.','  Switch the canvas to Tablet or Mobile in the studio to adjust one screen only.');
   lines.push('','How to use','  Open index.html in a browser to view the site locally.','  Upload the folder to any static file host to make it public.','  There is no build step, no database and no server code.','  Every page is a plain HTML file. Styles and scripts are inline unless you choose separate files at export.');
+  if(optimiseOn())lines.push('  Used font files live in the fonts folder and every page links to them.');
   if(state.meta.notes)lines.push('','Notes',state.meta.notes);
   return lines.join('\n');
 }
@@ -3544,9 +3633,23 @@ function minifyCss(css){
 }
 function optimiseDoc(html){
   if(!html)return html;
-  let out=String(html);
-  out=out.replace(/<!--(?!\[if)[\s\S]*?-->/g,'');
-  out=out.replace(/<style>([\s\S]*?)<\/style>/g,(m,css)=>'<style>'+minifyCss(css)+'</style>');
+  let out=String(html).replace(/<!--(?!\[if)[\s\S]*?-->/g,'');
+  const tagRe=/<script\b[^>]*>[\s\S]*?<\/script>|<style\b[^>]*>[\s\S]*?<\/style>|<\/?[a-z][^>]*>/gi;
+  out=out.replace(tagRe,tag=>{
+    if(/^<script\b/i.test(tag))return tag;
+    if(/^<style\b/i.test(tag))return tag.replace(/>([\s\S]*?)<\/style>$/i,(m,css)=>'>'+minifyCss(css)+'</style>');
+    let t=tag.replace(/\s+(?:style|class)=""/gi,'').replace(/\s+>/g,'>');
+    let tidy='',q=null;
+    for(let i=0;i<t.length;i++){
+      const ch=t[i];
+      if(q){tidy+=ch;if(ch===q)q=null;continue}
+      if(ch==='"'||ch==="'"){q=ch;tidy+=ch;continue}
+      if(ch==='\n'||ch==='\t'||ch==='\r'){if(!/\s/.test(tidy.charAt(tidy.length-1)||''))tidy+=' ';continue}
+      if(ch===' '&&tidy.charAt(tidy.length-1)===' ')continue;
+      tidy+=ch;
+    }
+    return tidy;
+  });
   out=out.replace(/[ \t]+$/gm,'').replace(/\n{3,}/g,'\n\n').trim();
   return out;
 }
@@ -3575,22 +3678,24 @@ function stripForSplit(html,hasCss,hasJs){
 }
 function splitExportFiles(){
   const single=$('optSingle').checked;
-  const siteDoc=buildHtml();
+  const shareFonts=!single&&optimiseOn();
+  const siteDoc=shareFonts?folderSiteDoc():buildHtml();
   const rawCss=firstStyleBlock(siteDoc);
   const css=optimiseOn()?minifyCss(rawCss):rawCss;
-  const docs=single?[{name:'index.html',text:siteDoc}]:pageFiles();
+  const docs=single?[{name:'index.html',text:siteDoc}]:shareFonts?folderPageFiles():pageFiles();
   const scriptSource=single?siteDoc:((docs[0]&&docs[0].text)||siteDoc);
   const js=bodyInlineScripts(scriptSource).filter(s=>String(s).trim()).join('\n\n');
   const htmlDocs=docs.map(f=>({name:f.name,text:stripForSplit(f.text,!!css.trim(),!!js.trim())}));
   const files=htmlDocs.slice();
   if(css.trim())files.push({name:'styles.css',text:css});
   if(js.trim())files.push({name:'script.js',text:js});
+  if(shareFonts)fontFileEntries(htmlDocs.map(f=>f.text)).forEach(f=>{if(f.bytes.length)files.push(f)});
   return {docs:htmlDocs,css:css,js:js,files:files};
 }
 function refreshSplitPreview(){
   const box=$('splitPrev');if(!box)return;
   const split=splitExportFiles();
-  box.textContent=split.files.map(f=>f.name+'  '+Math.max(1,Math.round(f.text.length/1024))+' KB').join('\n');
+  box.textContent=split.files.map(f=>f.name+'  '+Math.max(1,Math.round(fileSize(f)/1024))+' KB').join('\n');
 }
 function downloadSplit(kind){
   const split=splitExportFiles();
@@ -3611,7 +3716,9 @@ function downloadSplit(kind){
 }
 function exportZipFiles(){
   const single=$('optSingle').checked;
-  const files=single?[{name:'index.html',text:buildHtml()}]:pageFiles();
+  const shareFonts=!single&&optimiseOn();
+  const files=single?[{name:'index.html',text:buildHtml()}]:shareFonts?folderPageFiles():pageFiles();
+  if(shareFonts)fontFileEntries(files.map(f=>f.text)).forEach(f=>{if(f.bytes.length)files.push(f)});
   if(!single){
     files.push({name:'robots.txt',text:'User-agent: *\nAllow: /\nSitemap: sitemap.xml\n'});
     files.push({name:'sitemap.xml',text:sitemapText(state.pages,state.meta.site||'https://example.com')});
@@ -3635,8 +3742,8 @@ function exportZipFiles(){
 }
 function refreshExportPreview(){
   const files=exportZipFiles();
-  const total=files.reduce((n,f)=>n+f.text.length,0);
-  $('zipPrev').textContent=files.map(f=>f.name+'  '+Math.max(1,Math.round(f.text.length/1024))+' KB').join('\n');
+  const total=files.reduce((n,f)=>n+fileSize(f),0);
+  $('zipPrev').textContent=files.map(f=>f.name+'  '+Math.max(1,Math.round(fileSize(f)/1024))+' KB').join('\n');
   $('expPages').textContent=state.pages.length;
   $('expEls').textContent=state.pages.reduce((n,p)=>n+p.els.length,0);
   $('expSize').textContent=Math.max(1,Math.round(total/1024))+' KB';
@@ -3644,7 +3751,7 @@ function refreshExportPreview(){
 }
 function prepareExport(){
   if(!$('expName').value)$('expName').value=slug();
-  $('codePrev').textContent=buildHtml().slice(0,5000);
+  $('codePrev').textContent=(optimiseOn()?optimiseDoc(buildHtml()):buildHtml()).slice(0,5000);
   $('jsonPrev').textContent=projectJson();
   refreshExportPreview();
   refreshSplitPreview();
@@ -3667,7 +3774,8 @@ function initOutput(){
   $('dlJson').addEventListener('click',()=>{download((exportName()||'site')+'.forge.json',projectJson(),'application/json');toast('Project file downloaded')});
   $('copyOut').addEventListener('click',async()=>{
     const isJson=!$('expJson').classList.contains('hide');
-    const ok=await copyText(isJson?projectJson():buildHtml());
+    const html=optimiseOn()?optimiseDoc(buildHtml()):buildHtml();
+    const ok=await copyText(isJson?projectJson():html);
     toast(ok?'Copied to clipboard':'Copy failed, select the text instead');
   });
   $('expName').addEventListener('input',refreshExportPreview);
@@ -4545,6 +4653,355 @@ function importProject(){
   input.click();
 }
 
+/* ---------- Table builder ---------- */
+const TB_MAX_ROWS=30,TB_MAX_COLS=12;
+let tbTarget=null;
+function tbRowsOf(text,def){
+  const raw=String(text==null?'':text).replace(/\r/g,'');
+  const src=raw.trim()?raw:(def&&def.text)||'';
+  return src?src.split('\n').map(r=>r.split('|').map(c=>c.trim())).filter(r=>r.some(c=>c!=='')):[];
+}
+function tbCleanCell(v){return String(v==null?'':v).replace(/\u00a0/g,' ').replace(/\|/g,'¦').replace(/\s*\n\s*/g,' ').trim()}
+function tbParseCsv(text){
+  const rows=[];let row=[],cell='',q=false;
+  const s=String(text).replace(/\r/g,'');
+  for(let i=0;i<s.length;i++){
+    const ch=s[i];
+    if(q){
+      if(ch==='"'){if(s[i+1]==='"'){cell+='"';i++}else q=false}
+      else cell+=ch;
+    }else if(ch==='"')q=true;
+    else if(ch===','){row.push(cell);cell=''}
+    else if(ch==='\n'){row.push(cell);rows.push(row);row=[];cell=''}
+    else cell+=ch;
+  }
+  row.push(cell);rows.push(row);
+  return rows;
+}
+/* Read copied spreadsheet cells: an HTML table, tab separated rows, or CSV. */
+function tbClipboardMatrix(html,text){
+  if(html&&/<table[\s>]/i.test(html)){
+    try{
+      const doc=new DOMParser().parseFromString(html,'text/html');
+      const table=doc.querySelector('table');
+      if(table){
+        const rows=Array.from(table.querySelectorAll('tr')).map(tr=>Array.from(tr.children).filter(td=>/^T[DH]$/i.test(td.tagName)).map(td=>tbCleanCell(td.textContent)));
+        if(rows.some(r=>r.length))return rows;
+      }
+    }catch(e){}
+  }
+  const raw=String(text==null?'':text).replace(/\r/g,'').replace(/\u00a0/g,' ');
+  if(!raw.trim())return [];
+  const lines=raw.split('\n');
+  let matrix;
+  if(lines.some(l=>l.indexOf('\t')!==-1))matrix=lines.map(l=>l.split('\t'));
+  else if(lines.length>1&&raw.indexOf(',')!==-1)matrix=tbParseCsv(raw);
+  else if(lines.length>1)matrix=lines.map(l=>[l]);
+  else matrix=[[raw]];
+  return matrix.filter(r=>r.some(c=>String(c).trim()!=='')).map(r=>r.map(tbCleanCell));
+}
+function tbGridValues(){
+  const g=$('tbGrid'),n=+g.dataset.rows||1,m=+g.dataset.cols||1;
+  const vals=Array.from({length:n},()=>Array(m).fill(''));
+  g.querySelectorAll('input').forEach(inp=>{const r=+inp.dataset.r,c=+inp.dataset.c;if(vals[r]&&vals[r][c]!==undefined)vals[r][c]=inp.value});
+  return vals;
+}
+function tbSetSize(rows,cols,seed){
+  rows=Math.min(TB_MAX_ROWS,Math.max(1,Math.round(Number(rows))||1));
+  cols=Math.min(TB_MAX_COLS,Math.max(1,Math.round(Number(cols))||1));
+  const g=$('tbGrid'),old=seed||tbGridValues(),oR=old.length,oC=(old[0]||[]).length;
+  const head=$('tbHead').checked;
+  $('tbRows').value=rows;$('tbCols').value=cols;
+  g.dataset.rows=rows;g.dataset.cols=cols;
+  g.style.gridTemplateColumns=`repeat(${cols},minmax(96px,1fr))`;
+  let html='';
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+    const hd=head&&r===0;
+    html+=`<input class="tb-cell${hd?' tb-h':''}" type="text" data-r="${r}" data-c="${c}" value="${esc(r<oR&&c<oC?old[r][c]:'')}" placeholder="${hd?'Header '+(c+1):''}" aria-label="Row ${r+1}, column ${c+1}">`;
+  }
+  g.innerHTML=html;
+}
+function tbApplyMatrix(mat,r0,c0){
+  const g=$('tbGrid');
+  const rows=+g.dataset.rows||1,cols=+g.dataset.cols||1;
+  const width=mat.reduce((m,r)=>Math.max(m,r.length),0);
+  const nr=Math.min(TB_MAX_ROWS,Math.max(rows,r0+mat.length));
+  const nc=Math.min(TB_MAX_COLS,Math.max(cols,c0+width));
+  if(nr!==rows||nc!==cols)tbSetSize(nr,nc);
+  const vals=tbGridValues();
+  mat.forEach((row,i)=>{const r=r0+i;if(!vals[r])return;row.forEach((v,j)=>{const c=c0+j;if(vals[r][c]!==undefined)vals[r][c]=tbCleanCell(v)})});
+  g.querySelectorAll('input').forEach(inp=>{const r=+inp.dataset.r,c=+inp.dataset.c;if(vals[r]&&vals[r][c]!==undefined)inp.value=vals[r][c]});
+}
+function openTableBuilder(el){
+  const isTbl=!!(el&&REG[el.type]&&REG[el.type].tag==='table');
+  const def=isTbl?REG[el.type].d:null;
+  tbTarget=isTbl?el.id:null;
+  const cols=Math.max(1,Math.min(TB_MAX_COLS,(isTbl?tbRowsOf(el.text,def):tbRowsOf('',REG.table.d)).reduce((m,r)=>Math.max(m,r.length),0)||3));
+  let rows=(isTbl?tbRowsOf(el.text,def):tbRowsOf('',REG.table.d)).slice(0,TB_MAX_ROWS).map(r=>{const o=r.slice(0,cols);while(o.length<cols)o.push('');return o});
+  if(!rows.length)rows=Array.from({length:3},()=>Array(cols).fill(''));
+  const fixedHead=isTbl&&el.type!=='table';
+  const hasHead=isTbl?(fixedHead?def.head!==false:!el.nohead):true;
+  $('tbHead').checked=hasHead;
+  $('tbHead').disabled=fixedHead;
+  $('tbHeadNote').textContent=fixedHead?'This table style sets its own header row.':'';
+  $('tbTitle').textContent=isTbl?'Edit table':'Table builder';
+  $('tbSub').textContent=isTbl?'Change the cells below, then choose Update table.':'Fill the grid, or paste rows from a spreadsheet, then choose Insert table.';
+  $('tbInsert').textContent=isTbl?'Update table':'Insert table';
+  const g=$('tbGrid');g.dataset.rows=rows.length||1;g.dataset.cols=cols;
+  $('tbRows').value=Math.min(TB_MAX_ROWS,Math.max(1,rows.length));
+  $('tbCols').value=cols;
+  openModal('m-table');
+  tbSetSize(rows.length,cols,rows);
+  setTimeout(()=>{const f=g.querySelector('input');if(f)f.focus()},60);
+}
+function tbSave(){
+  const head=$('tbHead').checked;
+  const vals=tbGridValues().map(r=>r.map(tbCleanCell));
+  while(vals.length>1&&vals[vals.length-1].every(c=>!c))vals.pop();
+  if(!vals.some(r=>r.some(c=>c))){toast('Add at least one cell first');return}
+  const text=vals.map(r=>r.join('|')).join('\n');
+  const target=tbTarget?state.pages.flatMap(p=>p.els).find(e=>e.id===tbTarget):null;
+  closeModal('m-table');
+  tbTarget=null;
+  if(target&&REG[target.type]&&REG[target.type].tag==='table'){
+    if(target.type==='table'&&(!!target.nohead)===head)applyProp('nohead',!head);
+    applyProp('text',text);
+    commit();
+    toast('Table updated');
+    return;
+  }
+  const extra={text};
+  if(!head)extra.nohead=true;
+  addEl('table',extra);
+  toast('Table added');
+}
+async function tbPasteClipboard(){
+  const cell=document.activeElement&&document.activeElement.closest?document.activeElement.closest('.tb-cell'):null;
+  const r0=cell?+cell.dataset.r:0,c0=cell?+cell.dataset.c:0;
+  let html='',text='';
+  try{
+    if(navigator.clipboard&&navigator.clipboard.read){
+      const items=await navigator.clipboard.read();
+      for(const it of items){
+        if(it.types.includes('text/html'))html=await (await it.getType('text/html')).text();
+        if(it.types.includes('text/plain'))text=await (await it.getType('text/plain')).text();
+      }
+    }else if(navigator.clipboard&&navigator.clipboard.readText)text=await navigator.clipboard.readText();
+  }catch(e){
+    try{if(navigator.clipboard&&navigator.clipboard.readText)text=await navigator.clipboard.readText()}catch(e2){}
+  }
+  if(!html&&!text){toast('Press Ctrl V in a cell to paste from your clipboard');return}
+  const mat=tbClipboardMatrix(html,text);
+  if(!mat.length){toast('The clipboard has no table text');return}
+  tbApplyMatrix(mat,r0,c0);
+  toast('Pasted '+mat.length+' row'+(mat.length===1?'':'s'));
+}
+function initTableBuilder(){
+  const g=$('tbGrid');if(!g)return;
+  const resize=()=>tbSetSize($('tbRows').value,$('tbCols').value);
+  g.addEventListener('paste',ev=>{
+    const cd=ev.clipboardData||window.clipboardData;
+    const mat=tbClipboardMatrix(cd?cd.getData('text/html'):'',cd?cd.getData('text/plain'):'');
+    if(mat.length<2&&!(mat[0]&&mat[0].length>1))return;
+    ev.preventDefault();
+    const cell=ev.target.closest('.tb-cell');
+    tbApplyMatrix(mat,cell?+cell.dataset.r:0,cell?+cell.dataset.c:0);
+    toast('Pasted '+mat.length+' row'+(mat.length===1?'':'s'));
+  });
+  g.addEventListener('keydown',ev=>{
+    const inp=ev.target.closest('.tb-cell');if(!inp)return;
+    if(ev.key==='Enter'){
+      ev.preventDefault();
+      const r=+inp.dataset.r+1,c=+inp.dataset.c,grows=+g.dataset.rows;
+      if(r>=grows)return;
+      const next=g.querySelector(`input[data-r="${r}"][data-c="${c}"]`);
+      if(next){next.focus();if(next.select)next.select()}
+    }
+  });
+  $('tbHead').addEventListener('change',resize);
+  ['tbRows','tbCols'].forEach(id=>$(id).addEventListener('change',resize));
+  $('tbAddRow').addEventListener('click',()=>tbSetSize(+g.dataset.rows+1,+g.dataset.cols));
+  $('tbAddCol').addEventListener('click',()=>tbSetSize(+g.dataset.rows,+g.dataset.cols+1));
+  $('tbRemRow').addEventListener('click',()=>tbSetSize(+g.dataset.rows-1,+g.dataset.cols));
+  $('tbRemCol').addEventListener('click',()=>tbSetSize(+g.dataset.rows,+g.dataset.cols-1));
+  $('tbPaste').addEventListener('click',tbPasteClipboard);
+  $('tbInsert').addEventListener('click',tbSave);
+  $('m-table').addEventListener('mousedown',e=>{if(e.target===$('m-table'))closeModal('m-table')});
+}
+window.openTableBuilder=openTableBuilder;
+
+/* ---------- Right-click menu ---------- */
+let ctxItems=[];
+function closeCtxMenu(){
+  const box=$('ctxMenu');
+  if(box&&!box.hidden){box.hidden=true;box.innerHTML='';ctxItems=[]}
+}
+function ctxHtml(items){
+  return items.map((it,i)=>{
+    if(it==='-')return '<div class="ctx-sep" role="separator"></div>';
+    if(it.head)return `<div class="ctx-head">${esc(it.head)}</div>`;
+    return `<button type="button" class="ctx-item${it.danger?' danger':''}" role="menuitem" data-ci="${i}"${it.dis?' disabled':''}><span>${esc(it.l)}</span>${it.k?`<span class="ctx-k">${esc(it.k)}</span>`:''}</button>`;
+  }).join('');
+}
+function openCtxMenu(x,y,items){
+  const box=$('ctxMenu');
+  ctxItems=items;
+  box.innerHTML=ctxHtml(items);
+  box.hidden=false;
+  box.style.left='0px';box.style.top='0px';
+  const w=box.offsetWidth,h=box.offsetHeight,vw=window.innerWidth,vh=window.innerHeight;
+  let left=x,top=y;
+  if(left+w>vw-8)left=Math.max(8,x-w);
+  if(top+h>vh-8)top=Math.max(8,vh-h-8);
+  box.style.left=Math.round(Math.max(8,left))+'px';
+  box.style.top=Math.round(Math.max(8,top))+'px';
+}
+function ctxStack(front){
+  const els=selectedEls();if(!els.length)return;
+  const all=state.els,rest=all.filter(e=>!els.includes(e));
+  const sorted=els.slice().sort((a,b)=>((a.zidx||1)-(b.zidx||1))||(all.indexOf(a)-all.indexOf(b)));
+  if(front){
+    const hi=rest.reduce((m,e)=>Math.max(m,e.zidx||1),0)+1;
+    sorted.forEach((e,i)=>{e.zidx=hi+i});
+  }else{
+    const lo=rest.reduce((m,e)=>Math.min(m,e.zidx||1),Infinity);
+    const base=isFinite(lo)?Math.max(0,lo-sorted.length):1;
+    sorted.forEach((e,i)=>{e.zidx=base+i});
+  }
+  render();renderLayers();commit();
+  toast(els.length>1?els.length+' blocks moved':'Block moved');
+}
+function ctxSelectAll(){
+  if(!state.els.length)return;
+  state.multi=state.els.slice(0,-1).map(e=>e.id);
+  state.sel=state.els[state.els.length-1].id;
+  qa('.ptab[data-pane="style"]')[0].click();$('right').classList.add('open');
+  render();renderLayers();syncStyle();
+  $('alignTools').classList.remove('hide');
+  toast(state.els.length+' blocks selected');
+}
+function ctxBlockItems(el){
+  const ids=selIds(),multi=ids.length>1,els=selectedEls();
+  const label=multi?ids.length+' blocks selected':(el.name||REG[el.type]?.lb||'Block');
+  const allLocked=els.length&&els.every(e=>e.locked);
+  const items=[{head:label}];
+  items.push({l:'Cut',k:'Ctrl+X',act:()=>cutSel()});
+  items.push({l:'Copy',k:'Ctrl+C',act:()=>copySel()});
+  items.push({l:'Paste',k:'Ctrl+V',act:()=>pasteSel(),dis:!clipboardEls().length});
+  items.push({l:multi?'Duplicate '+ids.length+' blocks':'Duplicate',k:'Ctrl+D',act:()=>dupSelection()});
+  items.push({l:multi?'Delete '+ids.length+' blocks':'Delete',k:'Del',danger:true,act:()=>delSelection()});
+  items.push('-');
+  items.push({l:'Bring to front',act:()=>ctxStack(true)});
+  items.push({l:'Bring forward',k:'Ctrl+]',act:()=>bringFwd(el.id)});
+  items.push({l:'Send backward',k:'Ctrl+[',act:()=>sendBck(el.id)});
+  items.push({l:'Send to back',act:()=>ctxStack(false)});
+  items.push('-');
+  items.push({l:allLocked?'Unlock':'Lock',act:()=>{
+    const lock=!allLocked;
+    selectedEls().forEach(e=>e.locked=lock);
+    render();renderLayers();syncStyle();commit();
+    toast(lock?(els.length>1?'Blocks locked':'Block locked'):(els.length>1?'Blocks unlocked':'Block unlocked'));
+  }});
+  items.push({l:multi?'Hide blocks':'Hide block',act:()=>{
+    selectedEls().forEach(e=>e.visible=false);
+    render();renderLayers();syncStyle();commit();
+    toast('Block hidden. Use the eye icon in Layers to show it again.');
+  }});
+  items.push('-');
+  items.push({l:'Centre on canvas',act:()=>centerSel()});
+  if(!multi&&el){
+    if(REG[el.type]&&REG[el.type].tag==='table')items.push({l:'Open in table builder',act:()=>openTableBuilder(el)});
+    if(MEDIA_TYPES.has(el.type))items.push({l:'Save pictures to Assets',act:()=>saveBlockToLibrary(el,null)});
+    items.push({l:el.comp?'Detach from component':'Save as component…',act:()=>{
+      if(el.comp)detachComponent(el);
+      else{const b=$('compCreate');if(b)b.click()}
+    }});
+  }
+  items.push({l:'Copy style',act:()=>copyElementStyle()});
+  items.push({l:'Paste style',act:()=>pasteElementStyle(),dis:!styleClip});
+  items.push({l:'Reset style',act:()=>resetElementStyle()});
+  items.push('-');
+  items.push({l:'Select all blocks',k:'Ctrl+A',act:ctxSelectAll});
+  return items;
+}
+function ctxFocusInsert(){
+  qa('.ptab[data-pane="insert"]')[0].click();
+  const q=$('elSearch');
+  if(q){q.focus();if(q.select)q.select()}
+}
+function ctxCanvasItems(){
+  const items=[{head:(curPage().name||'Page')+' page'}];
+  items.push({l:'Paste',k:'Ctrl+V',act:()=>pasteSel(),dis:!clipboardEls().length});
+  items.push({l:'Select all blocks',k:'Ctrl+A',act:ctxSelectAll,dis:!state.els.length});
+  items.push('-');
+  items.push({l:'Undo',k:'Ctrl+Z',act:undo,dis:hidx<=0});
+  items.push({l:'Redo',k:'Ctrl+Y',act:redo,dis:hidx>=hist.length-1});
+  items.push('-');
+  items.push({l:(prefs.grid?'Hide':'Show')+' layout grid',act:()=>{const b=$('gridBtn');if(b)b.click()}});
+  items.push({l:(prefs.snap?'Hide':'Show')+' smart guides',act:()=>{const b=$('snapBtn');if(b)b.click()}});
+  items.push({l:'Zoom to fit',act:()=>fitZoom()});
+  items.push('-');
+  items.push({l:'Table builder…',act:()=>openTableBuilder(null)});
+  items.push({l:'Add a block',act:ctxFocusInsert});
+  items.push({l:'Find and replace…',k:'Ctrl+Shift+F',act:()=>{openModal('m-find');setTimeout(()=>$('findQ').focus(),60)}});
+  items.push({l:'Preview site',k:'Ctrl+Enter',act:()=>openPreview()});
+  items.push({l:'Save now',k:'Ctrl+S',act:()=>saveNow()});
+  return items;
+}
+function initContextMenu(){
+  const box=$('ctxMenu');if(!box)return;
+  document.addEventListener('contextmenu',ev=>{
+    const t=ev.target;
+    if(!t||!t.closest)return;
+    const layer=t.closest('.layer[data-id]');
+    const inCanvas=t.closest('#canvas');
+    if(!layer&&!inCanvas)return;
+    ev.preventDefault();
+    closeMenus();closeCtxMenu();
+    if(layer){
+      const hit=state.els.find(e=>e.id===layer.dataset.id);
+      if(!hit)return;
+      if(!isSelected(hit.id))select(hit.id);
+      openCtxMenu(ev.clientX,ev.clientY,ctxBlockItems(selected()||hit));
+      return;
+    }
+    const cel=t.closest('.cel[data-id]');
+    const hit=cel?state.els.find(e=>e.id===cel.dataset.id):null;
+    if(hit){
+      if(!isSelected(hit.id))select(hit.id);
+      openCtxMenu(ev.clientX,ev.clientY,ctxBlockItems(selected()||hit));
+      return;
+    }
+    if(state.sel){
+      state.sel=null;state.multi=[];render();renderLayers();syncStyle();
+      $('alignTools').classList.add('hide');$('right').classList.remove('open');
+    }
+    openCtxMenu(ev.clientX,ev.clientY,ctxCanvasItems());
+  });
+  box.addEventListener('click',ev=>{
+    const b=ev.target.closest('.ctx-item');if(!b||b.disabled)return;
+    const it=ctxItems[+b.dataset.ci];closeCtxMenu();
+    if(it&&typeof it.act==='function')it.act();
+  });
+  box.addEventListener('contextmenu',ev=>ev.preventDefault());
+  document.addEventListener('mousedown',ev=>{if(!box.hidden&&!ev.target.closest('#ctxMenu'))closeCtxMenu()},true);
+  window.addEventListener('resize',closeCtxMenu);
+  window.addEventListener('blur',closeCtxMenu);
+  document.addEventListener('scroll',()=>{if(!box.hidden)closeCtxMenu()},true);
+  document.addEventListener('keydown',ev=>{
+    if(box.hidden)return;
+    if(ev.key==='Escape'){ev.preventDefault();ev.stopPropagation();closeCtxMenu();return}
+    if(ev.key==='ArrowDown'||ev.key==='ArrowUp'){
+      ev.preventDefault();
+      const list=Array.from(box.querySelectorAll('.ctx-item:not(:disabled)'));
+      if(!list.length)return;
+      let i=list.indexOf(document.activeElement);
+      i=ev.key==='ArrowDown'?(i+1)%list.length:(i<=0?list.length-1:i-1);
+      list[i].focus();
+    }
+  },true);
+}
+
 /* Keyboard */
 const SHORTCUTS=[['Undo','Ctrl','Z'],['Redo','Ctrl','Y'],['Command palette','Ctrl','K'],['Duplicate','Ctrl','D'],['Copy','Ctrl','C'],['Cut','Ctrl','X'],['Paste','Ctrl','V'],['Delete selection','Del'],['Deselect','Esc'],['Nudge by one pixel','Arrow keys'],['Nudge by ten pixels','Shift','Arrow keys'],['Bring forward','Ctrl',']'],['Send backward','Ctrl','['],['Preview','Ctrl','Enter'],['Save the website','Ctrl','S'],['Download ZIP','Ctrl','Shift','S'],['Close any panel','Esc'],['Open template store','Palette'],['Run site check','Palette'],['Find and replace','Ctrl','Shift F'],['Studio settings','Ctrl',',']];
 function initKeys(){
@@ -4578,6 +5035,7 @@ function initKeys(){
       else if(k==='c'){e.preventDefault();copySel()}
       else if(k==='x'){e.preventDefault();cutSel()}
       else if(k==='v'){e.preventDefault();pasteSel()}
+      else if(k==='a'){e.preventDefault();ctxSelectAll()}
       else if(k==='enter'){e.preventDefault();openPreview()}
       else if(k===']'){e.preventDefault();orderLayer('up')}
       else if(k==='['){e.preventDefault();orderLayer('down')}
@@ -4732,7 +5190,7 @@ function initApp(){
   applyPrefs();
   applyTheme();
   buildInsert();
-  initInspector();initLayers();initViewControls();initOutput();initPanels();initPages();initPalette();initModals();initMenus();initKeys();initConfirm();initWorkspaceExtras();initWelcome();initTokens();initComponents();initLibrary();initFind();initSettings();
+  initInspector();initLayers();initViewControls();initOutput();initPanels();initPages();initPalette();initModals();initMenus();initKeys();initConfirm();initWorkspaceExtras();initWelcome();initTokens();initComponents();initLibrary();initFind();initSettings();initTableBuilder();initContextMenu();
   renderLayers();renderPages();syncPage();
   render();
   $('alignTools').classList.add('hide');
@@ -4884,20 +5342,38 @@ async function initStorage(){
   }
 }
 /* Components and assets live outside the website save. A failed row write is
-   kept and tried again, so a short database hiccup cannot lose it. */
-let libPending=[],libRetryTimer=0;
+   kept and tried again a few times. After that the studio stops retrying and
+   shows one warning, so a broken database cannot loop forever. */
+let libPending=[],libRetryTimer=0,libRetryCount=0,libWarned=false;
+const LIB_MAX_RETRIES=3,LIB_RETRY_MS=700;
 function libraryWrite(store,op,val){
   if(storeMode!=='indexeddb')return;
+  libWarned=false;
   const work=op==='del'?dbDel(store,val):dbPut(store,val);
-  work.catch(()=>{libPending.push({store,op,val});if(!libRetryTimer)libRetryTimer=setTimeout(libraryFlush,1000)});
+  work.then(()=>{libRetryCount=0}).catch(()=>{libraryRetryFailed({store,op,val})});
+}
+function libraryRetryFailed(row){
+  libPending.push(row);
+  if(!libRetryTimer)libRetryTimer=setTimeout(libraryFlush,LIB_RETRY_MS*(libRetryCount+1));
 }
 async function libraryFlush(){
   libRetryTimer=0;
   if(!libPending.length||storeMode!=='indexeddb')return;
   const rows=libPending.slice();libPending=[];
-  for(const r of rows){
-    try{r.op==='del'?await dbDel(r.store,r.val):await dbPut(r.store,r.val)}
-    catch(e){libPending.push(r);libRetryTimer=setTimeout(libraryFlush,2000);return}
+  for(let i=0;i<rows.length;i++){
+    const r=rows[i];
+    try{r.op==='del'?await dbDel(r.store,r.val):await dbPut(r.store,r.val);libRetryCount=0}
+    catch(e){
+      libRetryCount++;
+      if(libRetryCount>=LIB_MAX_RETRIES){
+        libPending=[];libRetryCount=0;
+        if(!libWarned){libWarned=true;toast('Could not save the component or asset. Retrying has stopped. Export the project to keep your work.')}
+        return;
+      }
+      libPending=rows.slice(i);
+      libRetryTimer=setTimeout(libraryFlush,LIB_RETRY_MS*(libRetryCount+1));
+      return;
+    }
   }
 }
 function persistComponent(m){

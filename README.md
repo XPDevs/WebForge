@@ -1,10 +1,10 @@
-# WebForge Studio 3.8
+# WebForge Studio 3.9
 
 A manual visual website builder that runs entirely in your browser. Compose pages from real blocks, style every layer, and export plain HTML, CSS and JavaScript you can host anywhere.
 
 **No account. No backend. No AI-generated copy. No hosting lock-in.**
 
-Version 3.8 makes tables editable and brings the element and asset libraries together. Every table block now builds from plain text: one row on each line and a vertical bar between cells, in the Content panel. Components show preview cards with rename, duplicate, delete, search and a library file for export and import. The asset library is shared by every website: **Save to Assets** copies the pictures in a block into it, use counts cover all websites and components, and the dashboard lists the library. Saving is safer too: a large project no longer fails when the draft copy is full, and a database error retries on the next save.
+Version 3.9 adds a table builder with paste from a spreadsheet and a full right-click menu, and makes exported code much cleaner and smaller. Clean, minimal code is on by default: pages and styles drop comments, empty attributes and extra spaces, and each page links to one shared fonts folder instead of carrying 120 KB of fonts. A component or asset write that keeps failing now retries three times, then stops with one clear warning. Tables stay editable from text as in 3.8, and every table can also open in the builder.
 
 ## Contents
 
@@ -25,7 +25,7 @@ Version 3.8 makes tables editable and brings the element and asset libraries tog
 
 | Item | Detail |
 | --- | --- |
-| **Version** | 3.8.0 |
+| **Version** | 3.9.0 |
 | **Type** | Static browser app, no backend |
 | **Licence** | GNU General Public License, version 3 |
 | **Templates** | 276 complete sites across 49 categories |
@@ -73,6 +73,8 @@ Everything the studio and this website can do, grouped by area. Every step runs 
 - 276 templates in 49 categories, each a real editable site rather than a picture.
 - Components library: save any selection as a reusable component. Components show preview cards in the Insert panel with rename, duplicate, delete and search, can be dragged to the canvas, edit one master and every copy on every page follows, and detach a copy to break the link. Export and import the library as one file.
 - Editable tables: all 8 table blocks build from text in the Content panel, one row per line with a vertical bar between cells. The header row and the style of each table (badges, avatars, buttons and totals) stay.
+- Table builder: open it from Build table beside the Tables group in Insert, the button under a table text box, or the right-click menu. Type in a grid of cells, set rows and columns, and paste from a spreadsheet with Ctrl V or the Paste from spreadsheet button. Tabs, comma separated rows and copied web tables fill rows and columns at once and grow the grid when needed. Editing an existing table keeps its style and header rule.
+- Right-click menu on blocks and layers: cut, copy, paste, duplicate and delete; bring to front, bring forward, send backward and send to back; lock, unlock and hide; centre on canvas; open tables in the table builder; save block pictures to Assets; save as a component or detach from one; copy, paste and reset style; select all. Right-click the empty canvas for paste, select all, undo, redo, layout grid and smart guide switches, zoom to fit, table builder, add a block, find and replace, preview and save. Arrow keys move through the menu and Escape closes it.
 - Block type switcher and a per block custom CSS field.
 - Code editor for site CSS, head tags, page CSS and a body script. Upload a .js file or add a ready function for a block: scroll to, show, hide, toggle, change text, copy text, current year, smooth links and reveal on scroll.
 
@@ -178,9 +180,10 @@ Ten local tools in one dialog. Nothing is uploaded.
 ### Export
 
 - Four formats: ZIP package, one routed website file, project file and separate files (HTML, styles.css and script.js).
-- Options: include the project file, include a README, single file site, fill the browser window, separate CSS and JS files, and reduce the file size.
+- Options: include the project file, include a README, single file site, fill the browser window, separate CSS and JS files, and clean, minimal code (on by default).
+- Clean, minimal code removes comments, empty attributes and extra spaces from exported pages and styles, and each block carries only one id attribute. Fonts are stored once in a `fonts/` folder and shared by every page in a ZIP or separate files export; the single website file keeps its fonts inside the file. Turn it off for the older, unminified output.
 - Per format preview and copy, with the page count, element count and total size.
-- The ZIP includes one HTML file per page, tablet rules below 1024 pixels, mobile rules below 640 pixels, page CSS, robots.txt, sitemap.xml and a README.
+- The ZIP includes one HTML file per page, tablet rules below 1024 pixels, mobile rules below 640 pixels, page CSS, robots.txt, sitemap.xml, a README and the used font files once in `fonts/`.
 - The routed website file switches pages with hash addresses and works from a folder or a static host.
 
 ### Versions, history and recovery
@@ -192,6 +195,7 @@ Ten local tools in one dialog. Nothing is uploaded.
 - Project file backup, import and reset this page.
 - A save writes only the website that changed, and the browser database reconnects by itself after another tab closes it.
 - The local draft copy is optional: a project too large for local storage saves straight to the browser database, and a database error retries on the next save instead of falling back for the rest of the session.
+- Component and asset writes retry three times. If the database still fails, the studio stops retrying and shows one warning that asks you to export the project.
 - Storage in IndexedDB with a local storage fallback, a saved size meter and storage warnings.
 - Folder backups: choose a folder once and the studio writes a full library copy there while work changes. Restore a backup file to merge its websites and assets back.
 - A storage protection request, so the browser keeps the library when disk space gets low.
@@ -305,7 +309,7 @@ It works from a folder, a static host or a USB stick. Keep the files together: t
 | `css/site-footer.css` | Shared four-column footer used across the site |
 | `js/guide.js` | Guide search, active section tracking, pager and keyboard shortcuts |
 | `js/studio-data.js` | Shared block registry (382 blocks), templates, theme tokens and the renderer used by the studio, store and exports |
-| `js/studio-fonts.js` | Generated font data that exported pages carry inline, built by `npm run fonts` |
+| `js/studio-fonts.js` | Generated font data for single-file exports and the shared fonts folder in ZIP exports, built by `npm run fonts` |
 | `js/studio-content.js` | Extra blocks, templates and colour themes |
 | `js/studio-templates.js` | 180 generated sector templates: 24 sectors by page format, each with its own palette, copy and 1 to 4 pages |
 | `js/studio-more.js` | Folders, tags, bulk actions, named versions, size report, weight panel and publish checklist |
@@ -527,7 +531,7 @@ On load, when the tab becomes visible after six hours, every six hours, when the
 
 ### Publishing a release
 
-1. Change `<meta name="wf-version" content="3.8.0">` in `studio.html`. Update the same value in `index.html` and `dashboard.html` if you want the pages to agree.
+1. Change `<meta name="wf-version" content="3.9.0">` in `studio.html`. Update the same value in `index.html` and `dashboard.html` if you want the pages to agree.
 2. Change `version`, `build`, `released` and `notes` in `updates.json`.
 
 Keep the files static; no server code is involved. Opening from `file://` reports local mode instead of trying to fetch.

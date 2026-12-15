@@ -451,13 +451,14 @@
     if (!box) return;
     var files = [];
     try { files = exportZipFiles(); } catch (e) { return; }
-    var total = files.reduce(function (n, f) { return n + f.text.length; }, 0);
+    function fsize(f) { return f.bytes ? f.bytes.length : (f.text || '').length; }
+    var total = files.reduce(function (n, f) { return n + fsize(f); }, 0);
     var saved = Number(window.__wfSavedBytes) || 0;
     box.innerHTML = files.map(function (f) {
-      return '<div class="zrow"><span>' + esc(f.name) + '</span><b>' + size(f.text.length) + '</b></div>';
+      return '<div class="zrow"><span>' + esc(f.name) + '</span><b>' + size(fsize(f)) + '</b></div>';
     }).join('') +
       '<div class="zrow ztotal"><span>' + files.length + ' files</span><b>' + size(total) + '</b></div>' +
-      '<div class="zsaved">' + (optimiseOn() ? 'The reduce option saved ' + size(saved) + ' of markup.' : 'Turn on the reduce option to make the download smaller.') + '</div>';
+      '<div class="zsaved">' + (optimiseOn() ? 'The clean code option saved ' + size(saved) + ' of markup.' : 'Turn on clean, minimal code to make the download smaller.') + '</div>';
   }
 
   /* ---------- install ---------- */

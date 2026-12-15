@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="wf-version" content="3.8.0">
+<meta name="wf-version" content="3.9.0">
 <title>WebForge Studio — build a website in your browser</title>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <meta name="description" content="WebForge Studio is a local-first visual website builder. Choose a template or a blank page, edit every block and colour, and export real files. No account and nothing is uploaded.">
@@ -271,20 +271,19 @@ main{flex:1;padding:38px 0 50px}
       <div class="release">
         <div>
           <span class="tag">Latest version</span>
-          <h2>Version 3.8.0</h2>
+          <h2>Version 3.9.0</h2>
           <div class="when">15 December 2026, stable</div>
-          <p class="desc">This release makes tables editable, gives components a real library and keeps your pictures in one shared asset library for every website. Saving is also safer with large pictures and after a database error.</p>
+          <p class="desc">This release adds a table builder with spreadsheet paste and a full right-click menu. Exported code is much cleaner and smaller by default: fonts sit in one shared folder instead of inside every page.</p>
           <div class="more">
             <a class="btn primary" href="studio.html#/new">Try it now</a>
             <a class="btn" href="guide.html">Read the guide</a>
           </div>
         </div>
         <ul>
-          <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span><b>Editable tables.</b> Every table block now builds from plain text: one row on each line, cells split by a vertical bar. The header, badges, avatars and buttons keep their style.</span></li>
-          <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span><b>A real components library.</b> Saved components show preview cards with rename, duplicate and delete. Search finds them, you can drag them to the canvas, and one file exports or imports the whole library.</span></li>
-          <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span><b>Shared asset library.</b> Save to Assets copies the pictures in a block into the library. Use counts cover every website and component, and the dashboard shows the library and its use.</span></li>
-          <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span><b>Safer saving.</b> A large picture no longer stops the save when the small draft copy is full, and a database error retries on the next change instead of leaving the database for the rest of the session.</span></li>
-          <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span><b>A cleaner Insert panel.</b> The components area is one slim row. Layers show component names, and table blocks show a short format hint beside their text box.</span></li>
+          <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span><b>Table builder.</b> Type in a grid of cells and paste from a spreadsheet: tabs, commas and copied web tables fill rows and columns at once. Open it from Insert, the Style panel or the right-click menu, and edit existing tables without losing their style.</span></li>
+          <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span><b>A full right-click menu.</b> Right-click a block or layer for cut, copy, paste, duplicate, delete, stack order, lock, hide, centre, style, component and table builder actions. Right-click the empty canvas for undo, grid and zoom controls, preview and save.</span></li>
+          <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span><b>Clean, minimal code.</b> Exported pages and styles drop comments, empty attributes and extra spaces, and each block carries one id. Font files are stored once in a fonts folder and shared by every page, so pages drop from about 120 KB to a few KB. The single website file still carries its own fonts.</span></li>
+          <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span><b>Calm retries.</b> A component or asset write retries three times. If it still fails, the studio stops retrying and shows one clear warning instead of looping silently.</span></li>
         </ul>
       </div>
     </section>
