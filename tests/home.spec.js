@@ -23,12 +23,28 @@ test.describe('Home page and dashboard', () => {
     await expect(page.locator('a[href="studio.html#/new"]').first()).toBeVisible();
     await expect(page.locator('a[href="dashboard.html"]').first()).toBeVisible();
     await expect(page.locator('a[href="store.html"]').first()).toBeVisible();
-    await expect(page.locator('.release h2')).toHaveText('Version 3.10.0');
-    await expect(page.locator('.release')).toContainText('Manual code builder');
-    await expect(page.locator('.release')).toContainText('Code guide');
+    await expect(page.locator('header a[href="changelog.html"]')).toBeVisible();
     await expect(page.locator('a[href="code-guide.html"]').first()).toBeVisible();
+    await expect(page.locator('.release')).toHaveCount(0);
+    await expect(page.locator('.feature-shot figcaption')).toHaveCount(0);
+    await expect(page.locator('.faq details[open]')).toContainText('Can I use my own domain?');
+    await expect(page.locator('.faq details[open]')).toContainText('does not include hosting');
     await expect(page.locator('.browsers')).toContainText('Firefox');
     await expect(page.locator('#mine')).toBeHidden();
+    expect(errors).toEqual([]);
+  });
+
+  test('the changelog page lists releases in the shared page style', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+
+    await page.goto('/changelog.html');
+    await expect(page).toHaveTitle(/changelog/i);
+    await expect(page.locator('h1')).toHaveText('Changelog');
+    await expect(page.locator('.release-entry').first()).toContainText('3.10.0');
+    await expect(page.locator('.release-entry').first()).toContainText('Manual code builder');
+    await expect(page.locator('.release-entry').first()).toContainText('Code guide');
+    await expect(page.locator('.site-footer')).toBeVisible();
     expect(errors).toEqual([]);
   });
 

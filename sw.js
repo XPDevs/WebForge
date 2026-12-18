@@ -1,10 +1,10 @@
-/* WebForge Studio service worker, v23.
+/* WebForge Studio service worker, v33.
    Offline-first for the studio files, network-first for pages and updates.json.
    Clean navigation paths (/index, /dashboard, /studio, /store, /guide, /code-guide,
-   /privacy, /terms, /sitemap) resolve to the real .html files so the address bar never has
-   to show the extension. */
+   /changelog, /privacy, /terms, /sitemap) resolve to the real .html files so the address bar
+   never has to show the extension. */
 
-const CACHE = 'webforge-v32';
+const CACHE = 'webforge-v33';
 const CORE = [
   './index.html',
   './dashboard.html',
@@ -13,6 +13,7 @@ const CORE = [
   './store.html',
   './guide.html',
   './code-guide.html',
+  './changelog.html',
   './privacy.html',
   './terms.html',
   './sitemap.html',
@@ -50,6 +51,7 @@ const CLEAN = {
   store: './store.html',
   guide: './guide.html',
   'code-guide': './code-guide.html',
+  changelog: './changelog.html',
   privacy: './privacy.html',
   terms: './terms.html',
   sitemap: './sitemap.html'
