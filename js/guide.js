@@ -6,6 +6,13 @@
   if (location.protocol !== 'file:' && /\.html?$/i.test(location.pathname)) {
     try { history.replaceState(null, '', location.pathname.replace(/\.html?$/i, '') + location.search + location.hash); } catch (e) {}
   }
+  /* Clean links and legacy .html addresses on the guide pages too. */
+  if (location.protocol !== 'file:' && !window.WFCleanUrls && !document.querySelector('script[data-clean-urls]')) {
+    var cleanScript = document.createElement('script');
+    cleanScript.src = 'js/clean-urls.js';
+    cleanScript.setAttribute('data-clean-urls', '');
+    (document.head || document.documentElement).appendChild(cleanScript);
+  }
 
   var doc = document;
   var chapters = Array.prototype.slice.call(doc.querySelectorAll('[data-chapter]'));
