@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Changelog · WebForge Studio</title>
+<meta name="description" content="Release notes for WebForge Studio: what changed in each version, from 3.7.0 to the current 3.10.0 build.">
+<link rel="canonical" href="https://xpdevs.github.io/WebForge/changelog">
+<meta property="og:title" content="Changelog · WebForge Studio">
+<meta property="og:description" content="Release notes for WebForge Studio: what changed in each version, from 3.7.0 to the current 3.10.0 build.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://xpdevs.github.io/WebForge/changelog">
+<meta property="og:site_name" content="WebForge Studio">
+<meta property="og:image" content="https://xpdevs.github.io/WebForge/assets/og-image.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The WebForge Studio editor on a light card, beside the words Build a website you own.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Changelog · WebForge Studio">
+<meta name="twitter:description" content="Release notes for WebForge Studio: what changed in each version, from 3.7.0 to the current 3.10.0 build.">
+<meta name="twitter:image" content="https://xpdevs.github.io/WebForge/assets/og-image.png">
+<meta name="theme-color" content="#1a73e8">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="css/xpdevs.css">
+<link rel="stylesheet" href="css/guide.css">
+<link rel="stylesheet" href="css/site-footer.css">
+<style>
+/* Changelog entries reuse the legal page layout and the XPDevs tokens. */
+.release-entry + .release-entry{margin-top:var(--space-7);padding-top:var(--space-7);border-top:1px solid var(--border)}
+.chapter-body .release-head{display:flex;align-items:center;flex-wrap:wrap;gap:var(--space-3);margin:0}
+.chapter-body .release-head h2{margin:0;font-size:1.8rem;line-height:1.2}
+.release-date{font-size:14px;color:var(--text-muted)}
+.chapter-body .release-entry p{margin-top:var(--space-3)}
+.chapter-body .release-entry ul{margin-top:var(--space-3)}
+.release-more{padding-top:var(--space-6);border-top:1px solid var(--border)}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#changelogMain">Skip to the changelog</a>
+
+<header class="doc-top">
+  <div class="doc-top-in">
+    <a class="doc-brand" href="index" aria-label="WebForge Studio home">
+      <img class="doc-brandmark" src="assets/favicon.svg" width="30" height="30" alt="" aria-hidden="true">
+      <span class="doc-brandname">WebForge</span>
+      <span class="doc-brandtag">Changelog</span>
+    </a>
+    <nav class="doc-nav" aria-label="Main">
+      <a href="dashboard.html">Websites</a>
+      <a href="store">Templates</a>
+      <a href="guide">Guide</a>
+      <a href="changelog" aria-current="page">Changelog</a>
+    </nav>
+    <div class="doc-top-space"></div>
+    <a class="doc-cta" href="studio">
+      Open the studio
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+    </a>
+  </div>
+</header>
+
+<main class="legal-main" id="changelogMain">
+  <div class="doc-breadcrumb">
+    <a href="index">WebForge Studio</a>
+    <span class="sep">/</span>
+    <span>Changelog</span>
+  </div>
+
+  <article class="legal-doc">
+    <div class="chapter-kicker"><span>Project</span><span class="dot"></span><span>Release notes</span><span class="dot"></span><span class="time">Current build 3.10.0</span></div>
+    <h1>Changelog</h1>
+    <p class="chapter-lead">Every release of WebForge Studio, newest first. Each entry lists what changed and where to read more. The studio reads the latest entry from the same notes at <code>updates.json</code> when it checks for an update.</p>
+
+    <div class="legal-meta">
+      <span>Current version 3.10.0</span>
+      <span>Released 15 December 2026</span>
+      <span>Free software under the GNU GPL v3</span>
+    </div>
+
+    <div class="chapter-body">
+      <section class="release-entry" aria-labelledby="v3100">
+        <div class="release-head">
+          <h2 id="v3100">3.10.0</h2>
+          <span class="badge badge-success">Latest</span>
+          <span class="release-date">15 December 2026</span>
+        </div>
+        <p>This release adds a full manual code builder and a code guide with 19 chapters. Everything from 3.9 stays.</p>
+        <ul>
+          <li><strong>Manual code builder.</strong> Switch between Visual and Code from the top bar, or open the code builder at <code>studio?mode=code</code>. Write HTML, CSS and JavaScript in virtual files with syntax colour, line numbers, Tab indentation and a live preview that inlines your local files.</li>
+          <li><strong>Virtual files, layouts and export.</strong> Add, rename and delete files and folders. Choose Split, Code, Preview or Full screen, test Desktop, Tablet and Mobile widths, export one HTML file with the styles and scripts inline, or download a ZIP of every file.</li>
+          <li><strong>Code guide.</strong> A new guide with 19 chapters teaches HTML, CSS and JavaScript in depth, from how the web works to publishing, with examples, callouts, search and a full reference. Open the <a href="code-guide">Code guide</a> or open it from the code builder.</li>
+          <li><strong>Table builder and right click menu.</strong> Spreadsheet paste, editable tables and a full right click menu arrived in 3.9 and carry into this build.</li>
+        </ul>
+      </section>
+
+      <section class="release-entry" aria-labelledby="v390">
+        <div class="release-head">
+          <h2 id="v390">3.9.0</h2>
+          <span class="release-date">15 December 2026</span>
+        </div>
+        <p>Tables get a full builder, right click reaches every action and exported code is smaller.</p>
+        <ul>
+          <li><strong>Table builder.</strong> Build tables with spreadsheet paste, row and column controls, header options and clean export.</li>
+          <li><strong>Full right click menu.</strong> Block and canvas actions are in one menu on right click.</li>
+          <li><strong>Cleaner exports.</strong> Less markup and fewer inline styles in exported pages.</li>
+          <li><strong>Library stability.</strong> Capped retry counts when a component or template library entry fails to load.</li>
+        </ul>
+      </section>
+
+      <section class="release-entry" aria-labelledby="v380">
+        <div class="release-head">
+          <h2 id="v380">3.8.0</h2>
+          <span class="release-date">15 December 2026</span>
+        </div>
+        <p>Tables become editable, the component and asset libraries get an upgrade and saving is more robust.</p>
+        <ul>
+          <li><strong>Editable tables.</strong> Change cells, rows and columns directly in the studio.</li>
+          <li><strong>Library upgrade.</strong> More component and asset choices in the insert panel.</li>
+          <li><strong>Saving.</strong> Extra checks and recovery steps around local saves.</li>
+        </ul>
+      </section>
+
+      <section class="release-entry" aria-labelledby="v370">
+        <div class="release-head">
+          <h2 id="v370">3.7.0</h2>
+          <span class="release-date">15 December 2026</span>
+        </div>
+        <p>Template media becomes a choice and blocks stay inside the page.</p>
+        <ul>
+          <li><strong>Template media option.</strong> Choose how a template brings in its pictures and media.</li>
+          <li><strong>Blocks stay inside the page.</strong> Placement and dragging keep blocks within the page bounds.</li>
+          <li><strong>Equal space spacers.</strong> Spacer blocks share the space between blocks evenly.</li>
+        </ul>
+      </section>
+
+      <p class="release-more">Earlier builds added the template store, the block editor, responsive controls, pages with numbered links and the local website dashboard. The full list of changes is in the commit history on <a href="https://github.com/XPDevs/WebForge/commits/main" target="_blank" rel="noopener">GitHub</a>.</p>
+    </div>
+  </article>
+</main>
+
+<footer class="site-footer doc-footer">
+  <div class="sf-top">
+    <div class="sf-brand">
+      <img class="sf-mark" src="assets/favicon.svg" width="26" height="26" alt="" aria-hidden="true">
+      <div><b>WebForge Studio</b><p>A manual website builder for people who want the files. Runs in your browser, exports to the open web. Built by XPDevs.</p></div>
+    </div>
+    <div class="sf-cols">
+      <div class="sf-col">
+        <h3>Explore</h3>
+        <ul>
+          <li><a href="dashboard.html">Websites</a></li>
+          <li><a href="store">Templates</a></li>
+          <li><a href="studio">Studio</a></li>
+          <li><a href="guide">Guide</a></li>
+          <li><a href="changelog" aria-current="page">Changelog</a></li>
+        </ul>
+      </div>
+      <div class="sf-col">
+        <h3>Learn</h3>
+        <ul>
+          <li><a href="guide#start">Your first site</a></li>
+          <li><a href="guide#responsive">Responsive design</a></li>
+          <li><a href="guide#publish">Export and publish</a></li>
+          <li><a href="guide#shortcuts">Keyboard shortcuts</a></li>
+          <li><a href="guide#accessibility">Accessibility</a></li>
+        </ul>
+      </div>
+      <div class="sf-col">
+        <h3>Project</h3>
+        <ul>
+          <li><a href="guide#what-is-webforge">About WebForge</a></li>
+          <li><a href="https://xpdevs.github.io/" target="_blank" rel="noopener">XPDevs</a></li>
+          <li><a href="https://github.com/XPDevs" target="_blank" rel="noopener">GitHub</a></li>
+          <li><a href="mailto:xpdevs.github.io.com@gmail.com">Support</a></li>
+        </ul>
+      </div>
+      <div class="sf-col">
+        <h3>Site</h3>
+        <ul>
+          <li><a href="sitemap">Site map</a></li>
+          <li><a href="privacy">Privacy Policy</a></li>
+          <li><a href="terms">Terms of Service</a></li>
+          <li><a href="guide#privacy">Privacy and limits</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="sf-bottom">
+    <span>Copyright &copy; 2026 XPDevs. WebForge Studio is free software under the <a href="terms#licence">GNU GPL v3</a>.</span>
+    <span>Built in the United Kingdom</span>
+  </div>
+</footer>
+
+</body>
+</html>
