@@ -39,9 +39,11 @@
       <span class="doc-brandtag">Legal</span>
     </a>
     <nav class="doc-nav" aria-label="Main">
-      <a href="dashboard.html">Websites</a>
+      <a href="dashboard">Websites</a>
       <a href="store">Templates</a>
       <a href="guide">Guide</a>
+      <a href="code-guide">Code guide</a>
+      <a href="changelog">Changelog</a>
     </nav>
     <div class="doc-top-space"></div>
     <a class="doc-cta" href="studio">
@@ -59,7 +61,7 @@
   </div>
 
   <article class="legal-doc">
-    <div class="chapter-kicker"><span>Legal</span><span class="dot"></span><span>Privacy</span><span class="dot"></span><span class="time">Last updated 7 December 2026</span></div>
+    <div class="chapter-kicker"><span>Legal</span><span class="dot"></span><span>Privacy</span><span class="dot"></span><span class="time">Last updated 18 December 2026</span></div>
     <h1>Privacy Policy</h1>
     <p class="chapter-lead">WebForge Studio is built to keep your work on your own machine. This policy explains what the studio stores in your browser, what it never sends anywhere, and the small number of third-party requests a normal page load can make.</p>
 
@@ -94,16 +96,17 @@
         <li>No analytics events, page views, heatmaps or session recordings.</li>
         <li>No advertising identifiers or cross-site tracking.</li>
         <li>No copies of your projects, pages, copy, images or exported files.</li>
-        <li>No payment details; store checkout hands off to a payment link you supply.</li>
+        <li>No payment details. A shop or checkout you build opens a payment link you supply.</li>
       </ul>
 
       <h2 id="third-parties">Third-party requests</h2>
       <p>The studio is static. These are the requests that can leave the page:</p>
       <ul>
-        <li><strong>Fonts.</strong> The Inter, Bricolage Grotesque and JetBrains Mono files are served from this site. Exported pages carry the font data inside the page. No font request goes to Google or any other font service.</li>
+        <li><strong>Fonts.</strong> The Inter, Bricolage Grotesque and JetBrains Mono files are served from this site. Exported pages embed the font data or keep the font files beside the page. No font request goes to Google or any other font service.</li>
+        <li><strong>Sample media in templates.</strong> Some templates and blocks carry sample pictures from picsum.photos and i.pravatar.cc, and the embed block starts with a YouTube example. Those services receive a request when the store, the canvas or an exported page shows the sample. Replace the sample with your own media before you publish.</li>
         <li><strong>Links you follow.</strong> XPDevs, GitHub and any other link you choose open on their own sites under their own privacy policies.</li>
         <li><strong>Content you add.</strong> An image, script or embed you paste into a project can load from the address you supplied when the canvas or an exported page is viewed.</li>
-        <li><strong>Forms and checkout.</strong> A form only posts to the endpoint you configure. A store checkout only opens the payment link you provide. WebForge does not receive those submissions or payments.</li>
+        <li><strong>Forms and checkout.</strong> A form only posts to the endpoint you configure. A checkout you build only opens the payment link you provide. WebForge does not receive those submissions or payments.</li>
         <li><strong>The hosting provider.</strong> Whoever serves this website may keep standard access logs such as IP address, user agent and requested file. That is the host's processing, not a WebForge analytics system.</li>
       </ul>
 
@@ -122,7 +125,7 @@
       <p>WebForge Studio is a general-purpose design tool, not a service directed at children. It does not ask for a name, email, age or any other personal detail.</p>
 
       <h2 id="changes">Changes to this policy</h2>
-      <p>If this policy changes, the date at the top of the page changes with it. Meaningful changes are noted in the release notes that ship with the studio.</p>
+      <p>If this policy changes, the date at the top of the page changes with it.</p>
 
       <h2 id="contact">Contact</h2>
       <p>Questions about privacy can go to <a href="mailto:xpdevs.github.io.com@gmail.com">xpdevs.github.io.com@gmail.com</a> or through the <a href="https://xpdevs.github.io/#contact" target="_blank" rel="noopener">XPDevs contact page</a>.</p>
@@ -140,10 +143,12 @@
       <div class="sf-col">
         <h3>Explore</h3>
         <ul>
-          <li><a href="dashboard.html">Websites</a></li>
+          <li><a href="dashboard">Websites</a></li>
           <li><a href="store">Templates</a></li>
           <li><a href="studio">Studio</a></li>
           <li><a href="guide">Guide</a></li>
+          <li><a href="code-guide">Code guide</a></li>
+          <li><a href="changelog">Changelog</a></li>
         </ul>
       </div>
       <div class="sf-col">
@@ -182,5 +187,6 @@
   </div>
 </footer>
 
+<script src="js/clean-urls.js" defer></script>
 </body>
 </html>
