@@ -123,6 +123,7 @@ h1{margin:0 0 var(--space-3);font-size:2.25rem;line-height:1.2;font-weight:700;l
           <li><a href="studio" data-app-link="studio">Studio</a></li>
           <li><a href="guide" data-app-link="guide">Guide</a></li>
           <li><a href="code-guide" data-app-link="code-guide">Code guide</a></li>
+          <li><a href="changelog" data-app-link="changelog">Changelog</a></li>
         </ul>
       </div>
       <div class="sf-col">
@@ -167,7 +168,7 @@ h1{margin:0 0 var(--space-3);font-size:2.25rem;line-height:1.2;font-weight:700;l
 (function () {
   'use strict';
 
-  var pages = { index: 'index.html', dashboard: 'dashboard.html', studio: 'studio.html', store: 'store.html', guide: 'guide.html', 'code-guide': 'code-guide.html', privacy: 'privacy.html', terms: 'terms.html', sitemap: 'sitemap.html' };
+  var pages = { index: 'index.html', dashboard: 'dashboard.html', studio: 'studio.html', store: 'store.html', guide: 'guide.html', 'code-guide': 'code-guide.html', changelog: 'changelog.html', privacy: 'privacy.html', terms: 'terms.html', sitemap: 'sitemap.html' };
   var path = location.pathname.replace(/\/+$/, '');
   var last = path.split('/').pop() || '';
   var name = last.replace(/\.html?$/i, '');

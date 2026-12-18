@@ -1,7 +1,7 @@
 const { test, expect } = require('@playwright/test');
 
 const READY = () => window.__wfReady === true;
-const PAGES = ['/', '/dashboard.html', '/store.html', '/guide.html', '/code-guide.html', '/privacy.html', '/terms.html', '/sitemap.html', '/404.html'];
+const PAGES = ['/', '/dashboard.html', '/store.html', '/guide.html', '/code-guide.html', '/changelog.html', '/privacy.html', '/terms.html', '/sitemap.html', '/404.html'];
 const WIDTHS = [280, 320, 390, 768, 1024, 1440];
 
 test.describe('Responsive layout', () => {
