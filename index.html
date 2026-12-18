@@ -24,7 +24,7 @@
 <meta name="theme-color" content="#1a73e8">
 <script>
 /* Old studio addresses still open the studio. */
-(function(){var q=new URLSearchParams(location.search);if(q.has('new')||q.has('tpl')||q.has('proj')||q.get('view')==='studio'){location.replace('studio'+location.search+location.hash);}})();
+(function(){var q=new URLSearchParams(location.search);if(q.has('new')||q.has('tpl')||q.has('proj')||q.get('view')==='studio'){location.replace((location.protocol==='file:'?'studio.html':'studio')+location.search+location.hash);}})();
 </script>
 <style>
 /* Landing page: XPDevs marketing archetype.
