@@ -48,6 +48,24 @@ test.describe('Home page and dashboard', () => {
     expect(errors).toEqual([]);
   });
 
+  test('the clean address list matches the fallback router and the service worker', async ({ page }) => {
+    await page.goto('/404.html');
+    const lists = await page.evaluate(async () => {
+      const sw = await (await fetch('/sw.js')).text();
+      const html = await (await fetch('/404.html')).text();
+      const cleanBlock = sw.match(/const CLEAN = \{([\s\S]*?)\};/);
+      const pagesLine = html.match(/var pages = \{([^}]*)\};/);
+      const pick = (text) => [...text.matchAll(/(?:'([\w-]+)'|([\w-]+)):\s*'(?:\.\/)?[^']+\.html'/g)]
+        .map((m) => m[1] || m[2]).sort();
+      return {
+        worker: cleanBlock ? pick(cleanBlock[1]) : [],
+        router: pagesLine ? pick(pagesLine[1]) : []
+      };
+    });
+    expect(lists.worker).toContain('changelog');
+    expect(lists.router).toEqual(lists.worker);
+  });
+
   test('the dashboard renames a website and filters by status', async ({ page }) => {
     await seed(page, 2);
     await page.goto('/dashboard.html');
