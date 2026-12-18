@@ -107,6 +107,13 @@ test.describe('Home page and dashboard', () => {
       return { cache, note: updates.notes.map((n) => n.text).join(' ') };
     });
     expect(facts.note).toContain('version ' + facts.cache);
+
+    await page.goto('/studio.html?new');
+    await page.waitForFunction(() => window.__wfReady === true, null, { timeout: 30000 });
+    const review = await page.evaluate(() => reviewHtml(state.pages[0].slug));
+    expect(review).not.toContain('fonts.googleapis.com');
+    expect(review).not.toContain('fonts.gstatic.com');
+    expect(review).toContain('@font-face');
   });
 
   test('the dashboard renames a website and filters by status', async ({ page }) => {
