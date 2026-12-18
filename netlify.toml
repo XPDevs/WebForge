@@ -43,6 +43,21 @@
   status = 200
 
 [[redirects]]
+  from = "/privacy"
+  to = "/privacy.html"
+  status = 200
+
+[[redirects]]
+  from = "/terms"
+  to = "/terms.html"
+  status = 200
+
+[[redirects]]
+  from = "/sitemap"
+  to = "/sitemap.html"
+  status = 200
+
+[[redirects]]
   from = "/index.html"
   to = "/index"
   status = 301
@@ -75,6 +90,21 @@
 [[redirects]]
   from = "/changelog.html"
   to = "/changelog"
+  status = 301
+
+[[redirects]]
+  from = "/privacy.html"
+  to = "/privacy"
+  status = 301
+
+[[redirects]]
+  from = "/terms.html"
+  to = "/terms"
+  status = 301
+
+[[redirects]]
+  from = "/sitemap.html"
+  to = "/sitemap"
   status = 301
 
 [[redirects]]

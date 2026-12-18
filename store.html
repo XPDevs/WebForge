@@ -86,7 +86,7 @@ img{display:block;max-width:100%}
 .shot .fnew{position:absolute;z-index:2;bottom:var(--space-3);left:var(--space-3);padding:2px var(--space-2);border-radius:var(--radius-pill);background:var(--primary);color:var(--text-inverse);font-size:12px;font-weight:600;line-height:1.4}
 .card-body{display:flex;flex-direction:column;gap:var(--space-2);flex:1;padding:var(--space-5) var(--space-6) var(--space-4)}
 .card-body h3{margin:0;font-size:1.2rem;line-height:1.4;font-weight:600;color:var(--text)}
-.card-body p{flex:1;margin:0;color:var(--text-muted);font-size:1rem;line-height:1.6}
+.card-body p{flex:1;margin:0;color:var(--text-muted);font-size:16px;line-height:1.6}
 .meta{display:flex;align-items:center;gap:var(--space-3);flex-wrap:wrap;margin-top:var(--space-1)}
 .meta span{font-size:12px;color:var(--text-muted)}
 .card-foot{display:flex;gap:var(--space-3);padding:0 var(--space-6) var(--space-6)}
@@ -122,7 +122,7 @@ img{display:block;max-width:100%}
 .dframe iframe{display:block;border:0;background:var(--bg);transform-origin:top left}
 .dside{overflow:auto;padding:var(--space-7);background:var(--content-bg)}
 .dside h2{margin:var(--space-2) 0 var(--space-2);font-size:1.8rem;font-weight:700;letter-spacing:-.01em;line-height:1.25}
-.dside .lead{margin:0;font-size:1rem;line-height:1.7;color:var(--text-muted)}
+.dside .lead{margin:0;font-size:16px;line-height:1.7;color:var(--text-muted)}
 .dside h4{margin:var(--space-5) 0 var(--space-2);font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted)}
 .statrow{display:flex;gap:var(--space-6);flex-wrap:wrap;margin-top:var(--space-5)}
 .statrow div{display:flex;flex-direction:column;gap:2px}
@@ -140,7 +140,7 @@ img{display:block;max-width:100%}
 .tagrow{display:flex;gap:var(--space-2);flex-wrap:wrap}
 .tagrow span{padding:4px var(--space-3);border:1px solid var(--border);border-radius:var(--radius-pill);background:var(--surface-sunken);color:var(--text-muted);font-size:12px}
 .dactions{display:flex;flex-direction:column;gap:var(--space-3);margin-top:var(--space-6)}
-.dactions .btn{width:100%;min-height:44px;font-size:1rem}
+.dactions .btn{width:100%;min-height:44px;font-size:16px}
 .dnote{margin-top:var(--space-3);font-size:12px;line-height:1.6;color:var(--text-muted)}
 
 @media (max-width:1080px){
@@ -179,12 +179,9 @@ img{display:block;max-width:100%}
   .topbar-actions .btn-primary{flex:1 1 100%;width:100%}
 }
 </style>
-<link rel="stylesheet" href="css/site-footer.css">
 <link rel="manifest" href="manifest.webmanifest">
+<script src="js/clean-urls.js" defer></script>
 <meta name="theme-color" content="#1a73e8">
-<script>
-(function(){try{var p=location.pathname;if(/\.html?$/i.test(p)){history.replaceState(null,'',p.replace(/\.html?$/i,'')+location.search+location.hash)}}catch(e){}})();
-</script>
 </head>
 <body>
 <header class="site-header">
@@ -195,7 +192,7 @@ img{display:block;max-width:100%}
       <span class="badge badge-primary">Store</span>
     </a>
     <nav class="topbar-links" aria-label="Primary">
-      <a href="dashboard.html">All websites</a>
+      <a href="dashboard">All websites</a>
       <a class="is-active" href="store" aria-current="page">Templates</a>
       <a href="studio" id="studioLink">Studio</a>
       <a href="guide" id="guideLink">Guide</a>
@@ -259,10 +256,12 @@ img{display:block;max-width:100%}
       <div class="sf-col">
         <h3>Explore</h3>
         <ul>
-          <li><a href="dashboard.html">Websites</a></li>
+          <li><a href="dashboard">Websites</a></li>
           <li><a href="store">Templates</a></li>
           <li><a href="studio">Studio</a></li>
           <li><a href="guide">Guide</a></li>
+          <li><a href="code-guide">Code guide</a></li>
+          <li><a href="changelog">Changelog</a></li>
         </ul>
       </div>
       <div class="sf-col">
@@ -504,7 +503,7 @@ function applyTemplate(i){
   var t=TPL[i];if(!t)return;
   var btns=qa('[data-use]');
   btns.forEach(function(b){b.setAttribute('disabled','disabled')});
-  var go=function(){location.href='studio.html?tpl='+i};
+  var go=function(){location.href='studio?tpl='+i};
   setTimeout(go,120);
 }
 function openFullSize(){
@@ -555,7 +554,7 @@ $('dside').addEventListener('click',function(ev){
   if(use){applyTemplate(+use.dataset.use);return}
   if(ev.target.closest('#dback2'))closeDetail();
 });
-$('newSite').addEventListener('click',function(){location.href='studio.html?new=1'});
+$('newSite').addEventListener('click',function(){location.href='studio?new=1'});
 window.addEventListener('resize',function(){if(current>=0)renderDetailFrame()});
 document.addEventListener('keydown',function(e){
   if(e.key==='Escape'){if(current>=0)closeDetail();return}
@@ -572,7 +571,7 @@ document.addEventListener('keydown',function(e){
     var u=new URL(from,location.href);
     if(u.origin!==location.origin)return;
     if(/\/(index|studio)(?:\.html)?$/.test(u.pathname)){
-      $('studioLink').href='studio.html'+u.hash;
+      $('studioLink').href='studio'+u.hash;
     }
   }catch(e){}
 })();

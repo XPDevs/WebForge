@@ -20,10 +20,11 @@
 <link rel="stylesheet" href="css/site-footer.css">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
+<script src="js/clean-urls.js" defer></script>
 <meta name="theme-color" content="#1a73e8">
 <script>
 /* Old studio addresses still open the studio. */
-(function(){var q=new URLSearchParams(location.search);if(q.has('new')||q.has('tpl')||q.has('proj')||q.get('view')==='studio'){location.replace('studio.html'+location.search+location.hash);}})();
+(function(){var q=new URLSearchParams(location.search);if(q.has('new')||q.has('tpl')||q.has('proj')||q.get('view')==='studio'){location.replace((location.protocol==='file:'?'studio.html':'studio')+location.search+location.hash);}})();
 </script>
 <style>
 /* Landing page: XPDevs marketing archetype.
@@ -65,20 +66,6 @@ a{color:var(--link)}
 .crop-publish img{width:calc(100% * 1440 / 900);left:calc(-100% * 360 / 900);top:calc(-100% * 140 / 650)}
 .crop-code{aspect-ratio:1240/490}
 .crop-code img{width:calc(100% * 1440 / 1240);left:calc(-100% * 200 / 1240);top:calc(-100% * 70 / 490)}
-
-/* trusted by partners */
-.trusted{padding:var(--space-7) var(--space-6) 0}
-.trusted-inner{max-width:var(--container);margin:0 auto;text-align:center}
-.trusted-label{margin:0 0 var(--space-5);font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted)}
-.trusted-list{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:var(--space-4) var(--space-8);max-width:1080px;margin:0 auto;padding:0;list-style:none}
-.partner{display:inline-flex;align-items:center;gap:10px;color:var(--text-muted);font-size:1.125rem;line-height:1.2;white-space:nowrap;transition:color .2s ease}
-.partner:hover{color:var(--text)}
-.partner svg{flex:none}
-.partner .p-name{font-weight:700;letter-spacing:-.01em}
-.partner .p-sub{font-weight:400;font-size:1rem}
-.partner .p-caps{text-transform:uppercase;letter-spacing:.07em;font-size:1rem;font-weight:700}
-.partner .p-wide{letter-spacing:.12em}
-.partner .p-light{font-weight:500;letter-spacing:.02em}
 
 /* sections */
 .section{max-width:var(--container);margin:0 auto;padding:var(--space-9) var(--space-6) 0}
@@ -163,10 +150,6 @@ a{color:var(--link)}
   .hero .lead{font-size:1.1rem}
   .hero-actions .btn-primary,.hero-actions .btn-secondary{flex:1 1 auto}
   .hero-shot{margin-top:var(--space-7)}
-  .trusted{padding:var(--space-7) var(--space-4) 0}
-  .trusted-list{gap:var(--space-3) var(--space-6)}
-  .partner{font-size:1rem}
-  .partner svg{width:22px;height:22px}
   .section{padding:var(--space-8) var(--space-4) 0}
   .code-inner,.cta{padding:var(--space-8) var(--space-4)}
   .cta-card{padding:var(--space-7) var(--space-6)}
@@ -182,7 +165,6 @@ a{color:var(--link)}
   .feature-copy h3{font-size:1.3rem}
 }
 @media (max-width:480px){
-  .trusted-list{gap:var(--space-3) var(--space-5)}
   .hero-actions{flex-direction:column;align-items:stretch}
   .hero-actions .btn-primary,.hero-actions .btn-secondary{flex:none}
   .cta-actions{width:100%}
@@ -197,18 +179,18 @@ a{color:var(--link)}
 
 <header class="site-header">
   <div class="topbar">
-    <a class="brand" href="index.html" aria-label="WebForge Studio home">
+    <a class="brand" href="index" aria-label="WebForge Studio home">
       <img src="assets/favicon.svg" width="32" height="32" alt="">
       <span>WebForge</span>
     </a>
     <nav class="topbar-links" aria-label="Primary">
-      <a href="store.html">Templates</a>
-      <a href="guide.html">Guide</a>
-      <a href="changelog.html">Changelog</a>
+      <a href="store">Templates</a>
+      <a href="guide">Guide</a>
+      <a href="changelog">Changelog</a>
     </nav>
     <div class="topbar-actions">
-      <a class="btn-secondary" href="dashboard.html">My websites</a>
-      <a class="btn-primary" href="studio.html#/new">
+      <a class="btn-secondary" href="dashboard">My websites</a>
+      <a class="btn-primary" href="studio#/new">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
         <span>New website</span>
       </a>
@@ -224,13 +206,13 @@ a{color:var(--link)}
         <h1 id="title">Build a website in your browser.</h1>
         <p class="lead">Pick a template or a blank page, then move blocks, change colours and write your own text. Export clean files when it is ready. No account, and nothing is uploaded.</p>
         <div class="hero-actions">
-          <a class="btn-primary btn-lg" href="studio.html#/new">New website</a>
-          <a class="btn-secondary btn-lg" href="store.html">Browse templates</a>
+          <a class="btn-primary btn-lg" href="studio#/new">New website</a>
+          <a class="btn-secondary btn-lg" href="store">Browse templates</a>
         </div>
-        <p class="hero-note">Free software under the <a href="terms.html#licence">GNU GPL v3</a>. No hosting included: you export the files and host them anywhere. Built by XPDevs in the United Kingdom.</p>
+        <p class="hero-note">Free software under the <a href="terms#licence">GNU GPL v3</a>. No hosting included: you export the files and host them anywhere. Built by XPDevs in the United Kingdom.</p>
       </div>
       <figure class="window hero-shot">
-        <div class="window-bar" aria-hidden="true"><i></i><i></i><i></i><span>studio.html#/project/1/page/2</span></div>
+        <div class="window-bar" aria-hidden="true"><i></i><i></i><i></i><span>studio#/project/1/page/2</span></div>
         <img src="assets/home-editor.png" width="1440" height="900" alt="The WebForge editor with a Launch page open, the block library on the left and the layers panel on the right">
         <div class="window-foot">
           <span class="wf-state"><span class="wf-dot"></span>Saved in this browser</span>
@@ -240,39 +222,10 @@ a{color:var(--link)}
     </div>
   </section>
 
-  <!-- Placeholder partner names and logos for layout only. Replace them with real partners before launch. -->
-  <section class="trusted" aria-labelledby="trusted-label">
-    <div class="trusted-inner">
-      <p class="trusted-label" id="trusted-label">Trusted by teams at</p>
-      <ul class="trusted-list">
-        <li class="partner">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M5.5 6.5a9 9 0 0113 0" stroke-linecap="round"/><circle cx="12" cy="13" r="2.5" fill="currentColor" stroke="none"/></svg>
-          <span><span class="p-name">Halcyon</span> <span class="p-sub">Labs</span></span>
-        </li>
-        <li class="partner">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg>
-          <span><span class="p-name p-light">Solstice</span> <span class="p-sub">Energy</span></span>
-        </li>
-        <li class="partner">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l8 4.6v9.8l-8 4.6-8-4.6V7.1z"/><path d="M5 10.5h14M5 14h14"/></svg>
-          <span class="p-name">copperline</span>
-        </li>
-        <li class="partner">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18V6l8 8 8-8v12"/></svg>
-          <span class="p-name p-caps p-wide">Marlowe</span>
-        </li>
-        <li class="partner">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.5-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.5-7 10-7 10z"/><path d="M9 11h6M12 8v6" stroke-linecap="round"/></svg>
-          <span><span class="p-name">Verity</span> <span class="p-sub">Health</span></span>
-        </li>
-      </ul>
-    </div>
-  </section>
-
   <div class="xp-container" style="max-width:var(--container)">
     <div class="callout" id="mine" hidden style="margin-top:var(--space-6)">
       <span><b id="mineText">Your websites are in this browser.</b></span>
-      <a href="dashboard.html" style="margin-left:auto;font-weight:500;white-space:nowrap">Open the dashboard →</a>
+      <a href="dashboard" style="margin-left:auto;font-weight:500;white-space:nowrap">Open the dashboard →</a>
     </div>
   </div>
 
@@ -287,7 +240,7 @@ a{color:var(--link)}
         <div class="feature-copy">
           <h3>A layout for every screen</h3>
           <p>Desktop, tablet and mobile each keep their own settings. Change a block on tablet and the desktop page stays as it was. The overrides become media queries in the files you export.</p>
-          <a class="more-link" href="guide.html#responsive">Read about responsive design <span aria-hidden="true">→</span></a>
+          <a class="more-link" href="guide#responsive">Read about responsive design <span aria-hidden="true">→</span></a>
         </div>
         <figure class="feature-shot">
           <div class="window small">
@@ -302,7 +255,7 @@ a{color:var(--link)}
         <div class="feature-copy">
           <h3>A full check before you export</h3>
           <p>The audit looks at page titles and descriptions, image text, internal links and form endpoints. From the same panel you can write blog posts, set up a small store and prepare a handoff file.</p>
-          <a class="more-link" href="guide.html#publish">How export and publishing work <span aria-hidden="true">→</span></a>
+          <a class="more-link" href="guide#publish">How export and publishing work <span aria-hidden="true">→</span></a>
         </div>
         <figure class="feature-shot">
           <div class="window small">
@@ -317,7 +270,7 @@ a{color:var(--link)}
         <div class="feature-copy">
           <h3>Start from a finished page</h3>
           <p>Every card in the store is a real template, rendered live from the same blocks you edit. Pick one of 276 designs across 49 categories, then change the words, pictures and colours to make it yours.</p>
-          <a class="more-link" href="store.html">Browse the template store <span aria-hidden="true">→</span></a>
+          <a class="more-link" href="store">Browse the template store <span aria-hidden="true">→</span></a>
         </div>
         <figure class="feature-shot">
           <div class="window small">
@@ -335,8 +288,8 @@ a{color:var(--link)}
         <h2 id="code-title">Write the code when you want it.</h2>
         <p>Switch to Code mode from the top bar. Edit index.html, styles.css and script.js in virtual files with syntax colour, line numbers and a live preview that updates as you type. Pick a layout, test three screen widths, then export one HTML file or a ZIP.</p>
         <div class="code-actions">
-          <a class="btn-primary" href="studio.html?mode=code">Open the code builder</a>
-          <a class="btn-secondary" href="code-guide.html">Read the code guide</a>
+          <a class="btn-primary" href="studio?mode=code">Open the code builder</a>
+          <a class="btn-secondary" href="code-guide">Read the code guide</a>
         </div>
       </div>
       <figure class="feature-shot code-shot">
@@ -397,8 +350,8 @@ a{color:var(--link)}
         <p>Open a blank page, or browse the templates and pick one that fits. You can export or delete a site at any time.</p>
       </div>
       <div class="cta-actions">
-        <a class="btn-primary btn-lg" href="studio.html#/new">New website</a>
-        <a class="btn-secondary btn-lg" href="store.html">Browse templates</a>
+        <a class="btn-primary btn-lg" href="studio#/new">New website</a>
+        <a class="btn-secondary btn-lg" href="store">Browse templates</a>
       </div>
     </div>
   </section>
@@ -414,28 +367,28 @@ a{color:var(--link)}
       <div class="sf-col">
         <h3>Explore</h3>
         <ul>
-          <li><a href="dashboard.html">Websites</a></li>
-          <li><a href="store.html">Templates</a></li>
-          <li><a href="studio.html">Studio</a></li>
-          <li><a href="guide.html">Guide</a></li>
-          <li><a href="code-guide.html">Code guide</a></li>
-          <li><a href="changelog.html">Changelog</a></li>
+          <li><a href="dashboard">Websites</a></li>
+          <li><a href="store">Templates</a></li>
+          <li><a href="studio">Studio</a></li>
+          <li><a href="guide">Guide</a></li>
+          <li><a href="code-guide">Code guide</a></li>
+          <li><a href="changelog">Changelog</a></li>
         </ul>
       </div>
       <div class="sf-col">
         <h3>Learn</h3>
         <ul>
-          <li><a href="guide.html#start">Your first site</a></li>
-          <li><a href="guide.html#responsive">Responsive design</a></li>
-          <li><a href="guide.html#publish">Export and publish</a></li>
-          <li><a href="guide.html#shortcuts">Keyboard shortcuts</a></li>
-          <li><a href="guide.html#accessibility">Accessibility</a></li>
+          <li><a href="guide#start">Your first site</a></li>
+          <li><a href="guide#responsive">Responsive design</a></li>
+          <li><a href="guide#publish">Export and publish</a></li>
+          <li><a href="guide#shortcuts">Keyboard shortcuts</a></li>
+          <li><a href="guide#accessibility">Accessibility</a></li>
         </ul>
       </div>
       <div class="sf-col">
         <h3>Project</h3>
         <ul>
-          <li><a href="guide.html#what-is-webforge">About WebForge</a></li>
+          <li><a href="guide#what-is-webforge">About WebForge</a></li>
           <li><a href="https://xpdevs.github.io/" target="_blank" rel="noopener">XPDevs</a></li>
           <li><a href="https://github.com/XPDevs" target="_blank" rel="noopener">GitHub</a></li>
           <li><a href="mailto:xpdevs.github.io.com@gmail.com">Support</a></li>
@@ -444,16 +397,16 @@ a{color:var(--link)}
       <div class="sf-col">
         <h3>Site</h3>
         <ul>
-          <li><a href="sitemap.html">Site map</a></li>
-          <li><a href="privacy.html">Privacy Policy</a></li>
-          <li><a href="terms.html">Terms of Service</a></li>
-          <li><a href="guide.html#privacy">Privacy and limits</a></li>
+          <li><a href="sitemap">Site map</a></li>
+          <li><a href="privacy">Privacy Policy</a></li>
+          <li><a href="terms">Terms of Service</a></li>
+          <li><a href="guide#privacy">Privacy and limits</a></li>
         </ul>
       </div>
     </div>
   </div>
   <div class="sf-bottom">
-    <span>Copyright &copy; 2026 XPDevs. WebForge Studio is free software under the <a href="terms.html#licence">GNU GPL v3</a>.</span>
+    <span>Copyright &copy; 2026 XPDevs. WebForge Studio is free software under the <a href="terms#licence">GNU GPL v3</a>.</span>
     <span>Built in the United Kingdom</span>
   </div>
 </footer>

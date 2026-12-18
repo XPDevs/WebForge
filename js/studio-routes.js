@@ -4,8 +4,8 @@
    read the numbers from here, so the links always agree.
 
    Studio address shape:
-     studio.html#/project/2            website 2
-     studio.html#/project/2/page/3     website 2, page 3
+     studio#/project/2            website 2
+     studio#/project/2/page/3     website 2, page 3
 
    A stored number wins. A record without one takes the next free number in
    creation order, so older projects and pages get a stable number too. */
@@ -72,7 +72,8 @@
 
   function studioUrl(projectNumber, pageNumber) {
     var hash = projectHash(projectNumber, pageNumber);
-    return 'studio.html' + hash;
+    var base = typeof location !== 'undefined' && location.protocol === 'file:' ? 'studio.html' : 'studio';
+    return base + hash;
   }
 
   /* Read a hash such as #/project/2/page/3, #/new or #/home. */
@@ -109,4 +110,32 @@
     parse: parse,
     when: when
   };
+
+  /* Every renderer call that leaves the font mode unset embeds the local font
+     data. Review mode then matches the export and no page asks Google for fonts. */
+  function embedFontsByDefault() {
+    var SD = window.StudioData;
+    if (!SD || typeof SD.buildDoc !== 'function' || SD.buildDoc.__wfEmbedDefault) return;
+    var buildDoc = SD.buildDoc;
+    var wrapped = function (options) {
+      if (options && options.localFonts === undefined) {
+        options = Object.assign({}, options, { localFonts: 'embed' });
+      }
+      return buildDoc.call(this, options);
+    };
+    wrapped.__wfEmbedDefault = true;
+    SD.buildDoc = wrapped;
+  }
+  embedFontsByDefault();
+  if (typeof document !== 'undefined' && document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', embedFontsByDefault);
+  }
+
+  /* The dashboard and the studio keep clean addresses like the rest of the site. */
+  if (typeof document !== 'undefined' && location.protocol !== 'file:' && !window.WFCleanUrls && !document.querySelector('script[data-clean-urls]')) {
+    var cleanScript = document.createElement('script');
+    cleanScript.src = 'js/clean-urls.js';
+    cleanScript.setAttribute('data-clean-urls', '');
+    (document.head || document.documentElement).appendChild(cleanScript);
+  }
 })();

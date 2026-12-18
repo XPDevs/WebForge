@@ -542,3 +542,49 @@ button, input, select, textarea { font: inherit; color: inherit; }
     scroll-behavior: auto !important;
   }
 }
+
+/* ---------- Neutral labels ----------
+   Site labels use sentence case and a neutral text colour. No orange or
+   yellow text, no coloured dots and no capital letters. These rules sit last
+   so every page, including the built pages, shares the same look. */
+
+.eyebrow,
+.pchip-label,
+.chapter-kicker,
+.side-label,
+.search-results-head b,
+.pager-link span,
+.toc-label,
+.legal-meta,
+.grid .shot .loading,
+.dside h4 {
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+}
+
+.eyebrow,
+.chapter-kicker { color: var(--text-muted) !important; }
+
+.how .step > b,
+.dtop .dt-cat { background: var(--surface-sunken) !important; color: var(--text-muted) !important; }
+
+.badge-secondary,
+.badge-success,
+.badge-warning,
+.status.ready,
+.status.review { background: var(--surface-sunken) !important; color: var(--text-muted) !important; }
+
+.callout-success,
+.callout-warning,
+.callout.tip,
+.callout.warn,
+.mobile-note { border-left-color: var(--border-strong) !important; background: var(--surface-sunken) !important; }
+.callout-success .mark,
+.callout-warning .mark,
+.callout.tip .mark,
+.callout.warn .mark,
+.feedback .thanks { color: var(--text-muted) !important; }
+
+.wf-dot,
+.browser-list .dot,
+.card .status > i { display: none !important; }
