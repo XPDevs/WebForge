@@ -2,6 +2,8 @@
 
 A manual visual website builder that runs entirely in your browser. Compose pages from real blocks, style every layer, and export plain HTML, CSS and JavaScript you can host anywhere.
 
+The public website and the studio chrome use the XPDevs design system, shared in `css/xpdevs.css`.
+
 **No account. No backend. No AI-generated copy. No hosting lock-in.**
 
 Version 3.10 adds a full manual code builder and a deep code guide. Switch the studio to Code mode to write HTML, CSS and JavaScript in virtual files with a live preview on the right, choose Split, Code, Preview or Full screen, test Desktop, Tablet and Mobile widths, and export one HTML file with CSS and JS inline or a ZIP of every file. The new 19-chapter code guide teaches HTML, CSS and JavaScript from the first tag to publishing, with examples for the code builder. Everything from 3.9 stays, including the table builder, the full right-click menu and clean, minimal code export.
@@ -42,7 +44,7 @@ Everything the studio and this website can do, grouped by area. Every step runs 
 
 ### Getting started
 
-- Landing page with the studio tour, live project facts, status panel, featured templates, tool cards, ownership comparison, sector browser, what's new and FAQ.
+- Landing page with a hero and studio preview, the trusted by partner strip (five fictional placeholder companies), three close up views of the real studio, a code builder section, the latest release notes, browser support beside a short FAQ, and a closing call to action.
 - Start a blank website, open one of 276 templates, load the four page college project, or import a project file.
 - Install the site as an app and use it offline.
 - Website library with search, folders, tags, status filters (All, Drafts, In review, Ready), sorting (last edited, date created, name, most pages, most blocks), grid or list view and live thumbnails.
@@ -255,15 +257,15 @@ Ten local tools in one dialog. Nothing is uploaded.
 
 ## Screenshots
 
-These are captures of the running studio in a desktop browser, not mockups. The websites shown are the built-in templates, opened as a normal local project.
+These are captures of the running studio in a desktop browser, not mockups. The websites shown are the built-in templates, opened as a normal local project. The partner names and logos on the landing page are fictional placeholders.
 
-**Landing page and studio status**
+**Landing page**
 
-![The WebForge Studio landing page with the hero, studio stats and status panel](assets/screenshots/dashboard.png)
+![The WebForge Studio landing page with the hero and editor preview, the trusted by partner strip, three real studio views, the code builder section and the release notes](assets/screenshots/dashboard.png)
 
 **Your websites, saved in the browser**
 
-![The local website library showing three saved websites with live thumbnails](assets/screenshots/library.png)
+![The local website library showing three saved websites with page counts, block counts and status tabs](assets/screenshots/library.png)
 
 **The editor: canvas, layers and the style inspector**
 
@@ -279,7 +281,7 @@ These are captures of the running studio in a desktop browser, not mockups. The 
 
 **Publishing studio**
 
-![The publishing studio with the journal, storefront, form, search and audit tools](assets/screenshots/publishing.png)
+![The publishing studio overview with recent writing, project stats and the audit checklist](assets/screenshots/publishing.png)
 
 **Responsive rules on a tablet layout**
 
@@ -302,7 +304,7 @@ It works from a folder, a static host or a USB stick. Keep the files together: t
 
 | File | Purpose |
 | --- | --- |
-| `index.html` | Home page for new users: what the studio does, the latest version notes and browser support |
+| `index.html` | Home page for new users: hero with a studio preview, trusted by partner strip, three real studio views, code mode, the latest version notes and browser support |
 | `dashboard.html` | Dashboard: every saved website with its status, number and a direct link to each page |
 | `studio.html` | The editor only: canvas, pages, tablet and mobile versions, site check, history and updates |
 | `store.html` | Standalone template store with 276 complete websites, live previews and filters |
@@ -311,14 +313,15 @@ It works from a folder, a static host or a USB stick. Keep the files together: t
 | `sitemap.html` | HTML site map listing every public page, guide chapter and legal page |
 | `privacy.html` | Privacy policy for the studio and this website |
 | `terms.html` | Terms of service |
-| `404.html` | Clean URL fallback router and designed not-found page |
+| `404.html` | Clean URL fallback router and designed not-found page, styled with XPDevs tokens |
 
 ### Styles and scripts
 
 | File | What it does |
 | --- | --- |
-| `css/guide.css` | Guide layout, sidebar, contents, legal pages, site map and print styles |
-| `css/site-footer.css` | Shared four-column footer used across the site |
+| `css/xpdevs.css` | XPDevs design system: light and dark tokens, type stack, buttons, badges, cards, fields, callouts, top bar, skip link and shared header styles |
+| `css/guide.css` | Guide layout styled with XPDevs tokens: sidebar, contents, legal pages, site map and print styles |
+| `css/site-footer.css` | Shared four-column footer used across the site, styled with XPDevs tokens |
 | `js/guide.js` | Guide search, active section tracking, pager and keyboard shortcuts |
 | `js/studio-data.js` | Shared block registry (382 blocks), templates, theme tokens and the renderer used by the studio, store and exports |
 | `js/studio-fonts.js` | Generated font data for single-file exports and the shared fonts folder in ZIP exports, built by `npm run fonts` |
@@ -357,8 +360,8 @@ Run `npm install` once, then `npm test`. Playwright starts a local server, opens
 
 | File | Purpose |
 | --- | --- |
-| `assets/favicon.svg` | Site favicon, logo mark and installable app icon: the dark rounded square with the white WebForge W |
-| `assets/screenshots/` | Desktop captures of the dashboard, library, editor, store, guide, publishing and responsive views, plus the landing hero image |
+| `assets/favicon.svg` | Site favicon, logo mark and installable app icon: the blue rounded square with the white WebForge W |
+| `assets/screenshots/` | Desktop captures of the landing page, library, editor, store, guide, publishing and responsive views, plus a taller editor capture |
 | `assets/fonts/` | WOFF2 font files served from this site instead of a font service |
 | `assets/apple-touch-icon.png`, `assets/icon-*.png` | Home screen icons for iOS and Android |
 | `tools/host.html` | Standalone preview helper for HTML snippets |

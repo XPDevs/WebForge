@@ -4,326 +4,500 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="wf-version" content="3.10.0">
-<title>WebForge Studio — build a website in your browser</title>
+<title>WebForge Studio | Build a website in your browser</title>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<meta name="description" content="WebForge Studio is a local-first visual website builder. Choose a template or a blank page, edit every block and colour, and export real files. No account and nothing is uploaded.">
+<meta name="description" content="WebForge Studio is a visual website builder that runs in your browser. Pick a template or a blank page, edit every block and colour, and export real files you own. No account and nothing is uploaded.">
 <link rel="canonical" href="https://xpdevs.github.io/WebForge/">
-<meta property="og:title" content="WebForge Studio — build a website in your browser">
-<meta property="og:description" content="A local-first visual website builder. Templates, blocks, colours and real file export. No account and nothing is uploaded.">
+<meta property="og:title" content="WebForge Studio | Build a website in your browser">
+<meta property="og:description" content="A visual website builder that runs in your browser. Templates, blocks, colours and real file export. No account and nothing is uploaded.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://xpdevs.github.io/WebForge/">
 <meta property="og:site_name" content="WebForge Studio">
 <meta property="og:image" content="https://xpdevs.github.io/WebForge/assets/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/xpdevs.css">
+<link rel="stylesheet" href="css/site-footer.css">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#101318">
+<meta name="theme-color" content="#1a73e8">
 <script>
 /* Old studio addresses still open the studio. */
 (function(){var q=new URLSearchParams(location.search);if(q.has('new')||q.has('tpl')||q.has('proj')||q.get('view')==='studio'){location.replace('studio.html'+location.search+location.hash);}})();
 </script>
 <style>
-:root{
-  --ink:#101318;--ink2:#3d444f;--mu:#6d7480;--li:#9aa1ad;
-  --line:#e4e7ec;--line2:#d3d8e0;--bg:#f5f6f8;--sf:#fff;--sf2:#f8f9fb;--sf3:#eff1f5;
-  --ac:#2f5bea;--ac2:#2447c8;--acs:#edf1fe;--ab:#cfdbfb;
-  --ok:#0b7a4b;--oks:#eaf7f0;--warn:#96590a;--dgs:#fdeeee;--dg:#c02b2b;
-  --r:8px;--rl:12px;--sh1:0 1px 2px rgba(16,24,40,.05);--sh2:0 8px 24px rgba(16,24,40,.09);
-  --ui:'Inter',system-ui,-apple-system,sans-serif;--dp:'Bricolage Grotesque',Georgia,serif;--mo:'JetBrains Mono',monospace;
-}
-*{margin:0;padding:0;box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{font-family:var(--ui);background:var(--bg);color:var(--ink);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;min-height:100vh;display:flex;flex-direction:column}
-a{color:inherit}
-button,input{font-family:inherit;font-size:inherit;color:inherit}
-button{cursor:pointer;background:none;border:0}
-svg{display:block;flex:none}
-:focus-visible{outline:2px solid var(--ac);outline-offset:2px;border-radius:4px}
-.wrap{width:100%;max-width:1080px;margin:0 auto;padding:0 22px}
+/* Landing page: XPDevs marketing archetype.
+   Every colour, radius, shadow and spacing value comes from css/xpdevs.css. */
+body{font-family:var(--font-sans);background:var(--bg);color:var(--text);font-size:1rem;line-height:1.6;-webkit-font-smoothing:antialiased;min-height:100vh;display:flex;flex-direction:column}
+main{flex:1}
+a{color:var(--link)}
+.eyebrow{margin:0 0 var(--space-3);font-size:14px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-secondary)}
 
-/* top bar */
-.top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.top-in{display:flex;align-items:center;gap:14px;height:58px}
-.brand{display:flex;align-items:center;gap:9px;text-decoration:none;flex:none}
-.brand img{width:30px;height:30px;border-radius:8px}
-.brandname{font-family:var(--dp);font-size:16px;font-weight:800;letter-spacing:-.02em}
-.brandtag{font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ac);background:var(--acs);padding:3px 6px;border-radius:4px}
-.nav{display:flex;align-items:center;gap:2px;margin-left:8px}
-.nav a{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 11px;border-radius:6px;font-size:12.5px;font-weight:600;color:var(--mu);text-decoration:none;white-space:nowrap}
-.nav a:hover{background:var(--sf3);color:var(--ink)}
-.nav a.on{background:var(--sf3);color:var(--ink)}
-.top-space{flex:1}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:34px;padding:0 13px;border:1px solid var(--line);border-radius:7px;background:var(--sf);font-size:12.5px;font-weight:600;color:var(--ink);text-decoration:none;white-space:nowrap;transition:.15s}
-.btn:hover{border-color:var(--line2);background:var(--sf2)}
-.btn:active{transform:translateY(1px)}
-.btn.primary{background:var(--ac);border-color:var(--ac);color:#fff}
-.btn.primary:hover{background:var(--ac2);border-color:var(--ac2)}
-.btn.lg{height:42px;padding:0 18px;font-size:13.5px;border-radius:8px}
-.btn.ghost{border-color:transparent;background:transparent;color:var(--ink2)}
-.btn.ghost:hover{background:var(--sf3);color:var(--ink)}
+/* hero */
+.hero{border-bottom:1px solid var(--border);background:var(--bg)}
+.hero-inner{max-width:var(--container);margin:0 auto;padding:var(--space-9) var(--space-6) var(--space-8)}
+.hero-top{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);gap:var(--space-8);align-items:end;margin-bottom:var(--space-8)}
+.hero h1{margin:0;font-size:4rem;line-height:1.05;font-weight:700;letter-spacing:-.03em;color:var(--text);text-wrap:balance}
+.hero-side{min-width:0}
+.hero .lead{margin:0 0 var(--space-6);max-width:34rem;font-size:1.2rem;line-height:1.6;color:var(--text-muted)}
+.hero-actions{display:flex;gap:var(--space-3);flex-wrap:wrap}
+.hero-note{margin:var(--space-5) 0 0;font-size:14px;line-height:1.6;color:var(--text-muted)}
+.hero-note a{color:var(--link);font-weight:500;text-decoration:underline;text-underline-offset:2px}
+.hero-note a:hover{color:var(--link-hover)}
 
-main{flex:1;padding:38px 0 50px}
-.hero{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);gap:38px;align-items:center;padding:8px 0 34px}
-.eyebrow{display:inline-flex;align-items:center;gap:7px;font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--ac)}
-.eyebrow i{width:6px;height:6px;border-radius:50%;background:var(--ok);display:inline-block}
-.hero h1{font-family:var(--dp);font-size:46px;font-weight:800;letter-spacing:-.04em;line-height:1.02;margin:12px 0 14px}
-.hero .lead{font-size:15px;color:var(--mu);max-width:520px;line-height:1.7}
-.hero-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
-.proof{display:flex;align-items:center;gap:7px;margin-top:16px;font-size:11.5px;color:var(--mu);line-height:1.5}
-.proof svg{color:var(--ok)}
-.shot{margin:0;border:1px solid var(--line2);border-radius:14px;background:var(--sf);box-shadow:0 18px 46px rgba(16,24,40,.14);overflow:hidden}
-.shot-bar{display:flex;align-items:center;gap:5px;height:28px;padding:0 10px;background:var(--sf2);border-bottom:1px solid var(--line)}
-.shot-bar i{width:7px;height:7px;border-radius:50%;background:var(--line2);display:block}
-.shot-bar span{margin-left:6px;font-family:var(--mo);font-size:8.5px;color:var(--li);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.shot img{display:block;width:100%;height:auto;aspect-ratio:1440/900;object-fit:cover;object-position:top left;background:var(--sf3)}
-.shot figcaption{padding:8px 11px;border-top:1px solid var(--line);font-size:10.5px;color:var(--mu)}
+/* product window */
+.window{margin:0;background:var(--card-bg);border:1px solid var(--card-border);border-radius:var(--radius-6xl);box-shadow:var(--shadow-elevated);overflow:hidden}
+.window-bar{display:flex;align-items:center;gap:var(--space-2);height:40px;padding:0 var(--space-4);background:var(--surface-sunken);border-bottom:1px solid var(--border)}
+.window-bar i{display:block;width:10px;height:10px;border-radius:var(--radius-circle);background:var(--border-strong)}
+.window-bar span{margin-left:var(--space-2);overflow:hidden;font-family:var(--font-mono);font-size:12px;line-height:1.4;color:var(--text-muted);white-space:nowrap;text-overflow:ellipsis}
+.window img{display:block;width:100%;height:auto;aspect-ratio:1440/900;object-fit:cover;object-position:top left;background:var(--surface-sunken)}
+.window-foot{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);padding:10px var(--space-4);background:var(--surface-sunken);border-top:1px solid var(--border);font-size:12px;line-height:1.4;color:var(--text-muted)}
+.window.small{border-radius:var(--radius-4xl);box-shadow:var(--shadow-card)}
+.wf-state{display:inline-flex;align-items:center;gap:var(--space-2)}
+.wf-dot{width:8px;height:8px;flex:none;border-radius:var(--radius-circle);background:var(--success)}
 
-/* saved band */
-.mine{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border:1px solid var(--ab);background:var(--acs);border-radius:10px;padding:10px 14px;margin-bottom:30px;font-size:12.5px;color:var(--ink2)}
-.mine b{font-weight:700}
-.mine .space{flex:1}
-.mine a{font-weight:700;color:var(--ac);text-decoration:none;white-space:nowrap}
-.mine a:hover{text-decoration:underline}
-.mine[hidden]{display:none}
+/* trusted by partners */
+.trusted{padding:var(--space-7) var(--space-6) 0}
+.trusted-inner{max-width:var(--container);margin:0 auto;text-align:center}
+.trusted-label{margin:0 0 var(--space-5);font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted)}
+.trusted-list{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:var(--space-4) var(--space-8);max-width:1080px;margin:0 auto;padding:0;list-style:none}
+.partner{display:inline-flex;align-items:center;gap:10px;color:var(--text-muted);font-size:1.125rem;line-height:1.2;white-space:nowrap;transition:color .2s ease}
+.partner:hover{color:var(--text)}
+.partner svg{flex:none}
+.partner .p-name{font-weight:700;letter-spacing:-.01em}
+.partner .p-sub{font-weight:400;font-size:1rem}
+.partner .p-caps{text-transform:uppercase;letter-spacing:.07em;font-size:1rem;font-weight:700}
+.partner .p-wide{letter-spacing:.12em}
+.partner .p-light{font-weight:500;letter-spacing:.02em}
 
 /* sections */
-.sec{padding:34px 0;border-top:1px solid var(--line)}
-.sec-head{max-width:640px;margin-bottom:18px}
-.sec-head h2{font-family:var(--dp);font-size:27px;font-weight:800;letter-spacing:-.03em;line-height:1.12}
-.sec-head p{font-size:13.5px;color:var(--mu);margin-top:7px;line-height:1.65}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
-.card{background:var(--sf);border:1px solid var(--line);border-radius:12px;padding:17px;box-shadow:var(--sh1)}
-.card .ic{width:32px;height:32px;border-radius:8px;background:var(--acs);color:var(--ac);display:grid;place-items:center;margin-bottom:11px}
-.card h3{font-size:13.5px;font-weight:800;letter-spacing:-.01em}
-.card p{font-size:12px;color:var(--mu);margin-top:5px;line-height:1.6}
+.section{max-width:var(--container);margin:0 auto;padding:var(--space-9) var(--space-6) 0}
+.sec-head{max-width:680px;margin:0 0 var(--space-8)}
+.sec-head h2{margin:0 0 var(--space-3);font-size:2.25rem;line-height:1.2;font-weight:700;letter-spacing:-.01em;color:var(--text);text-wrap:balance}
+.sec-head p:last-child{margin:0;font-size:1.125rem;line-height:1.7;color:var(--text-muted)}
 
-.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;counter-reset:step}
-.step{background:var(--sf);border:1px solid var(--line);border-radius:12px;padding:16px}
-.step:before{counter-increment:step;content:'0' counter(step);font-family:var(--mo);font-size:10px;font-weight:600;color:var(--ac)}
-.step h3{font-size:13px;font-weight:800;margin:7px 0 4px}
-.step p{font-size:12px;color:var(--mu);line-height:1.6}
+/* feature rows with real studio views */
+.features{display:flex;flex-direction:column;gap:var(--space-9)}
+.feature{display:grid;grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);gap:var(--space-8);align-items:center}
+.feature.rev .feature-copy{order:2}
+.feature.rev .feature-shot{order:1}
+.feature-copy{min-width:0}
+.feature-copy h3{margin:0 0 var(--space-3);font-size:1.5rem;line-height:1.3;font-weight:700;letter-spacing:-.01em;color:var(--text)}
+.feature-copy p{margin:0;color:var(--text-muted);line-height:1.7}
+.feature-shot{min-width:0;margin:0}
+.feature-shot figcaption{margin:var(--space-3) 0 0;padding:0 var(--space-1);font-size:12px;line-height:1.5;color:var(--text-muted)}
+.more-link{display:inline-flex;align-items:center;gap:var(--space-2);margin-top:var(--space-5);font-size:14px;font-weight:500;color:var(--link);text-decoration:none}
+.more-link:hover{color:var(--link-hover);text-decoration:underline;text-underline-offset:2px}
+.stats{display:flex;flex-wrap:wrap;gap:var(--space-6);margin:var(--space-6) 0 0}
+.stats div{min-width:0}
+.stats dt{font-size:2.25rem;line-height:1;font-weight:700;font-variant-numeric:tabular-nums;color:var(--text)}
+.stats dd{margin:var(--space-1) 0 0;font-size:12px;line-height:1.4;color:var(--text-muted)}
 
-/* release */
-.release{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:22px;background:var(--sf);border:1px solid var(--line);border-radius:14px;padding:22px;box-shadow:var(--sh1)}
-.release .tag{display:inline-flex;align-items:center;gap:6px;font-size:9.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--ok);background:var(--oks);border:1px solid #bfe5cf;border-radius:99px;padding:3px 8px}
-.release h2{font-family:var(--dp);font-size:24px;font-weight:800;letter-spacing:-.03em;margin:10px 0 7px;line-height:1.15}
-.release .when{font-family:var(--mo);font-size:10px;color:var(--li)}
-.release p.desc{font-size:12.5px;color:var(--mu);margin-top:9px;line-height:1.65}
-.release ul{list-style:none;display:flex;flex-direction:column;gap:9px}
-.release li{display:flex;gap:9px;font-size:12.5px;color:var(--ink2);line-height:1.55}
-.release li b{font-weight:700;color:var(--ink)}
-.release li svg{color:var(--ok);margin-top:3px}
-.release .more{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}
+/* code mode band */
+.code{background:var(--surface-sunken);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.code-inner{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:var(--space-8);align-items:center;max-width:var(--container);margin:0 auto;padding:var(--space-9) var(--space-6)}
+.code-copy{min-width:0}
+.code-copy h2{margin:0 0 var(--space-3);font-size:2.25rem;line-height:1.2;font-weight:700;letter-spacing:-.01em;color:var(--text);text-wrap:balance}
+.code-copy > p:not(.eyebrow){margin:0;color:var(--text-muted);line-height:1.7}
+.code-actions{display:flex;gap:var(--space-3);flex-wrap:wrap;margin-top:var(--space-6)}
 
-/* browsers */
-.browsers{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:14px}
-.browser{display:flex;align-items:flex-start;gap:9px;background:var(--sf);border:1px solid var(--line);border-radius:9px;padding:11px 12px}
-.browser .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);margin-top:5px;flex:none}
-.browser b{display:block;font-size:12px}
-.browser span{display:block;font-size:10.5px;color:var(--mu);margin-top:2px;line-height:1.45}
-.browser .note{color:var(--warn)}
+/* latest release */
+.release{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);background:var(--card-bg);border:1px solid var(--card-border);border-radius:var(--radius-6xl);box-shadow:var(--shadow-card);overflow:hidden}
+.release-main{padding:var(--space-8);background:var(--surface-sunken);border-right:1px solid var(--border)}
+.release h2{margin:var(--space-4) 0 var(--space-2);font-size:2.25rem;line-height:1.2;font-weight:700;letter-spacing:-.01em;color:var(--text)}
+.release .when{font-size:14px;color:var(--text-muted)}
+.release .desc{margin:var(--space-4) 0 0;color:var(--text-muted);line-height:1.7}
+.release-list{display:flex;flex-direction:column;justify-content:center;gap:var(--space-5);margin:0;padding:var(--space-8);list-style:none}
+.release-list li{display:flex;gap:var(--space-3);color:var(--text-muted);line-height:1.65}
+.release-list b{color:var(--text);font-weight:600}
+.check-dot{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;flex:none;margin-top:2px;border-radius:var(--radius-circle);background:var(--success-bg);color:var(--success)}
 
-.foot{border-top:1px solid var(--line);background:var(--sf);padding:20px 0}
-.foot-in{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--mu)}
-.foot-in .space{flex:1}
-.foot a{text-decoration:none;color:var(--ink2);font-weight:600}
-.foot a:hover{color:var(--ac)}
+/* before you start */
+.notes{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:var(--space-8);align-items:start}
+.notes-intro h2{margin:0 0 var(--space-3);font-size:2.25rem;line-height:1.2;font-weight:700;letter-spacing:-.01em;color:var(--text);text-wrap:balance}
+.notes-intro > p:not(.eyebrow){margin:0 0 var(--space-6);color:var(--text-muted);line-height:1.7}
+.browsers{padding:var(--space-6);background:var(--card-bg);border:1px solid var(--card-border);border-radius:var(--radius-4xl);box-shadow:var(--shadow-card)}
+.browsers h3{margin:0 0 var(--space-4);font-size:1rem;line-height:1.4;font-weight:600;color:var(--text)}
+.browser-list{display:flex;flex-direction:column;margin:0;padding:0;list-style:none}
+.browser-list li{display:flex;align-items:center;gap:var(--space-3);padding:var(--space-3) 0;border-top:1px solid var(--border);font-size:14px;line-height:1.45}
+.browser-list li:first-child{border-top:0;padding-top:0}
+.browser-list b{flex:1;font-weight:500;color:var(--text)}
+.browser-list .state{color:var(--text-muted)}
+.browser-list .dot{width:8px;height:8px;flex:none;border-radius:var(--radius-circle);background:var(--success)}
+.browser-list .dot.warn{background:var(--warning)}
+.browsers .foot{margin:var(--space-4) 0 0;padding-top:var(--space-4);border-top:1px solid var(--border);font-size:12px;line-height:1.5;color:var(--text-muted)}
 
-@media (max-width:980px){
-  .nav a span{display:none}
-  .nav a{padding:0 9px}
-  .top .btn span{display:none}
-  .top .btn{padding:0 10px}
-  .hero{grid-template-columns:1fr;gap:26px}
-  .hero h1{font-size:38px}
-  .shot{order:2}
+/* faq */
+.faq{border-top:1px solid var(--border)}
+.accordion{border-bottom:1px solid var(--border)}
+.accordion summary{display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);padding:var(--space-5) var(--space-1);font-size:1rem;font-weight:500;line-height:1.5;color:var(--text);list-style:none;cursor:pointer;transition:color .2s ease}
+.accordion summary::-webkit-details-marker{display:none}
+.accordion summary:hover{color:var(--primary)}
+.acc-icon{flex:none;color:var(--text-muted);transition:transform .2s ease,color .2s ease}
+.accordion summary:hover .acc-icon{color:var(--primary)}
+.accordion[open] .acc-icon{transform:rotate(180deg)}
+.acc-body{padding:0 var(--space-1) var(--space-5);max-width:65ch;color:var(--text-muted);line-height:1.7}
+.acc-body p{margin:0}
+.faq-more{margin:var(--space-6) 0 0;font-size:14px;line-height:1.6;color:var(--text-muted)}
+.faq-more a{color:var(--link);font-weight:500;text-decoration:underline;text-underline-offset:2px}
+.faq-more a:hover{color:var(--link-hover)}
+
+/* closing call to action */
+.cta{max-width:var(--container);margin:0 auto;padding:var(--space-9) var(--space-6)}
+.cta-card{display:flex;align-items:center;justify-content:space-between;gap:var(--space-7);flex-wrap:wrap;padding:var(--space-8);background:var(--surface-sunken);border:1px solid var(--card-border);border-radius:var(--radius-6xl);box-shadow:var(--shadow-card)}
+.cta h2{margin:0 0 var(--space-2);font-size:2.25rem;line-height:1.2;font-weight:700;letter-spacing:-.01em;color:var(--text)}
+.cta p{max-width:52ch;margin:0;color:var(--text-muted);line-height:1.7}
+.cta-actions{display:flex;gap:var(--space-3);flex-wrap:wrap}
+
+/* noscript */
+.noscript-note{margin:var(--space-3) auto;padding:var(--space-3) var(--space-4);max-width:var(--container);border-left:4px solid var(--error);border-radius:var(--radius-md);background:var(--error-bg);color:var(--text);font-size:14px}
+
+/* responsive */
+@media (max-width:1024px){
+  .hero-top{grid-template-columns:1fr;gap:var(--space-6);align-items:start}
+  .hero h1{font-size:3.2rem}
+  .feature,.code-inner{grid-template-columns:1fr;gap:var(--space-7)}
+  .feature.rev .feature-copy,.feature.rev .feature-shot{order:0}
+  .notes{grid-template-columns:1fr;gap:var(--space-7)}
 }
-@media (max-width:720px){
-  .nav{order:3;margin-left:0;flex:1}
-  .top-in{flex-wrap:wrap;height:auto;padding:8px 0;row-gap:6px}
-  main{padding:24px 0 40px}
-  .hero h1{font-size:32px}
-  .hero .lead{font-size:14px}
-  .hero-actions .btn{flex:1;justify-content:center}
-  .steps{grid-template-columns:1fr}
-  .release{grid-template-columns:1fr;padding:18px}
-  .sec{padding:28px 0}
+@media (max-width:900px){
+  .release{grid-template-columns:1fr}
+  .release-main{padding:var(--space-7) var(--space-6);border-right:0;border-bottom:1px solid var(--border)}
+  .release-list{padding:var(--space-7) var(--space-6)}
 }
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (max-width:768px){
+  .hero-inner{padding:var(--space-8) var(--space-4) var(--space-7)}
+  .hero h1{font-size:2.6rem;line-height:1.1}
+  .hero .lead{font-size:1.1rem}
+  .hero-actions .btn-primary,.hero-actions .btn-secondary{flex:1 1 auto}
+  .trusted{padding:var(--space-7) var(--space-4) 0}
+  .trusted-list{gap:var(--space-3) var(--space-6)}
+  .partner{font-size:1rem}
+  .partner svg{width:22px;height:22px}
+  .section{padding:var(--space-8) var(--space-4) 0}
+  .code-inner,.cta{padding:var(--space-8) var(--space-4)}
+  .cta-card{padding:var(--space-7) var(--space-6)}
+  .sec-head{margin-bottom:var(--space-7)}
+  .sec-head h2,.code-copy h2,.notes-intro h2,.release h2,.cta h2{font-size:1.8rem}
+  .sec-head p:last-child{font-size:1.05rem}
+  .features{gap:var(--space-8)}
+  .window{border-radius:var(--radius-4xl)}
+  .release-main{padding:var(--space-6) var(--space-5)}
+  .release-list{padding:var(--space-6) var(--space-5)}
+}
+@media (max-width:600px){
+  .hero h1{font-size:2.4rem}
+  .feature-copy h3{font-size:1.3rem}
+}
+@media (max-width:480px){
+  .trusted-list{gap:var(--space-3) var(--space-5)}
+  .hero-actions{flex-direction:column;align-items:stretch}
+  .hero-actions .btn-primary,.hero-actions .btn-secondary{flex:none}
+  .stats{gap:var(--space-5)}
+  .stats dt{font-size:1.9rem}
+  .cta-actions{width:100%}
+  .cta-actions a{flex:1 1 auto}
+  .code-actions{flex-direction:column;align-items:stretch}
+  .code-actions a{flex:none}
+}
 </style>
 </head>
 <body>
-<header class="top">
-  <div class="wrap top-in">
-    <a class="brand" href="index.html" aria-label="WebForge home">
-      <img src="assets/favicon.svg" width="30" height="30" alt="">
-      <span><span class="brandname">WebForge</span> <span class="brandtag">Studio</span></span>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="topbar">
+    <a class="brand" href="index.html" aria-label="WebForge Studio home">
+      <img src="assets/favicon.svg" width="32" height="32" alt="">
+      <span>WebForge</span>
+      <span class="badge badge-primary">Studio</span>
     </a>
-    <nav class="nav" aria-label="Primary">
-      <a class="on" href="index.html" aria-current="page" title="Home">
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
-        <span>Home</span>
-      </a>
-      <a href="dashboard.html" title="Dashboard">
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
-        <span>Dashboard</span>
-      </a>
-      <a href="store.html" title="Templates">
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
-        <span>Templates</span>
-      </a>
-      <a href="guide.html" title="Guide">
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
-        <span>Guide</span>
-      </a>
-      <a href="studio.html" title="Studio">
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4z"/><path d="M4 9h16M9 9v11"/></svg>
-        <span>Studio</span>
-      </a>
+    <nav class="topbar-links" aria-label="Primary">
+      <a class="is-active" href="index.html" aria-current="page">Home</a>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="store.html">Templates</a>
+      <a href="guide.html">Guide</a>
+      <a href="studio.html">Studio</a>
     </nav>
-    <div class="top-space"></div>
-    <a class="btn" href="dashboard.html" title="Open the dashboard">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
-      <span>Dashboard</span>
-    </a>
-    <a class="btn primary" href="studio.html#/new" title="New website">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-      <span>New website</span>
-    </a>
+    <div class="topbar-actions">
+      <a class="btn-primary" href="studio.html#/new">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        <span>New website</span>
+      </a>
+    </div>
   </div>
 </header>
 
-<main>
-  <div class="wrap">
-    <section class="hero" aria-labelledby="title">
-      <div>
-        <span class="eyebrow"><i></i>Local-first website studio</span>
-        <h1 id="title">Build a website in your browser.</h1>
-        <p class="lead">Pick a template or a blank page. Move blocks into place, change any colour, and export real files. No account, no upload, no monthly bill. Your work stays on your computer.</p>
-        <div class="hero-actions">
-          <a class="btn primary lg" href="studio.html#/new">Start a blank website</a>
-          <a class="btn lg" href="dashboard.html">Open the dashboard</a>
+<main id="main">
+  <section class="hero" aria-labelledby="title">
+    <div class="hero-inner">
+      <div class="hero-top">
+        <div class="hero-copy">
+          <p class="eyebrow">WebForge Studio 3.10</p>
+          <h1 id="title">Build a website in your browser.</h1>
         </div>
-        <div class="hero-actions" style="margin-top:8px">
-          <a class="btn ghost" href="store.html">Browse 276 templates →</a>
-        </div>
-        <p class="proof">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
-          Tested in Chromium, the engine inside Chrome and Edge. Firefox and Safari are not tested yet. Folder backup needs Chrome or Edge.
-        </p>
-      </div>
-      <figure class="shot">
-        <div class="shot-bar" aria-hidden="true"><i></i><i></i><i></i><span>studio.html#/project/1/page/2</span></div>
-        <img src="assets/home-editor.png" width="1440" height="900" alt="The WebForge editor with a page open, the block library on the left and the pages panel on the right">
-        <figcaption>The editor, the page list and the live canvas in one window.</figcaption>
-      </figure>
-    </section>
-
-    <div class="mine" id="mine" hidden>
-      <b id="mineText">Your websites are in this browser.</b>
-      <span class="space"></span>
-      <a href="dashboard.html">Open the dashboard →</a>
-    </div>
-
-    <section class="sec" aria-labelledby="what">
-      <div class="sec-head">
-        <h2 id="what">A full studio, not a form.</h2>
-        <p>Every part of the page is yours. Start from a finished layout or a blank canvas, then shape the content, colours and spacing on screen.</p>
-      </div>
-      <div class="cards">
-        <article class="card">
-          <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg></span>
-          <h3>Drag, drop, resize</h3>
-          <p>382 blocks with snapping, layers, undo and a separate phone and tablet layout. No code needed.</p>
-        </article>
-        <article class="card">
-          <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></span>
-          <h3>276 templates</h3>
-          <p>Real page sets for trades, shops, clinics, studies and more. Preview every page before you use it.</p>
-        </article>
-        <article class="card">
-          <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 21h16"/></svg></span>
-          <h3>Files you own</h3>
-          <p>Export clean HTML, CSS and a ZIP with a sitemap, robots file and a project backup. Host it anywhere.</p>
-        </article>
-        <article class="card">
-          <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l8 4v6c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6z"/></svg></span>
-          <h3>Private by design</h3>
-          <p>No account and no server. Websites stay in this browser until you export or publish them yourself.</p>
-        </article>
-        <article class="card">
-          <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6l-5 6 5 6"/><path d="M16 6l5 6-5 6"/><path d="M13 4l-2 16"/></svg></span>
-          <h3>Code builder</h3>
-          <p>Write HTML, CSS and JS in virtual files with a live preview. Split, code-only, preview-only or full screen, then export a ZIP or one clean HTML file.</p>
-        </article>
-      </div>
-    </section>
-
-    <section class="sec" aria-labelledby="how">
-      <div class="sec-head">
-        <h2 id="how">Three steps to a page.</h2>
-        <p>You can leave at any time. Your work is saved in this browser as you go.</p>
-      </div>
-      <div class="steps">
-        <article class="step"><h3>Choose a start</h3><p>Open a blank page, take a template, or import an existing project file.</p></article>
-        <article class="step"><h3>Make it yours</h3><p>Add blocks, set colours and fonts, and write the content. Every change has an undo step.</p></article>
-        <article class="step"><h3>Export or share</h3><p>Download the site as files, or open a direct link to any page and keep working.</p></article>
-      </div>
-    </section>
-
-    <section class="sec" aria-labelledby="release">
-      <div class="release">
-        <div>
-          <span class="tag">Latest version</span>
-          <h2>Version 3.10.0</h2>
-          <div class="when">15 December 2026, stable</div>
-          <p class="desc">This release adds a full manual code builder and a deep code guide. Switch the studio to Code mode to write HTML, CSS and JavaScript in virtual files with a live preview, four layouts including full screen, and clean export. Then learn the languages from the ground up in 19 chapters.</p>
-          <div class="more">
-            <a class="btn primary" href="studio.html?mode=code">Open the code builder</a>
-            <a class="btn" href="code-guide.html">Read the code guide</a>
-            <a class="btn" href="guide.html">Builder guide</a>
+        <div class="hero-side">
+          <p class="lead">Pick a template or a blank page, then move blocks, change colours and write your own text. Export clean files when it is ready. No account, and nothing is uploaded.</p>
+          <div class="hero-actions">
+            <a class="btn-primary btn-lg" href="studio.html#/new">Start a new website</a>
+            <a class="btn-secondary btn-lg" href="store.html">Browse templates</a>
           </div>
+          <p class="hero-note">Free software under the <a href="terms.html#licence">GNU GPL v3</a>. Built by XPDevs in the United Kingdom.</p>
         </div>
-        <ul>
-          <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span><b>Manual code builder.</b> Switch between Visual and Code from the top bar. Write HTML, CSS and JavaScript in virtual files with syntax colour, line numbers, Tab indentation and a live preview on the right.</span></li>
-          <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span><b>Virtual files, layouts and export.</b> Add, rename and delete files and folders. Choose Split, Code, Preview or Full screen and test Desktop, Tablet and Mobile widths. Export one HTML file with CSS and JS inline, or a ZIP of every file.</span></li>
-          <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span><b>Code guide.</b> A new 19-chapter guide teaches HTML, CSS and JavaScript in depth, from the first tag to publishing, with examples for every idea and a full reference.</span></li>
-          <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span><b>Still here from 3.9.</b> Table builder with spreadsheet paste, a full right-click menu and clean, minimal code export.</span></li>
-        </ul>
       </div>
-    </section>
+      <figure class="window">
+        <div class="window-bar" aria-hidden="true"><i></i><i></i><i></i><span>studio.html#/project/1/page/2</span></div>
+        <img src="assets/home-editor.png" width="1440" height="900" alt="The WebForge editor with a Launch page open, the block library on the left and the layers panel on the right">
+        <div class="window-foot">
+          <span class="wf-state"><span class="wf-dot"></span>Saved in this browser</span>
+          <span>Nothing is uploaded</span>
+        </div>
+      </figure>
+    </div>
+  </section>
 
-    <section class="sec" aria-labelledby="browsers">
-      <div class="sec-head">
-        <h2 id="browsers">Which browsers are tested.</h2>
-        <p>The editor uses standard web features. It is tested in Chromium, the engine inside Chrome and Edge. Firefox and Safari are not tested yet, so check them on your own device before you rely on them.</p>
-      </div>
-      <div class="browsers">
-        <div class="browser"><span class="dot"></span><div><b>Chrome and Edge</b><span>Tested in Chromium: full editor, folder backup and install.</span></div></div>
-        <div class="browser"><span class="dot" style="background:var(--warn)"></span><div><b>Firefox</b><span>Not tested yet. Uses the same standard web features.</span></div></div>
-        <div class="browser"><span class="dot" style="background:var(--warn)"></span><div><b>Safari</b><span>Not tested yet. Uses the same standard web features.</span></div></div>
-        <div class="browser"><span class="dot" style="background:var(--warn)"></span><div><b>Folder backup</b><span class="note">Needs the File System Access API, so it is Chrome and Edge only. Other browsers download a backup file.</span></div></div>
-      </div>
-    </section>
+  <!-- Placeholder partner names and logos for layout only. Replace them with real partners before launch. -->
+  <section class="trusted" aria-labelledby="trusted-label">
+    <div class="trusted-inner">
+      <p class="trusted-label" id="trusted-label">Trusted by teams at</p>
+      <ul class="trusted-list">
+        <li class="partner">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M5.5 6.5a9 9 0 0113 0" stroke-linecap="round"/><circle cx="12" cy="13" r="2.5" fill="currentColor" stroke="none"/></svg>
+          <span><span class="p-name">Halcyon</span> <span class="p-sub">Labs</span></span>
+        </li>
+        <li class="partner">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg>
+          <span><span class="p-name p-light">Solstice</span> <span class="p-sub">Energy</span></span>
+        </li>
+        <li class="partner">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l8 4.6v9.8l-8 4.6-8-4.6V7.1z"/><path d="M5 10.5h14M5 14h14"/></svg>
+          <span class="p-name">copperline</span>
+        </li>
+        <li class="partner">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18V6l8 8 8-8v12"/></svg>
+          <span class="p-name p-caps p-wide">Marlowe</span>
+        </li>
+        <li class="partner">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.5-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.5-7 10-7 10z"/><path d="M9 11h6M12 8v6" stroke-linecap="round"/></svg>
+          <span><span class="p-name">Verity</span> <span class="p-sub">Health</span></span>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="xp-container" style="max-width:var(--container)">
+    <div class="callout" id="mine" hidden style="margin-top:var(--space-6)">
+      <span><b id="mineText">Your websites are in this browser.</b></span>
+      <a href="dashboard.html" style="margin-left:auto;font-weight:500;white-space:nowrap">Open the dashboard →</a>
+    </div>
   </div>
+
+  <section class="section" aria-labelledby="closer">
+    <div class="sec-head">
+      <p class="eyebrow">A closer look</p>
+      <h2 id="closer">Every part of the site in one window.</h2>
+      <p>Blocks, templates and checks all share one screen. Every view below is the real studio.</p>
+    </div>
+    <div class="features">
+      <article class="feature">
+        <div class="feature-copy">
+          <h3>A layout for every screen</h3>
+          <p>Desktop, tablet and mobile each keep their own settings. Change a block on tablet and the desktop page stays as it was. The overrides become media queries in the files you export.</p>
+          <a class="more-link" href="guide.html#responsive">Read about responsive design <span aria-hidden="true">→</span></a>
+        </div>
+        <figure class="feature-shot">
+          <div class="window small">
+            <img src="assets/screenshots/responsive.png" width="1440" height="900" loading="lazy" alt="The responsive layout panel open beside a page in tablet view, with override fields for the selected block">
+          </div>
+          <figcaption>The responsive panel, with tablet overrides for the selected block.</figcaption>
+        </figure>
+      </article>
+
+      <article class="feature rev">
+        <div class="feature-copy">
+          <h3>A full check before you export</h3>
+          <p>The audit looks at page titles and descriptions, image text, internal links and form endpoints. From the same panel you can write blog posts, set up a small store and prepare a handoff file.</p>
+          <a class="more-link" href="guide.html#publish">How export and publishing work <span aria-hidden="true">→</span></a>
+        </div>
+        <figure class="feature-shot">
+          <div class="window small">
+            <img src="assets/screenshots/publishing.png" width="1440" height="900" loading="lazy" alt="The publishing panel with recent writing and a list of audit checks">
+          </div>
+          <figcaption>Publishing and the audit share one panel.</figcaption>
+        </figure>
+      </article>
+
+      <article class="feature">
+        <div class="feature-copy">
+          <h3>Start from a finished page</h3>
+          <p>Choose from 276 templates in 49 categories, with 469 finished pages ready to edit. Open one, then change the words, pictures and colours to make it yours.</p>
+          <dl class="stats">
+            <div><dt>276</dt><dd>Templates</dd></div>
+            <div><dt>49</dt><dd>Categories</dd></div>
+            <div><dt>469</dt><dd>Finished pages</dd></div>
+          </dl>
+          <a class="more-link" href="store.html">Browse the template store <span aria-hidden="true">→</span></a>
+        </div>
+        <figure class="feature-shot">
+          <div class="window small">
+            <img src="assets/screenshots/store.png" width="1440" height="900" loading="lazy" alt="The template store showing 276 templates, category filters and three sample cards">
+          </div>
+          <figcaption>The template store. Every card is a real template, rendered live.</figcaption>
+        </figure>
+      </article>
+    </div>
+  </section>
+
+  <section class="code" aria-labelledby="code-title">
+    <div class="code-inner">
+      <div class="code-copy">
+        <p class="eyebrow">Code mode</p>
+        <h2 id="code-title">Write the code when you want it.</h2>
+        <p>Switch to Code mode from the top bar. Edit index.html, styles.css and script.js in virtual files with syntax colour, line numbers and a live preview that updates as you type. Pick a layout, test three screen widths, then export one HTML file or a ZIP.</p>
+        <div class="code-actions">
+          <a class="btn-primary" href="studio.html?mode=code">Open the code builder</a>
+          <a class="btn-secondary" href="code-guide.html">Read the code guide</a>
+        </div>
+      </div>
+      <figure class="feature-shot">
+                  <div class="window small">
+            <img src="assets/home-code.png" width="1440" height="900" loading="lazy" alt="The code builder in split view, with HTML, CSS and JavaScript files on the left, code in the middle and a live preview on the right">
+        </div>
+        <figcaption>Split view in the code builder. The preview updates as you type.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="release-title">
+    <div class="sec-head">
+      <p class="eyebrow">Release notes</p>
+      <h2 id="release-title">Latest release</h2>
+    </div>
+    <div class="release">
+      <div class="release-main">
+        <span class="badge badge-success">Latest version</span>
+        <h2>Version 3.10.0</h2>
+        <div class="when">15 December 2026, stable</div>
+        <p class="desc">This release adds a full manual code builder and a code guide with 19 chapters.</p>
+      </div>
+      <ul class="release-list">
+        <li><span class="check-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span><span><b>Manual code builder.</b> Switch between Visual and Code from the top bar. Write HTML, CSS and JavaScript in virtual files with syntax colour, line numbers and a live preview.</span></li>
+        <li><span class="check-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span><span><b>Virtual files and four layouts.</b> Add, rename and delete files and folders. Choose Split, Code, Preview or Full screen and test Desktop, Tablet and Mobile widths. Export one HTML file or a ZIP of every file.</span></li>
+        <li><span class="check-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span><span><b>Code guide.</b> A new guide with 19 chapters teaches HTML, CSS and JavaScript in depth, from the first tag to publishing, with examples for every idea and a full reference.</span></li>
+        <li><span class="check-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span><span><b>Also in 3.10.</b> Table builder with spreadsheet paste, a full menu on right click and cleaner code export.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="notes-title">
+    <div class="notes">
+      <div class="notes-intro">
+        <p class="eyebrow">Support</p>
+        <h2 id="notes-title">Before you start</h2>
+        <p>WebForge runs in your browser and saves to this device. Here is what works where, and the answers to a few common questions.</p>
+        <div class="browsers">
+          <h3>Browser support</h3>
+          <ul class="browser-list">
+            <li><span class="dot"></span><b>Chrome and Edge</b><span class="state">Tested</span></li>
+            <li><span class="dot warn"></span><b>Firefox</b><span class="state">Not tested yet</span></li>
+            <li><span class="dot warn"></span><b>Safari</b><span class="state">Not tested yet</span></li>
+            <li><span class="dot warn"></span><b>Folder backup</b><span class="state">Chrome and Edge only</span></li>
+          </ul>
+          <p class="foot">Firefox and Safari use the same standard web features, but they are not tested yet. Folder backup needs the File System Access API. Other browsers download a backup file instead.</p>
+        </div>
+      </div>
+      <div>
+        <div class="faq">
+          <details class="accordion">
+            <summary>Is it really free?<svg class="acc-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+            <div class="acc-body"><p>Yes. WebForge Studio is free software under the GNU GPL v3. There is no paid plan, no trial and no account.</p></div>
+          </details>
+          <details class="accordion">
+            <summary>Where are my websites saved?<svg class="acc-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+            <div class="acc-body"><p>In this browser, on your computer. Nothing is uploaded. If you clear your browser data, they are removed too, so export a backup or a ZIP for safekeeping.</p></div>
+          </details>
+          <details class="accordion">
+            <summary>Do I need to know how to code?<svg class="acc-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+            <div class="acc-body"><p>No. Visual mode handles layout, colour and content with blocks. If you want code, Code mode gives you HTML, CSS and JavaScript files to edit directly.</p></div>
+          </details>
+          <details class="accordion">
+            <summary>Can I use my own domain?<svg class="acc-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+            <div class="acc-body"><p>Yes. Export the files and host them anywhere. The studio does not register domains or host sites for you, so you stay in control of where the files live.</p></div>
+          </details>
+        </div>
+        <p class="faq-more">Something else? <a href="mailto:xpdevs.github.io.com@gmail.com">Send an email</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta" aria-labelledby="cta-title">
+    <div class="cta-card">
+      <div>
+        <h2 id="cta-title">Make a start</h2>
+        <p>Open a blank page, or browse the templates and pick one that fits. You can export or delete a site at any time.</p>
+      </div>
+      <div class="cta-actions">
+        <a class="btn-primary btn-lg" href="studio.html#/new">Start a blank website</a>
+        <a class="btn-secondary btn-lg" href="store.html">Browse templates</a>
+      </div>
+    </div>
+  </section>
 </main>
 
-<footer class="foot">
-  <div class="wrap foot-in">
-    <span>WebForge Studio, your files, your browser.</span>
-    <span class="space"></span>
-    <a href="dashboard.html">Dashboard</a>
-    <a href="studio.html">Studio</a>
-    <a href="store.html">Templates</a>
-    <a href="guide.html">Guide</a>
-    <a href="code-guide.html">Code guide</a>
-    <a href="privacy.html">Privacy</a>
-    <a href="terms.html">Terms</a>
+<footer class="site-footer">
+  <div class="sf-top">
+    <div class="sf-brand">
+      <img class="sf-mark" src="assets/favicon.svg" width="32" height="32" alt="" aria-hidden="true">
+      <div><b>WebForge Studio</b><p>A manual website builder for people who want the files. Runs in your browser, exports to the open web. Built by XPDevs.</p></div>
+    </div>
+    <div class="sf-cols">
+      <div class="sf-col">
+        <h3>Explore</h3>
+        <ul>
+          <li><a href="dashboard.html">Websites</a></li>
+          <li><a href="store.html">Templates</a></li>
+          <li><a href="studio.html">Studio</a></li>
+          <li><a href="guide.html">Guide</a></li>
+          <li><a href="code-guide.html">Code guide</a></li>
+        </ul>
+      </div>
+      <div class="sf-col">
+        <h3>Learn</h3>
+        <ul>
+          <li><a href="guide.html#start">Your first site</a></li>
+          <li><a href="guide.html#responsive">Responsive design</a></li>
+          <li><a href="guide.html#publish">Export and publish</a></li>
+          <li><a href="guide.html#shortcuts">Keyboard shortcuts</a></li>
+          <li><a href="guide.html#accessibility">Accessibility</a></li>
+        </ul>
+      </div>
+      <div class="sf-col">
+        <h3>Project</h3>
+        <ul>
+          <li><a href="guide.html#what-is-webforge">About WebForge</a></li>
+          <li><a href="https://xpdevs.github.io/" target="_blank" rel="noopener">XPDevs</a></li>
+          <li><a href="https://github.com/XPDevs" target="_blank" rel="noopener">GitHub</a></li>
+          <li><a href="mailto:xpdevs.github.io.com@gmail.com">Support</a></li>
+        </ul>
+      </div>
+      <div class="sf-col">
+        <h3>Site</h3>
+        <ul>
+          <li><a href="sitemap.html">Site map</a></li>
+          <li><a href="privacy.html">Privacy Policy</a></li>
+          <li><a href="terms.html">Terms of Service</a></li>
+          <li><a href="guide.html#privacy">Privacy and limits</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="sf-bottom">
+    <span>Copyright &copy; 2026 XPDevs. WebForge Studio is free software under the <a href="terms.html#licence">GNU GPL v3</a>.</span>
+    <span>Built in the United Kingdom</span>
   </div>
 </footer>
 
-<noscript><div class="wrap"><div class="msg bad" style="margin:12px 0;padding:10px;border:1px solid #f0c4c4;border-radius:8px;background:#fdeeee">Your browser has JavaScript off. The studio needs it to run. Turn JavaScript on to build a website.</div></div></noscript>
+<noscript><div class="noscript-note">Your browser has JavaScript off. The studio needs it to run. Turn JavaScript on to build a website.</div></noscript>
 
 <script>
 /* A small count of the websites in this browser. The dashboard has the full list. */
