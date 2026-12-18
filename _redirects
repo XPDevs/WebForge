@@ -10,16 +10,22 @@
 /guide       /guide.html   200
 /code-guide  /code-guide.html 200
 /changelog   /changelog.html 200
+/privacy     /privacy.html 200
+/terms       /terms.html   200
+/sitemap     /sitemap.html 200
 /            /index.html   200
 
 # Older shared links should land on the clean address instead of a redirect loop.
 /index.html  /index        301
 /dashboard.html /dashboard 301
 /studio.html /studio       301
-/store.html  /store        301
-/guide.html  /guide        301
+/store.html /store        301
+/guide.html /guide        301
 /code-guide.html /code-guide 301
 /changelog.html /changelog 301
+/privacy.html /privacy      301
+/terms.html /terms          301
+/sitemap.html /sitemap      301
 
 # Netlify supports this catch-all; other hosts may ignore it and use 404.html.
 /*           /404.html     404

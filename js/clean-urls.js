@@ -2,10 +2,17 @@
    Files keep their .html extension on disk; links, the address bar and the
    share addresses do not. store.html becomes store, index.html becomes the
    folder, and the guide and studio links follow the same rule.
+   Opened straight from a folder (file:), there is no server to map clean
+   paths, so clean links point back at the .html files instead.
    Loaded by every page, including the guide pages, the dashboard and the studio. */
 (function () {
   'use strict';
-  if (location.protocol === 'file:' || window.WFCleanUrls) return;
+  if (window.WFCleanUrls) return;
+  var FILE = location.protocol === 'file:';
+  var PAGE_FILES = {
+    index: 1, dashboard: 1, studio: 1, store: 1, guide: 1, 'code-guide': 1,
+    changelog: 1, privacy: 1, terms: 1, sitemap: 1, 404: 1
+  };
 
   function cleanPath(pathname) {
     var match = String(pathname || '').match(/^(.*\/)?([^\/]+?)\.html?$/i);
@@ -14,6 +21,18 @@
     if (name === '404') return pathname;
     var base = match[1] || '/';
     return name === 'index' ? base : base + name;
+  }
+
+  /* On file:, a clean link such as store needs the file name on disk. */
+  function fileAddress(value) {
+    var raw = String(value || '');
+    if (!raw || raw.charAt(0) === '#' || /^[a-z][a-z0-9+.-]*:/i.test(raw) || raw.slice(0, 2) === '//') return null;
+    var parts = raw.match(/^([^?#]*)([?#][\s\S]*)?$/);
+    var path = (parts && parts[1]) || '';
+    if (!path || /\/$/.test(path)) return null;
+    var seg = path.match(/^(.*\/)?([^\/.]+)$/);
+    if (!seg || !PAGE_FILES[seg[2].toLowerCase()]) return null;
+    return path + '.html' + ((parts && parts[2]) || '');
   }
 
   function cleanAddress(value) {
@@ -28,19 +47,45 @@
     return next + url.search + url.hash;
   }
 
-  function cleanAnchor(anchor) {
+  function fixAnchor(anchor) {
     if (!anchor || anchor.hasAttribute('download')) return;
     var href = anchor.getAttribute('href');
-    var next = cleanAddress(href);
+    var next = FILE ? fileAddress(href) : cleanAddress(href);
     if (next && next !== href) anchor.setAttribute('href', next);
   }
 
-  function cleanTree(root) {
+  function fixTree(root) {
     if (!root) return;
-    if (root.nodeType === 1 && root.matches && root.matches('a[href]')) cleanAnchor(root);
+    if (root.nodeType === 1 && root.matches && root.matches('a[href]')) fixAnchor(root);
     if (!root.querySelectorAll) return;
     var links = root.querySelectorAll('a[href]');
-    for (var i = 0; i < links.length; i++) cleanAnchor(links[i]);
+    for (var i = 0; i < links.length; i++) fixAnchor(links[i]);
+  }
+
+  function watch() {
+    if (!window.MutationObserver || !document.documentElement) return;
+    new MutationObserver(function (records) {
+      for (var i = 0; i < records.length; i++) {
+        var added = records[i].addedNodes;
+        for (var j = 0; j < added.length; j++) {
+          if (added[j] && added[j].nodeType === 1) fixTree(added[j]);
+        }
+      }
+    }).observe(document.documentElement, { childList: true, subtree: true });
+  }
+
+  /* Links drawn later by the studio or the dashboard are fixed on click. */
+  document.addEventListener('click', function (event) {
+    var anchor = event.target && event.target.closest ? event.target.closest('a[href]') : null;
+    if (anchor) fixAnchor(anchor);
+  }, true);
+
+  if (FILE) {
+    window.WFCleanUrls = { cleanPath: cleanPath, refresh: function () { fixTree(document); } };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { fixTree(document); });
+    fixTree(document);
+    watch();
+    return;
   }
 
   function cleanMeta() {
@@ -56,20 +101,8 @@
     }
   }
 
-  function watch() {
-    if (!window.MutationObserver || !document.documentElement) return;
-    new MutationObserver(function (records) {
-      for (var i = 0; i < records.length; i++) {
-        var added = records[i].addedNodes;
-        for (var j = 0; j < added.length; j++) {
-          if (added[j] && added[j].nodeType === 1) cleanTree(added[j]);
-        }
-      }
-    }).observe(document.documentElement, { childList: true, subtree: true });
-  }
-
   function cleanDocument() {
-    cleanTree(document);
+    fixTree(document);
     cleanMeta();
   }
 
@@ -78,12 +111,6 @@
   if (here !== location.pathname) {
     try { history.replaceState(null, '', here + location.search + location.hash); } catch (e) {}
   }
-
-  /* Links drawn later by the studio or the dashboard are cleaned on click. */
-  document.addEventListener('click', function (event) {
-    var anchor = event.target && event.target.closest ? event.target.closest('a[href]') : null;
-    if (anchor) cleanAnchor(anchor);
-  }, true);
 
   window.WFCleanUrls = { cleanPath: cleanPath, cleanAddress: cleanAddress, refresh: cleanDocument };
 

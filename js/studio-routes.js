@@ -111,6 +111,26 @@
     when: when
   };
 
+  /* Every renderer call that leaves the font mode unset embeds the local font
+     data. Review mode then matches the export and no page asks Google for fonts. */
+  function embedFontsByDefault() {
+    var SD = window.StudioData;
+    if (!SD || typeof SD.buildDoc !== 'function' || SD.buildDoc.__wfEmbedDefault) return;
+    var buildDoc = SD.buildDoc;
+    var wrapped = function (options) {
+      if (options && options.localFonts === undefined) {
+        options = Object.assign({}, options, { localFonts: 'embed' });
+      }
+      return buildDoc.call(this, options);
+    };
+    wrapped.__wfEmbedDefault = true;
+    SD.buildDoc = wrapped;
+  }
+  embedFontsByDefault();
+  if (typeof document !== 'undefined' && document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', embedFontsByDefault);
+  }
+
   /* The dashboard and the studio keep clean addresses like the rest of the site. */
   if (typeof document !== 'undefined' && location.protocol !== 'file:' && !window.WFCleanUrls && !document.querySelector('script[data-clean-urls]')) {
     var cleanScript = document.createElement('script');
