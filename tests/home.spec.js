@@ -20,11 +20,12 @@ test.describe('Home page and dashboard', () => {
     await page.goto('/');
     await expect(page).toHaveTitle(/build a website/i);
     await expect(page.locator('#title')).toHaveText('Build a website in your browser.');
-    await expect(page.locator('a[href="studio.html#/new"]').first()).toBeVisible();
-    await expect(page.locator('a[href="dashboard.html"]').first()).toBeVisible();
-    await expect(page.locator('a[href="store.html"]').first()).toBeVisible();
-    await expect(page.locator('header a[href="changelog.html"]')).toBeVisible();
-    await expect(page.locator('a[href="code-guide.html"]').first()).toBeVisible();
+    await expect(page.locator('a[href="studio#/new"]').first()).toBeVisible();
+    await expect(page.locator('a[href="dashboard"]').first()).toBeVisible();
+    await expect(page.locator('a[href="store"]').first()).toBeVisible();
+    await expect(page.locator('header a[href="changelog"]')).toBeVisible();
+    await expect(page.locator('a[href="code-guide"]').first()).toBeVisible();
+    await expect(page.locator('.trusted')).toHaveCount(0);
     await expect(page.locator('.release')).toHaveCount(0);
     await expect(page.locator('.feature-shot figcaption')).toHaveCount(0);
     await expect(page.locator('.faq details[open]')).toContainText('Can I use my own domain?');
@@ -39,6 +40,7 @@ test.describe('Home page and dashboard', () => {
     page.on('pageerror', (error) => errors.push(error.message));
 
     await page.goto('/changelog.html');
+    await expect.poll(() => new URL(page.url()).pathname).toBe('/changelog');
     await expect(page).toHaveTitle(/changelog/i);
     await expect(page.locator('h1')).toHaveText('Changelog');
     await expect(page.locator('.release-entry').first()).toContainText('3.10.0');
@@ -64,6 +66,47 @@ test.describe('Home page and dashboard', () => {
     });
     expect(lists.worker).toContain('changelog');
     expect(lists.router).toEqual(lists.worker);
+  });
+
+  test('all public pages use clean addresses and clean links', async ({ page }) => {
+    const pages = ['/', '/dashboard.html', '/store.html', '/guide.html', '/code-guide.html', '/changelog.html', '/privacy.html', '/terms.html', '/sitemap.html', '/404.html'];
+    for (const path of pages) {
+      await page.goto(path, { waitUntil: 'load' });
+      if (path !== '/404.html') {
+        await expect.poll(() => new URL(page.url()).pathname.endsWith('.html'), `${path} address`).toBe(false);
+      }
+      await expect.poll(async () => page.evaluate(() => [...document.querySelectorAll('a[href]')]
+        .filter((a) => !a.hasAttribute('download'))
+        .filter((a) => {
+          try {
+            const url = new URL(a.getAttribute('href'), location.href);
+            return url.origin === location.origin && /\.html?$/i.test(url.pathname);
+          } catch (e) { return false; }
+        }).map((a) => a.getAttribute('href'))), `${path} links`).toEqual([]);
+    }
+  });
+
+  test('the legal pages and the site map agree with the studio facts', async ({ page }) => {
+    await page.goto('/terms.html');
+    await expect(page.locator('.chapter-body')).not.toContainText('Google Fonts');
+    await expect(page.locator('.chapter-body')).toContainText('serves its own fonts');
+    await expect(page.locator('.chapter-body')).toContainText('GNU General Public License, version 3');
+    await page.goto('/privacy.html');
+    await expect(page.locator('.chapter-body')).toContainText('picsum.photos');
+    await expect(page.locator('.chapter-body')).toContainText('No font request goes to Google');
+    await expect(page.locator('.kv, .chapter-kicker')).toContainText('Last updated 18 December 2026');
+    await page.goto('/sitemap.html');
+    await expect(page.locator('.chapter-lead')).toContainText('live at studio');
+    await expect(page.locator('.legal-meta')).toContainText('10 site pages');
+    const facts = await page.evaluate(async () => {
+      const [sw, updates] = await Promise.all([
+        fetch('/sw.js').then((r) => r.text()),
+        fetch('/updates.json').then((r) => r.json())
+      ]);
+      const cache = (sw.match(/const CACHE = 'webforge-v(\d+)'/) || [])[1];
+      return { cache, note: updates.notes.map((n) => n.text).join(' ') };
+    });
+    expect(facts.note).toContain('version ' + facts.cache);
   });
 
   test('the dashboard renames a website and filters by status', async ({ page }) => {
