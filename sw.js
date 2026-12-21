@@ -70,8 +70,13 @@ function cleanTarget(url) {
   const path = url.pathname.replace(/\/+$/, '');
   const scopePath = scope.pathname.replace(/\/+$/, '');
   if (path === scopePath || path === '') return CLEAN.index;
-  const name = path.split('/').pop().replace(/\.html?$/i, '');
-  return CLEAN[name] || null;
+  /* Only the scope root or one segment below it is a clean page address.
+     Deeper paths must fall through to the normal 404 handling. */
+  if (scopePath && path.indexOf(scopePath + '/') !== 0) return null;
+  const rest = scopePath ? path.slice(scopePath.length + 1) : path.replace(/^\/+/, '');
+  if (!rest || rest.indexOf('/') !== -1) return null;
+  const name = rest.replace(/\.html?$/i, '');
+  return Object.prototype.hasOwnProperty.call(CLEAN, name) ? CLEAN[name] : null;
 }
 
 function offlineNavigation(request, target, notFound) {
@@ -94,7 +99,6 @@ function custom404() {
 }
 
 self.addEventListener('install', event => {
-  self.skipWaiting();
   event.waitUntil(
     caches.open(CACHE).then(cache => Promise.all(
       CORE.map(url => fetch(url, { cache: 'reload' })
@@ -107,7 +111,7 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(key => key !== CACHE).map(key => caches.delete(key))))
+      .then(keys => Promise.all(keys.filter(key => key !== CACHE && key.indexOf('webforge-') === 0).map(key => caches.delete(key))))
       .then(() => self.clients.claim())
   );
 });

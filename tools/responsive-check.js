@@ -4,7 +4,7 @@
 const { chromium } = require('@playwright/test');
 
 const BASE = process.env.BASE || 'http://127.0.0.1:3100';
-const PAGES = (process.env.PAGES || '/,/dashboard.html,/store.html,/guide.html,/privacy.html,/terms.html,/sitemap.html,/404.html').split(',');
+const PAGES = (process.env.PAGES || '/,/dashboard.html,/store.html,/guide.html,/code-guide.html,/privacy.html,/terms.html,/sitemap.html,/404.html').split(',');
 const WIDTHS = (process.env.WIDTHS || '280,320,360,390,414,480,600,768,820,900,1024,1180,1280,1440,1920').split(',').map(Number);
 
 function collect() {

@@ -17,10 +17,12 @@
   function cleanPath(pathname) {
     var match = String(pathname || '').match(/^(.*\/)?([^\/]+?)\.html?$/i);
     if (!match) return pathname;
-    var name = match[2].toLowerCase();
+    var original = match[2];
+    var name = original.toLowerCase();
     if (name === '404') return pathname;
     var base = match[1] || '/';
-    return name === 'index' ? base : base + name;
+    /* Keep the file name's case so case-sensitive hosts still find it. */
+    return name === 'index' ? base : base + original;
   }
 
   /* On file:, a clean link such as store needs the file name on disk. */
@@ -66,12 +68,17 @@
     if (!window.MutationObserver || !document.documentElement) return;
     new MutationObserver(function (records) {
       for (var i = 0; i < records.length; i++) {
-        var added = records[i].addedNodes;
+        var rec = records[i];
+        if (rec.type === 'attributes') {
+          if (rec.target && rec.target.nodeType === 1) fixAnchor(rec.target);
+          continue;
+        }
+        var added = rec.addedNodes;
         for (var j = 0; j < added.length; j++) {
           if (added[j] && added[j].nodeType === 1) fixTree(added[j]);
         }
       }
-    }).observe(document.documentElement, { childList: true, subtree: true });
+    }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['href'] });
   }
 
   /* Links drawn later by the studio or the dashboard are fixed on click. */

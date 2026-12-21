@@ -19,7 +19,7 @@ test.describe('WebForge Studio smoke', () => {
     await page.waitForFunction(READY, null, { timeout: 30000 });
     await expect(page.locator('#home')).toHaveCount(0);
     expect(await page.evaluate(() => document.body.classList.contains('editing'))).toBe(true);
-    await expect(page).toHaveURL(/studio\.html#\/project\/\d+\/page\/\d+$/);
+    await expect(page).toHaveURL(/\/studio#\/project\/\d+\/page\/\d+$/);
   });
 
   test('a blank project opens from the new query', async ({ page }) => {

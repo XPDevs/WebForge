@@ -7,11 +7,11 @@
 <title>Dashboard — WebForge Studio</title>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <meta name="description" content="Your WebForge dashboard. Open a saved website or page straight away, see draft, review and ready work, or start a new site. No account and nothing is uploaded.">
-<link rel="canonical" href="https://xpdevs.github.io/WebForge/dashboard.html">
+<link rel="canonical" href="https://xpdevs.github.io/WebForge/dashboard">
 <meta property="og:title" content="Dashboard — WebForge Studio">
 <meta property="og:description" content="Your saved websites, with pages, status and direct links. A local-first visual website builder.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://xpdevs.github.io/WebForge/dashboard.html">
+<meta property="og:url" content="https://xpdevs.github.io/WebForge/dashboard">
 <meta property="og:site_name" content="WebForge Studio">
 <meta property="og:image" content="https://xpdevs.github.io/WebForge/assets/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -254,7 +254,7 @@ button{cursor:pointer;background:none;border:0}
       <div class="sf-col">
         <h3>Learn</h3>
         <ul>
-          <li><a href="guide.html#start">Your first site</a></li>
+          <li><a href="guide.html#first-site">Your first site</a></li>
           <li><a href="guide.html#responsive">Responsive design</a></li>
           <li><a href="guide.html#publish">Export and publish</a></li>
           <li><a href="code-guide.html">Code guide</a></li>
@@ -437,7 +437,12 @@ button{cursor:pointer;background:none;border:0}
           var store = tx.objectStore('projects');
           store.clear();
           list.forEach(function (p) { store.put(p); });
-          tx.oncomplete = function () { d.close(); resolve(); };
+          tx.oncomplete = function () {
+            d.close();
+            /* The database now holds the list, so drop any old local copy that would bring deleted sites back. */
+            try { localStorage.removeItem(PROJ_KEY); } catch (e) {}
+            resolve();
+          };
           tx.onerror = function () { d.close(); reject(tx.error); };
         } catch (e) { d.close(); reject(e); }
       };
@@ -670,6 +675,7 @@ button{cursor:pointer;background:none;border:0}
     if (act === 'dup') {
       var copy = JSON.parse(JSON.stringify(p));
       copy.id = 'w' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      copy.num = routes.nextProjectNum(all);
       copy.name = (p.name || 'Website') + ' copy';
       copy.created = Date.now();
       copy.updated = Date.now();

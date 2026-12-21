@@ -128,7 +128,7 @@ h1{margin:0 0 var(--space-3);font-size:2.25rem;line-height:1.2;font-weight:700;l
       <div class="sf-col">
         <h3>Learn</h3>
         <ul>
-          <li><a href="guide#start" data-app-link="guide">Your first site</a></li>
+          <li><a href="guide#first-site" data-app-link="guide">Your first site</a></li>
           <li><a href="guide#responsive" data-app-link="guide">Responsive design</a></li>
           <li><a href="guide#publish" data-app-link="guide">Export and publish</a></li>
           <li><a href="guide#shortcuts" data-app-link="guide">Keyboard shortcuts</a></li>
@@ -157,7 +157,7 @@ h1{margin:0 0 var(--space-3);font-size:2.25rem;line-height:1.2;font-weight:700;l
     </div>
   </div>
   <div class="sf-bottom">
-    <span>Copyright &copy; 2026 XPDevs. WebForge Studio is free software under the <a href="terms#licence">GNU GPL v3</a>.</span>
+    <span>Copyright &copy; 2026 XPDevs. WebForge Studio is free software under the <a href="terms#licence" data-app-link="terms">GNU GPL v3</a>.</span>
     <span>Built in the United Kingdom</span>
   </div>
 </footer>
@@ -189,7 +189,8 @@ h1{margin:0 0 var(--space-3);font-size:2.25rem;line-height:1.2;font-weight:700;l
       var raw = links[i].getAttribute('href') || key;
       var hash = raw.indexOf('#') > -1 ? raw.slice(raw.indexOf('#')) : '';
       var query = raw.indexOf('?') > -1 ? raw.slice(raw.indexOf('?')).split('#')[0] : '';
-      links[i].setAttribute('href', new URL(key, base).pathname + query + hash);
+      var target = location.protocol === 'file:' ? pages[key] : new URL(key, base).pathname;
+      links[i].setAttribute('href', target + query + hash);
     }
   }
 

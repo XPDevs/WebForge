@@ -29,6 +29,9 @@
         '<div class="modal-f"><button type="button" class="btn" data-x>Close</button><span style="flex:1"></span><span data-foot></span></div>' +
       '</div>';
     doc.body.appendChild(o);
+    /* Confirm prompts must sit above every tool sheet, including the shared modal layer. */
+    var confirmBox = id('m-confirm');
+    if (confirmBox) confirmBox.style.zIndex = '10050';
     o.addEventListener('mousedown', function (ev) { if (ev.target === o) o.classList.remove('open'); });
     o.addEventListener('click', function (ev) { if (ev.target.closest('[data-x]')) o.classList.remove('open'); });
     o.classList.add('open');
@@ -151,6 +154,7 @@
   /* ---------- collections ---------- */
   function ensureCollections() {
     if (!Array.isArray(state.collections)) state.collections = [];
+    state.collections = state.collections.filter(function (c) { return c && typeof c === 'object'; });
     return state.collections;
   }
   function blankCollection(name) {
@@ -165,17 +169,18 @@
   function openContent() {
     var list = ensureCollections();
     var current = list[0] ? list[0].id : '';
+    function cols() { return ensureCollections(); }
     var o = sheet('wfContent', 'Content collections', 'Write structured content once, then place a collection list block on any page. The export carries the items as plain HTML.', true);
     bodyOf(o).innerHTML = '<div class="tool-split"><div class="tool-side" id="cmsSide"></div><div class="tool-main" id="cmsMain"></div></div>';
     footOf(o).innerHTML = '<button type="button" class="btn" id="cmsInsert">Insert a list block</button>';
 
     function renderSide() {
       var side = id('cmsSide');
-      side.innerHTML = '<div class="tool-side-h">Collections</div>' + list.map(function (c) {
+      side.innerHTML = '<div class="tool-side-h">Collections</div>' + cols().map(function (c) {
         return '<button type="button" class="tool-side-row' + (c.id === current ? ' on' : '') + '" data-cms="' + esc(c.id) + '">' + esc(c.name) + '<small>' + (c.items || []).length + ' items</small></button>';
       }).join('') + '<button type="button" class="btn sm" id="cmsNew" style="width:100%;margin-top:6px">New collection</button>';
     }
-    function col() { return list.filter(function (c) { return c.id === current; })[0]; }
+    function col() { return cols().filter(function (c) { return c.id === current; })[0]; }
     function renderMain() {
       var c = col();
       var main = id('cmsMain');
@@ -192,7 +197,7 @@
         (fields.length ? '<div class="cms-fields">' + fields.map(function (f) {
           return '<span class="cms-field">' + esc(f.label) + '<button type="button" data-cmsfield="' + esc(f.key) + '" aria-label="Remove field">x</button></span>';
         }).join('') + '</div>' : '<div class="hintline">A field is one column of the item, for example a title or a price.</div>') + '</div>' +
-        '<div class="tool-sec"><div class="tool-sec-h">Items<button type="button" class="btn sm" id="cmsAddItem">Add item</button></div>' +
+        '<div class="tool-sec"><div class="tool-sec-h">Items<button type="button" class="btn sm" id="cmsAddItem"' + (fields.length ? '' : ' disabled') + '>Add item</button></div>' +
         (fields.length ? '<div class="cms-table"><div class="cms-row cms-head">' + fields.map(function (f) { return '<span>' + esc(f.label) + '</span>'; }).join('') + '<span></span></div>' +
           (c.items || []).map(function (it, i) {
             return '<div class="cms-row">' + fields.map(function (f) {
@@ -201,7 +206,6 @@
           }).join('') + '</div>' : '<div class="hintline">Add a field first, then items.</div>') + '</div>';
       main.querySelector('#cmsName').addEventListener('input', function () {
         c.name = this.value || 'Collection';
-        c.slug = slugOf(c.name, c.slug);
         renderSide();
         saveContent();
       });
@@ -209,7 +213,7 @@
         askConfirm({
           title: 'Delete ' + c.name, msg: 'The collection and its items are removed from this project. Blocks that point at it show an empty state.', ok: 'Delete collection',
           onOk: function () {
-            state.collections = list.filter(function (x) { return x.id !== c.id; });
+            state.collections = cols().filter(function (x) { return x.id !== c.id; });
             current = state.collections[0] ? state.collections[0].id : '';
             renderSide(); renderMain(); render(); commit();
           }
@@ -221,12 +225,16 @@
           onOk: function (label) {
             if (!txt(label).trim()) return;
             c.fields = c.fields || [];
-            c.fields.push({ key: keyOf(label, 'field' + (c.fields.length + 1)), label: txt(label).trim() });
+            var baseKey = keyOf(label, 'field' + (c.fields.length + 1));
+            var key = baseKey, n = 2;
+            while (c.fields.some(function (f) { return f.key === key; })) key = baseKey + '-' + (n++);
+            c.fields.push({ key: key, label: txt(label).trim() });
             renderMain(); saveContent();
           }
         });
       });
       main.querySelector('#cmsAddItem').addEventListener('click', function () {
+        if (!(c.fields || []).length) return;
         c.items = c.items || [];
         var it = { id: 'i' + Date.now().toString(36) + Math.random().toString(36).slice(2, 4) };
         (c.fields || []).forEach(function (f) { it[f.key] = ''; });
@@ -266,7 +274,7 @@
           title: 'New collection', msg: 'Name the collection, for example Posts or Products.', label: 'Collection name', value: '', ok: 'Create',
           onOk: function (name) {
             var c = blankCollection(txt(name).trim() || 'Collection');
-            list.push(c);
+            cols().push(c);
             current = c.id;
             renderSide(); renderMain(); saveContent();
           }
@@ -278,7 +286,7 @@
       if (!ev.target.closest('#cmsInsert')) return;
       var c = col();
       if (!c) return notify('Create a collection first');
-      var y = state.els.reduce(function (m, e) { return Math.max(m, (e.y || 0) + (typeof e.h === 'number' ? e.h : 240)); }, 0) + 24;
+      var y = (typeof stackBottom === 'function' ? stackBottom() : state.els.reduce(function (m, e) { return Math.max(m, (e.y || 0) + (typeof e.h === 'number' ? e.h : 240)); }, 0)) + 24;
       var block = newEl('collectionList', { cms: c.slug, limit: 6, layout: 'cards', x: 0, y: y });
       state.els.push(block);
       select(block.id); render(); renderLayers(); syncStyle(); commit(); save();
@@ -456,13 +464,35 @@
       reader.readAsText(file);
     });
     area.addEventListener('keydown', function (ev) {
-      if (ev.key === 'Tab') {
-        ev.preventDefault();
-        var s = area.selectionStart, e = area.selectionEnd;
-        area.value = area.value.slice(0, s) + '  ' + area.value.slice(e);
+      if (ev.key !== 'Tab') return;
+      ev.preventDefault();
+      var s = area.selectionStart, e = area.selectionEnd, v = area.value, outdent = ev.shiftKey;
+      if (s === e && !outdent) {
+        area.value = v.slice(0, s) + '  ' + v.slice(e);
         area.selectionStart = area.selectionEnd = s + 2;
-        write(which, area.value);
+      } else if (s === e && outdent) {
+        var lineStart = v.lastIndexOf('\n', s - 1) + 1;
+        var lead = v.slice(lineStart, s);
+        var remove = /^\t/.test(lead) ? 1 : Math.min(2, (lead.match(/^ +/) || [''])[0].length);
+        if (remove) {
+          area.value = v.slice(0, s - remove) + v.slice(s);
+          area.selectionStart = area.selectionEnd = s - remove;
+        }
+      } else {
+        var blockStart = v.lastIndexOf('\n', s - 1) + 1;
+        var blockEnd = v.indexOf('\n', (e > s && v.charAt(e - 1) === '\n') ? e - 1 : e);
+        if (blockEnd < 0) blockEnd = v.length;
+        var lines = v.slice(blockStart, blockEnd).split('\n').map(function (line) {
+          return outdent ? line.replace(/^(\t| {1,2})/, '') : '  ' + line;
+        });
+        var replacement = lines.join('\n');
+        area.value = v.slice(0, blockStart) + replacement + v.slice(blockEnd);
+        area.selectionStart = blockStart;
+        area.selectionEnd = blockStart + replacement.length;
       }
+      write(which, area.value);
+      id('codeCount').textContent = area.value.length + ' characters';
+      save();
     });
     footOf(o).innerHTML = '<button type="button" class="btn" id="codeCheck">Check</button><button type="button" class="btn primary" id="codeApply">Apply and close</button>';
     footOf(o).addEventListener('click', function (ev) {
@@ -534,16 +564,20 @@
       Promise.all(jobs.map(function (job) {
         return job.file ? job.file.text().then(function (t) { return { name: job.name, text: t }; }) : Promise.resolve(job);
       })).then(function (list) {
-        var parsed = list.map(function (j) { return importPage(j.text, j.name, opts); });
         save(true);
         activeProjectId = makeId();
+        pidc = 1; pageNum = 1;
+        var parsed = list.map(function (j) { return importPage(j.text, j.name, opts); });
         state.pages = parsed.map(function (r) { return r.page; });
         state.pageId = state.pages[0].id;
         state.name = (parsed[0].page.title || parsed[0].page.name || 'Imported site');
         state.theme = freshTheme();
         state.meta = freshMeta();
         state.collections = [];
+        state.code = typeof freshCodeState === 'function' ? freshCodeState() : { files: [], active: '', preview: '' };
         state.sel = null;
+        state.multi = [];
+        state.vp = 'd';
         hist = []; histMeta = []; hidx = -1;
         applyTheme();
         id('projName').value = state.name;
@@ -559,7 +593,12 @@
           render(); flowStack(true);
         });
         state.pageId = state.pages[0].id;
-        renderPages(); syncPage(); render(); renderLayers(); syncStyle(); updHistButtons(); commit(); save(true);
+        renderPages(); syncPage(); render(); renderLayers(); syncStyle();
+        if (typeof setViewport === 'function') setViewport('d', true);
+        if (typeof fitZoom === 'function') fitZoom();
+        updHistButtons(); commit(); save(true);
+        try { if (typeof cbProjectChanged === 'function') cbProjectChanged(); } catch (e) {}
+        if (typeof syncStudioUrl === 'function') syncStudioUrl();
         notify(state.pages.length + ' page' + (state.pages.length === 1 ? '' : 's') + ' imported');
         o.classList.remove('open');
       }).catch(function (err) { notify('That file could not be read'); });
@@ -658,7 +697,7 @@
   }
   function openSvg() {
     var c = { w: 220, fill: '#2f5bea', stroke: '#101318', sw: 0, r: 18 };
-    var kind = 'blob', custom = '';
+    var kind = 'blob', custom = '', sourceEdited = false;
     var o = sheet('wfSvg', 'SVG studio', 'Start from a shape, tune the colours, then place it on the page as clean inline SVG.', true);
     bodyOf(o).innerHTML =
       '<div class="tool-split"><div class="tool-main">' +
@@ -670,10 +709,43 @@
         '<div class="fg"><label class="fl">Corner</label><input class="fin" type="number" min="0" max="90" id="svR" value="' + c.r + '"></div></div>' +
         '<div class="field" style="margin-top:9px"><label>Source</label><textarea class="fin code-input" id="svSource" rows="7" spellcheck="false"></textarea></div>' +
       '</div><div class="tool-side"><div class="svg-prev" id="svPrev"></div><div class="hintline">Edit the source by hand at any time. The preview follows the source, not the controls.</div></div></div>';
+    function cleanSvg(src) {
+      src = txt(src);
+      if (!src.trim()) return '';
+      try {
+        var parsed = new DOMParser().parseFromString(src, 'image/svg+xml');
+        if (!parsed || !parsed.documentElement || parsed.querySelector('parsererror')) return '';
+        Array.prototype.slice.call(parsed.querySelectorAll('script,foreignObject,iframe,object,embed')).forEach(function (n) { n.remove(); });
+        Array.prototype.slice.call(parsed.querySelectorAll('*')).forEach(function (n) {
+          Array.prototype.slice.call(n.attributes || []).forEach(function (a) {
+            var name = a.name.toLowerCase();
+            var val = String(a.value || '').replace(/[\u0000-\u0020]+/g, '').toLowerCase();
+            if (/^on/.test(name)) { n.removeAttribute(a.name); return; }
+            if ((name === 'href' || name === 'xlink:href') && /^(javascript|vbscript|data:text\/html):/.test(val)) { n.removeAttribute(a.name); return; }
+            if (name === 'style' && /javascript\s*:/i.test(String(a.value || '').replace(/[\u0000-\u0020]+/g, ''))) n.removeAttribute(a.name);
+          });
+        });
+        return new XMLSerializer().serializeToString(parsed.documentElement);
+      } catch (e) { return ''; }
+    }
+    function currentSvg() {
+      var src = sourceEdited ? txt(id('svSource').value) : '';
+      return src.trim() ? src : svgShape(kind, c);
+    }
+    function showPreview(src) {
+      var prev = id('svPrev');
+      prev.textContent = '';
+      var img = doc.createElement('img');
+      img.alt = 'SVG preview';
+      img.style.maxWidth = '100%';
+      img.style.height = 'auto';
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(src || '');
+      prev.appendChild(img);
+    }
     function paint() {
-      var src = custom || svgShape(kind, c);
+      var src = sourceEdited && txt(id('svSource').value).trim() ? txt(id('svSource').value) : svgShape(kind, c);
       id('svSource').value = src;
-      id('svPrev').innerHTML = src;
+      showPreview(src);
     }
     function sync() {
       c.w = Math.max(40, Math.min(900, +id('svSize').value || 220));
@@ -682,26 +754,45 @@
       c.sw = Math.max(0, Math.min(24, +id('svSw').value || 0));
       c.r = Math.max(0, Math.min(90, +id('svR').value || 0));
       custom = '';
+      sourceEdited = false;
       paint();
     }
+    function controlChange(nextKind) {
+      var applyChange = function () {
+        kind = nextKind !== undefined ? nextKind : (id('svShape') ? id('svShape').value : kind);
+        sync();
+      };
+      if (sourceEdited && txt(id('svSource').value).trim()) {
+        askConfirm({
+          title: 'Replace the edited source',
+          msg: 'The SVG source was edited by hand. Changing the shape controls replaces it with a generated shape.', ok: 'Replace source',
+          onOk: applyChange
+        });
+        return;
+      }
+      applyChange();
+    }
     bodyOf(o).addEventListener('change', function (ev) {
-      if (ev.target.id === 'svShape') { kind = ev.target.value; custom = ''; sync(); }
-      else if (/^sv/.test(ev.target.id) && ev.target.id !== 'svSource') sync();
+      if (ev.target.id === 'svShape') { controlChange(ev.target.value); }
+      else if (/^sv/.test(ev.target.id) && ev.target.id !== 'svSource') controlChange();
     });
     bodyOf(o).addEventListener('input', function (ev) {
-      if (ev.target.id === 'svSource') { custom = ev.target.value; id('svPrev').innerHTML = custom; }
-      else if (/^sv/.test(ev.target.id)) sync();
+      if (ev.target.id === 'svSource') { custom = ev.target.value; sourceEdited = true; showPreview(custom); }
+      else if (/^sv/.test(ev.target.id) && !sourceEdited) sync();
     });
     footOf(o).innerHTML = '<button type="button" class="btn" id="svAsset">Save to assets</button><button type="button" class="btn primary" id="svInsert">Place on the page</button>';
     footOf(o).addEventListener('click', function (ev) {
       if (ev.target.closest('#svAsset')) {
-        var data = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(custom || svgShape(kind, c));
+        var assetSvg = cleanSvg(currentSvg());
+        if (!assetSvg) { notify('That SVG source is not valid'); return; }
+        var data = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(assetSvg);
         persistAsset({ id: 'a' + Date.now().toString(36), name: 'Shape ' + kind + '.svg', type: 'image/svg+xml', size: data.length, data: data, created: Date.now() });
         notify('Shape saved to the asset library');
       }
       if (ev.target.closest('#svInsert')) {
-        var src = custom || svgShape(kind, c);
-        var y = state.els.reduce(function (m, e) { return Math.max(m, (e.y || 0) + (typeof e.h === 'number' ? e.h : 240)); }, 0) + 24;
+        var src = cleanSvg(currentSvg());
+        if (!src) { notify('That SVG source is not valid'); return; }
+        var y = (typeof stackBottom === 'function' ? stackBottom() : state.els.reduce(function (m, e) { return Math.max(m, (e.y || 0) + (typeof e.h === 'number' ? e.h : 240)); }, 0)) + 24;
         var b = newEl('rawHtml', { html: '<div style="width:' + c.w + 'px;max-width:100%">' + src + '</div>', x: 0, y: y, w: Math.max(160, c.w) });
         state.els.push(b);
         select(b.id); window.render(); renderLayers(); syncStyle(); commit(); save();
@@ -740,45 +831,50 @@
       im.onerror = function () { notify('That picture could not be read here. Upload the file instead.'); };
       im.src = src;
     }
-    function draw() {
-      if (!img) { ctx.clearRect(0, 0, canvas.width, canvas.height); return; }
+    /* The rotated image's screen box has its width and height swapped, so the
+       focal offset moves along the screen's upright axis and never leaves a gap. */
+    function frame(outW) {
       var ratio = parseFloat(id('imCrop').value) || 0;
       var focus = parseFloat(id('imFocus').value) || 0.5;
-      var outW = Math.max(80, Math.min(3000, +id('imWidth').value || 1200));
-      var outH = ratio ? Math.round(outW / ratio) : Math.round(outW * img.naturalHeight / img.naturalWidth);
-      var f = 'brightness(' + id('imBright').value + '%) contrast(' + id('imContrast').value + '%) saturate(' + id('imSat').value + '%) grayscale(' + id('imGrey').value + '%)';
       var rotated = rotation % 180 !== 0;
+      var outH = ratio ? Math.round(outW / ratio) : Math.round(outW * (rotated ? img.naturalWidth / img.naturalHeight : img.naturalHeight / img.naturalWidth));
       var sw = rotated ? img.naturalHeight : img.naturalWidth, sh = rotated ? img.naturalWidth : img.naturalHeight;
-      var scale = Math.max(outW / sw, outH / sh);
+      var scale = rotated ? Math.max(outW / sh, outH / sw) : Math.max(outW / sw, outH / sh);
       var dw = sw * scale, dh = sh * scale;
+      var screenH = rotated ? dw : dh;
+      var maxShift = Math.max(0, (screenH - outH) / 2);
+      var shift = Math.max(-maxShift, Math.min(maxShift, screenH * (focus - 0.5) * 0.35));
+      var theta = rotation * Math.PI / 180;
+      return { outW: outW, outH: outH, dw: dw, dh: dh, dx: shift * Math.sin(theta), dy: shift * Math.cos(theta), theta: theta };
+    }
+    function draw() {
+      if (!img) { ctx.clearRect(0, 0, canvas.width, canvas.height); return; }
+      var outW = Math.max(80, Math.min(3000, +id('imWidth').value || 1200));
+      var m = frame(outW);
       canvas.width = outW > 640 ? 640 : outW;
-      canvas.height = Math.round(canvas.width * outH / outW);
+      canvas.height = Math.round(canvas.width * m.outH / m.outW);
+      var s = canvas.width / m.outW;
       ctx.save();
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.filter = f;
-      var s = canvas.width / outW;
+      ctx.filter = 'brightness(' + id('imBright').value + '%) contrast(' + id('imContrast').value + '%) saturate(' + id('imSat').value + '%) grayscale(' + id('imGrey').value + '%)';
       ctx.translate(canvas.width / 2, canvas.height / 2);
-      if (rotation) ctx.rotate(rotation * Math.PI / 180);
-      ctx.drawImage(img, -dw * s / 2, -dh * s / 2 + (dh * s * (focus - 0.5) * 0.35), dw * s, dh * s);
+      if (rotation) ctx.rotate(m.theta);
+      ctx.drawImage(img, -m.dw * s / 2 + m.dx * s, -m.dh * s / 2 + m.dy * s, m.dw * s, m.dh * s);
       ctx.restore();
     }
     function output(width) {
-      var ratio = parseFloat(id('imCrop').value) || 0;
-      var focus = parseFloat(id('imFocus').value) || 0.5;
       var outW = width || Math.max(80, Math.min(3000, +id('imWidth').value || 1200));
-      var outH = ratio ? Math.round(outW / ratio) : Math.round(outW * img.naturalHeight / img.naturalWidth);
+      var m = frame(outW);
       var cv = doc.createElement('canvas');
-      cv.width = outW; cv.height = outH;
+      cv.width = m.outW; cv.height = m.outH;
       var c2 = cv.getContext('2d');
-      var rotated = rotation % 180 !== 0;
-      var sw = rotated ? img.naturalHeight : img.naturalWidth, sh = rotated ? img.naturalWidth : img.naturalHeight;
-      var scale = Math.max(outW / sw, outH / sh);
-      var dw = sw * scale, dh = sh * scale;
+      c2.fillStyle = '#ffffff';
+      c2.fillRect(0, 0, m.outW, m.outH);
       c2.filter = 'brightness(' + id('imBright').value + '%) contrast(' + id('imContrast').value + '%) saturate(' + id('imSat').value + '%) grayscale(' + id('imGrey').value + '%)';
-      c2.translate(outW / 2, outH / 2);
-      if (rotation) c2.rotate(rotation * Math.PI / 180);
-      c2.drawImage(img, -dw / 2, -dh / 2 + (dh * (focus - 0.5) * 0.35), dw, dh);
-      return { data: cv.toDataURL('image/jpeg', 0.86), w: outW, h: outH };
+      c2.translate(m.outW / 2, m.outH / 2);
+      if (rotation) c2.rotate(m.theta);
+      c2.drawImage(img, -m.dw / 2 + m.dx, -m.dh / 2 + m.dy, m.dw, m.dh);
+      return { data: cv.toDataURL('image/jpeg', 0.86), w: m.outW, h: m.outH };
     }
     bodyOf(o).addEventListener('input', function (ev) {
       if (/^im(Bright|Contrast|Sat|Grey|Width|Crop|Focus)/.test(ev.target.id)) draw();
@@ -812,7 +908,7 @@
         var asset = { id: 'a' + Date.now().toString(36), name: sourceName.replace(/\.[a-z0-9]+$/i, '') + ' edited.jpg', type: 'image/jpeg', size: out.data.length, data: out.data, created: Date.now() };
         persistAsset(asset);
         if (ev.target.closest('#imSaveAsset')) { notify('Edited picture saved to the asset library (' + bytes(out.data.length) + ')'); return; }
-        var y = state.els.reduce(function (m, e) { return Math.max(m, (e.y || 0) + (typeof e.h === 'number' ? e.h : 240)); }, 0) + 24;
+        var y = (typeof stackBottom === 'function' ? stackBottom() : state.els.reduce(function (m, e) { return Math.max(m, (e.y || 0) + (typeof e.h === 'number' ? e.h : 240)); }, 0)) + 24;
         var b = newEl('img', { src: out.data, alt: '', nobg: true, x: 0, y: y, w: Math.min(state.theme.width, out.w) });
         b.h = Math.round(Math.min(state.theme.width, out.w) * out.h / out.w);
         state.els.push(b);
@@ -826,8 +922,19 @@
   /* ---------- languages ---------- */
   var LANG = '';
   function langs() { return Array.isArray(state.meta.langs) ? state.meta.langs : []; }
+  function langCodes() { return langs().map(function (L) { return L.code; }); }
+  function syncLangFromMeta() {
+    if (!state || !state.meta) return;
+    var wanted = langCodes().indexOf(state.meta.editLang) >= 0 ? txt(state.meta.editLang) : '';
+    if (wanted !== LANG) {
+      LANG = wanted;
+      var sel = id('langSelect');
+      if (sel) sel.value = LANG;
+    }
+  }
   function setLanguage(code) {
     code = code || '';
+    if (code && langCodes().indexOf(code) < 0) code = '';
     state.pages.forEach(function (p) {
       (p.els || []).forEach(function (e) {
         if (e.baseText === undefined && typeof e.text === 'string') e.baseText = e.text;
@@ -835,6 +942,7 @@
       });
     });
     LANG = code;
+    state.meta.editLang = code;
     state.pages.forEach(function (p) {
       (p.els || []).forEach(function (e) {
         if (code) {
@@ -850,18 +958,31 @@
     if (sel) sel.value = code;
     notify(code ? 'Editing in ' + code : 'Editing the default language');
   }
+  function selectedForLang() {
+    try { if (typeof selectedEls === 'function') return selectedEls(); } catch (e) {}
+    try { var one = typeof selected === 'function' ? selected() : null; return one ? [one] : []; } catch (e) { return []; }
+  }
   function installLanguages() {
     var base = window.applyProp;
     window.applyProp = function (k, val) {
+      syncLangFromMeta();
+      var targets = k === 'text' && LANG ? selectedForLang() : [];
+      targets.forEach(function (e) {
+        if (!e.comp && typeof e.text === 'string' && e.baseText === undefined) e.baseText = e.text;
+      });
       var r = base.apply(this, arguments);
       if (k === 'text' && LANG) {
-        var e = selected();
-        if (e) { e.i18n = e.i18n || {}; e.i18n[LANG] = val; }
+        targets.forEach(function (e) {
+          if (e.comp) return;
+          e.i18n = e.i18n || {};
+          e.i18n[LANG] = val;
+        });
       }
       return r;
     };
     var zip = window.exportZipFiles;
     window.exportZipFiles = function () {
+      syncLangFromMeta();
       var files = zip.apply(this, arguments);
       var list = langs();
       if (!list.length) return files;
@@ -871,8 +992,11 @@
       function localize(code) {
         return state.pages.map(function (pg) {
           return Object.assign({}, pg, { els: (pg.els || []).map(function (e) {
-            var t = e.i18n && e.i18n[code] !== undefined ? e.i18n[code] : (e.baseText !== undefined ? e.baseText : e.text);
-            return Object.assign({}, e, { text: t });
+            var src = Object.assign({}, typeof resolveEl === 'function' ? resolveEl(e) : e);
+            var base = e.baseText !== undefined ? e.baseText : e.text;
+            if (e.i18n && e.i18n[code] !== undefined) src.text = e.i18n[code];
+            else if (typeof base === 'string' && !e.comp) src.text = base;
+            return src;
           }) });
         });
       }
@@ -880,7 +1004,7 @@
         var pages = localize(L.code);
         var meta = Object.assign({}, state.meta, { lang: L.code });
         if (single) {
-          var html = SD.buildDoc({ mode: 'site', theme: theme, meta: meta, pages: pages, page: pages[0], title: pages[0].title || pages[0].name, desc: pages[0].desc || '', linkMode: 'file', homeSlug: pages[0].slug, collections: state.collections || [], localFonts: 'embed' });
+          var html = SD.buildDoc({ mode: 'site', theme: theme, meta: meta, pages: pages, page: pages[0], title: pages[0].title || pages[0].name, desc: pages[0].desc || '', collections: state.collections || [], localFonts: 'embed' });
           if (reduce) html = optimiseDoc(html);
           files.push({ name: L.code + '/index.html', text: html });
           return;
@@ -902,6 +1026,7 @@
       pageSwitch.appendChild(sel);
       sel.addEventListener('change', function () { setLanguage(sel.value); });
       var sync = function () {
+        syncLangFromMeta();
         var list = langs();
         sel.innerHTML = '<option value="">' + esc((state.meta.lang || 'en') + ', default') + '</option>' + list.map(function (L) { return '<option value="' + esc(L.code) + '">' + esc(L.code + ', ' + L.label) + '</option>'; }).join('');
         sel.value = LANG;
@@ -974,7 +1099,8 @@
   /* ---------- form endpoints ---------- */
   function installForms() {
     Object.keys(REG).forEach(function (k) {
-      if (!/^form/.test(k) || !REG[k] || typeof REG[k].html !== 'function') return;
+      if (!REG[k] || typeof REG[k].html !== 'function') return;
+      if (!/^form/i.test(k) && REG[k].tag !== 'form') return;
       var orig = REG[k].html;
       REG[k].html = function (e) {
         var html = orig(e);
@@ -1008,7 +1134,7 @@
       var rows = [];
       state.pages.forEach(function (p, pi) {
         (p.els || []).forEach(function (e, ei) {
-          if (!/^form/i.test(e.type || '')) return;
+          if (!/^form/i.test(e.type || '') && !(REG[e.type] && REG[e.type].tag === 'form')) return;
           rows.push('<div class="form-row"><div class="form-top"><b>' + esc(e.name || (REG[e.type] && REG[e.type].lb) || e.type) + '</b><span class="tiny">' + esc(p.name) + '</span></div>' +
             '<div class="frow"><div class="fg" style="flex:2"><label class="fl">Endpoint</label><input class="fin" data-fep="' + pi + ':' + ei + '" value="' + esc(e.endpoint || '') + '" placeholder="https://your service.example/form"></div>' +
             '<div class="fg"><label class="fl">Method</label><select class="fin" data-fem="' + pi + ':' + ei + '"><option value="post"' + (e.method !== 'get' ? ' selected' : '') + '>POST</option><option value="get"' + (e.method === 'get' ? ' selected' : '') + '>GET</option></select></div></div>' +
@@ -1039,8 +1165,9 @@
   function measureHeights() {
     window.render();
     state.els.forEach(function (e) {
-      var node = doc.querySelector('#canvas [data-e="' + e.id + '"] .wfc');
-      if (node) e._h = Math.max(40, node.getBoundingClientRect().height);
+      var safeId = String(e.id == null ? '' : e.id).replace(/["\\]/g, '\\$&');
+      var node = doc.querySelector('#canvas [data-id="' + safeId + '"]');
+      if (node) e._h = Math.max(40, node.offsetHeight || node.getBoundingClientRect().height);
     });
   }
   function reflow(mode) {
@@ -1088,7 +1215,11 @@
     ['editorial', 'Editorial rhythm', 'A wide block followed by two centred ones, repeated.']
   ];
   function customLayouts() {
-    try { return JSON.parse(localStorage.getItem('webforge.layouts') || '[]'); } catch (e) { return []; }
+    try {
+      var raw = JSON.parse(localStorage.getItem('webforge.layouts') || '[]');
+      if (!Array.isArray(raw)) return [];
+      return raw.filter(function (l) { return l && typeof l === 'object' && Array.isArray(l.rows); });
+    } catch (e) { return []; }
   }
   function saveLayouts(list) {
     try { localStorage.setItem('webforge.layouts', JSON.stringify(list)); } catch (e) {}
@@ -1178,7 +1309,13 @@
     }
   };
   function deployPrefs() {
-    try { return JSON.parse(localStorage.getItem('webforge.deploy') || '{}'); } catch (e) { return {}; }
+    try {
+      var p = JSON.parse(localStorage.getItem('webforge.deploy') || '{}');
+      if (!p || typeof p !== 'object' || Array.isArray(p)) return {};
+      if (p.host !== undefined && !HOSTS[p.host]) p.host = '';
+      if (p.domain !== undefined && typeof p.domain !== 'string') p.domain = txt(p.domain);
+      return p;
+    } catch (e) { return {}; }
   }
   function saveDeployPrefs(p) {
     try { localStorage.setItem('webforge.deploy', JSON.stringify(p)); } catch (e) {}
@@ -1199,6 +1336,7 @@
   function openDeploy() {
     var p = deployPrefs();
     if (!p.host) p.host = 'github';
+    saveDeployPrefs(p);
     var o = sheet('wfDeploy', 'Deployment assistant', 'A checklist, host steps and the small config files a static host expects. The ZIP is built in this browser and nothing is uploaded by the studio.', true);
     bodyOf(o).innerHTML =
       '<div class="tool-split"><div class="tool-main">' +
@@ -1279,7 +1417,7 @@
         { g: 'Tools', l: 'Deployment assistant', k: '', r: openDeploy }
       );
     }
-    window.WFTools = { hub: openHub, content: openContent, code: openCode, motion: openMotion, svg: openSvg, image: openImage, languages: openLanguages, forms: openForms, layout: openLayout, deploy: openDeploy, reflow: reflow, setLanguage: setLanguage };
+    window.WFTools = { hub: openHub, content: openContent, code: openCode, motion: openMotion, svg: openSvg, image: openImage, languages: openLanguages, forms: openForms, layout: openLayout, deploy: openDeploy, importHtml: openImport, reflow: reflow, setLanguage: setLanguage };
     window.__wfToolsReady = true;
   }
   if (window.__wfReady) install();

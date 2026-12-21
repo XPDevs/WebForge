@@ -267,7 +267,7 @@ img{display:block;max-width:100%}
       <div class="sf-col">
         <h3>Learn</h3>
         <ul>
-          <li><a href="guide#start">Your first site</a></li>
+          <li><a href="guide#first-site">Your first site</a></li>
           <li><a href="guide#responsive">Responsive design</a></li>
           <li><a href="guide#publish">Export and publish</a></li>
           <li><a href="guide#shortcuts">Keyboard shortcuts</a></li>
@@ -503,7 +503,7 @@ function applyTemplate(i){
   var t=TPL[i];if(!t)return;
   var btns=qa('[data-use]');
   btns.forEach(function(b){b.setAttribute('disabled','disabled')});
-  var go=function(){location.href='studio?tpl='+i};
+  var go=function(){location.href='studio.html?tpl='+i};
   setTimeout(go,120);
 }
 function openFullSize(){
@@ -554,12 +554,12 @@ $('dside').addEventListener('click',function(ev){
   if(use){applyTemplate(+use.dataset.use);return}
   if(ev.target.closest('#dback2'))closeDetail();
 });
-$('newSite').addEventListener('click',function(){location.href='studio?new=1'});
+$('newSite').addEventListener('click',function(){location.href='studio.html?new=1'});
 window.addEventListener('resize',function(){if(current>=0)renderDetailFrame()});
 document.addEventListener('keydown',function(e){
   if(e.key==='Escape'){if(current>=0)closeDetail();return}
   if(e.key==='/'&&document.activeElement!==$('q')){e.preventDefault();$('q').focus();return}
-  if(e.key==='ArrowRight'&&current>=0){detailPage=Math.min(detailPage,(tplPages(TPL[current]).length)-1);renderDetailPages();renderDetailFrame()}
+  if(e.key==='ArrowRight'&&current>=0){detailPage=Math.min(detailPage+1,(tplPages(TPL[current]).length)-1);renderDetailPages();renderDetailFrame()}
   if(e.key==='ArrowLeft'&&current>=0){detailPage=Math.max(0,detailPage-1);renderDetailPages();renderDetailFrame()}
 });
 // Return link: keep the studio page when the store was opened from there.
