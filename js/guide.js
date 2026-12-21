@@ -6,8 +6,9 @@
   if (location.protocol !== 'file:' && /\.html?$/i.test(location.pathname)) {
     try { history.replaceState(null, '', location.pathname.replace(/\.html?$/i, '') + location.search + location.hash); } catch (e) {}
   }
-  /* Clean links and legacy .html addresses on the guide pages too. */
-  if (location.protocol !== 'file:' && !window.WFCleanUrls && !document.querySelector('script[data-clean-urls]')) {
+  /* Clean links and legacy .html addresses on the guide pages too. The
+     helper also turns clean links at the real files when opened from a folder. */
+  if (!window.WFCleanUrls && !document.querySelector('script[data-clean-urls]')) {
     var cleanScript = document.createElement('script');
     cleanScript.src = 'js/clean-urls.js';
     cleanScript.setAttribute('data-clean-urls', '');
@@ -15,6 +16,9 @@
   }
 
   var doc = document;
+  /* Keep the site name from the page's own title when a chapter changes it. */
+  var titleParts = String(doc.title || '').split(' · ');
+  var titleSuffix = titleParts.length > 1 ? titleParts.slice(1).join(' · ') : 'WebForge Studio';
   var chapters = Array.prototype.slice.call(doc.querySelectorAll('[data-chapter]'));
   var chapterLinks = Array.prototype.slice.call(doc.querySelectorAll('[data-chapter-link]'));
   var sectionLinks = Array.prototype.slice.call(doc.querySelectorAll('[data-section-link]'));
@@ -105,7 +109,7 @@
     });
 
     if (crumb) crumb.textContent = chapter.dataset.title || text(chapter.querySelector('h1').textContent) || 'Guide';
-    doc.title = (chapter.dataset.title || 'Guide') + ' · WebForge Studio guide';
+    doc.title = (chapter.dataset.title || 'Guide') + ' · ' + titleSuffix;
 
     var timeNode = chapter.querySelector('[data-reading-time]');
     if (timeNode) timeNode.textContent = readingTime(chapter);

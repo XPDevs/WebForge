@@ -56,7 +56,7 @@
 
   /* ---------- Lists ---------- */
   REG.prosCons = { cat: 'Lists', tag: 'div', ic: 'PRS', lb: 'Pros and cons', d: { w: 760, h: 'auto', text: 'Is it right for us?|+ Fast to set up|+ Plain files you own|+ No account needed|- No hosted database|- Manual publishing|- Small template library' }, html: e => {
-    const lines = (e.text || '').split('\n').filter(Boolean), title = lines.shift() || '';
+    const lines = (e.text || '').split(/[\n|]/).filter(Boolean), title = lines.shift() || '';
     const pros = lines.filter(l => l.trim().charAt(0) === '+'), cons = lines.filter(l => l.trim().charAt(0) === '-');
     const col = (rows, head, ok) => '<div class="tile" style="flex:1"><div class="row gap8 mb8"><span class="badge ' + (ok ? 'ok' : 'warn') + '">' + head + '</span></div><div class="col gap8">' + rows.map(r => '<div class="row gap8" style="align-items:flex-start"><span style="color:' + (ok ? '#0b7a4b' : '#96590a') + ';font-weight:800;line-height:1.4">' + (ok ? '&#10003;' : '&#215;') + '</span><span class="fs13">' + esc(r.trim().slice(1).trim()) + '</span></div>').join('') + '</div></div>';
     return D(e, '', (title ? '<h3 style="font-size:22px;margin-bottom:12px">' + esc(title) + '</h3>' : '') + '<div class="row wrap gap16" style="align-items:stretch">' + col(pros, 'Works well', true) + col(cons, 'Think twice', false) + '</div>');
@@ -66,7 +66,7 @@
     const rows = split(e, 'Opening theme, 1.24|Second movement, 3.08|Low light, 2.41|The long way home, 4.02');
     return D(e, 'card flat', '<div class="row between mb12"><span class="up muted">Track list</span><span class="tiny">' + rows.length + ' tracks</span></div><div class="col gap4">' + rows.map((r, i) => {
       const p = r.split(',');
-      return '<div class="row between" style="padding:8px 0;border-bottom:1px solid var(--wf-line)"><span class="row gap12"><span class="mono tiny" style="width:16px">' + String(i + 1).padStart(2, '0') + '</span><span class="fs13">' + esc((p[0] || '').trim()) + '</span></span><span class="mono tiny">' + esc((p[1] || '').trim()) + '</span></div>';
+      return '<div class="row between" style="padding:8px 0;border-bottom:1px solid var(--wf-line)"><span class="row gap12"><span class="mono tiny" style="width:16px">' + String(i + 1).padStart(2, '0') + '</span><span class="fs13">' + esc(p.slice(0, -1).join(',').trim() || (p[0] || '').trim()) + '</span></span><span class="mono tiny">' + esc((p[p.length - 1] || '').trim()) + '</span></div>';
     }).join('') + '</div>');
   } };
 
@@ -98,7 +98,7 @@
   } };
 
   REG.heroStats = { cat: 'Sections', tag: 'section', ic: 'HRS', lb: 'Hero with stats', d: { w: 1100, h: 'auto', text: 'A studio for the long view\nBrand, product and the systems that hold them together.|14|Years working|120|Projects shipped|9|People in the studio' }, html: e => {
-    const l = (e.text || '').split('\n');
+    const l = (e.text || '').split(/[\n|]/);
     const stats = [];
     for (let i = 2; i < l.length; i += 2) if (l[i]) stats.push([l[i], l[i + 1] || '']);
     return S(e, '', '<div style="padding:64px 42px 0"><div class="eyebrow mb8">Independent studio</div><h1 style="font-size:52px;line-height:1.04;letter-spacing:-.04em;max-width:720px;margin-bottom:14px">' + esc(l[0] || '') + '</h1><p class="lead" style="max-width:540px">' + esc(l[1] || '') + '</p><div class="row wrap" style="gap:0;margin-top:38px;border-top:1px solid var(--wf-line);padding:22px 0">' + stats.map(s => '<div class="stat"><b>' + esc(s[0]) + '</b><span>' + esc(s[1]) + '</span></div>').join('') + '</div></div>');
@@ -128,12 +128,12 @@
   /* ---------- Forms ---------- */
   REG.multiStepForm = { cat: 'Forms', tag: 'form', ic: 'MSF', lb: 'Multi step form', d: { w: 560, h: 'auto', text: 'Your details|Where it goes|Payment' }, html: e => {
     const steps = split(e, 'Your details|Where it goes|Payment');
-    return D(e, 'card', '<div class="row gap8 mb16">' + steps.map((s, i) => '<div style="flex:1"><div style="height:4px;border-radius:99px;background:' + (i === 0 ? 'var(--wf-ac)' : 'var(--wf-line)') + '"></div><div class="tiny" style="margin-top:6px;color:' + (i === 0 ? 'var(--wf-ink)' : 'var(--wf-mu)') + '">' + (i + 1) + '. ' + esc(s.trim()) + '</div></div>').join('') + '</div><div class="g2"><div><label class="label">Full name</label><input class="input" placeholder="Your name"></div><div><label class="label">Email</label><input class="input" type="email" placeholder="you@example.com"></div></div><div class="mt12"><label class="label">Delivery address</label><input class="input" placeholder="Street, city, postcode"></div><div class="row between mt12"><span class="tiny">Step 1 of ' + steps.length + '</span><span class="btn sm">Continue</span></div>');
+    return D(e, 'card', '<div class="row gap8 mb16">' + steps.map((s, i) => '<div style="flex:1"><div style="height:4px;border-radius:99px;background:' + (i === 0 ? 'var(--wf-ac)' : 'var(--wf-line)') + '"></div><div class="tiny" style="margin-top:6px;color:' + (i === 0 ? 'var(--wf-ink)' : 'var(--wf-mu)') + '">' + (i + 1) + '. ' + esc(s.trim()) + '</div></div>').join('') + '</div><div class="g2"><div><label class="label">Full name</label><input class="input" placeholder="Your name"></div><div><label class="label">Email</label><input class="input" type="email" placeholder="you@example.com"></div></div><div class="mt12"><label class="label">Delivery address</label><input class="input" placeholder="Street, city, postcode"></div><div class="row between mt12"><span class="tiny">Step 1 of ' + steps.length + '</span><button class="btn sm" type="button">Continue</button></div>');
   } };
 
   REG.quoteRequest = { cat: 'Forms', tag: 'form', ic: 'QTE', lb: 'Quote request', d: { w: 560, h: 'auto', text: 'Get a quote|Tell us what you need and we will reply within one working day.' }, html: e => {
-    const l = (e.text || '').split('\n');
-    return D(e, 'card', '<h3 style="font-size:21px;margin-bottom:4px">' + esc(l[0] || '') + '</h3><p class="muted fs12" style="margin-bottom:16px">' + esc(l[1] || '') + '</p><div class="g2 mb12"><div><label class="label">Name</label><input class="input" placeholder="Your name"></div><div><label class="label">Company</label><input class="input" placeholder="Company"></div></div><div class="g2 mb12"><div><label class="label">Service</label><select class="select"><option>Website</option><option>Brand</option><option>Both</option></select></div><div><label class="label">Budget</label><select class="select"><option>Under 5,000</option><option>5,000 to 15,000</option><option>Over 15,000</option></select></div></div><label class="label">About the project</label><textarea class="textarea" placeholder="A few sentences is plenty"></textarea><span class="btn wide mt12">Request a quote</span>');
+    const l = (e.text || '').split(/[\n|]/);
+    return D(e, 'card', '<h3 style="font-size:21px;margin-bottom:4px">' + esc(l[0] || '') + '</h3><p class="muted fs12" style="margin-bottom:16px">' + esc(l[1] || '') + '</p><div class="g2 mb12"><div><label class="label">Name</label><input class="input" placeholder="Your name"></div><div><label class="label">Company</label><input class="input" placeholder="Company"></div></div><div class="g2 mb12"><div><label class="label">Service</label><select class="select"><option>Website</option><option>Brand</option><option>Both</option></select></div><div><label class="label">Budget</label><select class="select"><option>Under 5,000</option><option>5,000 to 15,000</option><option>Over 15,000</option></select></div></div><label class="label">About the project</label><textarea class="textarea" placeholder="A few sentences is plenty"></textarea><button class="btn wide mt12" type="button">Request a quote</button>');
   } };
 
   /* ---------- Trust ---------- */
@@ -147,7 +147,7 @@
 
   /* ---------- Editorial ---------- */
   REG.recipeCard = { cat: 'Editorial', tag: 'div', ic: 'RCP', lb: 'Recipe card', d: { w: 720, h: 'auto', text: 'Lemon and thyme chicken|1 whole chicken|2 lemons|A bunch of thyme|Olive oil, salt, pepper|Heat the oven to 200 degrees. Zest one lemon over the chicken and season it well.|Tuck the thyme and the halved lemons into the tray. Roast for fifty minutes.|Rest for ten minutes before carving. Spoon the pan juices over the top.' }, html: e => {
-    const l = (e.text || '').split('\n').filter(Boolean), title = l.shift() || '';
+    const l = (e.text || '').split(/[\n|]/).filter(Boolean), title = l.shift() || '';
     const ingredients = [];
     while (l.length && !/[.]$/.test(l[0])) ingredients.push(l.shift());
     return D(e, 'card', '<div class="eyebrow mb8">Recipe</div><h3 style="font-size:26px;margin-bottom:14px">' + esc(title) + '</h3><div class="g2"><div><div class="up muted mb8">Ingredients</div><div class="col gap8">' + ingredients.map(i => '<div class="row gap8" style="align-items:flex-start"><span style="color:var(--wf-ac);font-weight:800">&#8226;</span><span class="fs13">' + esc(i) + '</span></div>').join('') + '</div></div><div><div class="up muted mb8">Method</div><ol class="num">' + l.map(s => '<li style="font-size:13px;line-height:1.7">' + esc(s) + '</li>').join('') + '</ol></div></div>');
@@ -157,7 +157,7 @@
     const rows = split(e, 'Day 1, Arrive, walk the harbour and eat early|Day 2, Coast path to the bay, lunch on the wall|Day 3, Market in the morning, train home at four');
     return D(e, 'card flat', '<div class="up muted mb12">Plan</div><div class="col gap4">' + rows.map(r => {
       const p = r.split(',');
-      return '<div class="row" style="align-items:flex-start;gap:14px;border-bottom:1px solid var(--wf-line);padding:12px 0"><span class="mono tiny" style="width:52px;flex-shrink:0;padding-top:2px">' + esc((p[0] || '').trim()) + '</span><div><p class="fs13" style="font-weight:600">' + esc((p[1] || '').trim()) + '</p><p class="muted fs12" style="margin-top:2px">Time to spare, no fixed plan.</p></div></div>';
+      return '<div class="row" style="align-items:flex-start;gap:14px;border-bottom:1px solid var(--wf-line);padding:12px 0"><span class="mono tiny" style="width:52px;flex-shrink:0;padding-top:2px">' + esc((p[0] || '').trim()) + '</span><div><p class="fs13" style="font-weight:600">' + esc(p.slice(1).join(', ').trim()) + '</p><p class="muted fs12" style="margin-top:2px">Time to spare, no fixed plan.</p></div></div>';
     }).join('') + '</div>');
   } };
 
@@ -405,6 +405,8 @@
     Gaming: { accent: '#db2777', head: "'Bricolage Grotesque',Georgia,serif", body: 'Inter,system-ui,sans-serif', radius: 8, bg: '#ffffff', tint: '#fdf2f8' },
     Photography: { accent: '#1f2937', head: 'Georgia,serif', body: 'Inter,system-ui,sans-serif', radius: 0, bg: '#fbfaf7', tint: '#f3f1ec' }
   });
+
+  if (SD.finalizeBlocks) SD.finalizeBlocks();
 
   window.__wfContentReady = true;
   window.WFContent = { blocks: 25, templates: 24 };

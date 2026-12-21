@@ -27,10 +27,8 @@ test.describe('Studio pages and numbered links', () => {
     await expect(page.locator('.site-num')).toHaveText(String(saved.project).padStart(2, '0'));
     await expect(page.locator('.site h3')).toHaveText(saved.name);
 
-    const openHref = await page.locator('.site-open').getAttribute('href');
-    expect(openHref).toBe('studio.html#/project/' + saved.project);
-    const pageHref = await page.locator('.site .pchip').first().getAttribute('href');
-    expect(pageHref).toBe('studio.html#/project/' + saved.project + '/page/' + saved.page);
+    await expect.poll(() => page.locator('.site-open').getAttribute('href')).toBe('studio#/project/' + saved.project);
+    await expect.poll(() => page.locator('.site .pchip').first().getAttribute('href')).toBe('studio#/project/' + saved.project + '/page/' + saved.page);
   });
 
   test('a numbered address opens the website and the page', async ({ page }) => {
@@ -135,16 +133,17 @@ test.describe('Studio pages and numbered links', () => {
     await page.goto('/studio.html');
     await page.waitForFunction(READY, null, { timeout: 30000 });
     await page.click('#brandHome');
-    await page.waitForURL(/dashboard\.html$/);
+    await expect.poll(() => new URL(page.url()).pathname).toBe('/dashboard');
     await expect(page.locator('#title')).toHaveText('Your websites');
   });
 
-  test('an old link to the studio opens studio.html', async ({ page }) => {
+  test('an old link to the studio opens the studio at a clean address', async ({ page }) => {
     await page.goto('/?new');
     await page.waitForFunction(READY, null, { timeout: 30000 });
     await page.waitForFunction(STUDIO, null, { timeout: 30000 });
-    expect(await page.evaluate(() => location.pathname)).toBe('/studio.html');
+    await expect.poll(() => page.evaluate(() => location.pathname)).toBe('/studio');
     expect(await page.evaluate(() => document.body.classList.contains('editing'))).toBe(true);
+    expect(await page.evaluate(() => location.hash)).toMatch(/^#\/project\/\d+\/page\/\d+$/);
   });
 
   test('an unknown website number opens the latest website instead', async ({ page }) => {
@@ -164,17 +163,18 @@ test.describe('Studio pages and numbered links', () => {
     await page.goto('/store.html');
     const name = await page.evaluate(() => TPL[0].name);
     await page.locator('[data-use]').first().click();
-    await page.waitForURL(/\/studio\.html(\?|$)/, { timeout: 30000 });
+    await page.waitForURL(/\/studio#\/project\/\d+\/page\/\d+$/, { timeout: 30000 });
     await page.waitForFunction(READY, null, { timeout: 45000 });
     await page.waitForFunction(() => document.body.classList.contains('editing'), null, { timeout: 45000 });
+    expect(new URL(page.url()).pathname).toBe('/studio');
     expect(await page.evaluate(() => state.name)).toBe(name);
     expect(await page.evaluate(() => location.search)).toBe('');
   });
 
   test('the store returns to the same studio page', async ({ page }) => {
     await page.goto('/store.html?from=' + encodeURIComponent('studio.html#/project/1/page/2'));
-    expect(await page.locator('#studioLink').getAttribute('href')).toBe('studio.html#/project/1/page/2');
+    expect(await page.locator('#studioLink').getAttribute('href')).toBe('studio#/project/1/page/2');
     await page.goto('/store.html?from=' + encodeURIComponent('studio#/project/3/page/1'));
-    expect(await page.locator('#studioLink').getAttribute('href')).toBe('studio.html#/project/3/page/1');
+    expect(await page.locator('#studioLink').getAttribute('href')).toBe('studio#/project/3/page/1');
   });
 });

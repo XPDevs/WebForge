@@ -8,20 +8,26 @@
   var supported = typeof window.showDirectoryPicker === 'function';
   var dirHandle = null;
   var dirty = false;
+  var saveSeq = 0;
   var lastBackup = 0;
   var undoTimer = 0;
+  var restoring = false;
   var originalSave = window.save;
 
   function el(id) { return document.getElementById(id); }
   function note(msg) { var n = el('backupNote'); if (n) n.textContent = msg; }
   function stamp() {
     var d = new Date(), p = function (n) { return String(n).padStart(2, '0'); };
-    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes());
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds());
   }
   function projectId() { try { return typeof activeProjectId !== 'undefined' ? activeProjectId : ''; } catch (e) { return ''; } }
 
   if (typeof originalSave === 'function') {
     window.save = function () {
+      /* While a restore writes the database, no pending page save may write
+         the old copy back over it. */
+      if (restoring) return Promise.resolve(false);
+      saveSeq++;
       dirty = true;
       return originalSave.apply(this, arguments);
     };
@@ -49,20 +55,31 @@
     };
   }
 
+  async function refreshDirNote() {
+    if (!dirHandle) return;
+    var ok = await ensurePermission(dirHandle, false);
+    note('Folder: ' + dirHandle.name + (ok
+      ? '. Backups run while the studio is open.'
+      : '. Press Back up now to allow access again.'));
+  }
+
   async function backupNow(manual) {
     if (!supported) { if (manual) toast('This browser cannot write to a folder. Use Chrome or Edge.'); return false; }
     if (!dirHandle) { if (manual) chooseFolder(); return false; }
     if (!(await ensurePermission(dirHandle, !!manual))) {
+      refreshDirNote();
       if (manual) toast('Allow access to the folder first');
       return false;
     }
     try {
+      var seq = saveSeq;
       var file = await dirHandle.getFileHandle('webforge-backup-' + stamp() + '.json', { create: true });
       var writable = await file.createWritable();
       await writable.write(JSON.stringify(backupPayload()));
       await writable.close();
       lastBackup = Date.now();
-      dirty = false;
+      /* Keep the dirty flag when a save happened while the file was written. */
+      dirty = saveSeq !== seq;
       note('Folder: ' + dirHandle.name + '. Last backup ' + new Date().toLocaleString('en-GB'));
       if (manual) toast('The library is backed up');
       return true;
@@ -99,17 +116,41 @@
     var projects = mergeById(typeof projectsCache !== 'undefined' ? projectsCache : [], data.projects, true);
     var assets = mergeById(typeof assetsCache !== 'undefined' ? assetsCache : [], data.assets, false);
     var components = mergeById(typeof componentsCache !== 'undefined' ? componentsCache : [], data.components, false);
+    restoring = true;
     try {
+      /* Let a write that was already queued finish before the replace. */
+      try { if (typeof persistQueue !== 'undefined') await persistQueue; } catch (e) {}
       if (typeof storeMode !== 'undefined' && storeMode === 'indexeddb') {
         await dbReplace('projects', projects);
         await dbReplace('assets', assets);
         await dbReplace('components', components);
       } else {
         localStorage.setItem(PROJ_KEY, JSON.stringify(projects));
+        try { localStorage.setItem(LOCAL_COMP_KEY, JSON.stringify(components)); } catch (e) {}
+        try { localStorage.setItem(LOCAL_ASSET_KEY, JSON.stringify(assets)); } catch (e) {}
       }
+      /* Keep the live library and the save bookkeeping in step with the
+         restored rows, so nothing writes the old copy back before reload. */
+      try { projectsCache = projects; } catch (e) {}
+      try { componentsCache = components; } catch (e) {}
+      try { assetsCache = assets; } catch (e) {}
+      try {
+        if (typeof persistedSigs !== 'undefined' && typeof projectSig === 'function') {
+          persistedSigs = new Map(projects.map(function (p) { return [p.id, projectSig(p)]; }));
+        }
+      } catch (e) {}
+      try { clearTimeout(persistTimer); } catch (e) {}
+      try { savePending = false; } catch (e) {}
+      /* The local draft can hold an older copy of the active website. When it
+         belongs to a restored website, drop it so the reload reads the row. */
+      try {
+        var draft = JSON.parse(localStorage.getItem(STORE) || 'null');
+        if (draft && draft.id && projects.some(function (p) { return p && p.id === draft.id; })) localStorage.removeItem(STORE);
+      } catch (e) {}
       toast('Backup restored, reloading');
       setTimeout(function () { location.reload(); }, 800);
     } catch (e) {
+      restoring = false;
       toast('The backup could not be restored');
     }
   }
@@ -154,12 +195,30 @@
   /* Undo history that survives a reload or a crash.
      A fresh boot writes a one step history. Keep the saved, richer history
      when its top step is still the state on screen. */
+  /* A saved snapshot can differ from the snapshot() made after a reload only
+     by default fields the loader adds, such as an empty theme.tokens list.
+     Normalise those away so the real top step still matches. */
+  function snapKey(raw) {
+    if (typeof raw !== 'string') return '';
+    try {
+      var data = JSON.parse(raw);
+      if (data && data.theme && Array.isArray(data.theme.tokens) && !data.theme.tokens.length) delete data.theme.tokens;
+      return JSON.stringify(data);
+    } catch (e) { return raw; }
+  }
+  function sameSnapshot(a, b) {
+    return a === b || snapKey(a) === snapKey(b);
+  }
+
   function applyUndo(saved, force) {
     if (!saved || !Array.isArray(saved.hist) || !saved.hist.length) return false;
-    if (!force && saved.hist[saved.hidx] !== snapshot()) return false;
-    hist = saved.hist;
-    histMeta = saved.histMeta || [];
-    hidx = saved.hidx;
+    var idx = Number(saved.hidx);
+    if (!isFinite(idx)) idx = saved.hist.length - 1;
+    idx = Math.max(0, Math.min(saved.hist.length - 1, Math.floor(idx)));
+    if (!force && !sameSnapshot(saved.hist[idx], snapshot())) return false;
+    hist = saved.hist.slice();
+    histMeta = Array.isArray(saved.histMeta) ? saved.histMeta.slice() : [];
+    hidx = idx;
     updHistButtons();
     return true;
   }
@@ -176,8 +235,17 @@
       dbAll('settings').then(function (rows) {
         var row = (rows || []).find(function (r) { return r.key === 'undo.' + id; });
         var saved = row && row.value;
-        var fresh = saved && Date.now() - (saved.at || 0) <= 7 * 24 * 60 * 60 * 1000;
-        if (fresh && saved.hist.length > payload.hist.length && applyUndo(saved, true)) return;
+        var fresh = !!(saved && Array.isArray(saved.hist) && saved.hist.length && Date.now() - (saved.at || 0) <= 7 * 24 * 60 * 60 * 1000);
+        /* Only adopt a richer saved history on a fresh, untouched boot, and
+           only when its top step is the state on screen now. A shorter live
+           history after an undo or a branch must overwrite the old one. */
+        var untouched = hist.length === 1 && hidx === 0 && hist[0] === snapshot();
+        var topIndex = 0;
+        if (fresh) {
+          var rawIdx = Number(saved.hidx);
+          topIndex = Math.max(0, Math.min(saved.hist.length - 1, isFinite(rawIdx) ? Math.floor(rawIdx) : saved.hist.length - 1));
+        }
+        if (untouched && fresh && saved.hist.length > payload.hist.length && sameSnapshot(saved.hist[topIndex], snapshot()) && applyUndo(saved)) return;
         dbPut('settings', { key: 'undo.' + id, value: payload }).catch(function () {});
       }).catch(function () {
         dbPut('settings', { key: 'undo.' + id, value: payload }).catch(function () {});
@@ -214,22 +282,24 @@
     if (persist) persist.addEventListener('click', requestPersist);
 
     try { dirHandle = (typeof settingsCache !== 'undefined' && settingsCache[DIR_KEY]) || null; } catch (e) {}
-    if (dirHandle) note('Folder: ' + dirHandle.name + '. Backups run while the studio is open.');
+    if (dirHandle) refreshDirNote();
     else if (!supported) note('Folder backup needs Chrome or Edge. Project files still download as before.');
 
     updatePersistNote();
     requestPersist();
 
     /* The first project opens during the studio boot, before this file loads.
-       The ready flag can already be set when this script arrives, so poll too. */
-    window.addEventListener('wf-ready', function () {
+       The ready flag can already be set when this script arrives, so poll too.
+       Restore the saved undo history once per boot. */
+    var undoStarted = false;
+    function autoRestoreUndo() {
+      if (undoStarted) return;
+      undoStarted = true;
       setTimeout(function () { window.wfRestoreUndo(); }, 300);
-    });
+    }
+    window.addEventListener('wf-ready', autoRestoreUndo);
     (function afterReady() {
-      if (window.__wfReady) {
-        setTimeout(function () { window.wfRestoreUndo(); }, 300);
-        return;
-      }
+      if (window.__wfReady) { autoRestoreUndo(); return; }
       setTimeout(afterReady, 200);
     })();
 

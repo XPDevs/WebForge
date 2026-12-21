@@ -151,8 +151,9 @@
     if (!c) return [];
     return c.items.slice().sort(function (a, b) { return txt(b.date).localeCompare(txt(a.date)); });
   }
+  function isPublished(p) { return txt(p && p.status || 'draft').toLowerCase() === 'published'; }
   function publishedPosts() {
-    return postItems().filter(function (p) { return txt(p.status || 'draft').toLowerCase() === 'published'; });
+    return postItems().filter(isPublished);
   }
   function tagsOf(post) {
     return txt(post.tags).split(',').map(function (t) { return t.trim(); }).filter(Boolean);
@@ -160,7 +161,7 @@
   function ensurePostFields(post) {
     POST_FIELDS.forEach(function (f) { if (post[f.key] === undefined) post[f.key] = ''; });
     if (!post.id) post.id = 'post-' + safeId();
-    if (!post.slug) post.slug = slugify(post.title, 'post');
+    if (!post.slug && txt(post.title).trim()) post.slug = slugify(post.title, 'post');
     if (!post.status) post.status = 'draft';
     if (!post.date) post.date = nowDate();
     return post;
@@ -171,15 +172,28 @@
 
   /* ---------- HTML safety ---------- */
 
-  function sanitizeHtml(html) {
-    var allowed = /^(P|BR|STRONG|B|EM|I|U|A|MARK|CODE|PRE|BLOCKQUOTE|H2|H3|H4|UL|OL|LI|FIGURE|FIGCAPTION|IMG|HR|TABLE|THEAD|TBODY|TR|TH|TD)$/;
+  function hasUnsafeScheme(value, allowImageData) {
+    var s = txt(value).replace(/[\u0000-\u0020]/g, '').toLowerCase();
+    var m = /^([a-z][a-z0-9+.-]*):/.exec(s);
+    if (!m) return false;
+    var scheme = m[1];
+    if (scheme === 'http' || scheme === 'https' || scheme === 'mailto' || scheme === 'tel') return false;
+    if (allowImageData && /^data:image\//.test(s)) return false;
+    return true;
+  }
+  function allowedAttr(tag, name) {
+    if (tag === 'A') return name === 'href' || name === 'title';
+    if (tag === 'IMG') return name === 'src' || name === 'alt' || name === 'loading' || name === 'width' || name === 'height';
+    return false;
+  }
+  function sanitizeMarkup(html, allowed) {
     var doc;
     try { doc = new DOMParser().parseFromString('<div id="wfpro-root">' + txt(html) + '</div>', 'text/html'); }
     catch (e) { return esc(html); }
     var root = doc.getElementById('wfpro-root');
     if (!root) return esc(html);
     qaIn(root, '*').forEach(function (n) {
-      if (/^(SCRIPT|STYLE|IFRAME|OBJECT|EMBED|LINK|META|FORM|INPUT|BUTTON|TEXTAREA|SELECT)$/.test(n.tagName)) { n.remove(); return; }
+      if (/^(SCRIPT|STYLE|IFRAME|OBJECT|EMBED|LINK|META|FORM|INPUT|BUTTON|TEXTAREA|SELECT|SVG|MATH|TEMPLATE|NOSCRIPT)$/.test(n.tagName)) { n.remove(); return; }
       if (!allowed.test(n.tagName)) {
         while (n.firstChild) n.parentNode.insertBefore(n.firstChild, n);
         n.parentNode.removeChild(n);
@@ -187,14 +201,14 @@
       }
       Array.prototype.slice.call(n.attributes).forEach(function (a) {
         var name = a.name.toLowerCase();
-        if (name === 'style' || /^on/.test(name)) n.removeAttribute(a.name);
-        if (name === 'href' && /^\s*javascript:/i.test(a.value)) n.removeAttribute(a.name);
-        if (name === 'src' && /^\s*javascript:/i.test(a.value)) n.removeAttribute(a.name);
-        if (name === 'class' && !/^wf-/.test(a.value)) n.removeAttribute(a.name);
+        if (!allowedAttr(n.tagName, name)) { n.removeAttribute(a.name); return; }
+        if (name === 'href' && hasUnsafeScheme(a.value, false)) n.removeAttribute(a.name);
+        if (name === 'src' && hasUnsafeScheme(a.value, true)) n.removeAttribute(a.name);
       });
       if (n.tagName === 'A') {
         n.setAttribute('rel', 'noopener');
-        if (!/^(https?:|mailto:|tel:|#|\/|\.)/i.test(n.getAttribute('href') || '')) n.setAttribute('href', '#');
+        var href = n.getAttribute('href');
+        if (href === null || href === '' || hasUnsafeScheme(href, false)) n.setAttribute('href', '#');
       }
       if (n.tagName === 'IMG') {
         if (!n.getAttribute('alt')) n.setAttribute('alt', '');
@@ -202,6 +216,13 @@
       }
     });
     return root.innerHTML;
+  }
+  function sanitizeHtml(html) {
+    return sanitizeMarkup(html, /^(P|BR|STRONG|B|EM|I|U|A|MARK|CODE|PRE|BLOCKQUOTE|H2|H3|H4|UL|OL|LI|FIGURE|FIGCAPTION|IMG|HR|TABLE|THEAD|TBODY|TR|TH|TD)$/);
+  }
+  /* Inline rich text keeps the same small allowlist as the studio renderer. */
+  function sanitizeRichHtml(html) {
+    return sanitizeMarkup(html, /^(B|STRONG|I|EM|U|A|MARK|CODE|BR)$/);
   }
   function qaIn(root, sel) { return Array.prototype.slice.call(root.querySelectorAll(sel)); }
 
@@ -258,7 +279,7 @@
   function articleCard(post, featured, slugOverride) {
     var slug = slugOverride || ('blog-' + slugify(post.slug || post.title, 'post'));
     var img = txt(post.image);
-    var meta = fmtDate(post.date) + (post.author ? ' · ' + esc(post.author) : '') + ' · ' + readingTime(post.body) + ' min read';
+    var meta = fmtDate(post.date) + (post.author ? ' · ' + post.author : '') + ' · ' + readingTime(post.body) + ' min read';
     return '<article class="wfpro-card' + (featured ? ' wfpro-featured' : '') + '">' +
       (img ? '<a class="wfpro-thumb" href="' + esc(slug) + '" data-wf-page="' + esc(slug) + '"><img src="' + esc(img) + '" alt="' + esc(post.title) + '" loading="lazy"></a>' : '') +
       '<div class="wfpro-card-body"><div class="wfpro-meta">' + esc(meta) + '</div>' +
@@ -277,6 +298,7 @@
     p.title = post.title || 'Post';
     p.desc = post.excerpt || '';
     p.css = blogCss();
+    p.generatedBy = 'wfpro-blog';
     p.els = [];
     p.els.push(makeEl('h1', { text: post.title || 'Post', w: 820, y: 0 }));
     if (post.excerpt) p.els.push(makeEl('lead', { text: post.excerpt, w: 720, y: 90 }));
@@ -315,6 +337,7 @@
     p.title = cfg.title || 'Journal';
     p.desc = cfg.intro || 'Notes and articles.';
     p.css = blogCss();
+    p.generatedBy = 'wfpro-blog';
     p.els = [];
     p.els.push(makeEl('rawHtml', {
       html: '<header class="wfpro-blog-head"><div class="eyebrow">Journal</div><h1>' + esc(cfg.title || 'Journal') + '</h1><p>' + esc(cfg.intro || '') + '</p></header>',
@@ -338,7 +361,7 @@
     var tracked = cfg.generated || {};
     var oldSlugs = [];
     Object.keys(tracked).forEach(function (k) { if (tracked[k]) oldSlugs.push(tracked[k]); });
-    var overwrite = pages().filter(function (p) { return oldSlugs.indexOf(p.slug) >= 0 || p.slug === 'blog'; });
+    var overwrite = pages().filter(function (p) { return p.generatedBy === 'wfpro-blog' || oldSlugs.indexOf(p.slug) >= 0 || p.slug === 'blog'; });
     var go = function () {
       pages().forEach(function (p) {
         if (p.generatedBy === 'wfpro-blog' || oldSlugs.indexOf(p.slug) >= 0) p.__wfproRemove = true;
@@ -389,8 +412,10 @@
     var items = publishedPosts().map(function (post) {
       var slug = (cfg.generated && cfg.generated[post.id]) || ('blog-' + slugify(post.slug || post.title, 'post'));
       var link = site ? site + '/' + slug : slug;
-      var date = post.date ? new Date(post.date + 'T09:00:00').toUTCString() : new Date().toUTCString();
-      return '  <item>\n    <title>' + xmlEsc(post.title) + '</title>\n    <link>' + xmlEsc(link) + '</link>\n    <guid isPermaLink="true">' + xmlEsc(link) + '</guid>\n    <pubDate>' + date + '</pubDate>\n    <description>' + xmlEsc(post.excerpt || '') + '</description>\n    <content:encoded><![CDATA[' + bodyHtml(post.body) + ']]></content:encoded>\n  </item>';
+      var parsed = post.date ? new Date(post.date + 'T09:00:00') : new Date();
+      var date = isNaN(parsed.getTime()) ? new Date().toUTCString() : parsed.toUTCString();
+      var content = bodyHtml(post.body).replace(/]]>/g, ']]]]><![CDATA[>');
+      return '  <item>\n    <title>' + xmlEsc(post.title) + '</title>\n    <link>' + xmlEsc(link) + '</link>\n    <guid isPermaLink="true">' + xmlEsc(link) + '</guid>\n    <pubDate>' + date + '</pubDate>\n    <description>' + xmlEsc(post.excerpt || '') + '</description>\n    <content:encoded><![CDATA[' + content + ']]></content:encoded>\n  </item>';
     }).join('\n');
     return '<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:atom="http://www.w3.org/2005/Atom">\n<channel>\n  <title>' + xmlEsc(cfg.title || 'Journal') + '</title>\n  <link>' + xmlEsc(site || '/') + '</link>\n  <description>' + xmlEsc(cfg.intro || '') + '</description>\n  <language>' + xmlEsc(meta().lang || 'en') + '</language>\n' + items + '\n</channel>\n</rss>\n';
   }
@@ -405,7 +430,7 @@
     try { if (typeof selected === 'function') el = selected(); } catch (e) {}
     if (!el) { toastMsg('Select a heading, paragraph or text block first'); return; }
     if (!TEXT_TYPES.test(el.type || '')) { toastMsg('Rich text works on headings, paragraphs and text blocks'); return; }
-    var initial = txt(el.rich) || esc(txt(el.text)).replace(/\n/g, '<br>');
+    var initial = sanitizeRichHtml(txt(el.rich) || esc(txt(el.text)).replace(/\n/g, '<br>'));
     var o = makeSheet('wfproRich', 'Rich text', 'Style part of a sentence without changing the whole block. Formatting is saved with the exported text.');
     var body = o.querySelector('[data-pro-body]');
     body.innerHTML = '<div class="wfpro-rt-tools" role="toolbar" aria-label="Text formatting">' +
@@ -433,7 +458,7 @@
         else if (cmd === 'code') document.execCommand('insertHTML', false, '<code>' + esc(window.getSelection().toString() || 'code') + '</code>');
         else if (cmd === 'link') {
           var url = window.prompt('Link address', 'https://');
-          if (url && !/^\s*javascript:/i.test(url)) document.execCommand('createLink', false, url);
+          if (url && !hasUnsafeScheme(url, false)) document.execCommand('createLink', false, url);
         }
         count();
       });
@@ -441,7 +466,7 @@
     var foot = o.querySelector('[data-pro-foot]');
     foot.innerHTML = '<button type="button" class="btn" data-pro-close>Cancel</button><span style="flex:1"></span><button type="button" class="btn primary" id="wfproRtSave">Save formatting</button>';
     foot.querySelector('#wfproRtSave').addEventListener('click', function () {
-      var clean = sanitizeHtml(ed.innerHTML);
+      var clean = sanitizeRichHtml(ed.innerHTML);
       el.rich = clean;
       el.text = plain(clean).replace(/\s+/g, ' ').trim();
       closeSheet(o);
@@ -458,6 +483,31 @@
   function productBlocks() {
     return allEls().filter(function (x) { return /^(productGrid|productCard|productDetail|stickyBuyBar)$/.test(x.el.type || ''); });
   }
+  function productsFromBlocks() {
+    var out = [];
+    productBlocks().forEach(function (x) {
+      var e = x.el, t = txt(e.text), type = e.type || '';
+      if (type === 'productGrid') {
+        t.split(/[\n|]/).forEach(function (line) {
+          var s = txt(line).trim(); if (!s) return;
+          var i = s.lastIndexOf(',');
+          var name = (i >= 0 ? s.slice(0, i) : s).trim();
+          var price = (i >= 0 ? s.slice(i + 1) : '').trim();
+          if (name) out.push({ name: name, price: price, description: '', image: txt(e.src), url: '', sku: '' });
+        });
+      } else if (type === 'stickyBuyBar') {
+        var p = t.split(/[\n|]/).map(function (v) { return txt(v).trim(); });
+        if (p[0]) out.push({ name: p[0], price: (p[1] || '').replace(/[^0-9.,]/g, ''), description: '', image: txt(e.src), url: '', sku: '' });
+      } else {
+        var lines = t.split(/\r?\n/).map(function (v) { return txt(v).trim(); }).filter(Boolean);
+        var name = lines[0] || '';
+        var desc = lines.slice(1).join(' ');
+        var price = e.price != null && e.price !== '' ? txt(e.price) : ((desc.match(/(\d+(?:[.,]\d{1,2})?)/) || [])[1] || '');
+        if (name) out.push({ name: name, price: price, description: desc, image: txt(e.src), url: '', sku: '' });
+      }
+    });
+    return out;
+  }
   function parseCsv(text) {
     var rows = [], row = [], cell = '', quoted = false;
     var s = txt(text).replace(/\r\n/g, '\n').replace(/\r/g, '\n');
@@ -467,7 +517,7 @@
         if (ch === '"' && s[i + 1] === '"') { cell += '"'; i++; }
         else if (ch === '"') quoted = false;
         else cell += ch;
-      } else if (ch === '"') quoted = true;
+      } else if (ch === '"' && cell === '') quoted = true;
       else if (ch === ',') { row.push(cell); cell = ''; }
       else if (ch === '\n') { row.push(cell); rows.push(row); row = []; cell = ''; }
       else cell += ch;
@@ -482,7 +532,7 @@
     if (!rows.length) return [];
     var start = 0;
     var first = rows[0].map(function (x) { return txt(x).toLowerCase(); });
-    if (first.indexOf('name') >= 0 || first.indexOf('price') >= 0) start = 1;
+    if (first.indexOf('name') >= 0 && first.indexOf('price') >= 0) start = 1;
     return rows.slice(start).map(function (r) {
       return {
         name: txt(r[0]).trim(), price: txt(r[1]).trim(), description: txt(r[2]).trim(),
@@ -531,7 +581,13 @@
 
   /* ---------- forms ---------- */
 
-  function formBlocks() { return allEls().filter(function (x) { return /^form/.test(x.el.type || ''); }); }
+  function isFormEl(el) {
+    var t = (el && el.type) || '';
+    if (/^form/.test(t)) return true;
+    var r = SD.REG[t];
+    return !!(r && r.tag === 'form');
+  }
+  function formBlocks() { return allEls().filter(function (x) { return isFormEl(x.el); }); }
   function formSettings(el) {
     var s = proData().forms[el.id] || {};
     return {
@@ -583,6 +639,8 @@
         var html = txt(e.html || e.rich || '');
         var re = /href=["']([^"']+)["']/gi, m;
         while ((m = re.exec(html))) out.push({ page: p, el: e, href: m[1] });
+        var rePage = /data-wf-page=["']([^"']+)["']/gi, mp;
+        while ((mp = rePage.exec(html))) { var target = txt(mp[1]).trim(); if (target) out.push({ page: p, el: e, href: '#/' + target }); }
       });
     });
     return out;
@@ -603,12 +661,19 @@
       (p.els || []).forEach(function (e) {
         var h = headingLevel(e.type);
         if (h) {
-          if (last && h > last + 1) issues.heading.push({ page: p, el: e, detail: 'H' + last + ' is followed by H' + h + '.' });
+          if (h > last + 1) issues.heading.push({ page: p, el: e, detail: last ? 'H' + last + ' is followed by H' + h + '.' : 'The first heading is H' + h + '. Start with H1.' });
           last = h;
         }
-        if (/^(img|imgRounded|figure|coverImage|productCard|blogCard|productDetail)$/.test(e.type || '') && !txt(e.alt)) issues.alt.push({ page: p, el: e });
-        if (e.type === 'rawHtml' && /<img\b/i.test(txt(e.html)) && !/alt=["'][^"']+["']/i.test(txt(e.html))) issues.alt.push({ page: p, el: e, detail: 'An image inside imported HTML has no description.' });
-        if (/^form/.test(e.type || '')) {
+        if (/^(img|imgRounded|figure)$/.test(e.type || '') && !txt(e.alt)) issues.alt.push({ page: p, el: e });
+        if (e.type === 'rawHtml' && /<img\b/i.test(txt(e.html))) {
+          var imgBad = false;
+          try {
+            var parsedHtml = new DOMParser().parseFromString('<div>' + txt(e.html) + '</div>', 'text/html');
+            qaIn(parsedHtml, 'img').forEach(function (im) { if (!txt(im.getAttribute('alt')).trim()) imgBad = true; });
+          } catch (err) { imgBad = !/alt=["'][^"']+["']/i.test(txt(e.html)); }
+          if (imgBad) issues.alt.push({ page: p, el: e, detail: 'An image inside imported HTML has no description.' });
+        }
+        if (isFormEl(e)) {
           if (!txt(e.endpoint)) issues.labels.push({ page: p, el: e, detail: 'The form has no endpoint, so it will not deliver anything.' });
         }
         var sig = [e.type, txt(e.text).slice(0, 60), txt(e.html).slice(0, 60)].join('|');
@@ -621,7 +686,7 @@
     linkHrefs().forEach(function (l) {
       var href = txt(l.href);
       if (!href || href === '#') { issues.links.push({ page: l.page, el: l.el, detail: 'A link has no destination.' }); return; }
-      if (/^#\//.test(href)) { var s = href.slice(2).split(/[?#]/)[0]; if (!slugs[s]) issues.broken.push({ page: l.page, el: l.el, href: href }); }
+      if (/^#\//.test(href)) { var s = href.slice(2).split(/[?#]/)[0]; if (s && !slugs[s]) issues.broken.push({ page: l.page, el: l.el, href: href }); }
       if (/^[a-z0-9-]+\.html$/i.test(href)) { var base = href.replace(/\.html$/i, ''); if (!slugs[base] && !slugs[href]) issues.broken.push({ page: l.page, el: l.el, href: href }); }
     });
     var bytes = 0;
@@ -631,7 +696,7 @@
     var scripts = allEls().filter(function (x) { return /<script\b/i.test(txt(x.el.html)); }).length;
     return {
       issues: issues, bytes: bytes, images: imgs.length, remote: remote, scripts: scripts,
-      blocks: allEls().length, pages: pages().length, posts: postItems().length, drafts: postItems().filter(function (p) { return txt(p.status) !== 'published'; }).length, forms: formBlocks().length,
+      blocks: allEls().length, pages: pages().length, posts: postItems().length, drafts: postItems().filter(function (p) { return !isPublished(p); }).length, forms: formBlocks().length,
       links: linkHrefs().length, words: issues.content.reduce(function (n, c) { return n + c.words; }, 0)
     };
   }
@@ -720,9 +785,27 @@
     });
     return JSON.stringify({ site: hasState() ? state.name : '', pages: rows }, null, 2);
   }
+  function cleanUrlMap() {
+    var map = {};
+    pages().forEach(function (p, i) {
+      if (i === 0) { map['/'] = '/index.html'; map['/index'] = '/index.html'; return; }
+      var slug = txt(p.slug).replace(/^\/+|\/+$/g, '');
+      if (!slug || slug === 'index' || map['/' + slug]) return;
+      map['/' + slug] = '/' + slug + '.html';
+    });
+    return map;
+  }
+  function redirectsText() {
+    var map = cleanUrlMap();
+    return Object.keys(map).map(function (k) { return k + ' ' + map[k] + ' 200'; }).join('\n') + '\n';
+  }
+  function headersText() {
+    return '/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: SAMEORIGIN\n';
+  }
+  function mdCell(v) { return txt(v).replace(/\|/g, '\\|').replace(/\r?\n/g, ' '); }
   function handoffMarkdown() {
     var a = auditData();
-    var rows = pages().map(function (p, i) { return '| ' + p.name + ' | ' + (i === 0 ? '/' : p.slug) + ' | ' + (p.els || []).length + ' |'; }).join('\n');
+    var rows = pages().map(function (p, i) { return '| ' + mdCell(p.name) + ' | ' + mdCell(i === 0 ? '/' : p.slug) + ' | ' + (p.els || []).length + ' |'; }).join('\n');
     return '# ' + (hasState() ? state.name : 'Website') + ' handoff\n\n' +
       'A static website built with WebForge Studio. No account, no server, no tracking.\n\n' +
       '## Pages\n\n| Page | Clean URL | Blocks |\n| --- | --- | --- |\n' + rows + '\n\n' +
@@ -736,9 +819,9 @@
       { name: 'sitemap.xml', text: sitemapIndex() },
       { name: 'search-index.json', text: searchIndex() },
       { name: 'HANDOFF.md', text: handoffMarkdown() },
-      { name: '_redirects', text: '/index /index.html 200\n/store /store.html 200\n/guide /guide.html 200\n' },
-      { name: '_headers', text: '/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: SAMEORIGIN\n' },
-      { name: 'redirects.json', text: JSON.stringify({ cleanUrls: true, app: { '/index': '/index.html', '/store': '/store.html', '/guide': '/guide.html' } }, null, 2) }
+      { name: '_redirects', text: redirectsText() },
+      { name: '_headers', text: headersText() },
+      { name: 'redirects.json', text: JSON.stringify({ cleanUrls: true, rewrite: cleanUrlMap() }, null, 2) }
     ];
     try {
       var html = typeof buildHtml === 'function' ? buildHtml() : '';
@@ -834,13 +917,13 @@
     var foot = panel.querySelector('[data-pro-foot]');
     foot.innerHTML = '<button type="button" class="btn" id="wfproSaveNow">Save now</button><button type="button" class="btn" id="wfproShortcuts">Guide</button><span style="flex:1"></span><span class="wfpro-note">Local project · no account · no tracking</span><button type="button" class="btn" data-pro-close>Close</button>';
     foot.querySelector('#wfproSaveNow').addEventListener('click', function () { saveNow(); toastMsg('Project saved'); });
-    foot.querySelector('#wfproShortcuts').addEventListener('click', function () { location.href = 'guide'; });
+    foot.querySelector('#wfproShortcuts').addEventListener('click', function () { location.href = (typeof location !== 'undefined' && location.protocol === 'file:') ? 'guide.html' : 'guide'; });
     renderPanel();
   }
 
   function navCounts() {
     var posts = postItems();
-    var drafts = posts.filter(function (p) { return txt(p.status) !== 'published'; }).length;
+    var drafts = posts.filter(function (p) { return !isPublished(p); }).length;
     var forms = formBlocks().length;
     var store = productBlocks().length;
     return { posts: posts.length, drafts: drafts, forms: forms, store: store };
@@ -899,14 +982,14 @@
   function renderBlog(main) {
     var cfg = proData().blog;
     var all = postItems();
-    var shown = all.filter(function (p) { return postFilter === 'all' || (postFilter === 'draft' ? txt(p.status) !== 'published' : txt(p.status) === 'published'); });
+    var shown = all.filter(function (p) { return postFilter === 'all' || (postFilter === 'draft' ? !isPublished(p) : isPublished(p)); });
     if (!currentPost && shown[0]) currentPost = shown[0].id;
-    var post = all.filter(function (p) { return p.id === currentPost; })[0] || null;
+    var post = shown.filter(function (p) { return p.id === currentPost; })[0] || null;
     if (!post && shown[0]) { post = shown[0]; currentPost = post.id; }
     main.innerHTML = '<div class="wfpro-blog-layout"><aside class="wfpro-blog-side"><div class="wfpro-side-head"><b>Journal</b><button type="button" class="btn sm" id="wfproNewPost">New post</button></div>' +
       '<div class="wfpro-seg"><button type="button" class="' + (postFilter === 'all' ? 'on' : '') + '" data-post-filter="all">All</button><button type="button" class="' + (postFilter === 'published' ? 'on' : '') + '" data-post-filter="published">Live</button><button type="button" class="' + (postFilter === 'draft' ? 'on' : '') + '" data-post-filter="draft">Drafts</button></div>' +
       '<div class="wfpro-post-list" id="wfproPostList">' + (shown.length ? shown.map(function (p) {
-        return '<button type="button" class="wfpro-post-row' + (post && p.id === post.id ? ' on' : '') + '" data-post-pick="' + esc(p.id) + '"><span class="wfpro-post-dot ' + (txt(p.status) === 'published' ? 'live' : '') + '"></span><span class="wfpro-post-name"><b>' + esc(p.title || 'Untitled post') + '</b><small>' + esc(fmtDate(p.date)) + ' · ' + (txt(p.status) === 'published' ? 'Live' : 'Draft') + '</small></span></button>';
+        return '<button type="button" class="wfpro-post-row' + (post && p.id === post.id ? ' on' : '') + '" data-post-pick="' + esc(p.id) + '"><span class="wfpro-post-dot ' + (isPublished(p) ? 'live' : '') + '"></span><span class="wfpro-post-name"><b>' + esc(p.title || 'Untitled post') + '</b><small>' + esc(fmtDate(p.date)) + ' · ' + (isPublished(p) ? 'Live' : 'Draft') + '</small></span></button>';
       }).join('') : '<div class="wfpro-empty small"><b>No posts in this view.</b><span>Change the filter or create a post.</span></div>') + '</div></aside><div class="wfpro-blog-main">' +
       (post ? blogEditor(post) : '<div class="wfpro-empty"><b>Write the first post.</b><span>A title, a date and a body are enough. Rebuild the journal to create the index and article pages.</span><button type="button" class="btn primary" id="wfproNewPost2">New post</button></div>') +
       '</div><aside class="wfpro-blog-preview"><div class="wfpro-side-head"><b>Preview</b><span class="tiny">' + esc(post ? readingTime(post.body) + ' min read' : '') + '</span></div><div class="wfpro-preview-card">' + (post ? '<div class="wfpro-preview-kicker">' + esc(fmtDate(post.date)) + '</div><h2>' + esc(post.title || 'Untitled post') + '</h2>' + (post.image ? '<img src="' + esc(post.image) + '" alt="">' : '') + '<div class="wfpro-preview-body">' + bodyHtml(post.body) + '</div>' : '<div class="wfpro-empty small"><b>No post selected.</b></div>') + '</div><div class="wfpro-preview-actions"><button type="button" class="btn sm" id="wfproRebuild">Rebuild blog</button><button type="button" class="btn sm" id="wfproRss">RSS</button></div><label class="fl" style="margin-top:14px">Journal title</label><input class="fin" id="wfproBlogTitle" value="' + esc(cfg.title || 'Journal') + '"><label class="fl" style="margin-top:9px">Intro</label><textarea class="fin" id="wfproBlogIntro" rows="3">' + esc(cfg.intro || '') + '</textarea><label class="fl" style="margin-top:9px">Site address for RSS</label><input class="fin" id="wfproBlogBase" placeholder="https://example.com" value="' + esc(cfg.baseUrl || '') + '"><p class="tiny" style="margin-top:6px;color:var(--mu)">RSS links need the address the site will live at.</p></aside></div>';
@@ -933,7 +1016,7 @@
 
   function blogEditor(post) {
     ensurePostFields(post);
-    return '<div class="wfpro-editor-head"><div><div class="wfpro-editor-kicker">' + (txt(post.status) === 'published' ? 'Live article' : 'Draft') + '</div><h2>' + esc(post.title || 'Untitled post') + '</h2></div><div class="wfpro-editor-actions"><button type="button" class="btn sm" id="wfproPostDelete">Delete</button><button type="button" class="btn sm " id="wfproPostToggle">' + (txt(post.status) === 'published' ? 'Unpublish' : 'Publish') + '</button></div></div>' +
+    return '<div class="wfpro-editor-head"><div><div class="wfpro-editor-kicker">' + (isPublished(post) ? 'Live article' : 'Draft') + '</div><h2>' + esc(post.title || 'Untitled post') + '</h2></div><div class="wfpro-editor-actions"><button type="button" class="btn sm" id="wfproPostDelete">Delete</button><button type="button" class="btn sm " id="wfproPostToggle">' + (isPublished(post) ? 'Unpublish' : 'Publish') + '</button></div></div>' +
       '<div class="wfpro-form-grid"><div class="fg full"><label class="fl">Title</label><input class="fin" data-post-field="title" value="' + esc(post.title) + '" placeholder="A clear article title"></div>' +
       '<div class="fg"><label class="fl">Slug</label><input class="fin" data-post-field="slug" value="' + esc(post.slug) + '" placeholder="article-slug"></div>' +
       '<div class="fg"><label class="fl">Date</label><input class="fin" type="date" data-post-field="date" value="' + esc(post.date) + '"></div>' +
@@ -948,8 +1031,13 @@
     main.querySelectorAll('[data-post-field]').forEach(function (input) {
       input.addEventListener('input', function () {
         var k = input.getAttribute('data-post-field');
+        var prevAuto = slugify(post.title, 'post');
         post[k] = input.value;
-        if (k === 'title' && !post.slug) post.slug = slugify(post.title, 'post');
+        if (k === 'title') {
+          if (!post.slug || post.slug === prevAuto) post.slug = txt(post.title).trim() ? slugify(post.title, 'post') : '';
+          var slugInput = main.querySelector('[data-post-field="slug"]');
+          if (slugInput && document.activeElement !== slugInput) slugInput.value = post.slug;
+        }
         saveSoon();
         var title = main.querySelector('.wfpro-editor-head h2'); if (title) title.textContent = post.title || 'Untitled post';
         var prev = main.querySelector('.wfpro-preview-card h2'); if (prev) prev.textContent = post.title || 'Untitled post';
@@ -958,7 +1046,7 @@
     });
     var toggle = main.querySelector('#wfproPostToggle');
     if (toggle) toggle.addEventListener('click', function () {
-      post.status = txt(post.status) === 'published' ? 'draft' : 'published';
+      post.status = isPublished(post) ? 'draft' : 'published';
       saveNow(); renderBlog(main); toastMsg(post.status === 'published' ? 'Post published' : 'Post moved to drafts');
     });
     var del = main.querySelector('#wfproPostDelete');
@@ -982,26 +1070,19 @@
   /* ---------- store ---------- */
 
   function storeProducts() {
-    var rows = parseCsv(storeCsv);
-    return rows.length ? productsFromCsv(storeCsv) : [];
+    var s = storeSettings();
+    storeCsv = s.csv || '';
+    return txt(storeCsv).trim() ? productsFromCsv(storeCsv) : [];
   }
   function renderStore(main) {
     var s = storeSettings();
-    storeCsv = s.csv || '';
     var products = storeProducts();
-    if (!products.length) {
-      productBlocks().forEach(function (x) {
-        (txt(x.el.text).split('|') || []).forEach(function (line) {
-          var p = line.split(',');
-          if (txt(p[0]).trim()) products.push({ name: txt(p[0]).trim(), price: txt(p[1]).trim(), description: '', image: '', url: '', sku: '' });
-        });
-      });
-    }
+    if (!products.length) products = productsFromBlocks();
     main.innerHTML = '<div class="wfpro-page-head"><div><div class="eyebrow" style="color:var(--accent-secondary)">Storefront</div><h1>Sell without a fake checkout.</h1><p>Prepare the catalogue, product schema and a checkout handoff. Payments stay with the provider you choose.</p></div><span class="wfpro-badge">' + esc(s.currency || 'GBP') + '</span></div>' +
       '<div class="wfpro-two"><section class="wfpro-panel-card"><div class="wfpro-card-h"><h2>Store settings</h2></div><div class="wfpro-form-grid"><div class="fg"><label class="fl">Currency</label><select class="fin" id="wfproCurrency">' + options(s.currency, [['GBP', 'GBP, pound'], ['USD', 'USD, dollar'], ['EUR', 'EUR, euro'], ['CAD', 'CAD, Canadian dollar'], ['AUD', 'AUD, Australian dollar']]) + '</select></div><div class="fg"><label class="fl">Checkout address</label><input class="fin" id="wfproCheckout" value="' + esc(s.checkout) + '" placeholder="https://buy.stripe.com/..."></div><div class="fg full"><label class="fl">Shipping note</label><input class="fin" id="wfproShipping" value="' + esc(s.shipping) + '" placeholder="Ships in 2 to 3 working days"></div><div class="fg full"><label class="fl">Returns note</label><input class="fin" id="wfproReturns" value="' + esc(s.returns) + '" placeholder="30 day returns on unused items"></div></div><p class="wfpro-callout">The checkout address should be a payment link or hosted checkout from a provider. This studio does not process payments, hold stock or store orders.</p></section>' +
       '<section class="wfpro-panel-card"><div class="wfpro-card-h"><h2>Product schema</h2></div><p class="tiny" style="line-height:1.7;color:var(--mu)">Generate valid Product and Offer JSON-LD from the rows below and add it to the site head. Search engines can then read names, prices and availability.</p><div class="wfpro-schema-preview">' + (products.length ? '<b>' + products.length + ' products ready</b><span>' + esc(products.slice(0, 3).map(function (p) { return p.name; }).join(', ')) + (products.length > 3 ? ' and more' : '') + '</span>' : '<b>No products yet</b><span>Paste a CSV or load an existing product block.</span>') + '</div><div class="wfpro-actions"><button type="button" class="btn sm" id="wfproSchema" ' + (products.length ? '' : 'disabled') + '>Add schema to head</button><button type="button" class="btn sm" id="wfproSchemaJson" ' + (products.length ? '' : 'disabled') + '>Download JSON</button></div></section></div>' +
       '<section class="wfpro-panel-card" style="margin-top:14px"><div class="wfpro-card-h"><h2>Product catalogue</h2><span class="tiny">CSV: name, price, description, image, url, sku</span></div><textarea class="fin wfpro-csv" id="wfproCsv" rows="8" spellcheck="false" placeholder="name,price,description,image,url,sku\nCanvas tote,38,Washed cotton,,,">' + esc(storeCsv) + '</textarea><div class="wfpro-actions"><button type="button" class="btn" id="wfproCsvPreview">Preview rows</button><button type="button" class="btn primary" id="wfproInsertGrid" ' + (products.length ? '' : 'disabled') + '>Insert product grid</button><button type="button" class="btn" id="wfproCsvExport">Export CSV</button><button type="button" class="btn" id="wfproCsvLoad">Load from product blocks</button></div>' +
-      (products.length ? '<div class="wfpro-table-wrap" style="margin-top:12px"><table class="wfpro-table"><thead><tr><th>Product</th><th>Price</th><th>Image</th><th>Checkout</th></tr></thead><tbody>' + products.map(function (p) { return '<tr><td><b>' + esc(p.name) + '</b>' + (p.description ? '<small>' + esc(p.description) + '</small>' : '') + '</td><td>' + esc(p.price) + '</td><td>' + (p.image ? 'yes' : '—') + '</td><td>' + (p.url || s.checkout ? 'set' : 'use store setting') + '</td></tr>'; }).join('') + '</tbody></table></div>' : '') + '</section>';
+      (products.length ? '<div class="wfpro-table-wrap" style="margin-top:12px"><table class="wfpro-table"><thead><tr><th>Product</th><th>Price</th><th>Image</th><th>Checkout</th></tr></thead><tbody>' + products.map(function (p) { return '<tr><td><b>' + esc(p.name) + '</b>' + (p.description ? '<small>' + esc(p.description) + '</small>' : '') + '</td><td>' + esc(p.price) + '</td><td>' + (p.image ? 'yes' : '—') + '</td><td>' + (p.url || s.checkout ? 'set' : 'not set') + '</td></tr>'; }).join('') + '</tbody></table></div>' : '') + '</section>';
     var ids = ['wfproCurrency', 'wfproCheckout', 'wfproShipping', 'wfproReturns'];
     ids.forEach(function (id) {
       var input = main.querySelector('#' + id); if (!input) return;
@@ -1016,7 +1097,7 @@
     var csv = main.querySelector('#wfproCsv');
     if (csv) csv.addEventListener('input', function () { storeCsv = csv.value; s.csv = storeCsv; saveSoon(); });
     var preview = main.querySelector('#wfproCsvPreview');
-    if (preview) preview.addEventListener('click', function () { renderStore(main); toastMsg(products.length + ' product rows read'); });
+    if (preview) preview.addEventListener('click', function () { storeCsv = csv ? csv.value : (s.csv || ''); s.csv = storeCsv; var count = productsFromCsv(storeCsv).length; renderStore(main); toastMsg(count + ' product rows read'); });
     var insert = main.querySelector('#wfproInsertGrid');
     if (insert) insert.addEventListener('click', function () { insertProductGrid(products); });
     var exp = main.querySelector('#wfproCsvExport');
@@ -1026,10 +1107,11 @@
     });
     var load = main.querySelector('#wfproCsvLoad');
     if (load) load.addEventListener('click', function () {
-      var list = []; productBlocks().forEach(function (x) { (txt(x.el.text).split('|') || []).forEach(function (line) { var p = line.split(','); if (txt(p[0]).trim()) list.push({ name: txt(p[0]).trim(), price: txt(p[1]).trim(), description: '', image: '', url: '', sku: '' }); }); });
+      var list = productsFromBlocks();
       if (!list.length) { toastMsg('No product blocks on this site'); return; }
-      storeCsv = 'name,price,description,image,url,sku\n' + list.map(function (p) { return [p.name, p.price, '', '', '', ''].map(csvEsc).join(','); }).join('\n');
+      storeCsv = 'name,price,description,image,url,sku\n' + list.map(function (p) { return [p.name, p.price, p.description || '', p.image || '', p.url || '', p.sku || ''].map(csvEsc).join(','); }).join('\n');
       s.csv = storeCsv;
+      saveNow();
       renderStore(main); toastMsg('Loaded ' + list.length + ' products');
     });
     var schema = main.querySelector('#wfproSchema');
@@ -1102,8 +1184,8 @@
     main.querySelectorAll('[data-legal]').forEach(function (b) { b.addEventListener('click', function () { legalPage(b.getAttribute('data-legal')); }); });
     var rss = main.querySelector('#wfproRss2'); if (rss) rss.addEventListener('click', function () { downloadText('rss.xml', rssXml(siteBase()), 'application/rss+xml'); });
     var sm = main.querySelector('#wfproSitemap'); if (sm) sm.addEventListener('click', function () { downloadText('sitemap.xml', sitemapIndex(), 'application/xml'); });
-    var rd = main.querySelector('#wfproRedirects'); if (rd) rd.addEventListener('click', function () { downloadText('_redirects', '/index /index.html 200\n/store /store.html 200\n/guide /guide.html 200\n'); });
-    var hd = main.querySelector('#wfproHeaders'); if (hd) hd.addEventListener('click', function () { downloadText('_headers', '/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n'); });
+    var rd = main.querySelector('#wfproRedirects'); if (rd) rd.addEventListener('click', function () { downloadText('_redirects', redirectsText()); });
+    var hd = main.querySelector('#wfproHeaders'); if (hd) hd.addEventListener('click', function () { downloadText('_headers', headersText()); });
   }
 
   /* ---------- styles ---------- */
@@ -1260,7 +1342,7 @@
       '.wfpro-rt-tools{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid var(--line)}',
       '.wfpro-rt{min-height:230px;border:1px solid var(--line);border-radius:8px;background:var(--card-bg);padding:14px;font-size:14px;line-height:1.7;outline:none}',
       '.wfpro-rt:focus{border-color:var(--ac);box-shadow:0 0 0 3px var(--acs)}',
-      '.wfpro-rt mark{background:var(--card-bg)3b8;padding:1px 3px;border-radius:2px}',
+      '.wfpro-rt mark{background:var(--warns,#fef3c7);padding:1px 3px;border-radius:2px}',
       '.wfpro-rt code{font-family:var(--mo);font-size:12px;background:var(--sf3);padding:2px 4px;border-radius:3px}',
       '.wfpro-rt a{color:var(--link);text-decoration:underline}',
       '.wfpro-rt-note{display:flex;gap:12px;justify-content:space-between;font-size:11px;color:var(--li);margin-top:7px;line-height:1.5}',
@@ -1318,7 +1400,7 @@
     window.WFPro = {
       open: openPro,
       blog: { open: function () { openPro('blog'); }, rebuild: rebuildBlog, rss: function () { return rssXml(siteBase()); }, posts: postItems },
-      store: { open: function () { openPro('store'); }, products: function () { return productsFromCsv(storeCsv); }, schema: productSchema },
+      store: { open: function () { openPro('store'); }, products: storeProducts, schema: productSchema },
       forms: { open: function () { openPro('forms'); }, blocks: formBlocks },
       search: { open: function () { openPro('search'); }, insert: insertSearch, index: searchIndex },
       audit: { open: openAudit, data: auditData, markdown: auditMarkdown },

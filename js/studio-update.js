@@ -43,7 +43,11 @@
   }
   function cmpVer(a, b) {
     var x = parseVer(a), y = parseVer(b);
-    for (var i = 0; i < 3; i++) { if (x[i] !== y[i]) return x[i] > y[i] ? 1 : -1; }
+    var len = Math.max(x.length, y.length, 3);
+    for (var i = 0; i < len; i++) {
+      var xv = x[i] || 0, yv = y[i] || 0;
+      if (xv !== yv) return xv > yv ? 1 : -1;
+    }
     return 0;
   }
   function pad(n) { return String(n).padStart(2, '0'); }
@@ -56,9 +60,10 @@
     if (!ts) return 'never';
     var s = Math.max(0, Math.round((Date.now() - ts) / 1000));
     if (s < 45) return 'just now';
-    if (s < 3600) return Math.round(s / 60) + (s < 120 ? ' minute ago' : ' minutes ago');
-    if (s < 86400) return Math.round(s / 3600) + (s < 7200 ? ' hour ago' : ' hours ago');
-    return Math.round(s / 86400) + ' days ago';
+    if (s < 3600) { var mins = Math.round(s / 60); return mins + (mins === 1 ? ' minute ago' : ' minutes ago'); }
+    if (s < 86400) { var hrs = Math.round(s / 3600); return hrs + (hrs === 1 ? ' hour ago' : ' hours ago'); }
+    var days = Math.round(s / 86400);
+    return days + (days === 1 ? ' day ago' : ' days ago');
   }
   function latestVersion() { return st.latest && st.latest.version ? String(st.latest.version) : ''; }
   function hasNewerVersion() { return !!(st.latest && cmpVer(st.latest.version, st.current) > 0); }
@@ -127,6 +132,9 @@
       return Promise.resolve(state());
     }
     if (!force && st.lastCheck && Date.now() - st.lastCheck < 60000) {
+      /* A recent check was already made (often in the previous page load).
+         Report the known state instead of leaving the UI on "checking". */
+      setStatus((hasNewerVersion() || st.swReady) ? 'available' : 'current');
       return Promise.resolve(state());
     }
     if (registration) {
@@ -173,7 +181,9 @@
     style.id = 'wf-update-css';
     style.textContent = [
       '.wfu-chip[hidden]{display:none!important}',
-      '.wfu-chip{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}',
+      '.wfu-chip{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;height:30px;padding:0 10px;border:1px solid var(--ab,#cfdbfb);border-radius:8px;background:var(--acs,#edf1fe);color:var(--ac,#2f5bea);font:700 11px/1 Inter,system-ui,sans-serif;cursor:pointer}',
+      '.wfu-chip:hover{filter:brightness(.97)}',
+      '@media (max-width:1100px){.wfu-chip .wfu-chip-t{display:none}.wfu-chip{padding:0 7px}}',
       '.wfu-chip svg{flex:none}',
       '.wfu-chip.is-checking{opacity:.72}',
       '.wfu-nav{position:relative}',
@@ -314,10 +324,30 @@
     }, true);
   }
 
+  function injectChip() {
+    var existing = byId('wfUpdateChip');
+    if (existing) { refs.chip = existing; return; }
+    var anchor = byId('settingsBtn');
+    var host = anchor && anchor.parentNode;
+    if (!host) return;
+    var chip = document.createElement('button');
+    chip.type = 'button';
+    chip.id = 'wfUpdateChip';
+    chip.className = 'wfu-chip';
+    chip.hidden = true;
+    chip.title = 'Checking for a newer version';
+    chip.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 10-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span class="wfu-chip-t">Checking updates</span>';
+    chip.addEventListener('click', openDialog);
+    host.insertBefore(chip, anchor);
+    refs.chip = chip;
+    syncChip();
+  }
+
   function injectAll() {
     injectCSS();
     injectMenu();
     injectDialog();
+    injectChip();
   }
 
   /* ---------- rendering ---------- */
@@ -490,8 +520,11 @@
         refs.status.innerHTML = '<span class="wfu-spin" aria-hidden="true"></span><span>Clearing the offline cache and reloading. The page will come back with the new build.</span>';
       }
       if ('caches' in window) {
+        /* Only this app's caches. The origin can host other apps on a shared
+           static host, and activating an update must not wipe their data. */
         caches.keys().then(function (keys) {
-          return Promise.all(keys.map(function (key) { return caches.delete(key); }));
+          return Promise.all(keys.filter(function (key) { return key.indexOf('webforge-') === 0; })
+            .map(function (key) { return caches.delete(key); }));
         }).then(reloadNow, reloadNow);
       } else reloadNow();
     }

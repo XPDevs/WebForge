@@ -8,7 +8,7 @@ test.describe('Code guide', () => {
     page.on('pageerror', (error) => errors.push(error.message));
 
     await page.goto('/code-guide.html');
-    await expect(page).toHaveTitle('Start here · WebForge Studio guide');
+    await expect(page).toHaveTitle('Start here · WebForge Studio');
     await page.waitForFunction(READY, null, { timeout: 15000 });
     await expect(page.locator('#docArticle .doc-chapter:visible h1')).toHaveText('Read code. Write code. See it work.');
     await expect(page.locator('#docArticle .doc-chapter')).toHaveCount(19);

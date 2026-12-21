@@ -46,7 +46,7 @@
   }
   function postsOf(b) {
     var sv = serviceList(b);
-    return [sv[0] + ', explained', sv[1] + ' without the fuss', 'What we learned about ' + sv[2].toLowerCase()];
+    return [(sv[0] || 'Our work') + ', explained', (sv[1] || sv[0] || 'Our service') + ' without the fuss', 'What we learned about ' + (sv[2] || sv[0] || 'our work').toLowerCase()];
   }
 
   var SECTORS = [
@@ -440,7 +440,7 @@
         E('awardRow', 'Best in ' + s.key + ', 2026|Regional design awards, shortlist|Client choice, 2025'),
         E('pressLogos', s.clients),
         E('contactSplit', touch(b)),
-        E('footerColumns', b.brand + '|Studio|About|Journal|Work|Selected projects|Contact|' + c.email)
+        E('footerColumns', b.brand + '|Studio|About|Journal|Approach|Work|Selected projects|Case studies|Contact|' + c.email)
       ] },
       { name: 'Work', slug: 'work', els: [
         E('pagenav', b.brand),

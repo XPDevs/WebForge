@@ -25,14 +25,20 @@
 
   function fill(list) {
     list = Array.isArray(list) ? list : [];
-    var next = 1;
+    /* A stored number wins for the first record that holds it. Records with
+       no number, or a duplicate of one already taken, get the next free
+       number in creation order so two websites never share a link. */
+    var seen = Object.create(null);
+    var max = 0;
+    var missing = [];
     list.forEach(function (item) {
-      var n = num(item && item.num);
-      if (n >= next) next = n + 1;
+      if (!item) return;
+      var n = num(item.num);
+      if (!n || seen[n]) { missing.push(item); return; }
+      seen[n] = true;
+      if (n > max) max = n;
     });
-    list.filter(function (item) { return !num(item && item.num); })
-      .sort(byCreated)
-      .forEach(function (item) { item.num = next++; });
+    missing.sort(byCreated).forEach(function (item) { item.num = ++max; });
     return list;
   }
 
@@ -41,26 +47,26 @@
 
   function nextProjectNum(list) {
     ensureProjectNums(list);
-    return list.reduce(function (m, p) { return Math.max(m, num(p.num)); }, 0) + 1;
+    return list.reduce(function (m, p) { return Math.max(m, num(p && p.num)); }, 0) + 1;
   }
 
   function nextPageNum(pages) {
     ensurePageNums(pages);
-    return pages.reduce(function (m, p) { return Math.max(m, num(p.num)); }, 0) + 1;
+    return pages.reduce(function (m, p) { return Math.max(m, num(p && p.num)); }, 0) + 1;
   }
 
   function findProject(list, number) {
     var want = num(number);
     if (!want) return null;
     ensureProjectNums(list);
-    return (list || []).filter(function (p) { return num(p.num) === want; })[0] || null;
+    return (list || []).filter(function (p) { return p && num(p.num) === want; })[0] || null;
   }
 
   function findPage(pages, number) {
     var want = num(number);
     if (!want) return null;
     ensurePageNums(pages);
-    return (pages || []).filter(function (p) { return num(p.num) === want; })[0] || null;
+    return (pages || []).filter(function (p) { return p && num(p.num) === want; })[0] || null;
   }
 
   function projectHash(projectNumber, pageNumber) {
@@ -92,8 +98,14 @@
     var d = Date.now() - ts;
     if (d < 60000) return 'just now';
     if (d < 3600000) return Math.round(d / 60000) + ' min ago';
-    if (d < 86400000) return Math.round(d / 3600000) + ' hours ago';
-    if (d < 604800000) return Math.round(d / 86400000) + ' days ago';
+    if (d < 86400000) {
+      var hours = Math.round(d / 3600000);
+      return hours + (hours === 1 ? ' hour ago' : ' hours ago');
+    }
+    if (d < 604800000) {
+      var days = Math.round(d / 86400000);
+      return days + (days === 1 ? ' day ago' : ' days ago');
+    }
     return new Date(ts).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
   }
 

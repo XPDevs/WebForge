@@ -21,6 +21,8 @@
   var onlyOverridden = false;
   var saveTimer = 0;
   var refreshTimer = 0;
+  var stagebarTries = 0;
+  var openerEl = null;
 
   function $(id) { return document.getElementById(id); }
   function getState() { try { return typeof state !== 'undefined' ? state : null; } catch (e) { return null; } }
@@ -61,22 +63,37 @@
     FIELDS.forEach(function (k) {
       if (src[k] !== undefined && src[k] !== null && src[k] !== '') out[k] = src[k];
     });
-    if (src.css) out.css = String(src.css);
+    if (src.css && String(src.css).trim()) out.css = String(src.css);
     return out;
   }
 
-  /* Read from the new contract first, then the older resp object. */
+  /* el.resp is the single store. Projects saved with the newer el.rules
+     contract are folded into el.resp once so the studio, export and panel agree. */
+  function migrateRules(el) {
+    if (!el || !el.rules || typeof el.rules !== 'object') return el;
+    if (!el.resp || typeof el.resp !== 'object') el.resp = {};
+    ['t', 'm'].forEach(function (dev) {
+      var newer = el.rules[dev];
+      if (newer && typeof newer === 'object') {
+        var older = el.resp[dev] && typeof el.resp[dev] === 'object' ? cleanRule(el.resp[dev]) : {};
+        el.resp[dev] = Object.assign({}, cleanRule(newer), older);
+      }
+    });
+    delete el.rules;
+    return el;
+  }
+
+  /* Read from the studio contract, after folding in any legacy rules copy. */
   function ruleOf(el, dev) {
     if (!el || (dev !== 't' && dev !== 'm')) return {};
-    var newer = el.rules && el.rules[dev] ? el.rules[dev] : null;
-    var older = el.resp && el.resp[dev] ? el.resp[dev] : null;
-    /* The inspector that ships with the studio still writes el.resp. Read it
-       last so a change made there always wins over a stale rules copy. */
-    return cleanRule(Object.assign({}, newer || {}, older || {}));
+    migrateRules(el);
+    var older = el.resp && el.resp[dev] && typeof el.resp[dev] === 'object' ? el.resp[dev] : null;
+    return cleanRule(older || {});
   }
 
   function hasAny(rule) {
     if (!rule) return false;
+    if (rule.css && String(rule.css).trim()) return true;
     return FIELDS.some(function (k) {
       return rule[k] !== undefined && rule[k] !== null && rule[k] !== '' && rule[k] !== false;
     });
@@ -87,6 +104,7 @@
     FIELDS.forEach(function (k) {
       if (r[k] !== undefined && r[k] !== null && r[k] !== '' && r[k] !== false) n++;
     });
+    if (r.css && String(r.css).trim()) n++;
     return n;
   }
 
@@ -95,17 +113,16 @@
   }
 
   function ensureBucket(el, dev) {
-    el.rules = el.rules || {};
-    el.rules[dev] = el.rules[dev] || {};
-    el.resp = el.resp || {};
-    el.resp[dev] = el.resp[dev] || {};
-    return { newer: el.rules[dev], older: el.resp[dev] };
+    migrateRules(el);
+    el.resp = el.resp && typeof el.resp === 'object' ? el.resp : {};
+    if (!el.resp[dev] || typeof el.resp[dev] !== 'object') el.resp[dev] = {};
+    return el.resp[dev];
   }
 
   function setRule(el, dev, key, value) {
-    if (!el || (dev !== 't' && dev !== 'm') || FIELDS.indexOf(key) < 0) return;
+    if (!el || (dev !== 't' && dev !== 'm') || FIELDS.indexOf(key) < 0) return false;
     var current = ruleOf(el, dev);
-    var buckets = ensureBucket(el, dev);
+    ensureBucket(el, dev);
     if (key === 'hide') {
       value = value === true || value === 'true' || value === '1' || value === 1;
       if (value) current.hide = true; else delete current.hide;
@@ -130,21 +147,20 @@
     } else {
       current[key] = value;
     }
-
-    /* New contract. */
-    el.rules[dev] = current;
-    /* Current studio contract, so the same edit appears in the canvas and
-       in the existing export path even before the new runtime is loaded. */
-    ['w', 'order', 'hide', 'fs', 'ta', 'pad', 'gap', 'align'].forEach(function (k) {
-      if (current[k] === undefined || current[k] === null || current[k] === '') delete buckets.older[k];
-      else buckets.older[k] = current[k];
-    });
+    el.resp[dev] = current;
+    if (el.rules && typeof el.rules === 'object') {
+      delete el.rules[dev];
+      if (!Object.keys(el.rules).length) delete el.rules;
+    } else if (el.rules !== undefined) delete el.rules;
+    return true;
   }
 
   function clearBreakpoint(el, dev) {
     if (!el || (dev !== 't' && dev !== 'm')) return;
-    if (el.rules) delete el.rules[dev];
-    if (el.resp) delete el.resp[dev];
+    if (el.rules && typeof el.rules === 'object') { delete el.rules[dev]; if (!Object.keys(el.rules).length) delete el.rules; }
+    else if (el.rules !== undefined) delete el.rules;
+    if (el.resp && typeof el.resp === 'object') { delete el.resp[dev]; if (!Object.keys(el.resp).length) delete el.resp; }
+    else if (el.resp !== undefined) delete el.resp;
   }
 
   function clearAll(el) {
@@ -224,7 +240,7 @@
       if (r.gap !== undefined && r.gap !== '') css.push(base + '{margin-top:' + clamp(r.gap, 0, 200) + 'px!important}');
       if (r.ta) css.push(base + ' .cel-content{text-align:' + r.ta + '!important}');
       if (r.pad !== undefined && r.pad !== '') css.push(base + ' .cel-content{padding:' + clamp(r.pad, 0, 120) + 'px!important}');
-      if (r.fs) css.push(base + ' .cel-content ' + fontSelector(el) + '{font-size:' + clamp(r.fs, 8, 96) + 'px!important}');
+      if (r.fs) css.push(base + ' .cel-content :is(' + fontSelector(el) + '){font-size:' + clamp(r.fs, 8, 96) + 'px!important}');
     });
     previewTag.textContent = css.join('\n');
   }
@@ -566,9 +582,15 @@
     refresh(true);
   }
 
+  function ensureStagebarButton() {
+    stagebarButton();
+    if (!$('wfRespBtn') && stagebarTries < 50) { stagebarTries++; setTimeout(ensureStagebarButton, 400); }
+  }
+
   function openPanel() {
     injectCSS();
     buildPanel();
+    openerEl = document.activeElement && typeof document.activeElement.focus === 'function' ? document.activeElement : null;
     open = true;
     overlay.hidden = false;
     document.documentElement.classList.add('wfr-open');
@@ -584,6 +606,10 @@
     open = false;
     if (overlay) overlay.hidden = true;
     document.documentElement.classList.remove('wfr-open');
+    if (openerEl && document.contains(openerEl) && typeof openerEl.focus === 'function') {
+      try { openerEl.focus(); } catch (e) {}
+    }
+    openerEl = null;
   }
 
   function toggle() { if (open) closePanel(); else openPanel(); }
@@ -592,7 +618,7 @@
     if (installed) return;
     installed = true;
     injectCSS();
-    stagebarButton();
+    ensureStagebarButton();
     addPaletteAction();
     document.addEventListener('change', function (ev) {
       if (ev.target && ev.target.id === 'wfr-only') onOnly(ev);
@@ -603,17 +629,23 @@
        rules copy in the same gesture so the reset is complete. */
     document.addEventListener('click', function (ev) {
       if (!ev.target || !ev.target.closest || !ev.target.closest('[data-act="resetdev"]')) return;
-      var el = selectedEl(), st = getState();
-      if (!el || !st || (st.vp !== 't' && st.vp !== 'm')) return;
-      if (el.rules) delete el.rules[st.vp];
-      if (el.resp) delete el.resp[st.vp];
+      var st = getState();
+      if (!st || (st.vp !== 't' && st.vp !== 'm')) return;
+      var list = [];
+      try { list = typeof selectedEls === 'function' ? selectedEls() : [selectedEl()]; } catch (e) { list = [selectedEl()]; }
+      list = (list || []).filter(Boolean);
+      if (!list.length) return;
+      list.forEach(function (x) { clearBreakpoint(x, st.vp); });
+      renderPreview();
+      scheduleCommit();
+      if (open) setTimeout(function () { refresh(true); }, 0);
     }, true);
     document.addEventListener('click', function (ev) {
       if (ev.target && ev.target.closest && ev.target.closest('[data-vp]')) setTimeout(renderPreview, 0);
     }, true);
     document.addEventListener('keydown', function (ev) {
       if (ev.key === 'Escape' && open) { closePanel(); return; }
-      if (ev.altKey && !ev.ctrlKey && !ev.metaKey && String(ev.key).toLowerCase() === 'r') {
+      if (ev.altKey && !ev.ctrlKey && !ev.metaKey && (String(ev.key).toLowerCase() === 'r' || ev.code === 'KeyR')) {
         ev.preventDefault(); toggle();
       }
     });
@@ -663,7 +695,7 @@
     setRule: function (elOrId, dev, key, value) {
       var el = elOrId && typeof elOrId === 'object' ? elOrId : els().filter(function (x) { return x.id === elOrId; })[0];
       if (!el) return false;
-      setRule(el, dev, key, value);
+      if (!setRule(el, dev, key, value)) return false;
       renderPreview(); doRender(); scheduleCommit();
       if (open) refresh(true);
       return true;

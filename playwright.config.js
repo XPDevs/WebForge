@@ -9,6 +9,8 @@ if (fs.existsSync('/tmp/pwenv/lib')) {
   process.env.FONTCONFIG_FILE = '/tmp/pwenv/etc/fonts/fonts.conf';
 }
 
+const PORT = Number(process.env.WF_TEST_PORT) || 3100;
+
 module.exports = defineConfig({
   testDir: './tests',
   timeout: 60000,
@@ -16,13 +18,13 @@ module.exports = defineConfig({
   workers: 1,
   reporter: 'list',
   use: {
-    baseURL: 'http://127.0.0.1:3100',
+    baseURL: `http://127.0.0.1:${PORT}`,
     browserName: 'chromium',
     headless: true
   },
   webServer: {
-    command: 'python3 -m http.server 3100 --bind 127.0.0.1',
-    url: 'http://127.0.0.1:3100/index.html',
+    command: `python3 -m http.server ${PORT} --bind 127.0.0.1`,
+    url: `http://127.0.0.1:${PORT}/index.html`,
     reuseExistingServer: true,
     timeout: 120000
   }

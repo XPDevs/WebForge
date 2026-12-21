@@ -130,13 +130,14 @@
     if (!p) return toast('That website is no longer here');
     var data = versionPid === activeProjectId
       ? clone(projectData())
-      : { name: p.name, pages: clone(p.pages), pageId: p.pageId, theme: clone(p.theme), meta: clone(p.meta) };
+      : { name: p.name, pages: clone(p.pages), pageId: p.pageId, theme: clone(p.theme), meta: clone(p.meta), code: clone(p.code), collections: clone(p.collections) };
     var name = txt(byId('vName').value).trim() || ('Version ' + (((p.versions || []).length) + 1));
     p.versions = Array.isArray(p.versions) ? p.versions : [];
     p.versions.unshift({
       id: 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 4),
       n: name, t: Date.now(),
-      name: data.name, pages: data.pages, pageId: data.pageId, theme: data.theme, meta: data.meta
+      name: data.name, pages: data.pages, pageId: data.pageId, theme: data.theme, meta: data.meta,
+      code: data.code, collections: data.collections
     });
     p.versions = p.versions.slice(0, 12);
     writeProjects(projectList());
@@ -156,10 +157,16 @@
         p.theme = clone(v.theme) || {};
         p.meta = clone(v.meta) || {};
         p.name = v.name || p.name;
+        /* Older versions saved before the code builder keep the current files. */
+        if (v.code !== undefined) p.code = clone(v.code);
+        if (v.collections !== undefined) p.collections = clone(v.collections);
         p.updated = Date.now();
         writeProjects(projectList());
         if (versionPid === activeProjectId) {
-          applyProject({ name: p.name, pages: p.pages, pageId: p.pageId, theme: p.theme, meta: p.meta });
+          var restored = { name: p.name, pages: p.pages, pageId: p.pageId, theme: p.theme, meta: p.meta };
+          if (p.code !== undefined) restored.code = p.code;
+          if (p.collections !== undefined) restored.collections = p.collections;
+          applyProject(restored);
           state.sel = null;
           byId('projName').value = state.name;
           applyTheme(); syncPage(); renderPages(); render(); renderLayers(); syncStyle(); commit(); save(true);
@@ -258,8 +265,15 @@
       if (!t) return;
       var on = t.dataset.rpane === 'weight';
       Array.prototype.forEach.call(tabs.querySelectorAll('.ptab'), function (x) { x.classList.toggle('on', x === t); });
+      if (on) {
+        /* The studio only hides its own panes for its own tabs, so hide them
+           here or the weight panel sits on top of the open one. */
+        Array.prototype.forEach.call(byId('right').querySelectorAll('.pane'), function (x) {
+          if (x !== pane) x.hidden = true;
+        });
+        renderWeight();
+      }
       pane.hidden = !on;
-      if (on) renderWeight();
     });
     byId('wRefresh').addEventListener('click', renderWeight);
     byId('wOptimise').addEventListener('click', function () {
@@ -270,23 +284,50 @@
     setOptimise(optimiseOn());
   }
 
+  function isImageType(type) {
+    return !!type && !/^(video|audio|iframe|heroVideo|map)$/.test(type);
+  }
+  function isImageEl(e) {
+    return !!(e && isImageType(e.type) && typeof e.src === 'string' && e.src);
+  }
   function renderWeight() {
     if (!byId('wPages')) return;
-    var rows = [], raw = 0;
-    state.pages.forEach(function (p) {
-      var html = '';
-      try { html = buildPageDoc(p); } catch (e) { html = ''; }
-      var opt = optimiseOn() ? optimiseDoc(html) : html;
-      raw += html.length;
-      rows.push({ name: p.name, slug: p.slug, els: p.els.length, size: opt.length, raw: html.length });
-    });
+    var on = optimiseOn();
+    var single = !!(byId('optSingle') && byId('optSingle').checked);
+    var rows = [];
+    var sharedFonts = 0;
+    try {
+      if (single) {
+        var one = buildHtml();
+        var optOne = on ? optimiseDoc(one) : one;
+        var allBlocks = state.pages.reduce(function (n, p) { return n + (p.els || []).length; }, 0);
+        rows.push({ name: (state.name || 'Site') + ' (single file)', slug: 'index', els: allBlocks, size: optOne.length, raw: one.length });
+      } else {
+        /* Match the export: the folder export uses shared fonts when reduce is
+           on, and embeds fonts on each page when it is off. */
+        var files = on ? folderPageFiles() : pageFiles();
+        state.pages.forEach(function (p, i) {
+          var html = (files[i] && files[i].text) || '';
+          var opt = on ? optimiseDoc(html) : html;
+          rows.push({ name: p.name, slug: p.slug, els: (p.els || []).length, size: opt.length, raw: html.length });
+        });
+        if (on) {
+          fontFileEntries(files.map(function (f) { return f.text; })).forEach(function (f) {
+            sharedFonts += f.bytes ? f.bytes.length : 0;
+          });
+        }
+      }
+    } catch (e) { rows = []; sharedFonts = 0; }
     var max = rows.reduce(function (m, r) { return Math.max(m, r.size); }, 1);
-    var total = rows.reduce(function (n, r) { return n + r.size; }, 0);
-    var saved = raw - total;
+    var markup = rows.reduce(function (n, r) { return n + r.size; }, 0);
+    var raw = rows.reduce(function (n, r) { return n + r.raw; }, 0);
+    var total = markup + sharedFonts;
+    var saved = raw - markup;
     var blockCount = rows.reduce(function (n, r) { return n + r.els; }, 0);
     byId('wTotal').innerHTML = '<b>' + size(total) + '</b> across ' + rows.length + (rows.length === 1 ? ' page' : ' pages') + ' and ' +
       blockCount + (blockCount === 1 ? ' block. ' : ' blocks. ') +
-      (optimiseOn() ? 'The reduce option saves ' + size(saved) + ' of markup.' : 'Turn on the reduce option to make the download smaller.');
+      (single ? 'This is the one file the website export writes. ' : '') +
+      (on ? 'The reduce option saves ' + size(Math.max(0, saved)) + ' of markup.' + (sharedFonts ? ' Shared fonts add ' + size(sharedFonts) + '.' : '') : 'Turn on the reduce option to make the download smaller.');
     byId('wPages').innerHTML = rows.map(function (r) {
       return '<div class="wrow"><div class="whead"><b>' + esc(r.name) + '</b><span>' + size(r.size) + '</span></div>' +
         '<div class="wbar"><i style="width:' + Math.max(3, Math.round(r.size / max * 100)) + '%"></i></div>' +
@@ -310,7 +351,7 @@
     var images = 0, hosts = {}, assetBytes = 0;
     state.pages.forEach(function (p) {
       (p.els || []).forEach(function (e) {
-        if (!e.src) return;
+        if (!isImageEl(e)) return;
         images++;
         var h = 'This device';
         if (/^https?:/i.test(e.src)) { try { h = new URL(e.src).host; } catch (err) { h = 'Remote address'; } }
@@ -334,22 +375,25 @@
     var pages = state.pages || [];
     var noTitle = pages.filter(function (p) { return !txt(p.title).trim(); }).length;
     var noDesc = pages.filter(function (p) { return !txt(p.desc).trim(); }).length;
+    var titleDetail = noTitle
+      ? noTitle + (noTitle === 1 ? ' page has no title' : ' pages have no title') + ', so browser tabs and search results will guess.' + (noDesc ? ' ' + noDesc + (noDesc === 1 ? ' page also has no description.' : ' pages also have no description.') : '')
+      : (noDesc ? noDesc + (noDesc === 1 ? ' page has no description.' : ' pages have no description.') + ' Every page has a title.' : 'Every page has a title and description.');
     out.push({
-      sev: noTitle ? 'warn' : 'pass',
+      sev: (noTitle || noDesc) ? 'warn' : 'pass',
       title: 'Page titles and descriptions',
-      detail: noTitle ? noTitle + ' pages have no title, so browser tabs and search results will guess.' : (noDesc ? noDesc + ' pages have no description. ' : '') + 'Every page has a title.'
+      detail: titleDetail
     });
     var imgs = [], missing = 0;
-    pages.forEach(function (p) { (p.els || []).forEach(function (e) { if (e.src) { imgs.push(e); if (!e.alt) missing++; } }); });
-    out.push({ sev: missing ? 'warn' : 'pass', title: 'Alternative text', detail: missing ? missing + ' images have no description. Add alt text in the Assets tab.' : imgs.length ? 'Every image with a source has a description.' : 'No images with a source yet.' });
+    pages.forEach(function (p) { (p.els || []).forEach(function (e) { if (isImageEl(e)) { imgs.push(e); if (!e.alt) missing++; } }); });
+    out.push({ sev: missing ? 'warn' : 'pass', title: 'Alternative text', detail: missing ? missing + (missing === 1 ? ' image has no description. Add alt text in the Assets tab.' : ' images have no description. Add alt text in the Assets tab.') : imgs.length ? 'Every image with a source has a description.' : 'No images with a source yet.' });
     var dead = 0;
     pages.forEach(function (p) { (p.els || []).forEach(function (e) { if (e.href === '#') dead++; }); });
     out.push({ sev: dead > 2 ? 'warn' : 'pass', title: 'Links', detail: dead > 2 ? dead + ' links still point at a placeholder. Replace them before people visit the site.' : 'No placeholder links worth fixing.' });
     var forms = 0;
-    pages.forEach(function (p) { (p.els || []).forEach(function (e) { if (/^form/i.test(e.type || '')) forms++; }); });
-    out.push({ sev: forms ? 'warn' : 'pass', title: 'Forms', detail: forms ? forms + ' form blocks need their own form service before a submission can reach you.' : 'No forms on the site, so nothing needs a form service.' });
+    pages.forEach(function (p) { (p.els || []).forEach(function (e) { if (/^form/i.test(e.type || '') || (REG[e.type] && REG[e.type].tag === 'form')) forms++; }); });
+    out.push({ sev: forms ? 'warn' : 'pass', title: 'Forms', detail: forms ? forms + (forms === 1 ? ' form block needs' : ' form blocks need') + ' their own form service before a submission can reach you.' : 'No forms on the site, so nothing needs a form service.' });
     var external = 0;
-    pages.forEach(function (p) { (p.els || []).forEach(function (e) { if (/^https?:/i.test(e.src || '')) external++; }); });
+    pages.forEach(function (p) { (p.els || []).forEach(function (e) { if (isImageEl(e) && /^https?:/i.test(e.src || '')) external++; }); });
     out.push({ sev: 'info', title: 'Images from the web', detail: external ? external + ' images load from their own server. Download them and host the files with the site if you want it to be fully portable.' : 'All media is yours or uses a built in image set.' });
     out.push({ sev: txt(state.meta.favicon) ? 'pass' : 'info', title: 'Favicon and sharing image', detail: txt(state.meta.favicon) ? 'A favicon is set.' : 'Add a favicon URL in the Page tab so browser tabs carry your mark.' });
     out.push({ sev: 'info', title: 'Keep the export safe', detail: 'The ZIP is the finished website. Keep your project file too, so you can open the site again in the studio.' });
@@ -393,6 +437,7 @@
       var t = ev.target.closest('[data-exp]');
       if (!t) return;
       var on = t.dataset.exp === 'publish';
+      Array.prototype.forEach.call(tabs.querySelectorAll('[data-exp]'), function (x) { x.classList.toggle('on', x === t); });
       pane.classList.toggle('hide', !on);
       if (!on) {
         var copy = byId('copyOut');
@@ -459,6 +504,18 @@
     }).join('') +
       '<div class="zrow ztotal"><span>' + files.length + ' files</span><b>' + size(total) + '</b></div>' +
       '<div class="zsaved">' + (optimiseOn() ? 'The clean code option saved ' + size(saved) + ' of markup.' : 'Turn on clean, minimal code to make the download smaller.') + '</div>';
+    var pub = byId('expPublish');
+    if (pub && !pub.classList.contains('hide')) renderPublish();
+  }
+
+  /* The shared modal style sits above the studio's own confirm layer, so a
+     confirm opened from a sheet would be covered and unclickable. */
+  function raiseConfirm() {
+    if (byId('wfConfirmZ')) return;
+    var s = doc.createElement('style');
+    s.id = 'wfConfirmZ';
+    s.textContent = '#m-confirm{z-index:10050!important}';
+    (doc.head || doc.documentElement).appendChild(s);
   }
 
   /* ---------- install ---------- */
@@ -480,6 +537,7 @@
       return r;
     };
 
+    raiseConfirm();
     ensureWeight();
     ensurePublish();
     ensureVersionModal();

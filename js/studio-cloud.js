@@ -118,9 +118,13 @@
       var err = ov.querySelector('#wfCloudErr');
       var closed = false;
 
+      function onKey(ev) {
+        if (ev.key === 'Escape') { ev.preventDefault(); close(false); }
+      }
       function close(answer) {
         if (closed) return;
         closed = true;
+        document.removeEventListener('keydown', onKey);
         ov.remove();
         resolve(answer);
       }
@@ -148,10 +152,7 @@
       ov.addEventListener('mousedown', function (ev) {
         if (ev.target === ov) close(false);
       });
-      document.addEventListener('keydown', function onKey(ev) {
-        if (closed) { document.removeEventListener('keydown', onKey); return; }
-        if (ev.key === 'Escape') { document.removeEventListener('keydown', onKey); close(false); }
-      });
+      document.addEventListener('keydown', onKey);
     });
   }
 
@@ -311,10 +312,17 @@
 
   function listFolder(folderId) {
     var q = "'" + folderId + "' in parents and trashed=false";
-    var url = 'https://www.googleapis.com/drive/v3/files?pageSize=1000&fields=files(id,name,modifiedTime,size)&q=' + encodeURIComponent(q);
-    return api(url).then(function (res) { return res.json(); }).then(function (data) {
-      return data.files || [];
-    });
+    var all = [];
+    function page(token) {
+      var url = 'https://www.googleapis.com/drive/v3/files?pageSize=1000&fields=nextPageToken,files(id,name,modifiedTime,size)&q=' + encodeURIComponent(q) +
+        (token ? '&pageToken=' + encodeURIComponent(token) : '');
+      return api(url).then(function (res) { return res.json(); }).then(function (data) {
+        all = all.concat((data && data.files) || []);
+        if (data && data.nextPageToken) return page(data.nextPageToken);
+        return all;
+      });
+    }
+    return page('');
   }
 
   function download(fileId) {
@@ -322,9 +330,13 @@
       .then(function (res) { return res.text(); });
   }
 
-  function upload(name, text, fileId) {
+  function upload(name, text, fileId, folderId) {
     var boundary = 'wf' + Date.now().toString(36) + Math.random().toString(36).slice(2, 9);
-    var meta = JSON.stringify({ name: name, mimeType: 'application/json' });
+    /* New files go inside the WebForge folder. Without parents Drive puts
+       them in My Drive root, where the folder listing never finds them. */
+    var info = { name: name, mimeType: 'application/json' };
+    if (!fileId && folderId) info.parents = [folderId];
+    var meta = JSON.stringify(info);
     var body = '--' + boundary + '\r\n' +
       'Content-Type: application/json; charset=UTF-8\r\n\r\n' + meta + '\r\n' +
       '--' + boundary + '\r\n' +
@@ -423,7 +435,19 @@
       var flushing = window.persistNow ? window.persistNow() : null;
       return Promise.resolve(flushing).then(function () { return true; });
     }
-    return dbApply(rows, removals);
+    /* The dashboard writes straight to the database. Merge with the stored
+       rows first so project numbers stay unique after a pull. */
+    return dbRead().then(function (local) {
+      var map = {};
+      (local || []).forEach(function (p) { if (p && p.id) map[p.id] = p; });
+      (removals || []).forEach(function (id) { delete map[id]; });
+      (rows || []).forEach(function (row) { if (row && row.id) map[row.id] = row; });
+      var merged = Object.keys(map).map(function (key) { return map[key]; });
+      try {
+        if (window.WFRoutes && window.WFRoutes.ensureProjectNums) window.WFRoutes.ensureProjectNums(merged);
+      } catch (e) {}
+      return dbApply(merged, removals);
+    });
   }
 
   /* ---------- sync ---------- */
@@ -553,14 +577,19 @@
           var jobs = [];
           var didWork = false;
 
+          var failedDeletes = {};
+
           (list || []).forEach(function (project) {
             if (!project || !project.id) return;
+            /* A website with a pending delete that exists here again is a
+               recreated website: cancel the delete and upload it. */
+            if (deleted[project.id]) { delete deleted[project.id]; lsSet(K_DEL, deleted); }
             var entry = entries[project.id];
             if (entry && !entry.deleted && (Number(entry.updated) || 0) >= (Number(project.updated) || 0)) return;
             var stamp = Number(project.updated) || Date.now();
             jobs.push(upload('wf-' + safeId(project.id) + '.json', JSON.stringify({
               app: 'WebForge', format: FORMAT, project: project
-            }), entry && entry.fileId).then(function (file) {
+            }), entry && entry.fileId, folderId).then(function (file) {
               entries[project.id] = {
                 id: project.id,
                 name: project.name || '',
@@ -588,7 +617,10 @@
                 deletedAt: deleted[id]
               };
               didWork = true;
-            }).catch(function () {}));
+            }).catch(function () {
+              /* Keep the tombstone so the next sync tries the delete again. */
+              failedDeletes[id] = deleted[id];
+            }));
           });
 
           return Promise.all(jobs).then(function () {
@@ -596,7 +628,7 @@
             if (tooBig.length) nothing.tooBig = tooBig;
             /* Do not rewrite the manifest when nothing changed. It saves a
                write and leaves the other device's manifest alone. */
-            if (!didWork && manifest.fileId) return nothing;
+            if (!didWork && manifest.fileId) { lsSet(K_DEL, deleted); return nothing; }
             var now = Date.now();
             var cutoff = now - TOMBSTONE_DAYS * 24 * 60 * 60 * 1000;
             var rows = Object.keys(entries).map(function (key) { return entries[key]; }).filter(function (entry) {
@@ -606,9 +638,9 @@
             });
             return upload(MANIFEST, JSON.stringify({
               app: 'WebForge Studio', format: FORMAT, updated: now, projects: rows
-            }), manifest.fileId).then(function () {
+            }), manifest.fileId, folderId).then(function () {
               lsSet(K_BASE, base);
-              lsSet(K_DEL, {});
+              lsSet(K_DEL, failedDeletes);
               S.last = now;
               if (tooBig.length) {
                 return { added: 0, changed: 0, removed: 0, conflicts: 0, ids: [], tooBig: tooBig };
@@ -696,7 +728,10 @@
 
   function afterSync(result) {
     if (!result) return;
-    if (result.tooBig && result.tooBig.length) toast('Cloud copy: ' + result.tooBig.join(', ') + ' is over 5 MB');
+    if (result.tooBig && result.tooBig.length) {
+      toast('Cloud copy: ' + result.tooBig.join(', ') + ' is over 5 MB');
+      if (!(result.added || result.changed || result.removed)) return;
+    }
     if (!(result.added || result.changed || result.removed)) {
       toast('Cloud copy is up to date');
       return;

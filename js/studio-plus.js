@@ -30,7 +30,13 @@
   }
 
   function pageWidth() {
-    try { return canvasW(); } catch (e) { return 1280; }
+    /* Block positions are stored in desktop coordinates, so layout tools use the
+       site width rather than the width of the screen that happens to be open. */
+    try {
+      var w = Number(state.theme && state.theme.width);
+      if (isFinite(w) && w > 0) return w;
+      return canvasW();
+    } catch (e) { return 1280; }
   }
 
   function heightOf(el) {
@@ -49,6 +55,26 @@
 
   function isHeading(type) {
     return /^(h[1-6]|display|academicTitle|gradientTitle)$/.test(type || '');
+  }
+
+  function isProseType(type) {
+    return isTextType(type) && !/^(codeBlock|inlineCode)$/.test(type || '');
+  }
+
+  /* Video, audio, embeds and maps also carry a src but are not images. */
+  var NON_IMAGE_TYPES = /^(video|audio|iframe|heroVideo|map)$/;
+  function isImageType(type) {
+    return !!type && !NON_IMAGE_TYPES.test(type);
+  }
+  function isImageEl(el) {
+    return !!(el && isImageType(el.type) && typeof el.src === 'string' && el.src);
+  }
+  function imageBlock(el) {
+    return !!(el && (isImageEl(el) || /^(img|imgRounded)$/.test(el.type || '')));
+  }
+  /* Blocks whose renderer puts the el.href value on a link. */
+  function canHoldHref(el) {
+    return !!el && /^(button|buttonGhost|link|linkArrow|skipLink)$/.test(el.type || '');
   }
 
   function elsOnPage() {
@@ -326,12 +352,20 @@
     function () {
       var list = elsOnPage();
       if (list.length < 2) return toastMsg('Add more blocks first');
-      ask('Arrange as a row', 'Every block on this page will sit in one row at the top, sharing the width equally. Undo still works.', 'Arrange row', function () {
-        var gap = 12, width = Math.max(80, Math.round((pageWidth() - gap * (list.length - 1)) / list.length));
+      ask('Arrange as a row', 'Every block on this page will sit at the top in equal columns that fit the page width. Undo still works.', 'Arrange row', function () {
+        var gap = 12, W = pageWidth(), n = list.length;
+        var cols = Math.min(n, Math.max(1, Math.floor((W + gap) / (80 + gap))));
+        var width = Math.max(1, Math.floor((W - gap * (cols - 1)) / cols));
         var top = Math.min.apply(null, list.map(function (e) { return e.y || 0; }));
-        list.forEach(function (e, i) {
-          e.w = width; e.x = i * (width + gap); e.y = top; e.zidx = i + 1;
-        });
+        var y = top;
+        for (var start = 0; start < n; start += cols) {
+          var row = list.slice(start, start + cols), rowH = 0;
+          row.forEach(function (e, c) {
+            e.w = width; e.x = Math.round(c * (width + gap)); e.y = Math.round(y); e.zidx = start + c + 1;
+            rowH = Math.max(rowH, heightOf(e));
+          });
+          y += rowH + gap;
+        }
         commitUI('Blocks arranged in a row');
       });
     });
@@ -363,13 +397,13 @@
 
   add('layout-snap-grid', 'Layout', 'Snap everything to the 8px grid', 'Round every block position and width to a tidy multiple of eight.',
     function () {
-      var n = 0;
+      var n = 0, W = pageWidth();
       elsOnPage().forEach(function (e) {
         if (e.locked) return;
-        ['x', 'y', 'w'].forEach(function (k) {
-          if (typeof e[k] === 'number') e[k] = Math.round(e[k] / 8) * 8;
-        });
-        if (typeof e.h === 'number') e.h = Math.round(e.h / 8) * 8;
+        if (typeof e.w === 'number') e.w = Math.max(8, Math.min(W, Math.round(e.w / 8) * 8));
+        if (typeof e.x === 'number') e.x = Math.max(0, Math.min(Math.max(0, W - (e.w || 0)), Math.round(e.x / 8) * 8));
+        if (typeof e.y === 'number') e.y = Math.max(0, Math.round(e.y / 8) * 8);
+        if (typeof e.h === 'number') e.h = Math.max(8, Math.round(e.h / 8) * 8);
         n++;
       });
       commitUI(n + ' blocks snapped');
@@ -549,14 +583,14 @@
 
   add('type-title', 'Typography', 'Title case', 'Capitalise the first letter of each word in the text itself.',
     function () {
-      var el = requireEl(); if (!el || !isTextType(el.type)) return toastMsg('Select a text block first');
+      var el = requireEl(); if (!el || !isProseType(el.type)) return toastMsg('Select a text block first');
       el.text = String(el.text || '').replace(/\w\S*/g, function (w) { return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase(); });
       commitUI('Text set in title case');
     });
 
   add('type-sentence', 'Typography', 'Sentence case', 'Lowercase the text, then capitalise the first letter of each sentence.',
     function () {
-      var el = requireEl(); if (!el || !isTextType(el.type)) return toastMsg('Select a text block first');
+      var el = requireEl(); if (!el || !isProseType(el.type)) return toastMsg('Select a text block first');
       var text = String(el.text || '').toLowerCase();
       el.text = text.replace(/(^\s*\w|[.!?]\s+\w)/g, function (m) { return m.toUpperCase(); });
       commitUI('Text set in sentence case');
@@ -611,7 +645,7 @@
       var keys = [];
       try { keys = typeof STYLE_KEYS !== 'undefined' ? STYLE_KEYS : []; } catch (e) { keys = []; }
       keys.forEach(function (k) { delete el[k]; });
-      ['tf', 'fi', 'tr', 'an', 'bf', 'cp', 'tsh'].forEach(function (k) { delete el[k]; });
+      ['tf', 'fi', 'tr', 'an', 'anim', 'bf', 'cp', 'tsh'].forEach(function (k) { delete el[k]; });
       commitUI('Formatting stripped');
     });
 
@@ -653,7 +687,7 @@
     function () {
       var n = 0;
       eachElement(function (el) {
-        if (typeof el.text !== 'string' || !el.text) return;
+        if (!isProseType(el.type) || typeof el.text !== 'string' || !el.text) return;
         var t = el.text
           .replace(/(\w)'(\w)/g, '$1\u2019$2')
           .replace(/"([^"]+)"/g, '\u201c$1\u201d')
@@ -667,7 +701,7 @@
     function () {
       var n = 0;
       eachElement(function (el) {
-        if (typeof el.text !== 'string' || !el.text) return;
+        if (!isProseType(el.type) || typeof el.text !== 'string' || !el.text) return;
         var t = el.text.split('\n').map(function (line) {
           return line.replace(/[ \t]{2,}/g, ' ').trim();
         }).join('\n');
@@ -799,12 +833,12 @@
   add('colour-theme-pastel', 'Colour', 'Soften to a pastel theme', 'Lighten the accent and the tint without changing the layout.',
     function () {
       var accent = tint(state.theme.accent, 0.42);
-      setTheme({ accent: accent, tint: tint(accent, 0.9), line: tint(accent, 0.72), bg: '#ffffff' }, 'Pastel theme applied');
+      setTheme({ accent: accent, tint: tint(accent, 0.9), line: tint(accent, 0.72), bg: '#ffffff', ink: '#101318', mu: '#6d7480' }, 'Pastel theme applied');
     });
 
   add('colour-theme-mono', 'Colour', 'Use a single ink palette', 'Remove colour from the theme and work in graphite.',
     function () {
-      setTheme({ accent: '#3d444f', tint: '#f6f7f9', line: '#e2e5ea', bg: '#ffffff', ink: '#101318' }, 'Monochrome palette applied');
+      setTheme({ accent: '#3d444f', tint: '#f6f7f9', line: '#e2e5ea', bg: '#ffffff', ink: '#101318', mu: '#6d7480' }, 'Monochrome palette applied');
     });
 
   add('colour-complement', 'Colour', 'Complement the accent', 'Rotate the accent half way around the colour wheel.',
@@ -956,7 +990,9 @@
     function () {
       var el = requireEl(); if (!el) return;
       var d = (REG[el.type] && REG[el.type].d) || {};
-      el.w = d.w || 620;
+      var W = pageWidth();
+      el.w = Math.min(d.w || 620, W);
+      el.x = Math.max(0, Math.min(Number(el.x) || 0, Math.max(0, W - el.w)));
       el.h = d.h === undefined ? 'auto' : d.h;
       delete el.asp; delete el.minh; delete el.maxh; delete el.miw;
       commitUI('Size reset');
@@ -997,7 +1033,7 @@
   add('size-reset-effects', 'Spacing', 'Clear transforms and filters', 'Remove rotation, filters, animation and blend modes from the selection.',
     function () {
       var el = requireEl(); if (!el) return;
-      ['tf', 'fi', 'tr', 'bm', 'an', 'bf', 'cp', 'tsh'].forEach(function (k) { delete el[k]; });
+      ['tf', 'fi', 'tr', 'bm', 'an', 'anim', 'bf', 'cp', 'tsh'].forEach(function (k) { delete el[k]; });
       commitUI('Effects cleared');
     });
 
@@ -1058,7 +1094,13 @@
       var next = state.pages[i + 1];
       if (!next) return toastMsg('There is no page after this one');
       ask('Merge pages', 'Every block from ' + next.name + ' will be added to ' + p.name + ' and ' + next.name + ' will be deleted. Undo works.', 'Merge pages', function () {
-        (next.els || []).forEach(function (el) { p.els.push(cloneElement(el)); });
+        var bottom = (p.els || []).reduce(function (m, e) { return Math.max(m, (Number(e.y) || 0) + heightOf(e)); }, 0);
+        var offset = bottom + 24;
+        (next.els || []).forEach(function (el) {
+          var copy = cloneElement(el);
+          copy.y = Math.round((Number(copy.y) || 0) + offset);
+          p.els.push(copy);
+        });
         state.pages.splice(i + 1, 1);
         pageRefresh('Merged ' + next.name + ' into ' + p.name);
       });
@@ -1074,7 +1116,9 @@
       if (index === 0) return toastMsg('There is nothing before this block to keep on the page');
       ask('Split the page', 'This block and the ' + (state.els.length - index - 1) + ' after it will move to a new page called ' + p.name + ' part two.', 'Split page', function () {
         var moved = state.els.splice(index);
-        var copy = newPage(p.name + ' part two', uniqueSlug(p.name + 'part2'), moved);
+        var minY = moved.reduce(function (m, e) { return Math.min(m, Number(e.y) || 0); }, Infinity);
+        if (isFinite(minY)) moved.forEach(function (e) { e.y = Math.max(0, Math.round((Number(e.y) || 0) - minY)); });
+        var copy = newPage(p.name + ' part two', uniqueSlug((p.slug || p.name) + '2'), moved);
         state.pages.splice(state.pages.indexOf(p) + 1, 0, copy);
         state.pageId = copy.id; state.sel = null;
         pageRefresh('Page split into two');
@@ -1085,6 +1129,7 @@
     function () {
       var el = requireEl(); if (!el) return;
       var copy = cloneElement(el);
+      copy.y = 0;
       var pg = newPage('New page', uniqueSlug('newpage'), [copy]);
       state.pages.push(pg);
       openPage(pg);
@@ -1160,7 +1205,7 @@
       var links = state.pages.map(function (p) {
         return '<a href="#/' + esc(p.slug) + '" style="display:block;padding:7px 0;font-size:13px;color:inherit;text-decoration:none;border-bottom:1px solid var(--wf-line)">' + esc(p.name) + '</a>';
       }).join('');
-      addEl('rawHtml', { w: 420, html: '<div class="wfc" style="padding:10px 14px;border:1px solid var(--wf-line);border-radius:10px;background:var(--bg)"><div style="font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--wf-mu);margin-bottom:4px">Pages</div>' + links + '</div>' });
+      addEl('rawHtml', { w: 420, html: '<div class="wfc" style="padding:10px 14px;border:1px solid var(--wf-line);border-radius:10px;background:var(--wf-tint,#fff)"><div style="font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--wf-mu);margin-bottom:4px">Pages</div>' + links + '</div>' });
       toastMsg('Page menu added');
     });
 
@@ -1236,7 +1281,7 @@
     function () {
       var n = 0;
       eachElement(function (el, page) {
-        if (!el.src || el.alt) return;
+        if (!isImageEl(el) || el.alt) return;
         el.alt = (el.name || (REG[el.type] && REG[el.type].lb) || 'Image') + ' on the ' + page.name + ' page';
         n++;
       });
@@ -1257,6 +1302,7 @@
   add('content-mailto', 'Content', 'Turn an email into a mail link', 'Find an email address in the selected text and make it a mailto link.',
     function () {
       var el = requireEl(); if (!el) return;
+      if (!canHoldHref(el)) return toastMsg('Select a button or link block first. This block cannot hold a link.');
       var match = String(el.text || '').match(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i);
       if (!match) return toastMsg('No email address found in this block');
       el.href = 'mailto:' + match[0];
@@ -1266,6 +1312,7 @@
   add('content-tel', 'Content', 'Turn a number into a call link', 'Find a phone number in the selected text and make it a tel link.',
     function () {
       var el = requireEl(); if (!el) return;
+      if (!canHoldHref(el)) return toastMsg('Select a button or link block first. This block cannot hold a link.');
       var match = String(el.text || '').match(/(\+?\d[\d\s().-]{6,}\d)/);
       if (!match) return toastMsg('No phone number found in this block');
       el.href = 'tel:' + match[1].replace(/[^+\d]/g, '');
@@ -1387,7 +1434,7 @@
     state.meta = state.meta || {};
     var sheet = String(state.meta.css || '');
     if (sheet.indexOf(marker) >= 0) return false;
-    state.meta.css = sheet + (sheet ? '\n' : '') + css;
+    state.meta.css = sheet + (sheet ? '\n' : '') + marker + '\n' + css;
     return true;
   }
 
@@ -1395,8 +1442,10 @@
     function () {
       var n = 0;
       state.pages.forEach(function (p) {
-        if (!p.title) { p.title = p.name + ' | ' + (state.meta.org || state.name); n++; }
-        else if (p.title.length > 60) { p.title = p.title.slice(0, 57).replace(/\s+\S*$/, '') + '...'; n++; }
+        var before = p.title || '';
+        if (!p.title) p.title = p.name + ' | ' + (state.meta.org || state.name);
+        if (p.title.length > 60) p.title = p.title.slice(0, 57).replace(/\s+\S*$/, '') + '...';
+        if (p.title !== before) n++;
       });
       if (typeof syncPage === 'function') syncPage();
       commitUI(n ? n + ' page titles adjusted' : 'Every title is already in shape');
@@ -1418,7 +1467,7 @@
   add('seo-og', 'SEO', 'Use a real social image', 'Point the social preview at the first image used on the site.',
     function () {
       var src = '';
-      eachElement(function (el) { if (!src && el.src) src = el.src; });
+      eachElement(function (el) { if (!src && isImageEl(el)) src = el.src; });
       if (!src) return toastMsg('Add an image to the site first');
       state.meta.og = src;
       if (typeof syncPage === 'function') syncPage();
@@ -1480,7 +1529,7 @@
   add('seo-audit', 'SEO', 'Search metadata audit', 'Compare titles, descriptions, headings, alt text and links across the site.',
     function () {
       var rows = state.pages.map(function (p) {
-        var imgs = (p.els || []).filter(function (e) { return e.src; });
+        var imgs = (p.els || []).filter(isImageEl);
         var alt = imgs.filter(function (e) { return e.alt; }).length;
         var h1 = (p.els || []).filter(function (e) { return e.type === 'h1' || e.type === 'display' || e.type === 'academicTitle'; }).length;
         return [esc(p.name), (p.title ? p.title.length : 0) + ' chars', (p.desc ? p.desc.length : 0) + ' chars', String(h1), alt + ' of ' + imgs.length];
@@ -1535,7 +1584,7 @@
       var rows = [];
       state.pages.forEach(function (p) {
         (p.els || []).forEach(function (el) {
-          if (el.src && !el.alt) rows.push([esc(p.name), esc(labelOf(el)), esc(String(el.src).slice(0, 60))]);
+          if (isImageEl(el) && !el.alt) rows.push([esc(p.name), esc(labelOf(el)), esc(String(el.src).slice(0, 60))]);
         });
       });
       report('Image descriptions', rows.length ? table(rows, ['Page', 'Block', 'Source']) + '<p class="wfp-p">Run “Fill missing image descriptions” to give every image a starting description.</p>' : '<p class="wfp-p">Every image already has alternative text.</p>', rows.length + ' images need text.');
@@ -1609,8 +1658,8 @@
 
   add('a11y-skip-link', 'Accessibility', 'Add a skip link', 'Put a keyboard skip link at the top of the page and the styles it needs.',
     function () {
-      appendCss('.wf-skip{position:absolute;left:-9999px;top:8px;z-index:99;background:var(--bg);color:#101318;padding:10px 14px;border-radius:6px;font:600 13px system-ui,sans-serif;box-shadow:0 4px 18px rgba(16,24,40,.18)}\n.wf-skip:focus{left:8px}', '/* wf-skip */');
       if (state.els.some(function (e) { return e.type === 'rawHtml' && String(e.html || '').indexOf('wf-skip') >= 0; })) return toastMsg('This page already has a skip link');
+      appendCss('.wf-skip{position:absolute;left:-9999px;top:8px;z-index:99;background:var(--wf-tint,#fff);color:var(--wf-ink,#101318);padding:10px 14px;border-radius:6px;font:600 13px system-ui,sans-serif;box-shadow:0 4px 18px rgba(16,24,40,.18)}\n.wf-skip:focus{left:8px}', '/* wf-skip */');
       var link = newEl('rawHtml', { x: 0, y: 0, w: pageWidth(), html: '<a class="wf-skip" href="#top">Skip to the content</a>' });
       state.els.unshift(link);
       commitUI('Skip link added');
@@ -1649,7 +1698,7 @@
   add('a11y-motion', 'Accessibility', 'Reduce motion', 'Remove block animations and respect the reduced motion setting.',
     function () {
       var n = 0;
-      eachElement(function (el) { if (el.an) { delete el.an; n++; } });
+      eachElement(function (el) { if (el.an || el.anim) { delete el.an; delete el.anim; n++; } });
       appendCss('@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}', '/* wf-motion */');
       commitUI(n ? n + ' animations removed' : 'No block animations were running');
     });
@@ -1672,7 +1721,7 @@
      ============================================================ */
 
   function imageEls() {
-    return (state.els || []).filter(function (el) { return el && el.src; });
+    return (state.els || []).filter(isImageEl);
   }
 
   add('media-list', 'Media', 'List the images on this page', 'Show every image, its description and its source.',
@@ -1688,6 +1737,7 @@
   add('media-replace', 'Media', 'Replace the image source', 'Point the selected image at a different address.',
     function () {
       var el = requireEl(); if (!el) return;
+      if (!imageBlock(el)) return toastMsg('Select an image block first');
       var current = typeof el.src === 'string' ? el.src : '';
       promptText('Replace image', 'Paste the new image address, or use an uploaded asset from the Assets panel.', 'Image address', current, function (url) {
         el.src = url;
@@ -1696,14 +1746,15 @@
     });
 
   add('media-fit-cover', 'Media', 'Crop to fill the frame', 'Set the selected image to cover its box without stretching.',
-    function () { var el = requireEl(); if (!el) return; el.obf = 'cover'; commitUI('Image set to cover'); });
+    function () { var el = requireEl(); if (!el) return; if (!imageBlock(el)) return toastMsg('Select an image block first'); el.obf = 'cover'; commitUI('Image set to cover'); });
 
   add('media-fit-contain', 'Media', 'Fit the whole image', 'Set the selected image to contain, keeping every edge visible.',
-    function () { var el = requireEl(); if (!el) return; el.obf = 'contain'; commitUI('Image set to contain'); });
+    function () { var el = requireEl(); if (!el) return; if (!imageBlock(el)) return toastMsg('Select an image block first'); el.obf = 'contain'; commitUI('Image set to contain'); });
 
   add('media-aspect-native', 'Media', 'Match the image proportions', 'Measure the real image and set the block to its natural aspect ratio.',
     function () {
       var el = requireEl(); if (!el) return toastMsg('Select an image block first');
+      if (!imageBlock(el)) return toastMsg('Select an image block first');
       if (!el.src) return toastMsg('This block has no image yet');
       return new Promise(function (resolve) {
         var img = new Image();
@@ -1738,7 +1789,7 @@
       report('Unused assets', rows.length ? table(rows, ['Asset', 'Source']) + '<p class="wfp-p">These files are still stored in this browser but no block refers to them.</p>' : '<p class="wfp-p">Every uploaded asset is used somewhere in the site.</p>', assets.length + ' assets in the library.');
     });
 
-  add('media-favicon', 'Media', 'Make a favicon from the accent', 'Build a small SVG icon in the site accent and add it to the page head.',
+  add('media-favicon', 'Media', 'Make a favicon from the accent', 'Build a small SVG icon in the site accent, add it to the page head and download the SVG file.',
     function () {
       var letter = String(state.name || 'W').replace(/[^a-z0-9]/gi, '').charAt(0).toUpperCase() || 'W';
       var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="' + state.theme.accent + '"/><text x="32" y="43" font-family="Georgia,serif" font-size="34" font-weight="700" fill="#ffffff" text-anchor="middle">' + letter + '</text></svg>';
@@ -1752,7 +1803,7 @@
     function () {
       var embedded = 0, external = 0, missing = 0;
       eachElement(function (el) {
-        if (!el.src) return;
+        if (!isImageEl(el)) return;
         if (/^data:/i.test(el.src)) embedded += Math.round(String(el.src).length * 0.75);
         else if (/^https?:/i.test(el.src)) external++;
         else missing++;
@@ -1774,7 +1825,7 @@
     function () {
       var lines = ['page,block,alt,src'];
       eachElement(function (el, page) {
-        if (!el.src) return;
+        if (!isImageEl(el)) return;
         var clean = function (v) { return '"' + String(v || '').replace(/"/g, '""') + '"'; };
         lines.push([clean(page.name), clean(labelOf(el)), clean(el.alt || ''), clean(el.src)].join(','));
       });
@@ -1794,6 +1845,15 @@
   add('export-zip', 'Export', 'Download a ZIP package', 'One HTML file per page, a sitemap, robots, a README and the project backup.',
     function () {
       try {
+        /* Use the studio's own export builder so the dialog options, fonts,
+           languages and host files are all included. */
+        if (typeof exportZipFiles === 'function') {
+          var built = exportZipFiles();
+          if (!built.length) return toastMsg('Add a page first');
+          download((safeFileName(state.name) || 'site') + '.zip', zipStore(built), 'application/zip');
+          toastMsg('ZIP downloaded with ' + built.length + ' files');
+          return;
+        }
         var files = typeof pageFiles === 'function' ? pageFiles() : [];
         if (!files.length) return toastMsg('Add a page first');
         files.push({ name: 'robots.txt', text: 'User-agent: *\nAllow: /\nSitemap: sitemap.xml\n' });
@@ -1817,9 +1877,9 @@
         (p.els || []).forEach(function (el) {
           var text = String(el.text || '').trim();
           var level = /^h([1-6])$/.exec(el.type);
-          if (level) { out.push(new Array(parseInt(level[1], 10) + 2).join('#') + ' ' + text, ''); return; }
+          if (level) { out.push(new Array(Math.min(6, parseInt(level[1], 10) + 1) + 1).join('#') + ' ' + text, ''); return; }
           if (el.type === 'quote' || el.type === 'pullquote') { out.push('> ' + text, ''); return; }
-          if (el.src) { out.push('![' + (el.alt || '') + '](' + el.src + ')', ''); return; }
+          if (isImageEl(el)) { out.push('![' + (el.alt || '') + '](' + el.src + ')', ''); return; }
           if (text && el.href) { out.push('[' + text + '](' + el.href + ')', ''); return; }
           if (text && isTextType(el.type)) { out.push(text, ''); }
         });
@@ -1845,13 +1905,17 @@
         '/* A small script for the exported site. No dependencies. */',
         '(function () {',
         "  'use strict';",
-        '  document.documentElement.style.scrollBehavior = "smooth";',
+        '  var reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);',
+        '  if (!reduce) document.documentElement.style.scrollBehavior = "smooth";',
         '  var year = new Date().getFullYear();',
         '  document.querySelectorAll("[data-year]").forEach(function (node) { node.textContent = year; });',
         '  document.querySelectorAll("a[href^=\\"#\\"]").forEach(function (link) {',
         '    link.addEventListener("click", function (event) {',
-        '      var target = document.querySelector(link.getAttribute("href"));',
-        '      if (target) { event.preventDefault(); target.scrollIntoView({ behavior: "smooth", block: "start" }); }',
+        '      var href = link.getAttribute("href");',
+        '      if (!href || href === "#" || href.indexOf("#/") === 0) return;',
+        '      var target = null;',
+        '      try { target = document.querySelector(href); } catch (e) { return; }',
+        '      if (target) { event.preventDefault(); target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }); }',
         '    });',
         '  });',
         '})();', ''
@@ -1865,7 +1929,7 @@
       downloadFile('README.txt', text, 'text/plain');
     });
 
-  add('export-manifest', 'Export', 'Download a web app manifest', 'Describe the site as an installable web app.',
+  add('export-manifest', 'Export', 'Download a web app manifest', 'Write a manifest with the site name, start page, colours and description.',
     function () {
       var manifest = {
         name: state.name,
@@ -1999,10 +2063,18 @@
   add('work-versions', 'Workflow', 'Named versions', 'Restore or delete the copies saved earlier.',
     function () { openVersionsReport(); });
 
-  add('work-diff', 'Workflow', 'Compare with the first restore point', 'See what changed since the earliest point in this session history.',
+  add('work-diff', 'Workflow', 'Compare with the first restore point', 'See what changed since the first restore point of this session.',
     function () {
       var first = null;
-      try { first = typeof hist !== 'undefined' && hist.length ? hist[0] : null; } catch (e) { first = null; }
+      try {
+        if (typeof hist !== 'undefined' && hist.length) {
+          /* Keep the session's first snapshot even after old history entries
+             roll off the eighty step limit. Reset when the history changes. */
+          if (STATE.diffBase && hist[STATE.diffBase.index] !== STATE.diffBase.snap) STATE.diffBase = null;
+          if (!STATE.diffBase || hist.length === 1) STATE.diffBase = { snap: hist[0], index: 0 };
+          first = STATE.diffBase.snap;
+        }
+      } catch (e) { first = null; }
       if (!first) return toastMsg('No history in this session yet');
       var a, b;
       try { a = JSON.parse(first); b = JSON.parse(snapshot()); } catch (e) { return toastMsg('The history could not be read'); }
@@ -2037,7 +2109,9 @@
       if (typeof base !== 'function') return toastMsg('Autosave cannot be changed here');
       window.__wfPlusAutosavePaused = !window.__wfPlusAutosavePaused;
       if (window.__wfPlusAutosavePaused) {
-        window.save = function () {};
+        /* Suppress only the deferred writes. A manual save (now === true)
+           still goes through to the browser. */
+        window.save = function (now) { if (now) return base.apply(this, arguments); };
         toastMsg('Autosave paused. Save manually before closing the tab.');
       } else {
         window.save = base;
@@ -2048,10 +2122,10 @@
 
   add('work-stats', 'Workflow', 'Project statistics', 'Count pages, blocks, images, links, words and the stored size.',
     function () {
-      var blocks = 0, images = 0, links = 0, words = 0;
-      eachElement(function (el) {
-        blocks++;
-        if (el.src) images++;
+              var blocks = 0, images = 0, links = 0, words = 0;
+        eachElement(function (el) {
+          blocks++;
+          if (isImageEl(el)) images++;
         if (el.href) links++;
         if (typeof el.text === 'string') words += el.text.split(/\s+/).filter(Boolean).length;
       });
@@ -2089,8 +2163,11 @@
       try {
         save(true);
         var list = projectList();
+        var nextNum = (typeof WFRoutes !== 'undefined' && WFRoutes && typeof WFRoutes.nextProjectNum === 'function')
+          ? WFRoutes.nextProjectNum(list) : list.reduce(function (m, p) { return Math.max(m, Number(p && p.num) || 0); }, 0) + 1;
         var copy = {
           id: makeId(),
+          num: nextNum,
           name: state.name + ' copy',
           status: 'draft',
           created: Date.now(),
@@ -2099,7 +2176,8 @@
           meta: JSON.parse(JSON.stringify(state.meta)),
           pages: JSON.parse(JSON.stringify(state.pages)),
           pageId: state.pageId,
-          collections: JSON.parse(JSON.stringify(state.collections || []))
+          collections: JSON.parse(JSON.stringify(state.collections || [])),
+          code: JSON.parse(JSON.stringify(state.code || {}))
         };
         list.unshift(copy);
         writeProjects(list);
