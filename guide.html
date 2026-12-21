@@ -119,7 +119,7 @@
         <a href="#responsive" data-chapter-link="responsive"><span class="num">05</span>Responsive design</a>
         <ul class="side-sections">
           <li><a href="#breakpoints" data-section-link="breakpoints">Breakpoints</a></li>
-          <li><a href="#overrides" data-section-link="overrides">Per-element overrides</a></li>
+          <li><a href="#overrides" data-section-link="overrides">Element overrides</a></li>
           <li><a href="#mobile-stacking" data-section-link="mobile-stacking">Mobile stacking</a></li>
           <li><a href="#testing" data-section-link="testing">Testing a layout</a></li>
         </ul>
@@ -198,7 +198,7 @@
       <div class="side-chapter" data-chapter-group="reference">
         <a href="#reference" data-chapter-link="reference"><span class="num">12</span>Reference</a>
         <ul class="side-sections">
-          <li><a href="#studio-plus" data-section-link="studio-plus">Studio+ actions</a></li>
+          <li><a href="#studio-plus" data-section-link="studio-plus">Studio actions</a></li>
           <li><a href="#studio-tools" data-section-link="studio-tools">Studio tools</a></li>
           <li><a href="#shortcuts" data-section-link="shortcuts">Keyboard shortcuts</a></li>
           <li><a href="#troubleshooting" data-section-link="troubleshooting">Troubleshooting</a></li>
@@ -208,7 +208,7 @@
       </div>
     </nav>
 
-    <p class="side-note"><b>382 blocks</b>, <b>276 templates</b> and <b>191 actions</b>. Want the code side? Read the <a href="code-guide">Code guide</a> to learn HTML, CSS and JavaScript from the start. The guide is desktop-first; the content remains readable on a phone.</p>
+    <p class="side-note"><b>382 blocks</b>, <b>276 templates</b> and <b>191 actions</b>. Want the code side? Read the <a href="code-guide">Code guide</a> to learn HTML, CSS and JavaScript from the start. The guide is designed for desktop; the content remains readable on a phone.</p>
   </aside>
 
   <main class="docs-main" id="docMain">
@@ -230,7 +230,7 @@
         <div class="chapter-body">
           <h2 id="what-is-webforge">What WebForge is</h2>
           <p>WebForge is a design tool and a code generator in one. The canvas is the design surface; the export is the product. Every card, grid, gallery, menu and form is a real block with its own markup, and the exported folder contains ordinary HTML, CSS and a little JavaScript. Nothing needs a server to render.</p>
-          <p>The studio ships with <strong>382 blocks</strong>, <strong>276 complete templates</strong>, a command palette and <strong>191 Studio+ actions</strong> for shaping a project. It is deliberately manual: you choose the layout and write the words. There is no AI generator, no prompt box and no automatically written copy.</p>
+          <p>The studio ships with <strong>382 blocks</strong>, <strong>276 complete templates</strong>, a command palette and <strong>191 Studio actions</strong> for shaping a project. It is deliberately manual: you choose the layout and write the words. There is no AI generator, no prompt box and no automatically written copy.</p>
           <div class="feature-grid">
             <div class="feature-card"><b>Visual, not abstract</b><span>Move real elements around a real page. The canvas uses the same block renderer as the export.</span></div>
             <div class="feature-card"><b>Local by design</b><span>Projects live in this browser's storage. Editing and exporting do not send your site anywhere.</span></div>
@@ -315,17 +315,17 @@
             <li><b>Add a heading</b><span>Insert a Heading 1 block and write one clear sentence about what the site offers. Keep it concrete.</span></li>
             <li><b>Add a paragraph</b><span>Explain who it is for and what happens next. Two sentences are usually enough above the fold.</span></li>
             <li><b>Add a button</b><span>Give the main action a label that describes the result: “See the work”, “Book a table”, “Start a project”.</span></li>
-            <li><b>Add a section or columns block</b><span>Use a three-column feature grid for proof, services or benefits. Replace the placeholder copy.</span></li>
+            <li><b>Add a section or columns block</b><span>Use a three column feature grid for proof, services or benefits. Replace the placeholder copy.</span></li>
             <li><b>Add a footer</b><span>Include the essentials: contact details, opening hours, legal links and the year.</span></li>
           </ol>
-          <p>Select any block on the canvas to edit it in the right-hand Inspector. Text fields change the content; the style sections change type, colour, spacing, border and effects. You can also drag a block to reposition it. The exact controls depend on the block type.</p>
+          <p>Select any block on the canvas to edit it in the Inspector on the left. Text fields change the content; the style sections change type, colour, spacing, border and effects. You can also drag a block to reposition it. The exact controls depend on the block type.</p>
           <div class="callout tip"><span class="mark">+</span><div><b>Use the block name, not the shape.</b> “Heading 1” carries real heading semantics for search engines and screen readers. Avoid using four separate paragraph blocks just to make text look large.</div></div>
 
           <h2 id="preview-and-export">Preview the real site, then export</h2>
           <p>The canvas is an editing surface; the preview is the actual exported page. Open <strong>Preview</strong> from the stage bar to check the page at desktop, tablet and phone widths. Then use <strong>Export</strong> to choose the output:</p>
           <ul>
-            <li><strong>Website ZIP</strong> contains one HTML file per page, a sitemap, robots file, a README with the site settings and the used fonts once in a <code>fonts/</code> folder.</li>
-            <li><strong>Single HTML file</strong> puts the whole site in one routed document. It is convenient for a small site or an email attachment.</li>
+            <li><strong>ZIP package</strong> contains one HTML file per page, a sitemap, robots file, a README with the site settings and the used fonts once in a <code>fonts/</code> folder.</li>
+            <li><strong>Website file</strong> puts the whole site in one routed document. It is convenient for a small site or an email attachment.</li>
             <li><strong>Project file</strong> is the editable backup. Keep this even after you publish.</li>
           </ul>
           <p>Unzip the website package and open <code>index.html</code> in a browser. If it looks right locally, the files are ready to upload. Follow <a href="#hosts">Static hosts</a> for the upload step.</p>
@@ -342,7 +342,7 @@
         <header class="chapter-head">
           <div class="chapter-kicker"><span>Chapter 3</span><span class="dot"></span><span>The interface</span><span class="dot"></span><span class="time" data-reading-time></span></div>
           <h1>A map of the studio.</h1>
-          <p class="chapter-lead">The interface has two modes: the dashboard where websites live, and the editor where a website is built. Once you know which panel owns which decision, the tool becomes much faster.</p>
+          <p class="chapter-lead">The studio has two places: the dashboard where websites live, and the editor where a website is built. Once you know which panel owns which decision, the tool becomes much faster.</p>
         </header>
         <div class="chapter-body">
           <h2 id="dashboard">The dashboard</h2>
@@ -361,14 +361,14 @@
           </div>
 
           <h2 id="editor">The editor</h2>
-          <p>The editor is arranged around the canvas. The left panel inserts and styles; the right panel inspects, layers and manages the page; the top bar holds project-level actions.</p>
+          <p>The editor is arranged around the canvas. The left panel inserts and edits the selected block; the right panel holds Layers, Pages, Page, Theme, Assets, Check and Weight; the top bar holds project actions.</p>
           <div class="table-wrap">
             <table>
               <thead><tr><th>Region</th><th>Controls</th></tr></thead>
               <tbody>
-                <tr><td><b>Top bar</b></td><td>Project name, page switcher, undo and redo, command palette, preview, export and the website menu.</td></tr>
-                <tr><td><b>Stage bar</b></td><td>Desktop, tablet and mobile canvases, width, zoom, fit, preview, Studio tools and Studio+.</td></tr>
-                <tr><td><b>Left panel</b></td><td><b>Insert</b> for blocks, <b>Style</b> for global theme and type controls.</td></tr>
+                <tr><td><b>Top bar</b></td><td>Project name, Save, page switcher, the Visual / Code switch, undo and redo, the command palette, Export and the website menu.</td></tr>
+                <tr><td><b>Stage bar</b></td><td>Desktop, tablet and mobile canvases, width, zoom, fit, preview, alignment tools, Studio tools and Actions.</td></tr>
+                <tr><td><b>Left panel</b></td><td><b>Insert</b> for blocks; <b>Style</b> (the Inspector) for the selected block's content, typography, appearance and layout.</td></tr>
                 <tr><td><b>Canvas</b></td><td>The live page. Select, drag, resize and reorder blocks here.</td></tr>
                 <tr><td><b>Right panel</b></td><td><b>Layers</b>, <b>Pages</b>, <b>Page</b>, <b>Theme</b>, <b>Assets</b>, <b>Check</b> and <b>Weight</b>.</td></tr>
                 <tr><td><b>Status bar</b></td><td>Selection details, history, storage mode and the current tip.</td></tr>
@@ -377,7 +377,7 @@
           </div>
 
           <h2 id="insert-panel">The Insert panel</h2>
-          <p>Insert is the block library. Search by name or browse the category chips. Drag a card onto the canvas, or click it to place it below the current content. Blocks are grouped by layout, text, lists, media, interactive, forms, tables, components, sections, commerce, editorial, academic, semantic and data.</p>
+          <p>Insert is the block library. Search by name or browse the category chips. Drag a card onto the canvas, or click it to place it below the current content. Blocks are grouped into 17 categories: Layout, Text, Lists, Media, Shapes, Interactive, Forms, Tables, Components, Sections, Data, Commerce, Editorial, Blog, Academic, Trust and Semantic.</p>
           <p>New blocks inherit the active theme. If you insert before choosing a palette, the block still updates when the theme changes later. The Insert panel is also the place to find section patterns: hero, feature grid, testimonial, pricing, call to action and footer.</p>
 
           <h2 id="canvas">The canvas</h2>
@@ -395,21 +395,21 @@
           <p>When two blocks overlap and you cannot click the one underneath, select it in Layers. When a block disappears behind another, raise it here rather than guessing at coordinates.</p>
 
           <h2 id="inspector">The Inspector</h2>
-          <p>The Inspector shows the properties of the selected block. The exact fields depend on the block, but the pattern is consistent:</p>
+          <p>The Style tab on the left is the Inspector. It shows the properties of the selected block. The exact fields depend on the block, but the pattern is consistent:</p>
           <ul>
-            <li><strong>Content</strong> — text, image source, alt text, link, button label.</li>
-            <li><strong>Typography</strong> — font, size, weight, line height, letter spacing, alignment.</li>
-            <li><strong>Appearance</strong> — colour, background, border, radius, shadow, opacity.</li>
-            <li><strong>Layout</strong> — position, width, height, fit mode, content scale, stacking order.</li>
-            <li><strong>Responsive</strong> — tablet and mobile overrides where the build supports them.</li>
+            <li><strong>Content</strong>: text, image source, alt text, link, button label.</li>
+            <li><strong>Typography</strong>: font, size, weight, line height, letter spacing, alignment.</li>
+            <li><strong>Appearance</strong>: colour, background, border, radius, shadow, opacity.</li>
+            <li><strong>Layout</strong>: position, width, height, fit mode, content scale, stacking order.</li>
+            <li><strong>Responsive</strong>: tablet and mobile overrides where the build supports them.</li>
           </ul>
           <p>Nothing in the Inspector is permanent. Every change is undoable, and every visible control maps to exported CSS.</p>
 
           <h2 id="pages-theme-assets">Pages, theme and assets</h2>
-          <p>The right panel also holds the site-level tools:</p>
+          <p>The right panel also holds these tools:</p>
           <div class="feature-grid">
-            <div class="feature-card"><b>Pages</b><span>Create, rename, reorder and delete pages. Set the page title, description, address and per-page CSS.</span></div>
-            <div class="feature-card"><b>Page</b><span>Per-page metadata, background, canvas width and search settings.</span></div>
+            <div class="feature-card"><b>Pages</b><span>Create, rename, reorder and delete pages. Set the page title, description, address and page CSS.</span></div>
+            <div class="feature-card"><b>Page</b><span>Metadata for each page, background, canvas width and search settings.</span></div>
             <div class="feature-card"><b>Theme</b><span>Global colours, fonts, radius, shadow, content width and reusable tokens.</span></div>
             <div class="feature-card"><b>Assets</b><span>Images and files used by the project. Keep the asset list clean before exporting.</span></div>
             <div class="feature-card"><b>Check</b><span>Readiness checks for links, metadata, forms and common publishing mistakes.</span></div>
@@ -418,7 +418,7 @@
 
           <h2 id="command-palette">The command palette</h2>
           <p>Press <kbd>Ctrl</kbd> <kbd>K</kbd> or <kbd>Cmd</kbd> <kbd>K</kbd> to search every action in the studio. Type a block name, a page action or a tool. The palette is faster than hunting through menus once you know roughly what the action is called.</p>
-          <p><kbd>Alt</kbd> <kbd>P</kbd> opens Studio+ directly. <kbd>Escape</kbd> closes the current panel or dialog. The palette and Studio+ search are different: the palette covers the whole studio, while Studio+ groups transformations and production actions.</p>
+          <p><kbd>Alt</kbd> <kbd>P</kbd> opens the Studio actions panel directly. <kbd>Escape</kbd> closes the current panel or dialog. The palette and the Studio actions search are different: the palette covers the whole studio, while the Studio actions panel groups transformations and production actions.</p>
         </div>
       </section>
 
@@ -436,7 +436,7 @@
               <thead><tr><th>Family</th><th>Use it for</th><th>Examples</th></tr></thead>
               <tbody>
                 <tr><td><b>Layout</b></td><td>Structure and spacing</td><td>Section, container, columns, stack, split panel, spacer, divider, band</td></tr>
-                <tr><td><b>Text</b></td><td>Headings, paragraphs and editorial detail</td><td>H1–H6, lead, eyebrow, quote, pull quote, caption, code</td></tr>
+                <tr><td><b>Text</b></td><td>Headings, paragraphs and editorial detail</td><td>H1 to H6, lead, eyebrow, quote, pull quote, caption, code</td></tr>
                 <tr><td><b>Lists</b></td><td>Scannable information</td><td>Bullets, steps, checklist, timeline, tags, breadcrumb</td></tr>
                 <tr><td><b>Media</b></td><td>Images, video and visual proof</td><td>Image, figure, gallery, video, audio, avatar row, logo strip, map</td></tr>
                 <tr><td><b>Interactive</b></td><td>Controls that do something</td><td>Tabs, accordion, carousel, countdown, modal, pricing toggle, search</td></tr>
@@ -462,9 +462,9 @@
           </ul>
           <p>If a block jumps to an unexpected place, check the width and the x/y values in the Inspector. The canvas is absolute, so a block can sit partly outside the page if its coordinates are larger than the content width.</p>
 
-          <h2 id="right-click-builder">Right-click and the table builder</h2>
-          <p>Right-click a block on the canvas or a row in Layers to open its menu: cut, copy, paste, duplicate, delete, stack order, lock, hide, centre on canvas, copy or reset style, save as a component or detach it, and open a table in the builder. Right-click the empty canvas for paste, select all, undo, redo, the layout grid and smart guide switches, zoom to fit, the table builder, add a block, find and replace, preview and save. Arrow keys move through the menu; <kbd>Esc</kbd> closes it.</p>
-          <p>The table builder opens from <strong>Build table</strong> beside the Tables group in Insert, the button under a table text box, or the right-click menu. Set the rows and columns, then type in the grid and choose <strong>Insert table</strong>. To fill many cells at once, paste with <kbd>Ctrl</kbd> + <kbd>V</kbd> in a cell or choose <strong>Paste from spreadsheet</strong>: tabs, comma separated rows and copied web tables all work, and the grid grows to fit. Open an existing table in the builder to change its cells; its style and header rule stay.</p>
+          <h2 id="right-click-builder">Right click and the table builder</h2>
+          <p>Right click a block on the canvas or a row in Layers to open its menu: cut, copy, paste, duplicate, delete, stack order, lock, hide, centre on canvas, copy or reset style, save as a component or detach it, and open a table in the builder. Right click the empty canvas for paste, select all, undo, redo, the layout grid and smart guide switches, zoom to fit, the table builder, add a block, find and replace, preview and save. Arrow keys move through the menu; <kbd>Esc</kbd> closes it.</p>
+          <p>The table builder opens from <strong>Build table</strong> beside the Tables group in Insert, the button under a table text box, or the right click menu. Set the rows and columns, then type in the grid and choose <strong>Insert table</strong>. To fill many cells at once, paste with <kbd>Ctrl</kbd> + <kbd>V</kbd> in a cell or choose <strong>Paste from spreadsheet</strong>: tabs, comma separated rows and copied web tables all work, and the grid grows to fit. Open an existing table in the builder to change its cells; its style and header rule stay.</p>
 
           <h2 id="resize-fit">Resize and fit modes</h2>
           <p>Resizing does not have to distort the content. The Inspector's element sizing section controls how a block responds when its frame changes.</p>
@@ -472,6 +472,7 @@
             <table>
               <thead><tr><th>Mode</th><th>What changes</th><th>Best for</th></tr></thead>
               <tbody>
+                <tr><td><b>Stretch content</b></td><td>The frame changes and the content keeps its own size</td><td>Simple panels and containers where the content should not scale</td></tr>
                 <tr><td><b>Scale content</b></td><td>The inner content zooms with the frame, preserving proportions</td><td>Cards, grids, image compositions and precise hero layouts</td></tr>
                 <tr><td><b>Reflow content</b></td><td>The frame changes and the content rewraps inside it</td><td>Text sections, long copy, responsive card lists</td></tr>
                 <tr><td><b>Crop content</b></td><td>The frame clips the content instead of resizing it</td><td>Fixed editorial crops, image windows, deliberate masks</td></tr>
@@ -484,8 +485,8 @@
           <h2 id="stacking-order">Stacking and reading order</h2>
           <p>The visual layer order and the document reading order are related but not identical. A block with a higher layer number paints on top; a block earlier in the page is read first by assistive technology. Keep the two aligned unless the design deliberately overlaps.</p>
           <ul>
-            <li><strong>Layer order</strong> decides what covers what. Use the Layers panel or the z-index field.</li>
-            <li><strong>Page order</strong> decides what a screen reader and keyboard user encounter. Use the Layers list order or the “Rewrite the layer order” Studio+ action.</li>
+            <li><strong>Layer order</strong> decides what covers what. Use the Layers panel, the layer order buttons in the right click menu, or <kbd>Ctrl</kbd> <kbd>]</kbd> and <kbd>Ctrl</kbd> <kbd>[</kbd>.</li>
+            <li><strong>Page order</strong> decides what a screen reader and keyboard user encounter. Use the Layers list order or the “Rewrite the layer order” Studio action.</li>
             <li><strong>Visual order</strong> is what a sighted visitor sees. If it disagrees with the reading order, the page is confusing.</li>
           </ul>
           <p>When building a hero with a background image, a heading and a button, put the image first in the page and visually behind the text. Do not put the heading before the image in the DOM just because it looks better in the layer list.</p>
@@ -500,7 +501,7 @@
             <li><b>Select the section</b><span>Use the canvas or Layers to select the blocks that belong together. A component can contain more than one block.</span></li>
             <li><b>Create the component</b><span>Use “Save selection” in the Components bar at the top of the Insert panel.</span></li>
             <li><b>Place it</b><span>Click or drag a card from Your components, on another page too. It keeps the same structure and styling. Hover a card to rename, duplicate or delete it.</span></li>
-            <li><b>Detach when needed</b><span>Use Detach to break the link before making a page-specific change.</span></li>
+            <li><b>Detach when needed</b><span>Use Detach to break the link before making a page specific change.</span></li>
           </ol>
           <p>Use the arrow buttons in the Components bar to export the whole component library to a file and import it on another computer.</p>
           <p>Components are ideal for headers, footers, calls to action and testimonial bands. They are a bad fit for content that must differ on every page, such as a unique hero.</p>
@@ -521,31 +522,31 @@
               <thead><tr><th>Name</th><th>Width</th><th>Typical result</th></tr></thead>
               <tbody>
                 <tr><td><b>Desktop</b></td><td>Above 1024px</td><td>The designed absolute layout, at the canvas width</td></tr>
-                <tr><td><b>Tablet</b></td><td>641–1024px</td><td>Scaled or reflowed content, narrower grids, adjusted spacing</td></tr>
-                <tr><td><b>Mobile</b></td><td>640px and below</td><td>Single-column stacking, full-width blocks, larger tap targets</td></tr>
+                <tr><td><b>Tablet</b></td><td>641 to 1024px</td><td>Scaled or reflowed content, narrower grids, adjusted spacing</td></tr>
+                <tr><td><b>Mobile</b></td><td>640px and below</td><td>Single column stacking, full width blocks, larger tap targets</td></tr>
               </tbody>
             </table>
           </div>
           <p>Use the Desktop, Tablet and Mobile buttons in the stage bar to see each canvas. The width field is for previewing an exact viewport; it does not change the exported breakpoint.</p>
 
-          <h2 id="overrides">Per-element overrides</h2>
+          <h2 id="overrides">Element overrides</h2>
           <p>Automatic stacking is a good default, but some blocks need a deliberate mobile composition. The responsive controls let you change a selected block for tablet or mobile without touching the desktop design.</p>
           <ul>
-            <li><strong>Width</strong> — make a block full width or a percentage of the page.</li>
-            <li><strong>Order</strong> — move a call to action above supporting proof, or put an image after the text.</li>
-            <li><strong>Visibility</strong> — hide a decorative block on a small screen.</li>
-            <li><strong>Type scale</strong> — adjust the font size without changing the desktop size.</li>
-            <li><strong>Alignment and spacing</strong> — correct a layout that stacks awkwardly.</li>
-            <li><strong>Padding</strong> — give a card breathing room on a narrow screen.</li>
+            <li><strong>Width</strong>: make a block full width or a percentage of the page.</li>
+            <li><strong>Order</strong>: move a call to action above supporting proof, or put an image after the text.</li>
+            <li><strong>Visibility</strong>: hide a decorative block on a small screen.</li>
+            <li><strong>Type scale</strong>: adjust the font size without changing the desktop size.</li>
+            <li><strong>Alignment and spacing</strong>: correct a layout that stacks awkwardly.</li>
+            <li><strong>Padding</strong>: give a card breathing room on a narrow screen.</li>
           </ul>
           <p>Overrides are stored on the element and emitted as media queries in the export. Set the desktop design first, then correct the tablet, then the phone. Working in that order avoids fighting two layouts at once.</p>
           <div class="callout tip"><span class="mark">+</span><div><b>Test the content, not the canvas.</b> A block can look fine at 390px on a desktop monitor and still be awkward on a real phone. Check the longest heading, the largest image and the smallest button.</div></div>
 
           <h2 id="mobile-stacking">Mobile stacking</h2>
-          <p>When a page stacks, blocks become full-width and follow their page order. This is why reading order matters: a mobile visitor experiences the page in roughly the same order as a screen reader.</p>
+          <p>When a page stacks, blocks become full width and follow their page order. This is why reading order matters: a mobile visitor experiences the page in roughly the same order as a screen reader.</p>
           <ul>
             <li>Put the main message and action early in the page.</li>
-            <li>Keep navigation short; a mobile menu should not contain twelve top-level links.</li>
+            <li>Keep navigation short; a mobile menu should not contain twelve top level links.</li>
             <li>Make buttons at least 44px tall and give them enough space from neighbouring links.</li>
             <li>Do not rely on hover for important information.</li>
             <li>Check that images have a useful crop at phone width, not just a shrunken desktop crop.</li>
@@ -576,7 +577,7 @@
             <li><strong>Address</strong> is the slug used in links and the exported filename, such as <code>about</code> or <code>services</code>.</li>
             <li><strong>Title</strong> is the browser tab and search result title.</li>
             <li><strong>Description</strong> is the search and social summary.</li>
-            <li><strong>Per-page CSS</strong> is for styles that should travel only with this page.</li>
+            <li><strong>Page CSS</strong> is for styles that should travel only with this page.</li>
           </ul>
           <p>Keep addresses short and stable. Changing a published address breaks incoming links unless you add a redirect. Duplicate a page when you want a new page with the same structure; do not duplicate it when a block or component would do the job.</p>
 
@@ -588,17 +589,17 @@
             <div class="feature-card"><b>Breadcrumbs</b><span>Show where a deep page sits. Add a breadcrumb block and set its labels.</span></div>
             <div class="feature-card"><b>Anchor links</b><span>Jump within a long page using section IDs. Useful for documentation and FAQs.</span></div>
           </div>
-          <p>Every navigation block should have a current-page state. The exported runtime can mark the active link from the current route, so visitors can see where they are.</p>
+          <p>Every navigation block should have a current page state. The exported runtime can mark the active link from the current route, so visitors can see where they are.</p>
 
           <h2 id="clean-urls">Clean URLs</h2>
           <p>The app uses clean addresses in its own navigation: <code>index</code>, <code>studio</code>, <code>store</code> and <code>guide</code>, not <code>index.html</code>, <code>studio.html</code>, <code>store.html</code> and <code>guide.html</code>. The files on disk still have the extension; the address people see does not. The studio keeps its own file name and adds a numbered route, such as <code>studio.html#/project/2/page/3</code>, so a reload always returns to the same page.</p>
           <p>For a static site, clean URLs need one of three things:</p>
           <ol>
-            <li><strong>A host with pretty URLs</strong> — Netlify, Cloudflare Pages and Vercel can serve <code>/about</code> from <code>about.html</code>.</li>
-            <li><strong>Rewrite rules</strong> — the included <code>_redirects</code> and <code>vercel.json</code> map clean paths to files.</li>
-            <li><strong>A fallback router</strong> — the included <code>404.html</code> recognises a clean path, loads the matching page and keeps the address clean.</li>
+            <li><strong>A host with pretty URLs</strong>: Netlify, Cloudflare Pages and Vercel can serve <code>/about</code> from <code>about.html</code>.</li>
+            <li><strong>Rewrite rules</strong>: the included <code>_redirects</code> and <code>vercel.json</code> map clean paths to files.</li>
+            <li><strong>A fallback router</strong>: the included <code>404.html</code> recognises a clean path, loads the matching page and keeps the address clean.</li>
           </ol>
-          <p>When you test a folder by double-clicking <code>index.html</code>, use the file links shown in the export README. Clean URLs require a server or the fallback router; that is a hosting feature, not a different page structure.</p>
+          <p>When you test a folder by double clicking <code>index.html</code>, use the file links shown in the export README. Clean URLs require a server or the fallback router; that is a hosting feature, not a different page structure.</p>
           <div class="callout note"><span class="mark">i</span><div><b>Subfolder hosting.</b> If the site lives at <code>example.com/site</code>, keep the links relative and upload the whole folder. The included router detects the folder prefix instead of assuming the domain root.</div></div>
 
           <h2 id="not-found">The 404 page</h2>
@@ -707,11 +708,11 @@
           <h2 id="typography">Typography</h2>
           <p>The studio uses a heading font and a body font. Keep the pairing simple: a characterful display face for headings and a highly readable face for body copy is enough.</p>
           <ul>
-            <li><strong>Body size</strong> — 15–18px is a comfortable starting point; long articles can go slightly larger.</li>
-            <li><strong>Line height</strong> — 1.55–1.75 for body copy; tighter for display headings.</li>
-            <li><strong>Measure</strong> — 55–75 characters per line. Use a narrower block rather than shrinking the text.</li>
-            <li><strong>Hierarchy</strong> — one H1 per page, H2 for sections, H3 for subsections. Do not skip levels for visual effect.</li>
-            <li><strong>Contrast</strong> — body text should be comfortably readable, not decorative grey on white.</li>
+            <li><strong>Body size</strong>: 15 to 18px is a comfortable starting point; long articles can go slightly larger.</li>
+            <li><strong>Line height</strong>: 1.55 to 1.75 for body copy; tighter for display headings.</li>
+            <li><strong>Measure</strong>: 55 to 75 characters per line. Use a narrower block rather than shrinking the text.</li>
+            <li><strong>Hierarchy</strong>: one H1 per page, H2 for sections, H3 for subsections. Do not skip levels for visual effect.</li>
+            <li><strong>Contrast</strong>: body text should be comfortably readable, not decorative grey on white.</li>
           </ul>
 
           <h2 id="colour">Colour</h2>
@@ -731,14 +732,14 @@
           <h2 id="motion">Motion</h2>
           <p>The Motion timeline sets delay, duration and easing for a block. Use motion to explain a change or add a little life, not to make every section arrive from a different direction.</p>
           <ul>
-            <li>Keep entrance motion short: 150–400ms is usually enough.</li>
+            <li>Keep entrance motion short: 150 to 400ms is usually enough.</li>
             <li>Animate one property at a time. Fading and moving together is often too much.</li>
-            <li>Respect reduced motion. The exported CSS includes a reduced-motion fallback.</li>
+            <li>Respect reduced motion. The exported CSS includes a reduced motion fallback.</li>
             <li>Do not hide essential content behind an animation that may not run.</li>
           </ul>
 
           <h2 id="media-studios">Image and SVG studios</h2>
-          <p>The Image studio crops, resizes, rotates and tunes a picture locally. The SVG studio draws a simple shape and places it as a scalable graphic. Both keep the asset in the project; nothing is uploaded to a third-party editor.</p>
+          <p>The Image studio crops, resizes, rotates and tunes a picture locally. The SVG studio draws a simple shape and places it as a scalable graphic. Both keep the asset in the project; nothing is uploaded to a third party editor.</p>
           <div class="feature-grid">
             <div class="feature-card"><b>Crop for the frame</b><span>Choose the focal point so a portrait stays useful in a wide hero.</span></div>
             <div class="feature-card"><b>Match proportions</b><span>Use a consistent ratio across a gallery instead of mixing arbitrary sizes.</span></div>
@@ -758,17 +759,17 @@
           <h2 id="seo-basics">SEO basics</h2>
           <p>Every page needs a title, a description and a clear purpose. The Page panel exposes those fields; the SEO actions can find pages where they are missing.</p>
           <ul>
-            <li><strong>Title</strong> — the page's subject in 50–60 characters. Do not cram every service into it.</li>
-            <li><strong>Description</strong> — a specific summary of what the page offers, not a keyword list.</li>
-            <li><strong>Canonical address</strong> — the one URL that should be indexed when the same content is reachable in several ways.</li>
-            <li><strong>Social image</strong> — a real image with a sensible crop for link previews.</li>
-            <li><strong>Headings</strong> — one H1, then H2 and H3 in order.</li>
-            <li><strong>Links</strong> — descriptive anchor text, no “click here”, no broken internal paths.</li>
+            <li><strong>Title</strong>: the page's subject in 50 to 60 characters. Do not cram every service into it.</li>
+            <li><strong>Description</strong>: a specific summary of what the page offers, not a keyword list.</li>
+            <li><strong>Canonical address</strong>: the one URL that should be indexed when the same content is reachable in several ways.</li>
+            <li><strong>Social image</strong>: a real image with a sensible crop for link previews.</li>
+            <li><strong>Headings</strong>: one H1, then H2 and H3 in order.</li>
+            <li><strong>Links</strong>: descriptive anchor text, no “click here”, no broken internal paths.</li>
           </ul>
           <p>Write for a person who is deciding whether to trust you. Search engines are good at recognising the page that actually answers the question.</p>
 
           <h2 id="schema">Structured data</h2>
-          <p>Structured data describes the page in a machine-readable form. The SEO actions can add a WebSite JSON-LD snippet; for a specific type, add or edit the JSON-LD in the head tags. Common useful types are Organisation, LocalBusiness, Article, Product, Event, FAQ and BreadcrumbList.</p>
+          <p>Structured data describes the page in a machine readable form. The SEO actions can add a WebSite structured data snippet; for a specific type, add or edit the structured data in the head tags. Common useful types are Organisation, LocalBusiness, Article, Product, Event, FAQ and BreadcrumbList.</p>
           <pre><code>{
   "@context": "https://schema.org",
   "@type": "LocalBusiness",
@@ -779,7 +780,7 @@
     "addressLocality": "Leeds"
   }
 }</code></pre>
-          <p>Only describe what is visible on the page. A rating that is not shown, a price that is not real or an address that does not exist is worse than no schema at all. Validate the result with a structured-data testing tool after export.</p>
+          <p>Only describe what is visible on the page. A rating that is not shown, a price that is not real or an address that does not exist is worse than no schema at all. Validate the result with a structured data testing tool after export.</p>
 
           <h2 id="sitemap-rss">Sitemap, robots and RSS</h2>
           <p>The export can include <code>sitemap.xml</code>, <code>robots.txt</code> and an RSS feed. The sitemap lists the public pages; robots tells crawlers what to read; RSS lists published articles.</p>
@@ -794,7 +795,7 @@
           <h2 id="accessibility">Accessibility</h2>
           <p>Accessible design is not a separate version of the site. It is the same site with enough contrast, clear structure and controls that work without a mouse.</p>
           <div class="feature-grid">
-            <div class="feature-card"><b>Structure</b><span>One H1, ordered headings, landmarks and a skip link on content-heavy pages.</span></div>
+            <div class="feature-card"><b>Structure</b><span>One H1, ordered headings, landmarks and a skip link on content heavy pages.</span></div>
             <div class="feature-card"><b>Images</b><span>Useful alt text for informative images; empty alt for purely decorative ones.</span></div>
             <div class="feature-card"><b>Keyboard</b><span>Tabs, menus, dialogs and carousels should be operable with Tab, Enter, arrows and Escape.</span></div>
             <div class="feature-card"><b>Focus</b><span>Visible focus styles, logical order and no focus traps outside a modal.</span></div>
@@ -809,7 +810,7 @@
             <li>Resize images to the size they appear at, then compress them. A 4000px photo in a 600px card is wasted bytes.</li>
             <li>Use responsive image sources so a phone does not download the desktop crop.</li>
             <li>Avoid autoplaying video with sound; use a poster image and load the video on demand.</li>
-            <li>Keep third-party embeds to a minimum. Each one adds a network connection and a privacy decision.</li>
+            <li>Keep third party embeds to a minimum. Each one adds a network connection and a privacy decision.</li>
             <li>Keep clean, minimal code on for production files. Turn it off only when you need to read the unminified output for debugging.</li>
             <li>Set long cache lifetimes for images, fonts and CSS on the host; HTML should revalidate.</li>
           </ul>
@@ -833,10 +834,10 @@
             <table>
               <thead><tr><th>Output</th><th>Contains</th><th>Use it for</th></tr></thead>
               <tbody>
-                <tr><td><b>Website ZIP</b></td><td>One HTML file per page, styles, scripts, sitemap, robots and a README</td><td>Publishing to a static host</td></tr>
-                <tr><td><b>Single HTML</b></td><td>The whole site in one routed document</td><td>A small site, an attachment or a quick local preview</td></tr>
+                <tr><td><b>ZIP package</b></td><td>One HTML file per page, styles, scripts, sitemap, robots and a README</td><td>Publishing to a static host</td></tr>
+                <tr><td><b>Website file</b></td><td>The whole site in one routed document</td><td>A small site, an attachment or a quick local preview</td></tr>
                 <tr><td><b>Project file</b></td><td>The editable project, theme, pages, collections and settings</td><td>Backups and moving to another browser</td></tr>
-                <tr><td><b>Page files</b></td><td>Individual HTML pages and assets</td><td>Adding to an existing static site</td></tr>
+                <tr><td><b>Separate files</b></td><td>Individual HTML pages with <code>styles.css</code> and <code>script.js</code></td><td>Adding to an existing static site</td></tr>
               </tbody>
             </table>
           </div>
@@ -847,11 +848,11 @@
           <p>A page's address should be <code>example.com/about</code>, not <code>example.com/about.html</code>. The file is still <code>about.html</code>; the host or router hides the extension.</p>
           <p>Static hosts handle this in different ways. The deployment package includes the right configuration where it can:</p>
           <ul>
-            <li><strong>Netlify</strong> — pretty URLs and the included <code>_redirects</code> map clean paths to files.</li>
-            <li><strong>Cloudflare Pages</strong> — automatic HTML handling plus the redirect rules for explicit paths.</li>
-            <li><strong>Vercel</strong> — <code>cleanUrls</code> in <code>vercel.json</code>.</li>
-            <li><strong>GitHub Pages</strong> — the included <code>404.html</code> router recognises clean paths and loads the matching file while keeping the address clean.</li>
-            <li><strong>Any static server</strong> — add rewrite rules or use the 404 router as a fallback.</li>
+            <li><strong>Netlify</strong>: pretty URLs and the included <code>_redirects</code> map clean paths to files.</li>
+            <li><strong>Cloudflare Pages</strong>: automatic HTML handling plus the redirect rules for explicit paths.</li>
+            <li><strong>Vercel</strong>: <code>cleanUrls</code> in <code>vercel.json</code>.</li>
+            <li><strong>GitHub Pages</strong>: the included <code>404.html</code> router recognises clean paths and loads the matching file while keeping the address clean.</li>
+            <li><strong>Any static server</strong>: add rewrite rules or use the 404 router as a fallback.</li>
           </ul>
           <div class="callout note"><span class="mark">i</span><div><b>Test the public address, not just the folder.</b> Opening <code>index.html</code> from disk proves the page renders. It does not prove the host's rewrite, HTTPS or canonical domain are configured.</div></div>
 
@@ -866,7 +867,7 @@
           </ol>
           <div class="feature-grid">
             <div class="feature-card"><b>GitHub Pages</b><span>Free for public repositories. Put the files in the repository root or a docs folder and enable Pages.</span></div>
-            <div class="feature-card"><b>Netlify</b><span>Drag-and-drop or Git deploys. Good defaults for pretty URLs and form handling.</span></div>
+            <div class="feature-card"><b>Netlify</b><span>Drag and drop or Git deploys. Good defaults for pretty URLs and form handling.</span></div>
             <div class="feature-card"><b>Cloudflare Pages</b><span>Fast static hosting and a generous free tier. Direct upload or Git integration.</span></div>
             <div class="feature-card"><b>Vercel</b><span>Static output works without a framework. Clean URLs are enabled in the included config.</span></div>
           </div>
@@ -884,7 +885,7 @@
 
           <h2 id="forms-endpoints">Form endpoints</h2>
           <p>A static site cannot store a submission by itself. The Form endpoints tool connects a form to a service or function that accepts the request. The studio does not need an account; the form service may have one.</p>
-          <p>Before publishing, submit the form from the published address, confirm the message arrives, and check the success and error states. If the form has a redirect, make sure the thank-you page exists. Add a honeypot and a consent line where the law or your policy requires one.</p>
+          <p>Before publishing, submit the form from the published address, confirm the message arrives, and check the success and error states. If the form has a redirect, make sure the thank you page exists. Add a honeypot and a consent line where the law or your policy requires one.</p>
 
           <h2 id="backups">Backups</h2>
           <p>Three backups is not paranoia when a browser profile can disappear:</p>
@@ -912,7 +913,7 @@
             <li>A single page with an <code>els</code> array, or an array of projects (the first valid project wins).</li>
             <li>A template object or a list of <code>[type, props]</code> pairs.</li>
           </ul>
-          <p>Every page and block is checked before loading. Unknown block types become imported HTML rather than disappearing, page addresses are made unique, and the report says what was kept or ignored. Choose <strong>New website</strong> to leave the current project alone, or <strong>Replace</strong> to keep an undo point and load over it.</p>
+          <p>Every page and block is checked before loading. Unknown block types become imported HTML rather than disappearing, page addresses are made unique, and the report says what was kept or ignored. Choose <strong>Add as a new website</strong> to leave the current project alone, or <strong>Replace this website</strong> to keep an undo point and load over it.</p>
           <div class="callout warn"><span class="mark">!</span><div><b>Importing over a project is a destructive action.</b> The replace path keeps an undo snapshot, but a separate project file is the safer backup. Import into a new website when you are only curious.</div></div>
 
           <h2 id="html-import">HTML import</h2>
@@ -931,8 +932,8 @@
               <thead><tr><th>Option</th><th>What it does</th><th>When to use it</th></tr></thead>
               <tbody>
                 <tr><td><b>One block per element</b></td><td>Splits the page into editable blocks instead of keeping large wrappers</td><td>Almost always; turn it off only when a complex component must stay intact</td></tr>
-                <tr><td><b>Keep page styles</b></td><td>Collects style tags and linked CSS into the page CSS field</td><td>When the original look matters and the CSS is not hostile</td></tr>
-                <tr><td><b>Link files as pages</b></td><td>Rewrites internal links between the imported files</td><td>Multi-page imports</td></tr>
+                <tr><td><b>Keep the page styles</b></td><td>Collects style tags and linked CSS into the page CSS field</td><td>When the original look matters and the CSS is not hostile</td></tr>
+                <tr><td><b>Link files as pages</b></td><td>Rewrites internal links between the imported files</td><td>Multi page imports</td></tr>
                 <tr><td><b>Keep scripts</b></td><td>Preserves scripts instead of stripping them</td><td>Only for trusted files; scripts do not run in the studio canvas</td></tr>
               </tbody>
             </table>
@@ -942,11 +943,11 @@
           <h2 id="import-limits">Limits and realistic expectations</h2>
           <p>Importing is a translation, not a magic reconstruction. Expect to spend time cleaning the result.</p>
           <ul>
-            <li><strong>JavaScript-rendered pages</strong> — export a rendered copy from the browser first; the importer cannot execute a site's runtime.</li>
-            <li><strong>Complex CSS</strong> — modern layout, transforms and custom properties may need to be simplified or moved into the page CSS field.</li>
-            <li><strong>Frameworks</strong> — React, Vue and similar components arrive as their rendered HTML, not as editable component logic.</li>
-            <li><strong>Forms</strong> — the fields import, but the endpoint and validation still need to be configured.</li>
-            <li><strong>Fonts and images</strong> — local files may not resolve until they are added to the asset library or uploaded beside the exported pages.</li>
+            <li><strong>Pages rendered with JavaScript</strong>: export a rendered copy from the browser first; the importer cannot run a site's scripts.</li>
+            <li><strong>Complex CSS</strong>: modern layout, transforms and custom properties may need to be simplified or moved into the page CSS field.</li>
+            <li><strong>Frameworks</strong>: React, Vue and similar components arrive as their rendered HTML, not as editable component logic.</li>
+            <li><strong>Forms</strong>: the fields import, but the endpoint and validation still need to be configured.</li>
+            <li><strong>Fonts and images</strong>: local files may not resolve until they are added to the asset library or uploaded beside the exported pages.</li>
           </ul>
         </div>
       </section>
@@ -958,8 +959,8 @@
           <p class="chapter-lead">Feature maps, shortcuts, troubleshooting and the honest limits of a static builder. Use this chapter as a lookup rather than reading it end to end.</p>
         </header>
         <div class="chapter-body">
-          <h2 id="studio-plus">Studio+ actions</h2>
-          <p>Studio+ contains <strong>191 local actions</strong> in twelve categories. Each action edits the current project or produces a report; nothing is generated by a remote model.</p>
+          <h2 id="studio-plus">Studio actions</h2>
+          <p>The Studio actions panel contains <strong>191 local actions</strong> in twelve categories. Each action edits the current project or produces a report; nothing is generated by a remote model.</p>
           <div class="table-wrap">
             <table>
               <thead><tr><th>Category</th><th>What it covers</th></tr></thead>
@@ -979,12 +980,12 @@
               </tbody>
             </table>
           </div>
-          <p>Open Studio+ with the button in the stage bar or <kbd>Alt</kbd> <kbd>P</kbd>. Search inside the panel; the actions are also indexed in the command palette.</p>
+          <p>Open Studio actions with the Actions button in the stage bar or <kbd>Alt</kbd> <kbd>P</kbd>. Search inside the panel; the actions are also indexed in the command palette.</p>
 
           <h2 id="studio-tools">Studio tools</h2>
           <p>The Studio tools hub holds <strong>10 focused tools</strong>:</p>
           <div class="feature-grid">
-            <div class="feature-card"><b>Content packs</b><span>Ready-written sections to drop into a page.</span></div>
+            <div class="feature-card"><b>Content packs</b><span>Finished sections to drop into a page.</span></div>
             <div class="feature-card"><b>Content collections</b><span>Structured fields and items for repeatable content.</span></div>
             <div class="feature-card"><b>Code editor</b><span>Site CSS, head tags, page CSS and a body script, with file upload and ready functions for blocks.</span></div>
             <div class="feature-card"><b>Motion timeline</b><span>Delay, duration and easing for blocks.</span></div>
@@ -1003,7 +1004,7 @@
               <thead><tr><th>Shortcut</th><th>Action</th></tr></thead>
               <tbody>
                 <tr><td><kbd>Ctrl</kbd> <kbd>K</kbd> / <kbd>Cmd</kbd> <kbd>K</kbd></td><td>Open the command palette</td></tr>
-                <tr><td><kbd>Alt</kbd> <kbd>P</kbd></td><td>Open Studio+</td></tr>
+                <tr><td><kbd>Alt</kbd> <kbd>P</kbd></td><td>Open Studio actions</td></tr>
                 <tr><td><kbd>Ctrl</kbd> <kbd>Z</kbd> / <kbd>Cmd</kbd> <kbd>Z</kbd></td><td>Undo</td></tr>
                 <tr><td><kbd>Ctrl</kbd> <kbd>Y</kbd> / <kbd>Cmd</kbd> <kbd>Shift</kbd> <kbd>Z</kbd></td><td>Redo</td></tr>
                 <tr><td><kbd>Ctrl</kbd> <kbd>D</kbd> / <kbd>Cmd</kbd> <kbd>D</kbd></td><td>Duplicate the selected block</td></tr>
@@ -1011,7 +1012,7 @@
                 <tr><td><kbd>Ctrl</kbd> <kbd>X</kbd> / <kbd>Cmd</kbd> <kbd>X</kbd></td><td>Cut the selected block</td></tr>
                 <tr><td><kbd>Ctrl</kbd> <kbd>A</kbd> / <kbd>Cmd</kbd> <kbd>A</kbd></td><td>Select all blocks on the page</td></tr>
                 <tr><td><kbd>Delete</kbd></td><td>Delete the selected block</td></tr>
-                <tr><td><kbd>Ctrl</kbd> <kbd>Enter</kbd></td><td>Open the real-site preview</td></tr>
+                <tr><td><kbd>Ctrl</kbd> <kbd>Enter</kbd></td><td>Open the real site preview</td></tr>
                 <tr><td><kbd>Ctrl</kbd> <kbd>S</kbd></td><td>Save the website now</td></tr>
                 <tr><td><kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>S</kbd></td><td>Download the website ZIP</td></tr>
                 <tr><td><kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>F</kbd></td><td>Find and replace text</td></tr>
@@ -1037,16 +1038,16 @@
                 <tr><td>Clean URLs 404</td><td>The host has no rewrite rule and the router was not uploaded</td><td>Upload the included 404/config files or enable pretty URLs</td></tr>
                 <tr><td>A form sends nothing</td><td>No endpoint, wrong method or a blocked endpoint</td><td>Open Form endpoints, test from the published address and check the service logs</td></tr>
                 <tr><td>Images are missing after export</td><td>Local files were not included in the ZIP</td><td>Add them to Assets or upload them beside the exported pages</td></tr>
-                <tr><td>The page is slow</td><td>Large images or too many embeds</td><td>Optimise the hero, lazy-load media and remove unnecessary third parties</td></tr>
-                <tr><td>The site looks different on the host</td><td>Case-sensitive file names or a missing asset</td><td>Match file names exactly, check the browser console and the network panel</td></tr>
+                <tr><td>The page is slow</td><td>Large images or too many embeds</td><td>Optimise the hero, lazy load media and remove unnecessary third parties</td></tr>
+                <tr><td>The site looks different on the host</td><td>Case sensitive file names or a missing asset</td><td>Match file names exactly, check the browser console and the network panel</td></tr>
               </tbody>
             </table>
           </div>
 
           <h2 id="privacy">Privacy and limits</h2>
           <p>WebForge has no account system, no telemetry and no AI generation. Projects are stored in the browser. The studio serves its fonts from this site and loads any image URL you add; the published site loads whatever you include.</p>
-          <div class="callout limit"><span class="mark">!</span><div><b>What a static builder cannot do alone:</b> customer accounts, a form inbox, live booking availability, real-time inventory, payment processing, comment moderation or multi-user collaboration. Those need a backend or a service. Use the form, cart and provider handoffs rather than pretending the static site is a server.</div></div>
-          <p>Photos are resized and converted to WebP on upload, but there is no responsive image set. There is no server-side rendering and no ecommerce checkout inside the studio. The export is intentionally plain: HTML, CSS and a small local runtime.</p>
+          <div class="callout limit"><span class="mark">!</span><div><b>What a static builder cannot do alone:</b> customer accounts, a form inbox, live booking availability, real time inventory, payment processing, comment moderation or multi user collaboration. Those need a backend or a service. Use the form, cart and provider handoffs rather than pretending the static site is a server.</div></div>
+          <p>Photos are resized and converted to WebP on upload, but there is no responsive image set. There is no server side rendering and no ecommerce checkout inside the studio. The export is intentionally plain: HTML, CSS and a small local runtime.</p>
 
           <h2 id="glossary">Glossary</h2>
           <dl>
