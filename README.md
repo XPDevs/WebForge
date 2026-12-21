@@ -1,12 +1,12 @@
-# WebForge Studio 3.10
+# WebForge Studio 3.10.0
 
 A manual visual website builder that runs entirely in your browser. Compose pages from real blocks, style every layer, and export plain HTML, CSS and JavaScript you can host anywhere.
 
 The public website and the studio chrome use the XPDevs design system, shared in `css/xpdevs.css`.
 
-**No account. No backend. No AI-generated copy. No hosting lock-in.**
+**No account. No backend. No copy written by AI. Your files, hosted anywhere.**
 
-Version 3.10 adds a full manual code builder and a deep code guide. Switch the studio to Code mode to write HTML, CSS and JavaScript in virtual files with a live preview on the right, choose Split, Code, Preview or Full screen, test Desktop, Tablet and Mobile widths, and export one HTML file with CSS and JS inline or a ZIP of every file. The new 19-chapter code guide teaches HTML, CSS and JavaScript from the first tag to publishing, with examples for the code builder. Everything from 3.9 stays, including the table builder, the full right-click menu and clean, minimal code export.
+Version 3.10 adds a full manual code builder and a deep code guide. Switch the studio to Code mode to write HTML, CSS and JavaScript in virtual files with a live preview on the right. Choose Split, Code, Preview or Full screen, test Desktop, Tablet and Mobile widths, and export one HTML file with CSS and JS inline or a ZIP of every file. The new code guide has 19 chapters and teaches HTML, CSS and JavaScript from the first tag to publishing, with examples for the code builder. Everything from 3.9 stays, including the table builder, the full right click menu and clean, minimal code export.
 
 ## Contents
 
@@ -33,14 +33,14 @@ Version 3.10 adds a full manual code builder and a deep code guide. Switch the s
 | **Templates** | 276 complete sites across 49 categories |
 | **Blocks** | 382 in the registry |
 | **Library size** | 469 finished pages and 3,334 placed blocks |
-| **Studio+ actions** | 191 across 12 categories |
+| **Studio actions** | 191 across 12 categories |
 | **Storage** | IndexedDB, with local storage fallback |
 | **Account required** | No |
-| **Export formats** | ZIP package, one routed HTML file, project JSON |
+| **Export formats** | ZIP package, website file, project file and separate files |
 
 ## Screenshots
 
-These are captures of the running studio in a desktop browser, not mockups. The websites shown are the built-in templates, opened as a normal local project.
+These are captures of the running studio in a desktop browser, not mockups. The websites shown are the included templates, opened as a normal local project.
 
 **Landing page**
 
@@ -60,7 +60,7 @@ These are captures of the running studio in a desktop browser, not mockups. The 
 
 **The guide**
 
-![The guide with a chapter sidebar, in-page contents and search](assets/screenshots/guide.png)
+![The guide with a chapter sidebar, page contents and search](assets/screenshots/guide.png)
 
 **Publishing studio**
 
@@ -91,13 +91,13 @@ It works from a folder, a static host or a USB stick. Keep the files together: t
 | `dashboard.html` | Dashboard: every saved website with its status, number and a direct link to each page |
 | `studio.html` | The editor only: canvas, pages, tablet and mobile versions, site check, history and updates |
 | `store.html` | Standalone template store with 276 complete websites, live previews and filters |
-| `guide.html` | Desktop-first builder documentation with search, chapter sidebar, in-page contents and print styles |
+| `guide.html` | Builder documentation designed for desktop, with search, chapter sidebar, page contents and print styles |
 | `code-guide.html` | Deep code guide for HTML, CSS and JavaScript: 19 chapters, code examples and a reference, sharing the guide layout and behaviour |
 | `changelog.html` | Release notes page: every version with the latest release first, sharing the legal page layout |
 | `sitemap.html` | HTML site map listing every public page, guide chapter and legal page |
 | `privacy.html` | Privacy policy for the studio and this website |
 | `terms.html` | Terms of service |
-| `404.html` | Clean URL fallback router and designed not-found page, styled with XPDevs tokens |
+| `404.html` | Clean URL fallback router and designed not found page, styled with XPDevs tokens |
 
 ### Styles and scripts
 
@@ -105,16 +105,16 @@ It works from a folder, a static host or a USB stick. Keep the files together: t
 | --- | --- |
 | `css/xpdevs.css` | XPDevs design system: light and dark tokens, type stack, buttons, badges, cards, fields, callouts, top bar, skip link, shared header styles and the neutral label rules |
 | `css/guide.css` | Guide layout styled with XPDevs tokens: sidebar, contents, legal pages, site map and print styles |
-| `css/site-footer.css` | Shared four-column footer used across the site, styled with XPDevs tokens |
+| `css/site-footer.css` | Shared four column footer used across the site, styled with XPDevs tokens |
 | `js/guide.js` | Guide search, active section tracking, pager and keyboard shortcuts |
 | `js/clean-urls.js` | Keeps addresses and links clean without `.html` on every page, cleans links added later, and points clean links at the real files when a folder is opened with `file://` |
 | `js/studio-data.js` | Shared block registry (382 blocks), templates, theme tokens and the renderer used by the studio, store and exports |
-| `js/studio-fonts.js` | Generated font data for single-file exports and the shared fonts folder in ZIP exports, built by `npm run fonts` |
+| `js/studio-fonts.js` | Generated font data for single file exports and the shared fonts folder in ZIP exports, built by `npm run fonts` |
 | `js/studio-content.js` | Extra blocks, templates and colour themes |
 | `js/studio-templates.js` | 180 generated sector templates: 24 sectors by page format, each with its own palette, copy and 1 to 4 pages |
 | `js/studio-more.js` | Folders, tags, bulk actions, named versions, size report, weight panel and publish checklist |
 | `js/studio-tools.js` | Content packs, collections, code editor, motion timeline, SVG and image studios, languages, form endpoints, layout presets and the deployment assistant |
-| `js/studio-plus.js` | 191 local Studio+ actions across 12 categories, with its own searchable panel and command palette entries |
+| `js/studio-plus.js` | 191 local Studio actions across 12 categories, with its own searchable panel and command palette entries |
 | `js/studio-import.js` | Project JSON importer and the HTML importer that turns every element in a page into its own block |
 | `js/studio-pro.js` | Publishing studio: blog posts, store settings, form endpoints, site search, audits and a handoff report |
 | `js/studio-responsive.js` | Desktop, tablet and mobile overrides with live preview and exported media rules |
@@ -124,14 +124,14 @@ It works from a folder, a static host or a USB stick. Keep the files together: t
 
 ### Tests
 
-Run `npm install` once, then `npm test`. Playwright starts a local server, opens the studio in Chromium and checks clean addresses and clean links on every public page, the legal pages and site map facts, local fonts in Review mode, the landing page, a blank project, block add and undo, the project file, undo after a reload, image resizing and the backup controls.
+Run `npm install` once, then `npm test` (or `npx playwright test`). The suite starts a local server and runs in Chromium. It covers clean addresses and links on every public page, the guide and code guide, the code builder and its export, blocks, tables, responsive controls, imports, Studio tools, Studio actions, the publishing studio, storage and backups, export options and regression tests for past bugs. Set `WF_TEST_PORT=3101` to run on another port.
 
 ### Hosting and configuration
 
 | File | Purpose |
 | --- | --- |
 | `updates.json` | Latest published version, build and release notes |
-| `sw.js` | Offline cache, clean-path mapping, legal pages and skip-waiting support |
+| `sw.js` | Offline cache, clean path mapping, legal pages and skip waiting support |
 | `_redirects` | Clean URL rules for Netlify and Cloudflare Pages, including changelog, privacy, terms and sitemap |
 | `_headers` | Security and cache defaults for hosts that read it |
 | `netlify.toml` | Netlify build, redirect and header configuration |
@@ -150,29 +150,30 @@ Run `npm install` once, then `npm test`. Playwright starts a local server, opens
 | `assets/fonts/` | WOFF2 font files served from this site instead of a font service |
 | `assets/apple-touch-icon.png`, `assets/icon-*.png` | Home screen icons for iOS and Android |
 | `tools/host.html` | Standalone preview helper for HTML snippets |
-| `tests/` | Playwright browser smoke tests for the studio, review mode, undo recovery and image resizing |
+| `tests/` | Playwright browser tests for the studio, the code builder, the guides, publishing, storage and past bug fixes |
 | `package.json` | Test dependency and the `npm test` script |
 
 ## Building a site
 
 ### Editor
 
-- **Canvas** — a positioned editing surface for each page. Select, drag, resize and layer blocks directly on the page.
-- **Blocks** — 382 reusable elements, from headings and grids to dashboards, menus, booking forms, tables, charts, galleries, academic sections, product cards, site search, countdowns and carousels.
-- **Layers** — reorder, lock, hide and protect elements without hunting on the canvas.
-- **Inspector** — edit layout, typography, spacing, colour, borders, effects and per-breakpoint overrides.
-- **Pages, theme and assets** — manage page addresses, menus, the brand palette, design tokens and imported images in one place.
-- **Command palette** — press `Ctrl K` (or `Cmd K`) to search every action instead of opening panels.
-- **Studio settings** — one dialog for appearance, editor, site theme, language, export defaults and data. Choose light, dark or system, compact density, reduced motion, fonts, radius, width and the site language.
+- **Canvas**: a positioned editing surface for each page. Select, drag, resize and layer blocks directly on the page.
+- **Blocks**: 382 reusable elements, from headings and grids to dashboards, menus, booking forms, tables, charts, galleries, academic sections, product cards, site search, countdowns and carousels.
+- **Layers**: reorder, lock, hide and protect elements without hunting on the canvas.
+- **Inspector**: edit layout, typography, spacing, colour, borders, effects and overrides for each breakpoint.
+- **Pages, theme and assets**: manage page addresses, menus, the brand palette, design tokens and imported images in one place.
+- **Command palette**: press `Ctrl K` (or `Cmd K`) to search every action instead of opening panels.
+- **Studio settings**: one dialog for general settings, appearance, editor, site theme, language, export defaults and data. Choose light, dark or system, compact density, reduced motion, fonts, radius, width and the site language.
 
 ### Sizing a block
 
 Resizing is more than an outer box. Drag a side handle on a text block and its font size changes with the width. Drag a complex block and its content scales with the box, so cards, grids and images stay proportional instead of being cropped.
 
-The **Element sizing** section in the Inspector offers three modes:
+The **Element sizing** section in the Inspector offers four modes:
 
 | Mode | Behaviour |
 | --- | --- |
+| **Stretch** | Keep the content at its own size and stretch the frame around it |
 | **Scale** | Shrink or grow the content with the box (default) |
 | **Reflow** | Keep type at its size and reflow the layout inside the box |
 | **Crop** | Fix the frame and crop the content |
@@ -192,22 +193,22 @@ Every template is data, not a screenshot. The store previews and the studio canv
 
 Desktop stays the master layout. Select a block, switch to tablet or mobile, and change its font size, spacing, width, alignment or visibility. Rules are stored on the block and exported inside the page's media queries, so the live preview and the published site use the same values.
 
-### Studio+ actions
+### Studio actions
 
-Press `Alt P`, use the Studio+ button in the canvas bar, or search the command palette. The panel groups **191 actions** into Layout, Typography, Colour, Spacing, Pages, Content, SEO, Accessibility, Media, Export, Workflow and Site.
+Press `Alt P`, use the Actions button in the stage bar, or search the command palette. The panel groups **191 actions** into Layout, Typography, Colour, Spacing, Pages, Content, SEO, Accessibility, Media, Export, Workflow and Site.
 
-Examples include distribution, matching sizes, case transforms, palette contrast checks, page splitting and merging, sitemap and JSON-LD generation, alt text audits, named snapshots, version diffs, CSS and JS export, a table of contents, a 404 page and a content inventory. Every action edits the project in this browser; nothing is sent anywhere.
+Examples include distribution, matching sizes, case transforms, palette contrast checks, page splitting and merging, sitemap and structured data generation, alt text audits, named snapshots, version diffs, CSS and JS export, a table of contents, a 404 page and a content inventory. Every action edits the project in this browser; nothing is sent anywhere.
 
 ### Publishing studio
 
 Open **Publishing** from the top bar. It brings six workflows together:
 
-- **Journal** — write posts, keep drafts, rebuild the blog index and article pages, and download an RSS feed.
-- **Storefront** — edit products in a table or CSV, set currency and checkout links, and insert product cards.
-- **Form endpoints** — point a form at your own service and add hidden fields.
-- **Site search** — insert a search block that indexes the pages you built.
-- **Audit** — check titles, descriptions, headings, alt text, links and page weight, then download the report as Markdown or JSON.
-- **Handoff** — generate a plain project summary for a client or a future maintainer.
+- **Journal**: write posts, keep drafts, rebuild the blog index and article pages, and download an RSS feed.
+- **Storefront**: edit products in a table or CSV, set currency and checkout links, and insert product cards.
+- **Form endpoints**: point a form at your own service and add hidden fields.
+- **Site search**: insert a search block that indexes the pages you built.
+- **Audit**: check titles, descriptions, headings, alt text, links and page weight, then download the report as Markdown or JSON.
+- **Handoff**: generate a plain project summary for a client or a future maintainer.
 
 Everything is local. Checkout hands off to the payment link you configure; the studio does not collect card details or run a payment server.
 
@@ -232,15 +233,15 @@ Nested layout wrappers are walked so their children become separate blocks rathe
 
 ### Finding your work again
 
-- **Folders and tags** — group websites and filter the dashboard.
-- **Bulk actions** — select several cards to export one ZIP, move them, tag them or delete them together.
-- **Named versions** — keep a restorable copy of a website and compare what changed.
-- **Storage report** — see how much room the library uses.
-- **Changelog** — read what shipped in the current build at `changelog`.
+- **Folders and tags**: group websites and filter the dashboard.
+- **Bulk actions**: select several cards to export one ZIP, move them, tag them or delete them together.
+- **Named versions**: keep a restorable copy of a website and compare what changed.
+- **Storage report**: see how much room the library uses.
+- **Changelog**: read what shipped in the current build at `changelog`.
 
 ### Forms and checkout
 
-Form blocks validate names, email addresses and required fields before they send. Without an endpoint they show a clear local-only message. With an endpoint they submit in the normal browser way, so any form service that accepts a POST works. No form data is stored in the studio.
+Form blocks validate names, email addresses and required fields before they send. Without an endpoint they show a clear local only message. With an endpoint they submit in the normal browser way, so any form service that accepts a POST works. No form data is stored in the studio.
 
 ## Publishing and exporting
 
@@ -248,19 +249,20 @@ Form blocks validate names, email addresses and required fields before they send
 
 | Format | Best for |
 | --- | --- |
-| **ZIP package** | A complete multi-page static site with robots, sitemap and project backup |
-| **Website file** | One self-contained routed HTML file |
-| **Project JSON** | Reopening and editing the work later |
+| **ZIP package** | A complete multi page static site with robots, sitemap and project backup |
+| **Website file** | One self contained routed HTML file |
+| **Project file** | Reopening and editing the work later |
+| **Separate files** | Individual HTML pages with shared `styles.css` and `script.js` |
 
 ### Before you publish
 
-The export dialog has a checks page and a size report. Turn on the **reduce** option to strip comments and extra whitespace from exported pages. The weight panel measures each page as it will download. The included host configuration files make clean URLs work on Netlify, Cloudflare Pages and Vercel; the guide's Publishing chapter has the exact steps.
+The export dialog has a size report and a preview of the files it will write. Keep **Clean, minimal code** on to strip comments and extra whitespace from exported pages. The weight panel measures each page as it will download. The included host configuration files make clean URLs work on Netlify, Cloudflare Pages and Vercel; the guide's Export and publish chapter has the exact steps.
 
 ### What the ZIP contains
 
 - One HTML file per page, with its own styles inline.
-- Tablet rules below 1024 pixels and mobile rules below 640 pixels.
-- Per-page CSS and any imported head tags or scripts you chose to keep.
+- Tablet rules at 1024 pixels and below, and mobile rules at 640 pixels and below.
+- Page CSS and any imported head tags or scripts you chose to keep.
 - `robots.txt`, `sitemap.xml` and a README with the site settings.
 - Your editable project file, so the work can be reopened later.
 
@@ -283,9 +285,9 @@ App navigation uses clean addresses, not file extensions:
 
 How it works:
 
-1. On a static host, `_redirects`, `netlify.toml` or `vercel.json` serves the matching file. `_redirects` and `netlify.toml` cover index, dashboard, studio, store, guide, code-guide, changelog, privacy, terms and sitemap.
-2. On a host without rewrite support, `404.html` contains a small router that loads the requested page file, keeps the clean address and refuses unknown or path-traversal requests.
-3. `js/clean-urls.js` strips `.html` from the address bar, rewrites same-origin links and cleans the canonical and social share address. It also cleans links that the studio and the dashboard add after the page loads. The studio keeps clean links with a hash, such as `studio#/project/2`.
+1. On a static host, `_redirects`, `netlify.toml` or `vercel.json` serves the matching file. `_redirects` and `netlify.toml` cover `index`, `dashboard`, `studio`, `store`, `guide`, `code-guide`, `changelog`, `privacy`, `terms` and `sitemap`.
+2. On a host without rewrite support, `404.html` contains a small router that loads the requested page file, keeps the clean address and refuses unknown or path traversal requests.
+3. `js/clean-urls.js` strips `.html` from the address bar, rewrites same origin links and cleans the canonical and social share address. It also cleans links that the studio and the dashboard add after the page loads. The studio keeps clean links with a hash, such as `studio#/project/2`.
 4. Opening the folder with `file://` still works: `js/clean-urls.js` points clean links back at the `.html` files, and the studio uses `studio.html` in that mode.
 
 The same model is written into exported websites: when a site uses its fallback router, `/about` loads `about.html`, while the files remain readable and uploadable anywhere.
@@ -309,11 +311,11 @@ See [Privacy Policy](privacy.html) and [Terms of Service](terms.html) for the fu
 ### Honest limits
 
 - This is a manual builder, not a hosted platform.
-- There is no server-side rendering, built-in payment processing, user accounts or automatic responsive image sets.
+- There is no server side rendering, built in payment processing, user accounts or automatic responsive image sets.
 - Store checkout hands off to a payment link you provide.
 - A page whose content is drawn by JavaScript at runtime cannot be imported as editable blocks until it is exported as rendered HTML.
 - Clean URLs need a host that rewrites requests, or the included fallback router. A plain `file://` folder keeps `.html` links.
-- Static hosting cannot provide real form inboxes, live inventory or real-time booking availability without a third-party service.
+- Static hosting cannot provide real form inboxes, live inventory or real time booking availability without a third party service.
 
 ### Browser support
 
@@ -358,7 +360,7 @@ WebForge Studio is built by [XPDevs](https://xpdevs.github.io/) and is free soft
 - [Support](mailto:xpdevs.github.io.com@gmail.com)
 - [Site map](sitemap.html)
 
-The guide is the best place to start once the studio is open: it covers the first website, blocks, responsive rules, publishing, imports, accessibility and troubleshooting.
+The builder guide is the best place to start once the studio is open: it covers the first website, blocks, responsive rules, publishing, imports, accessibility and troubleshooting. The code guide teaches HTML, CSS and JavaScript and shows how to use the code builder.
 
 ## Features
 
@@ -379,13 +381,13 @@ Everything the studio and this website can do, grouped by area. Every step runs 
 - Desktop 1280, tablet 834 and mobile 390 canvases. The screen buttons and the responsive panel always agree, even after a new, opened or imported website.
 - Zoom out, zoom in, actual size and fit to screen.
 - Drag, resize from eight handles, hold Shift to resize proportionally, and edit text in place.
-- Smart guides, layout grid, marquee selection, Shift click multi-select, lock, hide and layer order.
+- Smart guides, layout grid, marquee selection, Shift click multi select, lock, hide and layer order.
 - Six alignment tools: left edges, centre horizontally, right edges, top edges, centre vertically and bottom edges. A seventh button adds a spacer between the selected blocks so every gap is the same height.
 - Blocks always stay inside the page frame when you drag, resize or align them. Changing the content width fits wide blocks to the new page, and a template lays out at the full desktop width of its own theme.
 - Undo and redo, 80 steps of history, autosave in this browser and a status bar with the selection and history count. Undo history survives a reload for seven days.
 - Save icon in the top bar and Ctrl S save the website at once, without a download. A short note under the icon confirms the save and says autosave is on, then fades away after a few seconds.
 - Review mode shows the built site full screen with page controls, so a finished site can be checked on a phone or tablet.
-- Command palette (Ctrl K) that searches project, edit, view, site, file, theme and Studio+ actions, and every block.
+- Command palette (Ctrl K) that searches project, edit, view, site, file, theme and Studio actions, and every block.
 - Preview overlay at 1440, 1280, 834 and 390 pixels, with a page picker, refresh, open in a tab and print.
 - 21 keyboard shortcuts: Undo (Ctrl Z), Redo (Ctrl Y), command palette (Ctrl K), duplicate (Ctrl D), copy (Ctrl C), cut (Ctrl X), paste (Ctrl V), delete (Del), deselect (Esc), nudge one pixel (arrow keys), nudge ten pixels (Shift and arrow keys), bring forward (Ctrl ]), send backward (Ctrl [), preview (Ctrl Enter), save the website (Ctrl S), download ZIP (Ctrl Shift S), close any panel (Esc), open template store (palette), run site check (palette), find and replace (Ctrl Shift F) and studio settings (Ctrl ,).
 
@@ -408,8 +410,8 @@ Everything the studio and this website can do, grouped by area. Every step runs 
 - 276 templates in 49 categories, each a real editable site rather than a picture.
 - Components library: save any selection as a reusable component. Components show preview cards in the Insert panel with rename, duplicate, delete and search, can be dragged to the canvas, edit one master and every copy on every page follows, and detach a copy to break the link. Export and import the library as one file.
 - Editable tables: all 8 table blocks build from text in the Content panel, one row per line with a vertical bar between cells. The header row and the style of each table (badges, avatars, buttons and totals) stay.
-- Table builder: open it from Build table beside the Tables group in Insert, the button under a table text box, or the right-click menu. Type in a grid of cells, set rows and columns, and paste from a spreadsheet with Ctrl V or the Paste from spreadsheet button. Tabs, comma separated rows and copied web tables fill rows and columns at once and grow the grid when needed. Editing an existing table keeps its style and header rule.
-- Right-click menu on blocks and layers: cut, copy, paste, duplicate and delete; bring to front, bring forward, send backward and send to back; lock, unlock and hide; centre on canvas; open tables in the table builder; save block pictures to Assets; save as a component or detach from one; copy, paste and reset style; select all. Right-click the empty canvas for paste, select all, undo, redo, layout grid and smart guide switches, zoom to fit, table builder, add a block, find and replace, preview and save. Arrow keys move through the menu and Escape closes it.
+- Table builder: open it from Build table beside the Tables group in Insert, the button under a table text box, or the right click menu. Type in a grid of cells, set rows and columns, and paste from a spreadsheet with Ctrl V or the Paste from spreadsheet button. Tabs, comma separated rows and copied web tables fill rows and columns at once and grow the grid when needed. Editing an existing table keeps its style and header rule.
+- Right click menu on blocks and layers: cut, copy, paste, duplicate and delete; bring to front, bring forward, send backward and send to back; lock, unlock and hide; centre on canvas; open tables in the table builder; save block pictures to Assets; save as a component or detach from one; copy, paste and reset style; select all. Right click the empty canvas for paste, select all, undo, redo, layout grid and smart guide switches, zoom to fit, table builder, add a block, find and replace, preview and save. Arrow keys move through the menu and Escape closes it.
 - Block type switcher and a per block custom CSS field.
 - Code editor for site CSS, head tags, page CSS and a body script. Upload a .js file or add a ready function for a block: scroll to, show, hide, toggle, change text, copy text, current year, smooth links and reveal on scroll.
 
@@ -423,7 +425,7 @@ Everything the studio and this website can do, grouped by area. Every step runs 
 - Layout and flow: display, gap, flex, alignment, grid, aspect ratio, image fit and position, minimum and maximum size, overflow, position and offsets.
 - Effects: transform, filter, transition, backdrop blur, clip path, blend mode, entrance animation and cursor.
 - Copy style, paste style, reset style, centre on canvas, duplicate and delete.
-- Multi-select tools: a full style panel for the whole group, copy, cut and paste with the layout kept, align left, centre and right, align top, lock, unlock, duplicate all and delete all. A copied group pastes on any page of any website in the studio.
+- Multi select: a full style panel for the whole group, copy, cut and paste with the layout kept, align left, centre and right, align top, lock, unlock, duplicate all and delete all. A copied group pastes on any page of any website in the studio.
 - Tablet and mobile overrides for every block: hide, order, width, space above, alignment and custom CSS, with reset.
 
 ### Pages and navigation
@@ -462,9 +464,9 @@ Everything the studio and this website can do, grouped by area. Every step runs 
 - Run checks, fix titles in one action and a list of results.
 - Checks for missing titles and descriptions, heading order, alt text, links, forms and page weight.
 
-### Studio+ actions (191 in 12 groups)
+### Studio actions (191 in 12 groups)
 
-Open the panel with Alt P, the Studio+ button or the command palette. Search all 191 actions and read the report each one returns.
+Open the panel with Alt P, the Actions button in the stage bar or the command palette. Search all 191 actions and read the report each one returns.
 
 - **Layout (25):** Align left edge, Centre horizontally, Align right edge, Align to the top, Centre vertically, Align to the bottom, Distribute horizontally, Distribute vertically, Tidy the whole page, Arrange as a row, Arrange as a column, Swap with the next block, Snap everything to the 8px grid, Make full width, Match the widest block, Rewrite the layer order, Centre every block, Equal block heights, Equal space with spacers, Add space above, Close the gap above, Reset every position, Fit the 1200 pixel frame, Lock or unlock this block, Show or hide this block.
 - **Typography (28):** Increase the text size, Decrease the text size, Use the default size, Bold on or off, Italic on or off, Underline on or off, Strikethrough on or off, Uppercase, Lowercase, Title case, Sentence case, Tighten letter spacing, Loosen letter spacing, Tighten line height, Loosen line height, Normalise heading sizes, Strip formatting, Reading time report, Word count for this page, Set a reading measure, Use curly quotation marks, Fix double spaces, Use the heading font, Use the body font, Cycle the font weight, Cycle the text alignment, Highlight this text, Serif and sans toggle.
@@ -514,7 +516,7 @@ Ten local tools in one dialog. Nothing is uploaded.
 
 ### Export
 
-- Four formats: ZIP package, one routed website file, project file and separate files (HTML, styles.css and script.js).
+- Four formats: ZIP package, website file, project file and separate files (HTML pages with `styles.css` and `script.js` beside them).
 - Options: include the project file, include a README, single file site, fill the browser window, separate CSS and JS files, and clean, minimal code (on by default).
 - Clean, minimal code removes comments, empty attributes and extra spaces from exported pages and styles, and each block carries only one id attribute. Fonts are stored once in a `fonts/` folder and shared by every page in a ZIP or separate files export; the single website file keeps its fonts inside the file. Turn it off for the older, unminified output.
 - Per format preview and copy, with the page count, element count and total size.

@@ -22,7 +22,7 @@ test.describe('Code guide', () => {
     // Chapters with code samples for each language.
     expect(await page.locator('pre code').count()).toBeGreaterThan(80);
     await expect(page.locator('#web-basics')).toContainText('Three languages, three jobs');
-    await expect(page.locator('#html-forms')).toContainText('Built-in validation');
+    await expect(page.locator('#html-forms')).toContainText('Validation in the browser');
     await expect(page.locator('#css-layout')).toContainText('grid-template-areas');
     await expect(page.locator('#js-core')).toContainText('Arrays and objects');
     await expect(page.locator('#js-dom')).toContainText('Event delegation');

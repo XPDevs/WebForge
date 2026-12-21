@@ -128,7 +128,7 @@
           <li><a href="#inputs" data-section-link="inputs">Input types</a></li>
           <li><a href="#labels" data-section-link="labels">Labels and help text</a></li>
           <li><a href="#choices" data-section-link="choices">Checkboxes, radios and selects</a></li>
-          <li><a href="#validation" data-section-link="validation">Built-in validation</a></li>
+          <li><a href="#validation" data-section-link="validation">Validation in the browser</a></li>
           <li><a href="#submit" data-section-link="submit">What happens on submit</a></li>
         </ul>
       </div>
@@ -165,7 +165,7 @@
           <li><a href="#box-sizing" data-section-link="box-sizing">Box sizing</a></li>
           <li><a href="#display" data-section-link="display">Display values</a></li>
           <li><a href="#position" data-section-link="position">Positioning</a></li>
-          <li><a href="#stacking" data-section-link="stacking">Stacking and z-index</a></li>
+          <li><a href="#stacking" data-section-link="stacking">Stacking and layer order</a></li>
           <li><a href="#overflow-shadows" data-section-link="overflow-shadows">Overflow, borders and shadows</a></li>
           <li><a href="#backgrounds" data-section-link="backgrounds">Backgrounds and gradients</a></li>
         </ul>
@@ -325,7 +325,7 @@
         <header class="chapter-head">
           <div class="chapter-kicker"><span>Chapter 1</span><span class="dot"></span><span>Start here</span><span class="dot"></span><span class="time" data-reading-time></span></div>
           <h1>Read code. Write code. See it work.</h1>
-          <p class="chapter-lead">This guide teaches you HTML, CSS and JavaScript from zero. It also teaches you how to use the WebForge code builder: virtual files on the left, a live preview on the right, full-screen layouts and clean export. Work through the chapters in order, or use the search when you need one answer fast.</p>
+          <p class="chapter-lead">This guide teaches you HTML, CSS and JavaScript from zero. It also teaches you how to use the WebForge code builder: virtual files on the left, a live preview on the right, layouts, a full screen option and clean export. Work through the chapters in order, or use the search when you need one answer fast.</p>
         </header>
         <div class="chapter-body">
           <h2 id="what-is-code">What this guide teaches</h2>
@@ -418,7 +418,7 @@ h1 { margin: 0 0 12px; font-size: 44px; line-height: 1.1; }
           <p>The preview shows a heading, a paragraph, a button and a footer. Select <strong>About</strong> in the preview. No <code>about.html</code> exists yet, so nothing changes. Add a new file called <code>about.html</code> with <strong>+ New</strong>. Then select <strong>About</strong> again: the preview navigates to the new page.</p>
 
           <h2 id="preview-rules">How the preview works</h2>
-          <p>The preview reads the HTML file chosen in the preview selector, then inlines local files before it runs. That means one preview can show a whole multi-file page without a server.</p>
+          <p>The preview reads the HTML file chosen in the preview selector, then inlines local files before it runs. That means one preview can show a whole multi file page without a server.</p>
           <ul>
             <li><strong>CSS links</strong> such as <code>&lt;link rel="stylesheet" href="styles.css"&gt;</code> become a <code>&lt;style&gt;</code> block. Relative paths work, such as <code>css/site.css</code>, and <code>../styles.css</code> from a folder.</li>
             <li><strong>CSS <code>@import</code></strong> statements for local CSS files are followed, so split stylesheets still work.</li>
@@ -430,7 +430,7 @@ h1 { margin: 0 0 12px; font-size: 44px; line-height: 1.1; }
           <p>The preview runs with scripts enabled and with forms allowed. It cannot read your cookies or open your project storage. A script error in the preview affects only the preview. Open the browser tools on the studio tab and check the console when a script does not run.</p>
 
           <h2 id="layout-tour">Layouts and full screen</h2>
-          <p>The code builder has three layouts. They change only the workspace, never the project.</p>
+          <p>The code builder has three layouts and a full screen option. They change only the workspace, never the project.</p>
           <div class="table-wrap">
             <table>
               <thead><tr><th>Layout</th><th>What you see</th><th>Best for</th></tr></thead>
@@ -442,27 +442,27 @@ h1 { margin: 0 0 12px; font-size: 44px; line-height: 1.1; }
               </tbody>
             </table>
           </div>
-          <p><strong>Full screen</strong> works with every layout. Select <strong>Full</strong> in the preview bar to jump straight to a preview-only full-screen view. Press <kbd>Esc</kbd> to leave full screen. The layout and device width are remembered as studio settings.</p>
+          <p><strong>Full screen</strong> works with every layout. Select <strong>Full</strong> in the preview bar to jump straight to a preview only full screen view. Press <kbd>Esc</kbd> to leave full screen. The layout and device width are remembered as studio settings.</p>
           <p>The preview bar also has three widths: <strong>Desktop</strong>, <strong>Tablet</strong> at 834 pixels and <strong>Mobile</strong> at 390 pixels. These widths test your CSS media queries without changing your window. Use <strong>Run</strong> to reload the preview now, and <strong>Open tab</strong> to open the inlined page in a new browser tab.</p>
 
           <h2 id="files-export">Virtual files and export</h2>
           <p>A virtual file lives inside the project instead of on disk. Each file has a name and text. The name is its path, so <code>pages/about.html</code> creates a file inside a <code>pages</code> folder. Use letters, numbers, dots, dashes and slashes. Names cannot contain two dots or start with a dot.</p>
           <ul>
-            <li><strong>+ New</strong> adds a file. Allowed extensions are <code>.html</code>, <code>.css</code>, <code>.js</code>, <code>.svg</code>, <code>.json</code>, <code>.txt</code> and <code>.md</code>. New HTML, CSS and JS files come with useful starter text.</li>
+            <li><strong>+ New</strong> adds a file. Allowed extensions are <code>.htm</code>, <code>.html</code>, <code>.css</code>, <code>.js</code>, <code>.mjs</code>, <code>.json</code>, <code>.svg</code>, <code>.xml</code>, <code>.txt</code> and <code>.md</code>. New HTML, CSS and JS files come with useful starter text.</li>
             <li><strong>Rename</strong> changes the file name. Update links in other files yourself; the builder does not rewrite your text.</li>
             <li><strong>Delete</strong> removes a file after a confirmation. You must keep at least one HTML file for the preview.</li>
             <li><strong>Copy</strong> in the editor header copies the current file text to your clipboard.</li>
           </ul>
-          <p><strong>Export ZIP</strong> writes every virtual file into one ZIP, keeping folders. <strong>Export HTML</strong> writes the preview page as a single HTML file with local CSS and JS already inlined. Use the ZIP when you want to keep the multi-file structure and edit it later. Use the single HTML file for a quick share, a small landing page or an email attachment.</p>
-          <div class="callout tip"><span class="mark">+</span><div><b>The export uses the files you wrote.</b> Unlike the visual builder's export, the code builder does not add a runtime, a sitemap or extra CSS. What you wrote in the virtual files is what lands in the ZIP. That makes it the cleanest way to publish hand-written code.</div></div>
+          <p><strong>Export ZIP</strong> writes every virtual file into one ZIP, keeping folders. <strong>Export HTML</strong> writes the preview page as a single HTML file with local CSS and JS already inlined. Use the ZIP when you want to keep the multi file structure and edit it later. Use the single HTML file for a quick share, a small landing page or an email attachment.</p>
+          <div class="callout tip"><span class="mark">+</span><div><b>The export uses the files you wrote.</b> Unlike the visual builder's export, the code builder does not add a runtime, a sitemap or extra CSS. What you wrote in the virtual files is what lands in the ZIP. That makes it the cleanest way to publish hand written code.</div></div>
 
           <h2 id="how-to-learn">How to learn faster</h2>
           <ol class="steps">
             <li><b>Keep a scratch project</b><span>Make a second project called Practice. Break things there freely.</span></li>
             <li><b>Change one thing at a time</b><span>If a layout looks wrong, change one property. Reload the preview. Learn what that property did.</span></li>
             <li><b>Read the preview structure</b><span>In the browser tools, inspect the preview's parent page. The rendered DOM shows what the browser understood from your HTML.</span></li>
-            <li><b>Explain it back</b><span>After each chapter, write a three-line summary in a virtual <code>notes.md</code> file. If you cannot explain it, read the section again.</span></li>
-            <li><b>Build small finished things</b><span>A profile card, a price table, a quiz, a to-do list. Finished small projects teach more than half-finished large ones.</span></li>
+            <li><b>Explain it back</b><span>After each chapter, write a three line summary in a virtual <code>notes.md</code> file. If you cannot explain it, read the section again.</span></li>
+            <li><b>Build small finished things</b><span>A profile card, a price table, a quiz, a to do list. Finished small projects teach more than half finished large ones.</span></li>
           </ol>
           <p>If you are new to code, start with <a href="#web-basics">How the web works</a>. If you know HTML and want layout, jump to <a href="#css-layout">Flex and grid</a>. If you want behaviour, jump to <a href="#js-core">JavaScript core</a>.</p>
         </div>
@@ -522,7 +522,7 @@ h1 { margin: 0 0 12px; font-size: 44px; line-height: 1.1; }
           <p>From <code>index.html</code>, the stylesheet is <code>css/styles.css</code>. From a file inside a folder, prefix <code>../</code> for each level you need to climb.</p>
 
           <h2 id="dev-tools">Open the browser tools</h2>
-          <p>Every modern browser includes developer tools. They are the microscope of web work. Press <kbd>F12</kbd>, or right-click a page and choose <strong>Inspect</strong>.</p>
+          <p>Every modern browser includes developer tools. They are the microscope of web work. Press <kbd>F12</kbd>, or right click a page and choose <strong>Inspect</strong>.</p>
           <div class="table-wrap">
             <table>
               <thead><tr><th>Panel</th><th>Use it to</th></tr></thead>
@@ -691,7 +691,7 @@ h1 { margin: 0 0 12px; font-size: 44px; line-height: 1.1; }
             <li>Use lowercase tag names and attribute names.</li>
             <li>Close every element you open, apart from void elements.</li>
             <li>Keep markup out of JavaScript when HTML can do the job.</li>
-            <li>Remove commented-out code before you publish. It makes the page harder to read.</li>
+            <li>Remove commented out code before you publish. It makes the page harder to read.</li>
           </ul>
         </div>
       </section>
@@ -828,7 +828,7 @@ fold again&lt;/code&gt;&lt;/pre&gt;</code></pre>
 &lt;audio controls src="media/interview.mp3"&gt;
   Your browser cannot play this audio.
 &lt;/audio&gt;</code></pre>
-          <div class="callout note"><span class="mark">i</span><div><b>Add captions to video.</b> A <code>&lt;track kind="captions" src="demo.vtt" srclang="en" label="English"&gt;</code> element inside the video gives deaf and hard-of-hearing visitors the words. Captions also help anyone watching in a quiet room.</div></div>
+          <div class="callout note"><span class="mark">i</span><div><b>Add captions to video.</b> A <code>&lt;track kind="captions" src="demo.vtt" srclang="en" label="English"&gt;</code> element inside the video gives deaf and hard of hearing visitors the words. Captions also help anyone watching in a quiet room.</div></div>
           <p><code>picture</code> lets you offer different image files for different screen sizes or formats. You will meet it again in the responsive design chapter.</p>
 
           <h2 id="iframe-embed">Embedding other pages</h2>
@@ -845,7 +845,7 @@ fold again&lt;/code&gt;&lt;/pre&gt;</code></pre>
             <li>An iframe is a whole page. It has its own document and its own scripts.</li>
             <li>Many sites block embedding with a header. If the frame stays blank, the other site said no.</li>
             <li>Only embed pages you trust. The frame runs another person's code in the visitor's browser.</li>
-            <li>Avoid putting a whole page layout inside a frame. Use a frame for a small, self-contained piece.</li>
+            <li>Avoid putting a whole page layout inside a frame. Use a frame for a small, self contained piece.</li>
           </ul>
         </div>
       </section>
@@ -854,7 +854,7 @@ fold again&lt;/code&gt;&lt;/pre&gt;</code></pre>
         <header class="chapter-head">
           <div class="chapter-kicker"><span>Chapter 5</span><span class="dot"></span><span>HTML forms</span><span class="dot"></span><span class="time" data-reading-time"></span></div>
           <h1>Ask for information the right way.</h1>
-          <p class="chapter-lead">Forms are where visitors talk back. A contact form, a search box, a newsletter sign-up and a checkout all start with the same elements. HTML gives you labels, input types and validation for free. Use them before you reach for JavaScript.</p>
+          <p class="chapter-lead">Forms are where visitors talk back. A contact form, a search box, a newsletter sign up and a checkout all start with the same elements. HTML gives you labels, input types and validation for free. Use them before you reach for JavaScript.</p>
         </header>
         <div class="chapter-body">
           <h2 id="form-basics">The form element</h2>
@@ -926,7 +926,7 @@ fold again&lt;/code&gt;&lt;/pre&gt;</code></pre>
 &lt;/select&gt;</code></pre>
           <p>A <code>select</code> holds a short list of options. For a long list, or when visitors need to see all options at once, radios in a fieldset are often kinder. Use <code>optgroup</code> to group related options inside a select.</p>
 
-          <h2 id="validation">Built-in validation</h2>
+          <h2 id="validation">Validation in the browser</h2>
           <p>The browser can validate before submission. It checks required fields, types, patterns and limits. Validation is a convenience for visitors, not a security barrier. Always check data again on the server or form service.</p>
           <pre><code>&lt;form&gt;
   &lt;label for="qty"&gt;Loaves (1 to 12)&lt;/label&gt;
@@ -959,7 +959,7 @@ fold again&lt;/code&gt;&lt;/pre&gt;</code></pre>
   &lt;button type="submit"&gt;Join the list&lt;/button&gt;
   &lt;button type="button" onclick="this.form.reset()"&gt;Clear&lt;/button&gt;
 &lt;/form&gt;</code></pre>
-          <p>For a JavaScript-controlled form, listen for the <code>submit</code> event and call <code>event.preventDefault()</code>. Then collect the values with <code>new FormData(form)</code>, check them, and send them with <code>fetch</code>. You will build that in the JavaScript chapters.</p>
+          <p>For a JavaScript controlled form, listen for the <code>submit</code> event and call <code>event.preventDefault()</code>. Then collect the values with <code>new FormData(form)</code>, check them, and send them with <code>fetch</code>. You will build that in the JavaScript chapters.</p>
           <div class="callout tip"><span class="mark">+</span><div><b>Test the error path.</b> Send the form empty, with a bad email and with the longest text you allow. Good forms are judged by how they behave when someone makes a mistake.</div></div>
         </div>
       </section>
@@ -1104,7 +1104,7 @@ fold again&lt;/code&gt;&lt;/pre&gt;</code></pre>
             <table>
               <thead><tr><th>Check</th><th>Why it matters</th></tr></thead>
               <tbody>
-                <tr><td>Doctype, <code>lang</code>, UTF-8 and viewport present</td><td>Correct rendering, language and phone layout</td></tr>
+                <tr><td>Doctype, <code>lang</code>, text encoding and viewport present</td><td>Correct rendering, language and phone layout</td></tr>
                 <tr><td>Unique title and useful description on every page</td><td>Search results and bookmarks</td></tr>
                 <tr><td>One <code>main</code> and one <code>h1</code></td><td>Clear page structure</td></tr>
                 <tr><td>Every image has an <code>alt</code> value</td><td>Accessibility and fallback when loading fails</td></tr>
@@ -1172,13 +1172,13 @@ h1 {
                 <tr><td><code>.card + .card</code></td><td>A <code>.card</code> directly after another <code>.card</code></td><td><code>.card + .card { margin-top: 16px; }</code></td></tr>
                 <tr><td><code>input[type="email"]</code></td><td>Elements whose attribute matches</td><td><code>input[type="email"] { border-color: #2f5bea; }</code></td></tr>
                 <tr><td><code>li:first-child</code></td><td>A list item that is the first child</td><td><code>li:first-child { margin-top: 0; }</code></td></tr>
-                <tr><td><code>li:nth-child(odd)</code></td><td>Odd-numbered list items</td><td><code>tr:nth-child(odd) { background: #f7f8fa; }</code></td></tr>
+                <tr><td><code>li:nth-child(odd)</code></td><td>Odd numbered list items</td><td><code>tr:nth-child(odd) { background: #f7f8fa; }</code></td></tr>
                 <tr><td><code>button:focus-visible</code></td><td>A button with visible keyboard focus</td><td><code>button:focus-visible { outline: 3px solid #2f5bea; }</code></td></tr>
               </tbody>
             </table>
           </div>
           <p>Keep selectors short and flat. Prefer one clear class name over a long chain of descendants. Flat selectors are easier to read, reuse and override.</p>
-          <div class="callout warn"><span class="mark">!</span><div><b>Avoid <code>!important</code>.</b> It forces one declaration above everything else and starts a war that only more <code>!important</code> can win. Fix the selector or the rule order instead. Use <code>!important</code> only to override third-party CSS when you have no other choice.</div></div>
+          <div class="callout warn"><span class="mark">!</span><div><b>Avoid <code>!important</code>.</b> It forces one declaration above everything else and starts a war that only more <code>!important</code> can win. Fix the selector or the rule order instead. Use <code>!important</code> only to override third party CSS when you have no other choice.</div></div>
 
           <h2 id="cascade">The cascade</h2>
           <p>When several rules set the same property on the same element, the browser follows an order of decisions.</p>
@@ -1192,13 +1192,13 @@ h1 {
           <pre><code>/* Both have the same specificity. The later rule wins. */
 .btn { background: #2f5bea; }
 .btn { background: #101318; } /* this one applies */</code></pre>
-          <p>This is why load order matters. Put base styles first, then components, then page-specific overrides, then media queries.</p>
+          <p>This is why load order matters. Put base styles first, then components, then page specific overrides, then media queries.</p>
 
           <h2 id="specificity">Specificity</h2>
           <p>Specificity is a score with three parts: IDs, classes and attributes, and elements. A selector <code>#hero .card p</code> scores one ID, one class and one element. A selector <code>p</code> scores one element. The higher score wins.</p>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Selector</th><th>IDs</th><th>Classes, attributes, pseudo-classes</th><th>Elements</th></tr></thead>
+              <thead><tr><th>Selector</th><th>IDs</th><th>Classes, attributes, pseudo classes</th><th>Elements</th></tr></thead>
               <tbody>
                 <tr><td><code>p</code></td><td>0</td><td>0</td><td>1</td></tr>
                 <tr><td><code>.intro</code></td><td>0</td><td>1</td><td>0</td></tr>
@@ -1231,10 +1231,10 @@ h1 {
                 <tr><td><code>rem</code></td><td>The root font size, usually 16px</td><td>Font sizes, spacing, most measurements</td></tr>
                 <tr><td><code>em</code></td><td>The element's own font size</td><td>Spacing that scales with the local text size</td></tr>
                 <tr><td><code>%</code></td><td>The parent size</td><td>Widths, fluid images, percentage grids</td></tr>
-                <tr><td><code>vw</code>, <code>vh</code></td><td>1% of the viewport width or height</td><td>Full-width heroes; use sparingly on mobile</td></tr>
+                <tr><td><code>vw</code>, <code>vh</code></td><td>1% of the viewport width or height</td><td>Full width heroes; use sparingly on mobile</td></tr>
                 <tr><td><code>ch</code></td><td>The width of the <code>0</code> character</td><td>Limiting line length for reading</td></tr>
                 <tr><td><code>fr</code></td><td>A share of free space in a grid</td><td>Grid column widths</td></tr>
-                <tr><td><code>dvh</code></td><td>1% of the dynamic viewport height</td><td>Full-height sections that respect phone toolbars</td></tr>
+                <tr><td><code>dvh</code></td><td>1% of the dynamic viewport height</td><td>Full height sections that respect phone toolbars</td></tr>
               </tbody>
             </table>
           </div>
@@ -1266,7 +1266,7 @@ body {
   background: var(--accent);
   color: #ffffff;
 }</code></pre>
-          <p>Custom properties inherit, so you can override one inside a component or a media query. The preview and export keep your CSS as written, so this is the cleanest way to theme a hand-written site.</p>
+          <p>Custom properties inherit, so you can override one inside a component or a media query. The preview and export keep your CSS as written, so this is the cleanest way to theme a hand written site.</p>
           <pre><code>.card {
   --accent: #b45309;
 }
@@ -1328,9 +1328,9 @@ padding-inline: 24px;          /* left and right, logical */</code></pre>
                 <tr><td><code>block</code></td><td>Starts on a new line and fills the available width</td><td><code>div</code>, <code>p</code>, <code>h1</code>, <code>section</code></td></tr>
                 <tr><td><code>inline</code></td><td>Sits in a line of text. Width and height do not apply. Vertical padding may overlap lines.</td><td><code>span</code>, <code>a</code>, <code>strong</code></td></tr>
                 <tr><td><code>inline-block</code></td><td>Sits in a line but accepts width, height and vertical padding</td><td>Badges, small layout pieces</td></tr>
-                <tr><td><code>flex</code></td><td>Block-level box that lays its children out in a row or column</td><td>Navigation bars, toolbars, card contents</td></tr>
+                <tr><td><code>flex</code></td><td>Block level box that lays its children out in a row or column</td><td>Navigation bars, toolbars, card contents</td></tr>
                 <tr><td><code>inline-flex</code></td><td>Like flex, but the box itself sits in a line of text</td><td>Buttons with an icon and a label</td></tr>
-                <tr><td><code>grid</code></td><td>Block-level box with rows and columns</td><td>Page layouts, card galleries, forms</td></tr>
+                <tr><td><code>grid</code></td><td>Block level box with rows and columns</td><td>Page layouts, card galleries, forms</td></tr>
                 <tr><td><code>none</code></td><td>Removes the box completely. It takes no space and is not read by screen readers.</td><td>Hidden menus, closed dialogs</td></tr>
                 <tr><td><code>contents</code></td><td>Removes the box but keeps the children</td><td>Rare; useful in a few grid cases</td></tr>
               </tbody>
@@ -1347,7 +1347,7 @@ padding-inline: 24px;          /* left and right, logical */</code></pre>
                 <tr><td><code>static</code></td><td>The default. Ignores top, right, bottom and left.</td><td>Everything normal</td></tr>
                 <tr><td><code>relative</code></td><td>Stays in flow but can shift from its own place. It also becomes the reference for absolute children.</td><td>Small nudges and positioning contexts</td></tr>
                 <tr><td><code>absolute</code></td><td>Leaves the flow. Positioned against the nearest positioned ancestor.</td><td>Badges, close buttons, decorative shapes</td></tr>
-                <tr><td><code>fixed</code></td><td>Leaves the flow. Positioned against the viewport and stays while scrolling.</td><td>Sticky headers, back-to-top buttons</td></tr>
+                <tr><td><code>fixed</code></td><td>Leaves the flow. Positioned against the viewport and stays while scrolling.</td><td>Sticky headers, back to top buttons</td></tr>
                 <tr><td><code>sticky</code></td><td>Stays in flow until scrolling reaches a threshold, then sticks inside its parent.</td><td>Table headers, section sidebars</td></tr>
               </tbody>
             </table>
@@ -1372,7 +1372,7 @@ padding-inline: 24px;          /* left and right, logical */</code></pre>
 }</code></pre>
           <p>An absolute box needs a positioned parent, usually <code>position: relative</code>. Without one, it positions against the page. Sticky needs a threshold such as <code>top: 24px</code>, and the parent must be taller than the sticky box so it has room to stick.</p>
 
-          <h2 id="stacking">Stacking and z-index</h2>
+          <h2 id="stacking">Stacking and layer order</h2>
           <p>When boxes overlap, the browser paints them in a stacking order. Within the same stacking context, positioned boxes with a higher <code>z-index</code> paint on top. Plain <code>z-index</code> only works on positioned elements or flex and grid children.</p>
           <pre><code>.hero { position: relative; isolation: isolate; }
 .hero-copy { position: relative; z-index: 2; }
@@ -1470,7 +1470,7 @@ p { max-width: 68ch; margin: 0 0 1em; text-wrap: pretty; }
             <li><strong>Font stack</strong>: list your first choice, then good fallbacks, then a generic family such as <code>sans-serif</code>.</li>
             <li><strong>Line height</strong>: a unitless number scales with the font size. Headings need tighter lines than body text.</li>
             <li><strong>Line length</strong>: <code>max-width: 65ch</code> keeps paragraphs comfortable on wide screens.</li>
-            <li><strong>Balance and pretty</strong>: <code>text-wrap: balance</code> evens out heading lines. <code>text-wrap: pretty</code> helps paragraphs avoid single-word last lines.</li>
+            <li><strong>Balance and pretty</strong>: <code>text-wrap: balance</code> evens out heading lines. <code>text-wrap: pretty</code> helps paragraphs avoid single word last lines.</li>
             <li><strong>Letter spacing</strong>: tighten large headings slightly. Add a little space to small uppercase labels.</li>
           </ul>
 
@@ -1715,7 +1715,7 @@ section + section { margin-top: 4rem; }</code></pre>
           <p><code>flex: 1 1 16rem</code> means: grow to fill spare space, shrink if needed, and start at about 256 pixels. With <code>flex-wrap: wrap</code> the items form one column on a phone and several columns on a wide screen, with no breakpoints. Add <code>min-width: 0</code> to items that contain long words or code so they can shrink below their content width.</p>
 
           <h2 id="grid">CSS grid</h2>
-          <p>Grid is two-dimensional. You define columns and rows, then place items into them. It is ideal for page-level layouts and repeated card galleries that must line up.</p>
+          <p>Grid is two dimensional. You define columns and rows, then place items into them. It is ideal for page level layouts and repeated card galleries that must line up.</p>
           <pre><code>.gallery {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1899,7 +1899,7 @@ body {
           <ul>
             <li><code>srcset</code> lists files with their real widths, marked with <code>w</code>.</li>
             <li><code>sizes</code> tells the browser how wide the image will appear at each breakpoint. <code>90vw</code> means 90 percent of the viewport width.</li>
-            <li><code>loading="lazy"</code> delays images below the fold until they are near the screen. Do not lazy-load the main hero image; it is needed at once.</li>
+            <li><code>loading="lazy"</code> delays images below the fold until they are near the screen. Do not lazy load the main hero image; it is needed at once.</li>
             <li><code>width</code> and <code>height</code> keep the correct aspect ratio while the file loads.</li>
           </ul>
           <pre><code>img { max-width: 100%; height: auto; display: block; }
@@ -1964,7 +1964,7 @@ body {
   --danger: #b42318;
   --success: #0f7a4f;
 }</code></pre>
-          <p>Accent colour is for actions and small highlights, not for large slabs of text. Keep body text near-black on white for comfort. Use the muted colour for secondary labels, captions and help text, but check contrast first. A tinted version of the accent makes a soft background for badges and callouts.</p>
+          <p>Accent colour is for actions and small highlights, not for large slabs of text. Keep body text near black on white for comfort. Use the muted colour for secondary labels, captions and help text, but check contrast first. A tinted version of the accent makes a soft background for badges and callouts.</p>
 
           <h2 id="design-tokens">Design tokens</h2>
           <p>A token is a named decision. Colours, spacing, radii, shadows, fonts and container widths can all be tokens. When a decision changes, you edit it in one place.</p>
@@ -2080,7 +2080,7 @@ a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visib
   --accent-soft: #1b2942;
   color-scheme: dark;
 }</code></pre>
-          <p>Do not simply invert colours. Pure white text on pure black vibrates. Use a near-black paper, a slightly lighter surface and an off-white text colour. Lighten the accent in dark mode so it keeps contrast. <code>color-scheme</code> tells the browser to draw scrollbars and form controls in a matching theme.</p>
+          <p>Do not simply invert colours. Pure white text on pure black vibrates. Use a near black paper, a slightly lighter surface and an off white text colour. Lighten the accent in dark mode so it keeps contrast. <code>color-scheme</code> tells the browser to draw scrollbars and form controls in a matching theme.</p>
 
           <h2 id="motion">Transitions and animation</h2>
           <p>A transition animates a property when its value changes. An animation plays a set of keyframes. Keep movement short and purposeful: 120 to 250 milliseconds for small UI feedback, 300 to 500 milliseconds for larger reveals.</p>
@@ -2228,7 +2228,7 @@ a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visib
   &lt;button type="submit"&gt;Send message&lt;/button&gt;
   &lt;p id="form-status" role="status"&gt;&lt;/p&gt;
 &lt;/form&gt;</code></pre>
-          <p>When a field fails validation, set <code>aria-invalid="true"</code>, remove <code>hidden</code> from the error text, make sure both are linked with <code>aria-describedby</code>, and move focus to the first invalid field. Explain the problem and how to fix it. Do not only turn the border red; colour-blind visitors may miss it.</p>
+          <p>When a field fails validation, set <code>aria-invalid="true"</code>, remove <code>hidden</code> from the error text, make sure both are linked with <code>aria-describedby</code>, and move focus to the first invalid field. Explain the problem and how to fix it. Do not only turn the border red; colour blind visitors may miss it.</p>
 
           <h2 id="contrast-testing">Contrast and testing</h2>
           <p>Text needs enough contrast against its background. WCAG AA asks for a contrast ratio of at least 4.5 to 1 for normal text and 3 to 1 for large text, meaning 24 pixels or 18.66 pixels bold. Interface parts such as borders and icons need 3 to 1.</p>
@@ -2276,7 +2276,7 @@ contrast([95, 103, 115], [255, 255, 255]); // muted text on white</code></pre>
   ...
   &lt;script src="script.js"&gt;&lt;/script&gt;
 &lt;/body&gt;</code></pre>
-          <p>A <code>type="module"</code> script is deferred by default and gets its own scope. Directly opened HTML files and the code builder preview block module imports from separate files. For multi-file scripts, export a ZIP and test on a local server or your host.</p>
+          <p>A <code>type="module"</code> script is deferred by default and gets its own scope. Directly opened HTML files and the code builder preview block module imports from separate files. For multi file scripts, export a ZIP and test on a local server or your host.</p>
           <div class="callout note"><span class="mark">i</span><div><b>Where is the output?</b> In the code builder preview, <code>console.log()</code> messages appear in the browser tools for the studio tab. Press <kbd>F12</kbd> and open the Console panel while the preview runs.</div></div>
 
           <h2 id="variables">Variables and scope</h2>
@@ -2485,7 +2485,7 @@ const byPrice = [...products].sort((a, b) => a.price - b.price);
 products.push({ name: "Baguette", price: 2.5, stock: 12 });
 const withoutRye = products.filter((item) => item.name !== "Rye");</code></pre>
           <ul>
-            <li>Arrays are zero-based: the first item is at index 0, the last at <code>length - 1</code>.</li>
+            <li>Arrays are zero based: the first item is at index 0, the last at <code>length - 1</code>.</li>
             <li><code>map</code>, <code>filter</code> and <code>slice</code> return new arrays and leave the original alone.</li>
             <li><code>push</code>, <code>splice</code> and <code>sort</code> change the original array. Copy first with <code>[...items]</code> when you need to keep the old order.</li>
             <li>Read an object property with a dot: <code>product.price</code>. Use brackets for a dynamic key: <code>product[fieldName]</code>.</li>
@@ -2633,7 +2633,7 @@ input.value = "";
 const checkbox = document.querySelector("#agree");
 console.log(checkbox.checked);
 button.disabled = true;</code></pre>
-          <p>Attribute values are always strings. Convert numbers with <code>Number()</code> and test booleans explicitly. The <code>data-*</code> attributes turn kebab-case names into camelCase dataset keys: <code>data-item-count</code> becomes <code>dataset.itemCount</code>. They are the clean way to pass extra information from HTML to a script.</p>
+          <p>Attribute values are always strings. Convert numbers with <code>Number()</code> and test booleans explicitly. The <code>data-*</code> attributes turn names with dashes into camelCase dataset keys: <code>data-item-count</code> becomes <code>dataset.itemCount</code>. They are the clean way to pass extra information from HTML to a script.</p>
 
           <h2 id="events">Events</h2>
           <p>An event is something that happens: a click, a key press, a form submit, the page finishing load. Attach a listener with <code>addEventListener</code>. It takes the event name and a function.</p>
@@ -2824,7 +2824,7 @@ async function sendOrder(order) {
 }</code></pre>
 
           <h2 id="promises-async">Promises and async</h2>
-          <p>A promise is a placeholder for a value that arrives later. It can be pending, fulfilled or rejected. <code>async</code> and <code>await</code> let you write promise code that reads like ordinary top-to-bottom steps.</p>
+          <p>A promise is a placeholder for a value that arrives later. It can be pending, fulfilled or rejected. <code>async</code> and <code>await</code> let you write promise code that reads like ordinary top to bottom steps.</p>
           <pre><code>// A promise you create yourself
 function wait(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -3221,7 +3221,7 @@ search.addEventListener("input", () => {
   runSearch(search.value.trim());
 });</code></pre>
           <p><code>setTimeout</code> runs a function once after a delay. <code>setInterval</code> runs it repeatedly until you call <code>clearInterval</code>. Always keep the id returned by the timer so you can cancel it. For animation, prefer CSS and <code>requestAnimationFrame</code> over <code>setInterval</code>.</p>
-          <div class="callout warn"><span class="mark">!</span><div><b>Do not hide critical content behind JavaScript-only rendering.</b> If the network fails or a script has a bug, a page built entirely by script can stay blank. Start with real HTML for the main content, then use JavaScript to enhance it.</div></div>
+          <div class="callout warn"><span class="mark">!</span><div><b>Do not rely on JavaScript alone to render critical content.</b> If the network fails or a script has a bug, a page built entirely by script can stay blank. Start with real HTML for the main content, then use JavaScript to enhance it.</div></div>
         </div>
       </section>
 
@@ -3237,7 +3237,7 @@ search.addEventListener("input", () => {
           <ol class="steps">
             <li><b>Say what you expected and what happened</b><span>"The menu should open on click; nothing changes." A clear sentence narrows the search.</span></li>
             <li><b>Check the console first</b><span>Open the browser tools and look for red errors. A single typo often explains everything.</span></li>
-            <li><b>Inspect the element</b><span>Is it in the DOM? Is the class there? In the Styles panel, is your rule crossed out? A crossed-out rule lost the cascade.</span></li>
+            <li><b>Inspect the element</b><span>Is it in the DOM? Is the class there? In the Styles panel, is your rule crossed out? A crossed out rule lost the cascade.</span></li>
             <li><b>Add a temporary log</b><span>Put <code>console.log("clicked", value)</code> at the top of the handler. If nothing prints, the listener never ran.</span></li>
             <li><b>Change one thing and test</b><span>Undo changes that did not help. Keep the fix small and explain why it worked.</span></li>
           </ol>
@@ -3272,11 +3272,11 @@ search.addEventListener("input", () => {
           <ul>
             <li><strong>Compress images.</strong> Export photos as WebP or AVIF at the size you really need. A 4 MB photo is the most common cause of a slow page.</li>
             <li><strong>Set image dimensions.</strong> Width and height attributes stop layout shift while files load.</li>
-            <li><strong>Lazy-load below the fold.</strong> Add <code>loading="lazy"</code> and <code>decoding="async"</code> to images that are not visible at first.</li>
+            <li><strong>Lazy load below the fold.</strong> Add <code>loading="lazy"</code> and <code>decoding="async"</code> to images that are not visible at first.</li>
             <li><strong>Keep fonts few.</strong> Two families and a few weights. Use <code>font-display: swap</code>.</li>
             <li><strong>Use <code>defer</code> for scripts.</strong> Do not put a large synchronised script in the head.</li>
             <li><strong>Avoid layout thrash in JavaScript.</strong> Batch reads and writes. Animate <code>transform</code> and <code>opacity</code>.</li>
-            <li><strong>Cache smartly on the host.</strong> Static assets such as images, fonts and CSS can be cached for a long time. HTML can be short-lived.</li>
+            <li><strong>Cache smartly on the host.</strong> Static assets such as images, fonts and CSS can be cached for a long time. HTML can be short lived.</li>
           </ul>
           <pre><code>&lt;!-- A lean media block --&gt;
 &lt;img
@@ -3296,7 +3296,7 @@ search.addEventListener("input", () => {
             <li><strong>Use HTTPS.</strong> Free certificates are available from most static hosts. Never collect passwords or payment details over plain HTTP.</li>
             <li><strong>Do not put secrets in HTML, CSS or JavaScript.</strong> Anyone can read the source. API keys belong on a server or in a form service that hides them.</li>
             <li><strong>Use <code>rel="noopener"</code></strong> on links with <code>target="_blank"</code>.</li>
-            <li><strong>Be careful with iframes and third-party scripts.</strong> Each one runs code you did not write. Add only services you trust.</li>
+            <li><strong>Be careful with iframes and third party scripts.</strong> Each one runs code you did not write. Add only services you trust.</li>
             <li><strong>Add a Content Security Policy on the host</strong> if you control headers. For a simple static site, a basic policy that blocks inline scripts you do not use is a good step.</li>
           </ul>
           <div class="callout warn"><span class="mark">!</span><div><b>An email address in HTML can be harvested.</b> A <code>mailto:</code> link is convenient and attracts spam. For a business site, a contact form through a form service hides the address. If you publish an address, expect automated mail.</div></div>
@@ -3366,7 +3366,7 @@ search.addEventListener("input", () => {
                 <tr><td><code>script</code></td><td>JavaScript or a script file</td><td><code>src</code>, <code>defer</code>, <code>async</code>, <code>type</code></td></tr>
                 <tr><td><code>body</code></td><td>Visible page content</td><td>none</td></tr>
                 <tr><td><code>header</code>, <code>nav</code>, <code>main</code>, <code>footer</code></td><td>Page landmarks</td><td><code>aria-label</code></td></tr>
-                <tr><td><code>section</code>, <code>article</code>, <code>aside</code></td><td>Content regions and self-contained pieces</td><td><code>aria-labelledby</code></td></tr>
+                <tr><td><code>section</code>, <code>article</code>, <code>aside</code></td><td>Content regions and self contained pieces</td><td><code>aria-labelledby</code></td></tr>
                 <tr><td><code>h1</code> to <code>h6</code></td><td>Headings, in order</td><td>none</td></tr>
                 <tr><td><code>p</code>, <code>br</code>, <code>hr</code></td><td>Paragraph, line break, thematic break</td><td>none</td></tr>
                 <tr><td><code>a</code></td><td>Link</td><td><code>href</code>, <code>target</code>, <code>rel</code>, <code>download</code></td></tr>
@@ -3378,9 +3378,9 @@ search.addEventListener("input", () => {
                 <tr><td><code>table</code>, <code>caption</code>, <code>thead</code>, <code>tbody</code>, <code>tr</code>, <code>th</code>, <code>td</code></td><td>Data tables</td><td><code>scope</code>, <code>colspan</code>, <code>rowspan</code></td></tr>
                 <tr><td><code>form</code></td><td>Group of controls</td><td><code>action</code>, <code>method</code>, <code>novalidate</code></td></tr>
                 <tr><td><code>label</code></td><td>Name for a control</td><td><code>for</code></td></tr>
-                <tr><td><code>input</code></td><td>Single-line control</td><td><code>type</code>, <code>name</code>, <code>value</code>, <code>required</code>, <code>autocomplete</code></td></tr>
-                <tr><td><code>textarea</code></td><td>Multi-line text</td><td><code>rows</code>, <code>maxlength</code></td></tr>
-                <tr><td><code>select</code>, <code>option</code>, <code>optgroup</code></td><td>Drop-down list</td><td><code>selected</code>, <code>multiple</code></td></tr>
+                <tr><td><code>input</code></td><td>Single line control</td><td><code>type</code>, <code>name</code>, <code>value</code>, <code>required</code>, <code>autocomplete</code></td></tr>
+                <tr><td><code>textarea</code></td><td>Multi line text</td><td><code>rows</code>, <code>maxlength</code></td></tr>
+                <tr><td><code>select</code>, <code>option</code>, <code>optgroup</code></td><td>Drop down list</td><td><code>selected</code>, <code>multiple</code></td></tr>
                 <tr><td><code>fieldset</code>, <code>legend</code></td><td>Group of related controls</td><td>none</td></tr>
                 <tr><td><code>button</code></td><td>Button</td><td><code>type</code> (<code>button</code>, <code>submit</code>, <code>reset</code>)</td></tr>
                 <tr><td><code>details</code>, <code>summary</code></td><td>Disclosure widget</td><td><code>open</code></td></tr>
@@ -3417,8 +3417,8 @@ search.addEventListener("input", () => {
                 <tr><td><code>opacity</code>, <code>visibility</code></td><td>Transparency and visibility</td><td><code>0</code> to <code>1</code>, <code>hidden</code></td></tr>
                 <tr><td><code>cursor</code>, <code>pointer-events</code></td><td>Pointer feedback</td><td><code>pointer</code>, <code>not-allowed</code>, <code>none</code></td></tr>
                 <tr><td><code>container-type</code></td><td>Makes a container for container queries</td><td><code>inline-size</code></td></tr>
-                <tr><td><code>content</code></td><td>Generated content in pseudo-elements</td><td><code>""</code>, <code>attr(data-label)</code></td></tr>
-                <tr><td><code>@media</code>, <code>@container</code>, <code>@font-face</code>, <code>@keyframes</code></td><td>At-rules</td><td>See Chapters 9, 11 and 12</td></tr>
+                <tr><td><code>content</code></td><td>Generated content in pseudo elements</td><td><code>""</code>, <code>attr(data-label)</code></td></tr>
+                <tr><td><code>@media</code>, <code>@container</code>, <code>@font-face</code>, <code>@keyframes</code></td><td>At rules</td><td>See Chapters 9, 11 and 12</td></tr>
                 <tr><td><code>var(--name, fallback)</code></td><td>Use a custom property</td><td><code>var(--accent, #2f5bea)</code></td></tr>
               </tbody>
             </table>
@@ -3464,7 +3464,7 @@ search.addEventListener("input", () => {
                 <tr><td>Save the project</td><td><kbd>Ctrl</kbd> + <kbd>S</kbd></td><td>Saving also happens automatically</td></tr>
                 <tr><td>Indent selected lines</td><td><kbd>Tab</kbd></td><td>Inserts two spaces; with a selection, indents each line</td></tr>
                 <tr><td>Unindent selected lines</td><td><kbd>Shift</kbd> + <kbd>Tab</kbd></td><td>Removes up to two spaces per line</td></tr>
-                <tr><td>Leave full-screen code builder</td><td><kbd>Esc</kbd></td><td>Closes the topmost menu first if one is open</td></tr>
+                <tr><td>Leave full screen code builder</td><td><kbd>Esc</kbd></td><td>Closes the topmost menu first if one is open</td></tr>
                 <tr><td>Open the command palette</td><td><kbd>Ctrl</kbd> + <kbd>K</kbd></td><td>Includes the code builder and code guide actions</td></tr>
                 <tr><td>Switch Visual and Code</td><td>Top bar switch</td><td>Or the top bar menu item</td></tr>
               </tbody>
@@ -3480,9 +3480,9 @@ search.addEventListener("input", () => {
             <dt><b>Custom property</b></dt><dd>A reusable CSS value that starts with two dashes, used with <code>var()</code>.</dd>
             <dt><b>DOM</b></dt><dd>The Document Object Model: the live tree of elements the browser builds from HTML.</dd>
             <dt><b>Event delegation</b></dt><dd>One listener on a parent that handles events from many children.</dd>
-            <dt><b>Flexbox</b></dt><dd>A one-dimensional layout mode for rows or columns of items.</dd>
-            <dt><b>Grid</b></dt><dd>A two-dimensional layout mode with rows and columns.</dd>
-            <dt><b>Inlining</b></dt><dd>Placing CSS or JavaScript directly inside the HTML file instead of linking separate files. The code builder does this for the preview and the single-file export.</dd>
+            <dt><b>Flexbox</b></dt><dd>A one dimensional layout mode for rows or columns of items.</dd>
+            <dt><b>Grid</b></dt><dd>A two dimensional layout mode with rows and columns.</dd>
+            <dt><b>Inlining</b></dt><dd>Placing CSS or JavaScript directly inside the HTML file instead of linking separate files. The code builder does this for the preview and the single file export.</dd>
             <dt><b>Landmark</b></dt><dd>A major page region such as <code>header</code>, <code>nav</code>, <code>main</code> or <code>footer</code> that assistive technology can jump to.</dd>
             <dt><b>Media query</b></dt><dd>A CSS rule that applies only when a condition about the screen or user preference is true.</dd>
             <dt><b>Promise</b></dt><dd>An object that represents a value arriving later, such as a network response.</dd>
@@ -3517,7 +3517,7 @@ search.addEventListener("input", () => {
     <div class="toc-empty" id="tocEmpty">Choose a chapter to see its sections.</div>
     <div class="toc-foot">
       <a href="studio?mode=code">Open the code builder</a><br>
-      Current build: code guide for 3.10.
+      Current build: code guide for 3.10.0.
     </div>
   </aside>
 </div>
