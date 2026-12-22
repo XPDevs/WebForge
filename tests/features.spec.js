@@ -95,7 +95,10 @@ test.describe('Recovery, review and images', () => {
       const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
       const data = new DataTransfer();
       data.items.add(new File([blob], 'paste.png', { type: 'image/png' }));
-      document.body.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true }));
+      /* Firefox ignores clipboardData in the ClipboardEvent constructor. */
+      const event = new Event('paste', { bubbles: true, cancelable: true });
+      Object.defineProperty(event, 'clipboardData', { value: data });
+      document.body.dispatchEvent(event);
       await new Promise((resolve) => setTimeout(resolve, 900));
       return { assets: assetsCache.length, blocks: state.els.length, types: state.els.map((e) => e.type) };
     });

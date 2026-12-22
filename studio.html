@@ -2711,7 +2711,9 @@ function load(){
 }
 
 /* History */
-function snapshot(){return JSON.stringify({pages:state.pages,pageId:state.pageId,theme:state.theme,meta:state.meta,name:state.name,collections:state.collections||[],code:state.code})}
+/* _h is a cached measured height that changes with fonts and rounding.
+   Leave it out of history so a reload does not look like a new edit. */
+function snapshot(){return JSON.stringify({pages:state.pages,pageId:state.pageId,theme:state.theme,meta:state.meta,name:state.name,collections:state.collections||[],code:state.code},(k,v)=>k==='_h'?undefined:v)}
 function commit(){
   const snap=snapshot();
   /* An edit that changes nothing must not add a restore point. This keeps the

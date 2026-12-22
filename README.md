@@ -124,7 +124,7 @@ It works from a folder, a static host or a USB stick. Keep the files together: t
 
 ### Tests
 
-Run `npm install` once, then `npm test` (or `npx playwright test`). The suite starts a local server and runs in Chromium. It covers clean addresses and links on every public page, the guide and code guide, the code builder and its export, blocks, tables, responsive controls, imports, Studio tools, Studio actions, the publishing studio, storage and backups, export options and regression tests for past bugs. Set `WF_TEST_PORT=3101` to run on another port.
+Run `npm install` once, then `npm test` (or `npx playwright test`). The suite starts a local server and runs in Chromium, Firefox and WebKit. Add `--project=chromium`, `--project=firefox` or `--project=webkit` to run one engine. It covers clean addresses and links on every public page, the guide and code guide, the code builder and its export, blocks, tables, responsive controls, imports, Studio tools, Studio actions, the publishing studio, storage and backups, export options and regression tests for past bugs. Set `WF_TEST_PORT=3101` to run on another port.
 
 ### Hosting and configuration
 
@@ -150,6 +150,7 @@ Run `npm install` once, then `npm test` (or `npx playwright test`). The suite st
 | `assets/fonts/` | WOFF2 font files served from this site instead of a font service |
 | `assets/apple-touch-icon.png`, `assets/icon-*.png` | Home screen icons for iOS and Android |
 | `tools/host.html` | Standalone preview helper for HTML snippets |
+| `tools/test-server.js` | Static test server that maps clean addresses to `.html` files for the Playwright tests |
 | `tests/` | Playwright browser tests for the studio, the code builder, the guides, publishing, storage and past bug fixes |
 | `package.json` | Test dependency and the `npm test` script |
 
@@ -322,10 +323,10 @@ See [Privacy Policy](privacy.html) and [Terms of Service](terms.html) for the fu
 | Browser | Editor and dashboard | Folder backup | Install |
 | --- | --- | --- | --- |
 | Chrome and Edge | Tested in Chromium | Yes, the File System Access API | Install prompt |
-| Firefox | Not tested | Download a backup file | Browser menu |
-| Safari | Not tested | Download a backup file | Add to Home Screen |
+| Firefox | Tested in Firefox | Download a backup file | Browser menu |
+| Safari | Tested in WebKit | Download a backup file | Add to Home Screen |
 
-Every automated test runs in Chromium, the engine inside Chrome and Edge. Firefox and Safari use standard web APIs, but they are not tested yet. The studio checks for the folder picker and shows the download path when it is missing. Project storage falls back to local storage when IndexedDB is blocked. The interface also keeps `-webkit-` prefixes for backdrop blur and guards the install prompt, so an older browser loses polish, not data.
+Every automated test runs in Chromium, Firefox and WebKit. Chromium is the engine inside Chrome and Edge. WebKit is the engine inside Safari. The studio checks for the folder picker and shows the download path when it is missing. Project storage falls back to local storage when IndexedDB is blocked. The interface also keeps `-webkit-` prefixes for backdrop blur and guards the install prompt, so an older browser loses polish, not data.
 
 ## Updates and releases
 

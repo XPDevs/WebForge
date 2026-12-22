@@ -763,11 +763,15 @@
         sync();
       };
       if (sourceEdited && txt(id('svSource').value).trim()) {
-        askConfirm({
-          title: 'Replace the edited source',
-          msg: 'The SVG source was edited by hand. Changing the shape controls replaces it with a generated shape.', ok: 'Replace source',
-          onOk: applyChange
-        });
+        /* The focused size field also sends change on blur, just before the
+           confirm click. Keep the open dialog so that click is not lost. */
+        if (!id('m-confirm').classList.contains('open')) {
+          askConfirm({
+            title: 'Replace the edited source',
+            msg: 'The SVG source was edited by hand. Changing the shape controls replaces it with a generated shape.', ok: 'Replace source',
+            onOk: applyChange
+          });
+        }
         return;
       }
       applyChange();

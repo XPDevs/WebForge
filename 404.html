@@ -172,7 +172,7 @@ h1{margin:0 0 var(--space-3);font-size:2.25rem;line-height:1.2;font-weight:700;l
   var last = path.split('/').pop() || '';
   var name = last.replace(/\.html?$/i, '');
   var dir = path.slice(0, path.lastIndexOf('/') + 1) || '/';
-  var base = new URL(dir, location.origin);
+  var base = new URL(dir, location.href);
   var loading = document.getElementById('loading');
   var content = document.getElementById('content');
   var loadingText = document.getElementById('loadingText');
