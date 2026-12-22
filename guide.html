@@ -250,7 +250,7 @@
           <p>There is no account system and no analytics. The studio does not receive a copy of your project or a record of what you clicked. Fonts are served from this site, so no request goes to a font service. Images you add from a URL are loaded from that address; those requests are the only routine network activity in the editor.</p>
 
           <h2 id="what-you-need">What you need</h2>
-          <p>A modern desktop browser is enough. The editor is tested in Chromium, Firefox and WebKit. Chromium is the engine inside Chrome and Edge. WebKit is the engine inside Safari. A mouse or trackpad makes layout work much easier; the interface is designed for a screen at least 1100 pixels wide. On a screen 700 pixels wide or less the studio switches to a compact editing view for text edits, page switching, save, preview and export, without the canvas. Review mode opens a finished site full screen on a phone or tablet.</p>
+          <p>A modern desktop browser is enough. The editor is tested in Chromium, Firefox and WebKit. Chromium is the engine inside Chrome and Edge. WebKit is the engine inside Safari. A mouse or trackpad makes layout work much easier; the interface is designed for a screen at least 1100 pixels wide. On a screen 700 pixels wide or less the studio switches to a compact editing view for adding blocks, editing text, links and images, switching pages, saving, previewing and exporting, without the canvas. Review mode opens a finished site full screen on a phone or tablet.</p>
           <div class="table-wrap">
             <table>
               <thead><tr><th>You need</th><th>Why</th><th>Notes</th></tr></thead>
@@ -842,7 +842,8 @@
             </table>
           </div>
           <p>Keep the project file and the published ZIP separate. The ZIP is the public artifact; the project is how you edit it later. A ZIP cannot be reopened as a project, and a project file is not a website.</p>
-          <p><strong>Clean, minimal code</strong> is on by default. Exported pages and styles drop comments, empty attributes and extra spaces without changing how the site looks. Each block carries one id attribute, and each font file is stored once in the <code>fonts/</code> folder and linked by every page, so pages stay small. The single website file still keeps its fonts inside the one file. Turn the option off in the Export dialog or Studio settings to get the older, unminified output.</p>
+          <p><strong>Clean, minimal code</strong> is on by default. Exported pages and styles drop comments, empty attributes and extra spaces without changing how the site looks. Only the CSS rules and script features the blocks on a page use are written, and a font file is included only when the page sets that font. Each block carries one id attribute, and each font file is stored once in the <code>fonts/</code> folder and linked by every page, so pages stay small. The single website file still keeps its fonts inside the one file. Turn the option off in the Export dialog or Studio settings to get the older, unminified output.</p>
+          <p>Every exported ZIP folder includes <code>vercel.json</code>, <code>netlify.toml</code>, <code>_redirects</code>, <code>_headers</code> and <code>.nojekyll</code> beside <code>index.html</code>, so the unzipped folder can go straight to a static host. The Deployment assistant adds <code>CNAME</code> when you enter a custom domain for GitHub Pages.</p>
 
           <h2 id="clean-url-hosting">Clean URLs on a host</h2>
           <p>A page's address should be <code>example.com/about</code>, not <code>example.com/about.html</code>. The file is still <code>about.html</code>; the host or router hides the extension.</p>

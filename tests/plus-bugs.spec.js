@@ -241,7 +241,9 @@ test.describe('Studio+ bug fixes', () => {
       window.WFPlus.run('export-zip');
       return (window.__zipFiles || []).map((f) => f.name);
     });
-    expect(res).toEqual(['index.html']);
+    expect(res).toEqual(expect.arrayContaining(['index.html', 'vercel.json', 'netlify.toml', '_redirects', '_headers', '.nojekyll']));
+    expect(res).not.toContain('README.txt');
+    expect(res.some((n) => /\.forge\.json$/.test(n))).toBe(false);
   });
 
   test('motion clearing tools remove the stored animation timeline too', async ({ page }) => {

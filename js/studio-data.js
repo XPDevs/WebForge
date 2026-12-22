@@ -1663,7 +1663,7 @@ function runtimeFeatures(markup) {
   const has = s => markup.indexOf(s) >= 0;
   return {
     nav: has('data-wf-nav'),
-    sticky: has('data-wf-sticky'),
+    sticky: has('data-wf-sticky="1"'),
     tabs: has('data-wf-tabs'),
     carousel: has('data-wf-carousel'),
     countdown: has('data-wf-countdown'),
@@ -1687,11 +1687,31 @@ function pruneRuntime(src, on) {
     .map(([key, text]) => ({ key, text, at: src.indexOf(text) }))
     .filter(m => m.at >= 0)
     .sort((a, b) => a.at - b.at);
-  let out = src.slice(0, marks.length ? marks[0].at : tailAt);
+  let head = src.slice(0, marks.length ? marks[0].at : tailAt);
+  let body = '';
   marks.forEach((m, i) => {
-    if (on[m.key]) out += src.slice(m.at, i + 1 < marks.length ? marks[i + 1].at : tailAt);
+    if (on[m.key]) body += src.slice(m.at, i + 1 < marks.length ? marks[i + 1].at : tailAt);
   });
-  return out + src.slice(tailAt);
+  /* Keep only the helper functions the selected features call. */
+  const need = {
+    dollar: /(^|[^A-Za-z0-9_$])\$\(/.test(body),
+    dollars: /\$\$\(/.test(body),
+    on: /(^|[^A-Za-z0-9_$])on\(/.test(body),
+    esc: /(^|[^A-Za-z0-9_$])esc\(/.test(body),
+    reduce: /(^|[^A-Za-z0-9_$])reduce\(/.test(body),
+    d: /(^|[^A-Za-z0-9_$])d\b/.test(body)
+  };
+  head = head.split('\n').filter(line => {
+    const t = line.trim();
+    if (t === 'var d=document;') return need.d || need.dollar || need.dollars;
+    if (/^function \$\(/.test(t)) return need.dollar;
+    if (/^function \$\$\(/.test(t)) return need.dollars;
+    if (/^function on\(/.test(t)) return need.on;
+    if (/^function esc\(/.test(t)) return need.esc;
+    if (/^function reduce\(/.test(t)) return need.reduce;
+    return true;
+  }).join('\n');
+  return head + body + src.slice(tailAt);
 }
 
 /* Split a stylesheet into top level rules, keeping nested at-rule bodies. */
@@ -1776,7 +1796,8 @@ function cssContext(source) {
   while ((m = tagRe.exec(source))) tags[m[1].toLowerCase()] = 1;
   const wfRe = /\bwf-[a-z0-9-]+\b/g;
   while ((m = wfRe.exec(source))) classes[m[0]] = 1;
-  return { raw: source, text: source.toLowerCase(), classes, tags };
+  const flow = /\bclass\s*=\s*(?:"[^"]*\bflow\b[^"]*"|'[^']*\bflow\b[^']*')/i.test(source);
+  return { raw: source, text: source.toLowerCase(), classes, tags, flow };
 }
 function cssSelectorUsed(selector, ctx) {
   const sel = String(selector || '').trim();
@@ -1788,6 +1809,11 @@ function cssSelectorUsed(selector, ctx) {
   for (let i = 0; i < attrs.length; i++) {
     const m = attrs[i].match(/^\[\s*style\s*\*=\s*["']?([^"']*)["']?\s*\]$/i);
     if (m && ctx.text.indexOf(m[1].toLowerCase()) < 0) return false;
+    const attr = attrs[i].match(/^\[\s*([a-zA-Z-][\w-]*)/);
+    if (attr) {
+      const name = attr[1].toLowerCase();
+      if (/^(data-wf-|role$|aria-|type$)/.test(name) && ctx.text.indexOf(name) < 0) return false;
+    }
   }
   const parts = text.split(/[\s>+~]+/).filter(Boolean);
   for (let i = 0; i < parts.length; i++) {
@@ -1797,8 +1823,11 @@ function cssSelectorUsed(selector, ctx) {
       if (tags[t] === 'html' || tags[t] === 'body' || tags[t] === 'head') continue;
       if (!ctx.tags[tags[t]]) return false;
     }
-    const cls = (part.match(/\.(-?[_a-zA-Z][\w-]*)/g) || []).map(c => c.slice(1)).filter(c => !CSS_STATE_CLASSES[c]);
+    const allCls = (part.match(/\.(-?[_a-zA-Z][\w-]*)/g) || []).map(c => c.slice(1));
+    const cls = allCls.filter(c => !CSS_STATE_CLASSES[c]);
     if (cls.length && !cls.some(c => ctx.classes[c])) return false;
+    if (allCls.some(c => /^wf-/.test(c) && CSS_STATE_CLASSES[c] && ctx.raw.indexOf(c) < 0)) return false;
+    if (!cls.length && allCls.length && !allCls.some(c => ctx.raw.indexOf(c) >= 0)) return false;
   }
   return true;
 }
@@ -1841,10 +1870,16 @@ function fontFiles(theme, markup, css) {
 }
 function fontKeys(theme, markup, css) {
   const t = theme || {};
+  const mark = String(markup || '');
+  const sheet = String(css || '');
   const keys = [];
-  if (/Bricolage Grotesque/.test(String(t.head || '') + ' ' + markup)) keys.push('bricolage');
-  if (/\bInter\b/.test(String(t.body || '') + ' ' + markup)) keys.push('inter');
-  if (/var\(--wf-mono/.test(css) || /JetBrains Mono/.test(markup)) keys.push('mono');
+  /* A heading font is only needed when a kept rule or style uses it. */
+  const headFace = /(?:font-family|font)\s*:[^;{}]*Bricolage Grotesque/i.test(sheet);
+  if ((/Bricolage Grotesque/.test(String(t.head || '')) && /var\(--wf-head\b/.test(sheet)) || headFace || /Bricolage Grotesque/.test(mark)) keys.push('bricolage');
+  const bodyFace = /(?:font-family|font)\s*:[^;{}]*\bInter\b/i.test(sheet);
+  if (/\bInter\b/.test(String(t.body || '')) || bodyFace || /\bInter\b/.test(mark)) keys.push('inter');
+  const monoFace = /(?:font-family|font)\s*:[^;{}]*JetBrains Mono/i.test(sheet);
+  if (/var\(--wf-mono\b/.test(sheet) || monoFace || /JetBrains Mono/.test(mark)) keys.push('mono');
   return keys;
 }
 /* Only request the Google fonts a host needs when the page cannot carry them. */
@@ -1950,6 +1985,9 @@ function themeCSS(theme, extra, ctx) {
   const runtime = ctx ? pruneCss(RUNTIME_CSS, ctx) : RUNTIME_CSS;
   const responsive = ctx ? pruneCss(RESPONSIVE_CSS, ctx) : RESPONSIVE_CSS;
   const tokens = ctx ? pruneCss(TOKEN_CSS, ctx) : TOKEN_CSS;
+  const fluid = !ctx || !!(ctx.classes && ctx.classes['wf-fluid']);
+  const flow = !ctx || !!ctx.flow;
+  const wfxCol = !ctx || !!(ctx.classes && ctx.classes['wfx-col']);
   return `:root{--wf-ac:${t.accent};--wf-acs:${mix(t.accent, 255, .9)};--wf-head:${t.head};--wf-body:${t.body};--wf-r:${t.radius}px;--wf-ink:${t.ink || '#101318'};--wf-ink2:${t.ink2 || mix(t.ink || '#101318', 255, .16)};--wf-mu:${t.mu || '#6d7480'};--wf-line:${t.line || '#e4e7ec'};--wf-tint:${t.tint || '#f8f9fb'};--wf-mono:'JetBrains Mono',monospace;${tokenVars(t)}}
 *{margin:0;padding:0;box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -1957,12 +1995,9 @@ body{font-family:${t.body};background:${t.bg};color:${t.ink || '#101318'};-webki
 img{max-width:100%;height:auto;display:block}
 a{color:${t.accent}}
 .wf-page{display:none;width:100%;max-width:${t.width}px;margin:0 auto;background:${t.bg}}
-.wf-page.wf-fluid{max-width:none;margin:0}
-.wf-page.on{display:block}
+${fluid ? '.wf-page.wf-fluid{max-width:none;margin:0}\n' : ''}.wf-page.on{display:block}
 .wf-page .page{position:relative;width:100%}
-.wf-page .page.flow{display:flex;flex-direction:column;gap:0;padding:22px 20px 34px}
-.wf-page .page.flow>.wfe{width:100%}
-@media (max-width:1024px){
+${flow ? '.wf-page .page.flow{display:flex;flex-direction:column;gap:0;padding:22px 20px 34px}\n.wf-page .page.flow>.wfe{width:100%}\n' : ''}@media (max-width:1024px){
   .wf-page .page{display:flex;flex-direction:column;gap:14px;padding:16px;min-height:0!important}
   .wf-page .page>[data-wf-id]{position:static!important;width:auto!important;height:auto!important;z-index:auto!important;margin:0!important}
 }
@@ -1977,7 +2012,7 @@ ${runtime}
 ${responsive}
 ${tokens}
 ${extra || ''}
-.wfx-col *{color:inherit!important}`;
+${wfxCol ? '.wfx-col *{color:inherit!important}' : ''}`;
 }
 function headBlock(theme, meta, title, desc, css, deviceRulesCSS, ctx) {
   const m = meta || {};
