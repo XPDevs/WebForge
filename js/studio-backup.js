@@ -195,13 +195,24 @@
   /* Undo history that survives a reload or a crash.
      A fresh boot writes a one step history. Keep the saved, richer history
      when its top step is still the state on screen. */
-  /* A saved snapshot can differ from the snapshot() made after a reload only
-     by default fields the loader adds, such as an empty theme.tokens list.
-     Normalise those away so the real top step still matches. */
+  /* A saved snapshot can differ from the snapshot() made after a reload by a
+     cached block height (_h) or default fields the loader adds, such as an
+     empty theme.tokens list. Normalise those away so the real top step still
+     matches. */
+  function stripHeights(data) {
+    if (data && Array.isArray(data.pages)) data.pages.forEach(function (p) {
+      if (p && Array.isArray(p.els)) p.els.forEach(function (e) { if (e && typeof e === 'object') delete e._h; });
+    });
+    return data;
+  }
+  function canonSnapshot(raw) {
+    if (typeof raw !== 'string') return '';
+    try { return JSON.stringify(stripHeights(JSON.parse(raw))); } catch (e) { return raw; }
+  }
   function snapKey(raw) {
     if (typeof raw !== 'string') return '';
     try {
-      var data = JSON.parse(raw);
+      var data = stripHeights(JSON.parse(raw));
       if (data && data.theme && Array.isArray(data.theme.tokens) && !data.theme.tokens.length) delete data.theme.tokens;
       return JSON.stringify(data);
     } catch (e) { return raw; }
@@ -216,7 +227,7 @@
     if (!isFinite(idx)) idx = saved.hist.length - 1;
     idx = Math.max(0, Math.min(saved.hist.length - 1, Math.floor(idx)));
     if (!force && !sameSnapshot(saved.hist[idx], snapshot())) return false;
-    hist = saved.hist.slice();
+    hist = saved.hist.map(canonSnapshot);
     histMeta = Array.isArray(saved.histMeta) ? saved.histMeta.slice() : [];
     hidx = idx;
     updHistButtons();
