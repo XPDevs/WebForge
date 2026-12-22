@@ -345,9 +345,6 @@ body.wf-resizing,body.wf-resizing *{cursor:var(--wf-rs-cursor,nwse-resize)!impor
 .pv-bar .t{font-size:12px;font-weight:600;display:flex;align-items:center;gap:7px}
 .pv-bar .t span{font-family:var(--mo);font-size:9px;color:var(--li);font-weight:400}
 #pvFrame{flex:1;width:100%;border:0;background:#fff}
-#toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:9px 15px;border-radius:7px;font-size:12px;font-weight:500;z-index:500;opacity:0;pointer-events:none;transition:.22s;box-shadow:var(--sh2);display:flex;align-items:center;gap:8px;max-width:85vw}
-#toast.show{opacity:1;transform:translate(-50%,0)}
-#toast b{width:3px;height:11px;border-radius:2px;background:var(--ac);flex-shrink:0}
 /* compact layout */
 .panel-toggle{display:none}
 
@@ -732,8 +729,6 @@ textarea.code-input{display:block}
   .field .fin{height:36px}
   .tgrid{grid-template-columns:1fr}
   .tool-split{grid-template-columns:1fr}
-  #toast{left:12px;right:12px;transform:translateY(20px);max-width:none;justify-content:center}
-  #toast.show{transform:none}
 }
 #statusbar{overflow:hidden}
 #statusbar .sb-item,#statusTip{white-space:nowrap}
@@ -1141,8 +1136,6 @@ textarea.fin{height:auto;padding:8px 10px;line-height:1.55;min-height:64px}
 .pal-item:hover,.pal-item.on{background:var(--active-item);color:var(--text)}
 .pal-item .pi{border-color:var(--border);border-radius:var(--radius-sm);background:var(--surface-sunken);color:var(--text-muted);font-size:12px}
 .pal-item .kbd{font-size:12px}
-#toast{padding:10px 18px;border-radius:var(--radius-pill);background:var(--text);color:var(--bg);font-size:14px;font-weight:500;box-shadow:var(--shadow-overlay);z-index:var(--z-toast)}
-#toast b{background:var(--accent-secondary)}
 .panel-backdrop{background:var(--overlay-modal)}
 .ctx-menu{z-index:var(--z-dropdown);padding:6px;border:1px solid var(--border);border-radius:var(--radius-xl);background:var(--modal-bg);box-shadow:var(--shadow-overlay);font-size:14px}
 .ctx-head{padding:6px 12px 4px;font-size:12px;font-weight:600;letter-spacing:.04em;color:var(--text-muted)}
@@ -2321,7 +2314,6 @@ html[data-ui-theme="dark"] .el-tools{box-shadow:0 0 0 calc(1px / var(--wfc-zoom,
   <iframe id="rvFrame" title="Site review" sandbox="allow-scripts allow-forms"></iframe>
 </div>
 
-<div id="toast"><b></b><span id="toastMsg">Ready</span></div>
 <div id="ctxMenu" class="ctx-menu" role="menu" aria-label="Block menu" hidden></div>
 <script src="js/studio-routes.js"></script>
 <script src="js/studio-fonts.js"></script>
@@ -4311,7 +4303,8 @@ async function copyText(text){
     try{const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();return true}catch(e2){return false}
   }
 }
-function toast(msg){const t=$('toast');$('toastMsg').textContent=msg;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('show'),2400)}
+/* Notifications were removed. Keep this function so tools and older scripts can call it safely. */
+function toast(){}
 
 /* Preview and export actions */
 let pvDev=1280,pvSlug='';

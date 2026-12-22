@@ -51,7 +51,7 @@ test.describe('Keep formatting and replace template media', () => {
         picsumMarkup: /picsum\.photos/.test(markup),
         htmlHasData: html.includes('data:image/svg+xml'),
         markupHasData: markup.includes('data:image/svg+xml'),
-        toast: document.getElementById('toastMsg').textContent
+        toastEl: !!document.getElementById('toast')
       };
     }, { RED, BLUE });
 
@@ -64,7 +64,7 @@ test.describe('Keep formatting and replace template media', () => {
     expect(out.picsumMarkup).toBe(false);
     expect(out.htmlHasData).toBe(true);
     expect(out.markupHasData).toBe(true);
-    expect(out.toast).toContain('with your pictures');
+    expect(out.toastEl).toBe(false);
   });
 
   test('a gallery swaps every sample picture and keeps them in the saved project', async ({ page }) => {
@@ -104,15 +104,15 @@ test.describe('Keep formatting and replace template media', () => {
     expect(out.markupOk).toBe(true);
   });
 
-  test('with no pictures in Assets the element still inserts and says where to add them', async ({ page }) => {
+  test('with no pictures in Assets the element still inserts with the template media', async ({ page }) => {
     await page.locator('#insUseMedia').check();
     const out = await page.evaluate(() => {
       addEl('img', {});
       const el = state.els[0];
-      return { src: el.src, toast: document.getElementById('toastMsg').textContent, swap: !!el.mediaSwap };
+      return { src: el.src, toastEl: !!document.getElementById('toast'), swap: !!el.mediaSwap };
     });
     expect(out.src).toContain('picsum.photos');
     expect(out.swap).toBe(false);
-    expect(out.toast).toContain('Assets tab');
+    expect(out.toastEl).toBe(false);
   });
 });

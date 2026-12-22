@@ -86,8 +86,8 @@ test.describe('Components and the shared library', () => {
     expect(await page.evaluate(() => componentsCache.length)).toBe(2);
 
     await page.locator('#compImport').setInputFiles(payload);
-    await expect(page.locator('#toastMsg')).toContainText('already here');
     expect(await page.evaluate(() => componentsCache.length)).toBe(2);
+    await expect(page.locator('#toast')).toHaveCount(0);
   });
 
   test('Save to Assets copies block pictures into the shared library', async ({ page }) => {
@@ -102,18 +102,19 @@ test.describe('Components and the shared library', () => {
       data: assetsCache[0].data,
       hash: assetsCache[0].hash,
       note: document.getElementById('insMediaNote').textContent,
-      toast: document.getElementById('toastMsg').textContent
+      toastEl: !!document.getElementById('toast')
     }));
     expect(asset.type).toBe('image/svg+xml');
     expect(asset.data).toBe(RED);
     expect(asset.name).toBe('Image.svg');
     expect(asset.hash).toBeTruthy();
     expect(asset.note).toBe('1 picture in Assets, newest first');
-    expect(asset.toast).toContain('saved to Assets');
+    expect(asset.toastEl).toBe(false);
 
     await page.locator('#saveSrcAsset').click();
-    await expect.poll(() => page.evaluate(() => document.getElementById('toastMsg').textContent)).toContain('already there');
+    await page.waitForTimeout(200);
     expect(await page.evaluate(() => assetsCache.length)).toBe(1);
+    await expect(page.locator('#toast')).toHaveCount(0);
   });
 
   test('asset use counts cover every website and show on the dashboard', async ({ page }) => {

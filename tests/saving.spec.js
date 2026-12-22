@@ -50,6 +50,9 @@ test.describe('Saving large projects and database errors', () => {
 
   test('one failed database write is marked and the next save retries', async ({ page }) => {
     const first = await page.evaluate(async () => {
+      window.__wfMsgs = [];
+      const origToast = window.toast;
+      window.toast = (m) => { window.__wfMsgs.push(String(m)); return origToast(m); };
       addEl('h2', { text: 'First' });
       save(true);
       await new Promise((r) => setTimeout(r, 350));
@@ -63,12 +66,14 @@ test.describe('Saving large projects and database errors', () => {
       return {
         store: storeMode,
         state: document.getElementById('saveState').textContent,
-        toast: document.getElementById('toastMsg').textContent
+        toast: window.__wfMsgs.join(' | '),
+        toastEl: !!document.getElementById('toast')
       };
     });
     expect(first.store).toBe('indexeddb');
     expect(first.state).toBe('Retrying save');
     expect(first.toast).toContain('try again');
+    expect(first.toastEl).toBe(false);
 
     const second = await page.evaluate(async () => {
       addEl('h2', { text: 'Third' });
@@ -96,6 +101,7 @@ test.describe('Saving large projects and database errors', () => {
       await new Promise((r) => setTimeout(r, 350));
       window.__libCalls = 0;
       window.__libWarns = 0;
+      window.__lastNotice = '';
       const origPut = window.dbPut;
       const origToast = window.toast;
       window.__origDbPut = origPut;
@@ -104,7 +110,7 @@ test.describe('Saving large projects and database errors', () => {
         if (store === 'components' || store === 'assets') { window.__libCalls++; return Promise.reject(new Error('disk is broken')); }
         return origPut(store, value);
       };
-      window.toast = (m) => { if (/Retrying has stopped/.test(m)) window.__libWarns++; return origToast(m); };
+      window.toast = (m) => { if (/Retrying has stopped/.test(m)) window.__libWarns++; window.__lastNotice = String(m); return origToast(m); };
       persistComponent({ id: 'c-broken', name: 'Broken', el: { type: 'h2', text: 'Broken', w: 300, x: 0, y: 0, zidx: 1 }, created: Date.now() });
       persistAsset({ id: 'a-broken', name: 'Broken picture', kind: 'image', src: 'data:image/png;base64,AA==', created: Date.now() });
       return { store: storeMode };
@@ -113,16 +119,17 @@ test.describe('Saving large projects and database errors', () => {
 
     const during = await page.evaluate(async () => {
       await new Promise((r) => setTimeout(r, 1500));
-      return { calls: window.__libCalls, warns: window.__libWarns, toast: document.getElementById('toastMsg').textContent, pending: libPending.length };
+      return { calls: window.__libCalls, warns: window.__libWarns, toast: window.__lastNotice, pending: libPending.length, toastEl: !!document.getElementById('toast') };
     });
     // Both writes failed once, then the first retry failed. The studio is still trying at this point.
     expect(during.calls).toBe(3);
     expect(during.warns).toBe(0);
     expect(during.pending).toBe(2);
+    expect(during.toastEl).toBe(false);
 
     const after = await page.evaluate(async () => {
       await new Promise((r) => setTimeout(r, 4200));
-      const settled = { calls: window.__libCalls, warns: window.__libWarns, toast: document.getElementById('toastMsg').textContent, pending: libPending.length, timer: libRetryTimer, warned: libWarned };
+      const settled = { calls: window.__libCalls, warns: window.__libWarns, toast: window.__lastNotice, pending: libPending.length, timer: libRetryTimer, warned: libWarned };
       await new Promise((r) => setTimeout(r, 1600));
       settled.callsLater = window.__libCalls;
       settled.warnsLater = window.__libWarns;

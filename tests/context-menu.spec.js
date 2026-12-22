@@ -121,7 +121,8 @@ test.describe('Right-click menu', () => {
     await page.locator('.cel[data-id]').first().click({ button: 'right' });
     await expect(menuItem(page, 'Paste')).toBeDisabled();
     await clickItem(page, 'Copy');
-    expect(await page.locator('#toastMsg').textContent()).toBe('Block copied');
+    expect(await page.evaluate(() => !!(clipboard && clipboard.els && clipboard.els.length))).toBe(true);
+    await expect(page.locator('#toast')).toHaveCount(0);
 
     // Paste from the empty canvas menu.
     await emptyCanvasMenu(page);
@@ -187,7 +188,8 @@ test.describe('Right-click menu', () => {
     await page.evaluate(() => { state.els[0].bg = '#ff0000'; render(); });
     await block0.click({ button: 'right' });
     await clickItem(page, 'Copy style');
-    expect(await page.locator('#toastMsg').textContent()).toBe('Style copied');
+    expect(await page.evaluate(() => !!styleClip)).toBe(true);
+    await expect(page.locator('#toast')).toHaveCount(0);
     await page.locator('.cel[data-id]').nth(1).click({ button: 'right' });
     await clickItem(page, 'Paste style');
     expect(await page.evaluate(() => state.els[1].bg)).toBe('#ff0000');
