@@ -1353,8 +1353,9 @@
     function renderDeploy() {
       var host = HOSTS[p.host] || HOSTS.any;
       id('depSteps').innerHTML = host.steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('');
-      var extra = host.files(p.domain) || [];
-      id('depFiles').textContent = extra.length ? 'The ZIP will also include ' + extra.map(function (f) { return f.name; }).join(', ') + '.' : 'This host needs no extra configuration files.';
+      var baseNames = ['.nojekyll', '_headers', '_redirects', 'netlify.toml', 'vercel.json'];
+      var extra = (host.files(p.domain) || []).filter(function (f) { return baseNames.indexOf(f.name) < 0; });
+      id('depFiles').textContent = 'Every export includes .nojekyll, _headers, _redirects, netlify.toml and vercel.json.' + (extra.length ? ' This host also adds ' + extra.map(function (f) { return f.name; }).join(', ') + '.' : ' No extra files are needed for ' + host.name + '.');
       var checks = (window.WFMore && WFMore.publishChecks) ? WFMore.publishChecks() : [];
       var warn = checks.filter(function (c) { return c.sev === 'warn'; }).length;
       id('depChecks').innerHTML = checks.map(function (c) {

@@ -26,7 +26,7 @@ test.describe('Phone editing view', () => {
 
     const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(over).toBeLessThanOrEqual(1);
-    await expect(page.locator('#phoneList')).toContainText('no text blocks');
+    await expect(page.locator('#phoneList')).toContainText('This page is empty');
 
     await page.evaluate(() => {
       addEl('h2', { text: 'Hello phone' });
@@ -79,7 +79,7 @@ test.describe('Phone editing view', () => {
 
     await expect(page.locator('#phonePage option')).toHaveCount(2);
     await expect(page.locator('#phonePage')).toHaveValue(await page.evaluate(() => state.pageId));
-    await expect(page.locator('#phoneList')).toContainText('no text blocks');
+    await expect(page.locator('#phoneList')).toContainText('This page is empty');
 
     await page.evaluate(() => { addEl('h2', { text: 'About headline' }); });
     await expect(page.locator('#phoneList textarea').first()).toHaveValue('About headline');
@@ -125,6 +125,99 @@ test.describe('Phone editing view', () => {
     expect(parent.cls).toContain('save-wrap');
     expect(parent.inTopbar).toBe(true);
     expect(parent.text).toBe('Wide again');
+  });
+
+  test('blocks can be added, edited, removed and pages added on the phone', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await bootPhone(page);
+
+    await page.locator('[data-ph-add="h2"]').click();
+    await page.locator('[data-ph-add="p"]').click();
+    await page.locator('[data-ph-add="button"]').click();
+    await page.locator('[data-ph-add="quote"]').click();
+    await expect(page.locator('#phoneList .ph-card')).toHaveCount(4);
+    await expect(page.locator('#phoneList textarea')).toHaveCount(4);
+
+    const first = page.locator('#phoneList textarea').first();
+    await first.fill('A phone heading');
+    await first.blur();
+    const link = page.locator('#phoneList [data-ph-href]');
+    await expect(link).toHaveValue('#');
+    await link.fill('https://example.com');
+    await link.blur();
+
+    const saved = await page.evaluate(() => ({
+      types: state.els.map((e) => e.type),
+      heading: state.els.find((e) => e.type === 'h2').text,
+      href: state.els.find((e) => e.type === 'button').href
+    }));
+    expect(saved.types).toEqual(['h2', 'p', 'button', 'quote']);
+    expect(saved.heading).toBe('A phone heading');
+    expect(saved.href).toBe('https://example.com');
+
+    await page.locator('#phoneList .ph-card').last().locator('[data-ph-del]').click();
+    await expect(page.locator('#phoneList .ph-card')).toHaveCount(3);
+    expect(await page.evaluate(() => state.els.map((e) => e.type))).toEqual(['h2', 'p', 'button']);
+
+    await page.locator('#phoneAddPage').click();
+    await expect(page.locator('#m-confirm.open')).toBeVisible();
+    await page.locator('#confirmInput').fill('About');
+    await page.locator('#confirmYes').click();
+    await expect(page.locator('#phonePage option')).toHaveCount(2);
+    await expect(page.locator('#phoneList')).toContainText('This page is empty');
+    expect(errors).toEqual([]);
+  });
+
+  test('an image can be added, described and replaced on the phone', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await bootPhone(page);
+
+    const makePng = async (colour) => Buffer.from((await page.evaluate((fill) => {
+      const c = document.createElement('canvas');
+      c.width = 2; c.height = 2;
+      const x = c.getContext('2d');
+      x.fillStyle = fill;
+      x.fillRect(0, 0, 2, 2);
+      return c.toDataURL('image/png');
+    }, colour)).split(',')[1], 'base64');
+
+    const red = await makePng('#ff0000');
+    await page.locator('#phoneImgInput').setInputFiles({ name: 'little-dot.png', mimeType: 'image/png', buffer: red });
+    await page.waitForFunction(() => state.els.some((e) => e.type === 'img'), null, { timeout: 10000 });
+    const card = page.locator('#phoneList .ph-card').last();
+    await expect(card.locator('.ph-thumb')).toBeVisible();
+    await expect(card.locator('[data-ph-alt]')).toHaveValue('little dot');
+    await card.locator('[data-ph-alt]').fill('A small red square');
+    await card.locator('[data-ph-alt]').blur();
+
+    const first = await page.evaluate(() => {
+      const e = state.els.find((x) => x.type === 'img');
+      return { alt: e.alt, src: e.src, count: state.els.filter((x) => x.type === 'img').length };
+    });
+    expect(first.alt).toBe('A small red square');
+    expect(first.src).toMatch(/^data:image\//);
+    expect(first.count).toBe(1);
+
+    const blue = await makePng('#0000ff');
+    const oldSrc = first.src;
+    await page.evaluate(() => {
+      const cards = document.querySelectorAll('#phoneList .ph-card');
+      cards[cards.length - 1].querySelector('[data-ph-replace]').click();
+    });
+    await page.locator('#phoneImgInput').setInputFiles({ name: 'replacement.png', mimeType: 'image/png', buffer: blue });
+    await page.waitForFunction((src) => {
+      const e = state.els.find((x) => x.type === 'img');
+      return e && e.src !== src;
+    }, oldSrc, { timeout: 10000 });
+    const after = await page.evaluate(() => {
+      const e = state.els.find((x) => x.type === 'img');
+      return { alt: e.alt, count: state.els.filter((x) => x.type === 'img').length };
+    });
+    expect(after.count).toBe(1);
+    expect(after.alt).toBe('A small red square');
+    expect(errors).toEqual([]);
   });
 
   test('the code builder keeps its own small screen layout', async ({ page }) => {

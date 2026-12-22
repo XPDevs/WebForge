@@ -121,12 +121,12 @@ It works from a folder, a static host or a USB stick. Keep the files together: t
 | `js/studio-update.js` | Version and service worker update detection |
 | `js/studio-backup.js` | Folder backups, backup restore, storage protection and undo history that survives a reload |
 | `js/studio-codeconsole.js` | Code builder error console for preview errors and failed requests, plus the Format button |
-| `js/studio-phone.js` | Compact phone editing view for text edits, page switching, save, preview and publishing on small screens |
+| `js/studio-phone.js` | Compact phone editing view for adding blocks, text, links and image edits, page switching, save, preview and publishing on small screens |
 | `css/fonts.css` | Local Inter, Bricolage Grotesque and JetBrains Mono font faces |
 
 ### Tests
 
-Run `npm install` once, then `npm test` (or `npx playwright test`). The suite starts a local server and runs in Chromium, Firefox and WebKit. Add `--project=chromium`, `--project=firefox` or `--project=webkit` to run one engine. It covers clean addresses and links on every public page, the guide and code guide, the code builder and its export, the error console and formatter, responsive image sets, image weight warnings, the phone editing view, blocks, tables, responsive controls, imports, Studio tools, Studio actions, the publishing studio, storage and backups, export options and regression tests for past bugs. Set `WF_TEST_PORT=3101` to run on another port.
+Run `npm install` once, then `npm test` (or `npx playwright test`). The suite starts a local server and runs in Chromium, Firefox and WebKit. Add `--project=chromium`, `--project=firefox` or `--project=webkit` to run one engine. It covers clean addresses and links on every public page, the guide and code guide, the code builder and its export, the error console and formatter, responsive image sets, image weight warnings, the phone editing view, lean exports and host files, blocks, tables, responsive controls, imports, Studio tools, Studio actions, the publishing studio, storage and backups, export options and regression tests for past bugs. Set `WF_TEST_PORT=3101` to run on another port.
 
 ### Hosting and configuration
 
@@ -259,11 +259,13 @@ Form blocks validate names, email addresses and required fields before they send
 
 ### Before you publish
 
-The export dialog has a size report and a preview of the files it will write. Keep **Clean, minimal code** on to strip comments and extra whitespace from exported pages. The weight panel measures each page as it will download. The included host configuration files make clean URLs work on Netlify, Cloudflare Pages and Vercel; the guide's Export and publish chapter has the exact steps.
+The export dialog has a size report and a preview of the files it will write. Keep **Clean, minimal code** on to strip comments and extra whitespace from exported pages. Exported pages carry only the CSS rules and script features their blocks use, and only the fonts those rules set. The weight panel measures each page as it will download. Every export folder includes host configuration files such as `vercel.json`, `netlify.toml`, `_redirects`, `_headers` and `.nojekyll`; the guide's Export and publish chapter has the exact steps.
 
 ### What the ZIP contains
 
-- One HTML file per page, with its own styles inline.
+- One HTML file per page, with only the styles and script features that page uses.
+- Only the font files the pages set, stored once in `fonts/`.
+- `vercel.json`, `netlify.toml`, `_redirects`, `_headers` and `.nojekyll` for static hosts. The Deployment assistant can also add `CNAME` for a custom domain.
 - Tablet rules at 1024 pixels and below, and mobile rules at 640 pixels and below.
 - Page CSS and any imported head tags or scripts you chose to keep.
 - `robots.txt`, `sitemap.xml` and a README with the site settings.
@@ -390,7 +392,7 @@ Everything the studio and this website can do, grouped by area. Every step runs 
 - Undo and redo, 80 steps of history, autosave in this browser and a status bar with the selection and history count. Undo history survives a reload for seven days.
 - Save icon in the top bar and Ctrl S save the website at once, without a download. A short note under the icon confirms the save and says autosave is on, then fades away after a few seconds.
 - Review mode shows the built site full screen with page controls, so a finished site can be checked on a phone or tablet.
-- Compact phone view at 700 pixels wide and below: edit the text of blocks on the current page, switch pages, save, open the read only preview and open publishing and export. The canvas, drag and drop and styling stay on the desktop editor.
+- Compact phone view at 700 pixels wide and below: add headings, text, buttons, images and quotes, edit text, links and image descriptions, replace pictures, remove blocks, switch or add pages, save, open the read only preview and open publishing and export. The canvas, drag and drop and styling stay on a wider screen.
 - Command palette (Ctrl K) that searches project, edit, view, site, file, theme and Studio actions, and every block.
 - Preview overlay at 1440, 1280, 834 and 390 pixels, with a page picker, refresh, open in a tab and print.
 - 21 keyboard shortcuts: Undo (Ctrl Z), Redo (Ctrl Y), command palette (Ctrl K), duplicate (Ctrl D), copy (Ctrl C), cut (Ctrl X), paste (Ctrl V), delete (Del), deselect (Esc), nudge one pixel (arrow keys), nudge ten pixels (Shift and arrow keys), bring forward (Ctrl ]), send backward (Ctrl [), preview (Ctrl Enter), save the website (Ctrl S), download ZIP (Ctrl Shift S), close any panel (Esc), open template store (palette), run site check (palette), find and replace (Ctrl Shift F) and studio settings (Ctrl ,).

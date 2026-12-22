@@ -1955,7 +1955,7 @@ html[data-ui-theme="dark"] .el-tools{box-shadow:0 0 0 calc(1px / var(--wfc-zoom,
         <label class="opt-row"><input type="checkbox" id="optFluid" checked><span><b>Fill the browser window</b><small>Blocks keep their place from the left and right edges. A block at the side in the studio sits at the side in the browser, not in a centred column.</small></span></label>
         <label class="opt-row"><input type="checkbox" id="optSplit"><span><b>Separate CSS and JS files</b><small>Write styles.css and script.js next to the page instead of inline. The folder stays ready to host as it is.</small></span></label>
         <label class="opt-row"><input type="checkbox" id="optMin"><span><b>Clean, minimal code</b><small>Remove comments, extra spaces and empty attributes. Fonts go in one shared folder, not inside every page.</small></span></label>
-        <div class="hintline" style="margin-top:2px">Only the styles and script features this site uses are included. Unused blocks add no code.</div>
+        <div class="hintline" style="margin-top:2px">Only the styles and script features this site uses are included. The ZIP also holds host files such as vercel.json, netlify.toml and _redirects.</div>
         <div class="zip-list" id="zipPrev"></div>
       </div>
       <div id="expSite" class="hide">
@@ -4394,6 +4394,28 @@ function exportName(){
   const raw=($('expName').value||'').trim()||slug()||'site';
   return raw.toLowerCase().replace(/[^a-z0-9]+/g,'')||'site';
 }
+/* Host configuration files travel in every exported site folder, so the
+   unzipped folder can go straight to a static host. */
+function cleanUrlRules(pages){
+  const rows=[];
+  (pages||[]).forEach((p,i)=>{
+    if(i===0){rows.push(['/','/index.html']);rows.push(['/index','/index.html']);return}
+    const slug=String(p.slug||'').replace(/^\/+|\/+$/g,'');
+    if(!slug||slug==='index'||rows.some(r=>r[0]==='/'+slug))return;
+    rows.push(['/'+slug,'/'+slug+'.html']);
+  });
+  return rows;
+}
+function siteHostFiles(){
+  const rules=cleanUrlRules(state.pages);
+  return [
+    {name:'_redirects',text:rules.map(r=>r[0]+' '+r[1]+' 200').join('\n')+'\n'},
+    {name:'_headers',text:'/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: SAMEORIGIN\n'},
+    {name:'netlify.toml',text:'[build]\n  publish = "."\n'},
+    {name:'vercel.json',text:'{\n  "cleanUrls": true,\n  "trailingSlash": false\n}\n'},
+    {name:'.nojekyll',text:''}
+  ];
+}
 function siteReadme(){
   const d=new Date();
   const lines=[state.name,'Exported from WebForge Studio on '+d.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})+'.','','Pages'];
@@ -4404,6 +4426,7 @@ function siteReadme(){
   if(state.meta.version)lines.push('  Version '+state.meta.version);
   if(state.meta.date)lines.push('  Date '+state.meta.date);
   lines.push('','Responsive versions','  Tablet rules apply below 1024 pixels.','  Mobile rules apply below 640 pixels.','  Switch the canvas to Tablet or Mobile in the studio to adjust one screen only.');
+  lines.push('','Host files','  The folder includes vercel.json, netlify.toml, _redirects, _headers and .nojekyll so it can go straight to a static host.');
   lines.push('','How to use','  Open index.html in a browser to view the site locally.','  Upload the folder to any static file host to make it public.','  There is no build step, no database and no server code.','  Every page is a plain HTML file. Styles and scripts are inline unless you choose separate files at export.','  Uploaded photos live in the images folder at up to four widths. Each page uses srcset so a phone picks a small copy.');
   if(optimiseOn())lines.push('  Used font files live in the fonts folder and every page links to them.');
   if(state.meta.notes)lines.push('','Notes',state.meta.notes);
@@ -4553,6 +4576,7 @@ function exportZipFiles(){
     files.push({name:'robots.txt',text:'User-agent: *\nAllow: /\nSitemap: sitemap.xml\n'});
     files.push({name:'sitemap.xml',text:sitemapText(state.pages,state.meta.site||'https://example.com')});
   }
+  siteHostFiles().forEach(f=>{if(!files.some(x=>x.name===f.name))files.push(f)});
   if($('optReadme').checked)files.push({name:'README.txt',text:siteReadme()});
   if($('optProject').checked)files.push({name:exportName()+'.forge.json',text:projectJson()});
   const on=optimiseOn();let saved=0;
