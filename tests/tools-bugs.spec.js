@@ -300,7 +300,9 @@ test.describe('Studio tools bug fixes', () => {
     await page.evaluate(() => WFTools.deploy());
     await expect(page.locator('#depFiles')).toContainText('.nojekyll');
     expect(await page.evaluate(() => JSON.parse(localStorage.getItem('webforge.deploy')).host)).toBe('github');
-    expect(await page.evaluate(() => exportZipFiles().some((f) => f.name === '.nojekyll'))).toBe(true);
+    expect(await page.evaluate(() => exportZipFiles().some((f) => f.name === '.nojekyll'))).toBe(false);
+    expect(await page.evaluate(() => WFTools.deployFiles().some((f) => f.name === '.nojekyll'))).toBe(true);
+    expect(await page.evaluate(() => WFTools.deployFiles().some((f) => f.name === 'vercel.json'))).toBe(false);
 
     await page.evaluate(() => {
       localStorage.setItem('webforge.deploy', 'null');

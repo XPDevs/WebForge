@@ -1643,7 +1643,10 @@ function deviceRules(pages) {
    An exported page only carries the CSS and script its own blocks need. The
    renderer writes every class it emits into the page markup, so rules for
    components the site does not contain are left out of the download. */
-const CSS_STATE_CLASSES = { on: 1, open: 1, active: 1, selected: 1, hidden: 1, 'wf-on': 1, 'wf-open': 1, 'wf-stuck': 1, 'wf-in': 1, 'wf-invalid': 1, 'wf-cart-open': 1 };
+const CSS_STATE_CLASSES = { on: 1, open: 1, active: 1, selected: 1, hidden: 1, 'wf-on': 1, 'wf-open': 1, 'wf-stuck': 1, 'wf-in': 1, 'wf-invalid': 1, 'wf-cart-open': 1, 'wf-ok': 1, 'wf-bad': 1 };
+/* Runtime helpers add these classes with a computed name, so no source text
+   contains the full token. They are always allowed on their base class. */
+const CSS_RUNTIME_STATE = { 'wf-ok': 1, 'wf-bad': 1 };
 const RUNTIME_PARTS = [
   ['nav', '/* Mobile navigation */'],
   ['sticky', '/* Sticky navigation */'],
@@ -1694,12 +1697,12 @@ function pruneRuntime(src, on) {
   });
   /* Keep only the helper functions the selected features call. */
   const need = {
-    dollar: /(^|[^A-Za-z0-9_$])\$\(/.test(body),
-    dollars: /\$\$\(/.test(body),
-    on: /(^|[^A-Za-z0-9_$])on\(/.test(body),
-    esc: /(^|[^A-Za-z0-9_$])esc\(/.test(body),
-    reduce: /(^|[^A-Za-z0-9_$])reduce\(/.test(body),
-    d: /(^|[^A-Za-z0-9_$])d\b/.test(body)
+    dollar: /(^|[^A-Za-z0-9_$.])\$\(/.test(body),
+    dollars: /(^|[^A-Za-z0-9_$.])\$\$\(/.test(body),
+    on: /(^|[^A-Za-z0-9_$.])on\(/.test(body),
+    esc: /(^|[^A-Za-z0-9_$.])esc\(/.test(body),
+    reduce: /(^|[^A-Za-z0-9_$.])reduce\(/.test(body),
+    d: /(^|[^A-Za-z0-9_$.])d\b/.test(body)
   };
   head = head.split('\n').filter(line => {
     const t = line.trim();
@@ -1825,21 +1828,24 @@ function cssSelectorUsed(selector, ctx) {
     }
     const allCls = (part.match(/\.(-?[_a-zA-Z][\w-]*)/g) || []).map(c => c.slice(1));
     const cls = allCls.filter(c => !CSS_STATE_CLASSES[c]);
-    if (cls.length && !cls.some(c => ctx.classes[c])) return false;
-    if (allCls.some(c => /^wf-/.test(c) && CSS_STATE_CLASSES[c] && ctx.raw.indexOf(c) < 0)) return false;
-    if (!cls.length && allCls.length && !allCls.some(c => ctx.raw.indexOf(c) >= 0)) return false;
+    /* Every class in a compound selector must match. Keeping a rule when
+       only one class matched left .btn.ghost, .card.tint and similar variants
+       in pages that never used them. */
+    if (cls.length && !cls.every(c => ctx.classes[c])) return false;
+    const state = allCls.filter(c => CSS_STATE_CLASSES[c]);
+    if (state.some(c => !CSS_RUNTIME_STATE[c] && !ctx.classes[c] && ctx.raw.indexOf(c) < 0)) return false;
   }
   return true;
 }
 /* Keep only the rules this page can match. @keyframes wait for a second pass
    so animations named in inline styles survive. */
-function pruneCss(css, ctx) {
+function pruneCss(css, ctx, extraRefs) {
   if (!css || !ctx) return css || '';
   const kept = [], keyframes = [];
   splitCssRules(css).forEach(rule => {
     const p = rule.prelude;
     if (/^@(media|supports)\b/i.test(p)) {
-      const inner = pruneCss(rule.body, ctx);
+      const inner = pruneCss(rule.body, ctx, extraRefs);
       if (inner) kept.push(p + '{' + inner + '}');
       return;
     }
@@ -1849,7 +1855,7 @@ function pruneCss(css, ctx) {
     if (selectors.length) kept.push(selectors.join(',') + '{' + rule.body + '}');
   });
   const core = kept.join('\n');
-  const refs = core + '\n' + (ctx.raw || '');
+  const refs = core + '\n' + (ctx.raw || '') + '\n' + (extraRefs || '');
   keyframes.forEach(rule => {
     const name = rule.prelude.replace(/^@keyframes\s+/i, '').trim();
     if (name && new RegExp('(^|[^-\\w])' + name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '([^-\\w]|$)').test(refs)) {
@@ -1869,17 +1875,36 @@ function fontFiles(theme, markup, css) {
   return fontKeys(theme, markup, css).map(k => ({ key: k, file: FONT_FAMILIES[k].file, family: FONT_FAMILIES[k].family }));
 }
 function fontKeys(theme, markup, css) {
-  const t = theme || {};
+  const t = Object.assign(freshTheme(), theme || {});
   const mark = String(markup || '');
   const sheet = String(css || '');
+  /* A page that shows no text, such as one image on a blank page, needs no
+     web font at all. Controls are included because they show text too. */
+  const visible = mark.replace(/<head\b[\s\S]*?<\/head>/gi, ' ').replace(/<script\b[\s\S]*?<\/script>/gi, ' ').replace(/<style\b[\s\S]*?<\/style>/gi, ' ');
+  const plain = visible.replace(/<[^>]*>/g, ' ').replace(/&[a-z0-9#]+;/gi, 'x').trim();
+  const hasText = plain.length > 0 || /<(?:input|textarea|select|option|button)\b/i.test(visible);
+  if (!hasText) return [];
+  const sheetNoRoot = sheet.replace(/:root\s*\{[^}]*\}/gi, ' ');
+  const all = sheetNoRoot + '\n' + visible;
+  const usesVar = name => new RegExp('var\\(\\s*--wf-' + name + '\\b', 'i').test(all);
+  /* Literal family names only count in a font declaration or a style
+     attribute, never in paragraph text or inside a var() fallback. */
+  const styles = (visible.match(/\sstyle\s*=\s*(?:"([^"]*)"|'([^']*)')/gi) || []).join('\n');
+  const literal = (sheetNoRoot + '\n' + styles).replace(/var\([^)]*\)/g, ' ');
   const keys = [];
-  /* A heading font is only needed when a kept rule or style uses it. */
-  const headFace = /(?:font-family|font)\s*:[^;{}]*Bricolage Grotesque/i.test(sheet);
-  if ((/Bricolage Grotesque/.test(String(t.head || '')) && /var\(--wf-head\b/.test(sheet)) || headFace || /Bricolage Grotesque/.test(mark)) keys.push('bricolage');
-  const bodyFace = /(?:font-family|font)\s*:[^;{}]*\bInter\b/i.test(sheet);
-  if (/\bInter\b/.test(String(t.body || '')) || bodyFace || /\bInter\b/.test(mark)) keys.push('inter');
-  const monoFace = /(?:font-family|font)\s*:[^;{}]*JetBrains Mono/i.test(sheet);
-  if (/var\(--wf-mono\b/.test(sheet) || monoFace || /JetBrains Mono/.test(mark)) keys.push('mono');
+  const add = k => { if (keys.indexOf(k) < 0) keys.push(k); };
+  const addStack = stack => {
+    const s = String(stack || '');
+    if (/Bricolage Grotesque/i.test(s)) add('bricolage');
+    if (/\bInter\b/i.test(s)) add('inter');
+    if (/JetBrains Mono/i.test(s)) add('mono');
+  };
+  if (usesVar('body')) addStack(t.body);
+  if (usesVar('head')) addStack(t.head);
+  if (usesVar('mono')) add('mono');
+  if (/Bricolage Grotesque/i.test(literal)) add('bricolage');
+  if (/\bInter\b/i.test(literal)) add('inter');
+  if (/JetBrains Mono/i.test(literal)) add('mono');
   return keys;
 }
 /* Only request the Google fonts a host needs when the page cannot carry them. */
@@ -1977,24 +2002,37 @@ function pageSection(page, opt) {
     : `<div class="page" style="min-height:${maxH}px">\n${list.map(e => elMarkup(e, opt)).join('\n')}\n</div>`;
   return `<section class="wf-page${opt.active ? ' on' : ''}${opt.fluid ? ' wf-fluid' : ''}" data-slug="${esc(page.slug)}" data-title="${esc(page.title || page.name)}" data-desc="${esc(page.desc || '')}">${body}</section>`;
 }
+function pruneRootVars(css, refs) {
+  const m = css.match(/:root\{([^}]*)\}/);
+  if (!m) return css;
+  const text = css + '\n' + (refs || '');
+  const kept = m[1].split(';').filter(decl => {
+    const name = decl.split(':')[0].trim();
+    if (!name.startsWith('--')) return true;
+    const safe = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return new RegExp('var\\(\\s*' + safe + '\\b').test(text);
+  });
+  return css.replace(m[0], kept.length ? ':root{' + kept.join(';') + '}' : '');
+}
 function themeCSS(theme, extra, ctx) {
   const t = Object.assign(freshTheme(), theme || {});
+  const extraCss = String(extra || '');
   /* Prune only the shared component CSS; the page shell below is always needed. */
-  const anim = ctx ? pruneCss(ANIM_CSS, ctx) : ANIM_CSS;
-  const block = ctx ? pruneCss(BLOCK_CSS, ctx) : BLOCK_CSS;
-  const runtime = ctx ? pruneCss(RUNTIME_CSS, ctx) : RUNTIME_CSS;
-  const responsive = ctx ? pruneCss(RESPONSIVE_CSS, ctx) : RESPONSIVE_CSS;
-  const tokens = ctx ? pruneCss(TOKEN_CSS, ctx) : TOKEN_CSS;
+  const anim = ctx ? pruneCss(ANIM_CSS, ctx, extraCss) : ANIM_CSS;
+  const block = ctx ? pruneCss(BLOCK_CSS, ctx, extraCss) : BLOCK_CSS;
+  const runtime = ctx ? pruneCss(RUNTIME_CSS, ctx, extraCss) : RUNTIME_CSS;
+  const responsive = ctx ? pruneCss(RESPONSIVE_CSS, ctx, extraCss) : RESPONSIVE_CSS;
+  const tokens = ctx ? pruneCss(TOKEN_CSS, ctx, extraCss) : TOKEN_CSS;
   const fluid = !ctx || !!(ctx.classes && ctx.classes['wf-fluid']);
   const flow = !ctx || !!ctx.flow;
   const wfxCol = !ctx || !!(ctx.classes && ctx.classes['wfx-col']);
-  return `:root{--wf-ac:${t.accent};--wf-acs:${mix(t.accent, 255, .9)};--wf-head:${t.head};--wf-body:${t.body};--wf-r:${t.radius}px;--wf-ink:${t.ink || '#101318'};--wf-ink2:${t.ink2 || mix(t.ink || '#101318', 255, .16)};--wf-mu:${t.mu || '#6d7480'};--wf-line:${t.line || '#e4e7ec'};--wf-tint:${t.tint || '#f8f9fb'};--wf-mono:'JetBrains Mono',monospace;${tokenVars(t)}}
+  const hasImg = !ctx || !!(ctx.tags && ctx.tags.img);
+  const hasLink = !ctx || !!(ctx.tags && ctx.tags.a) || !!(ctx && /<a[\s>]/i.test(ctx.raw || ''));
+  const css = `:root{--wf-ac:${t.accent};--wf-acs:${mix(t.accent, 255, .9)};--wf-head:${t.head};--wf-body:${t.body};--wf-r:${t.radius}px;--wf-ink:${t.ink || '#101318'};--wf-ink2:${t.ink2 || mix(t.ink || '#101318', 255, .16)};--wf-mu:${t.mu || '#6d7480'};--wf-line:${t.line || '#e4e7ec'};--wf-tint:${t.tint || '#f8f9fb'};--wf-mono:'JetBrains Mono',monospace;${tokenVars(t)}}
 *{margin:0;padding:0;box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{font-family:${t.body};background:${t.bg};color:${t.ink || '#101318'};-webkit-font-smoothing:antialiased;${t.bgImage ? `background-image:url('${esc(t.bgImage)}');background-size:cover;background-attachment:fixed;` : ''}}
-img{max-width:100%;height:auto;display:block}
-a{color:${t.accent}}
-.wf-page{display:none;width:100%;max-width:${t.width}px;margin:0 auto;background:${t.bg}}
+body{font-family:var(--wf-body);background:${t.bg};color:${t.ink || '#101318'};-webkit-font-smoothing:antialiased;${t.bgImage ? `background-image:url('${esc(t.bgImage)}');background-size:cover;background-attachment:fixed;` : ''}}
+${hasImg ? 'img{max-width:100%;height:auto;display:block}\n' : ''}${hasLink ? `a{color:${t.accent}}\n` : ''}.wf-page{display:none;width:100%;max-width:${t.width}px;margin:0 auto;background:${t.bg}}
 ${fluid ? '.wf-page.wf-fluid{max-width:none;margin:0}\n' : ''}.wf-page.on{display:block}
 .wf-page .page{position:relative;width:100%}
 ${flow ? '.wf-page .page.flow{display:flex;flex-direction:column;gap:0;padding:22px 20px 34px}\n.wf-page .page.flow>.wfe{width:100%}\n' : ''}@media (max-width:1024px){
@@ -2011,8 +2049,9 @@ ${block}
 ${runtime}
 ${responsive}
 ${tokens}
-${extra || ''}
+${extraCss}
 ${wfxCol ? '.wfx-col *{color:inherit!important}' : ''}`;
+  return pruneRootVars(css, ctx && ctx.raw);
 }
 function headBlock(theme, meta, title, desc, css, deviceRulesCSS, ctx) {
   const m = meta || {};
@@ -2113,7 +2152,7 @@ ${pageHead}
 </head>
 <body data-start="${esc(page.slug)}">
 ${bodyHtml}
-${pages.length > 1 ? routerScript() : ''}
+${pages.length > 1 && !o.noRouter ? routerScript() : ''}
 ${runtime}
 ${bodyScript}
 </body>

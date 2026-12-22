@@ -1,5 +1,5 @@
 /* Static server for the Playwright tests.
-   It serves the clean addresses from _redirects as the real hosts do, so a
+   It serves the clean addresses from export/_redirects as the real hosts do, so a
    reload on /studio#/... finds studio.html without waiting for the service
    worker. Files with .html also load directly, because the tests use them. */
 const http = require('http');

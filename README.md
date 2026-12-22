@@ -130,16 +130,19 @@ Run `npm install` once, then `npm test` (or `npx playwright test`). The suite st
 
 ### Hosting and configuration
 
+Host configuration files live in `export/`, not the project root. Copy the files a host needs to the site root when you deploy it.
+
 | File | Purpose |
 | --- | --- |
 | `updates.json` | Latest published version, build and release notes |
 | `sw.js` | Offline cache, clean path mapping, legal pages and skip waiting support |
-| `_redirects` | Clean URL rules for Netlify and Cloudflare Pages, including changelog, privacy, terms and sitemap |
-| `_headers` | Security and cache defaults for hosts that read it |
-| `netlify.toml` | Netlify build, redirect and header configuration |
+| `export/_redirects` | Clean URL rules for Netlify and Cloudflare Pages, including changelog, privacy, terms and sitemap |
+| `export/_headers` | Security and cache defaults for hosts that read it |
+| `export/netlify.toml` | Netlify build, redirect and header configuration |
+| `export/.nojekyll` | Tells GitHub Pages to serve the files as they are |
 | `sitemap.xml` | Sitemap of the eight public pages, with clean addresses |
 | `robots.txt` | Crawl rules and the sitemap address |
-| `vercel.json` | Vercel clean URL and rewrite configuration |
+| `export/vercel.json` | Vercel clean URL and rewrite configuration |
 | `manifest.webmanifest` | Installable app metadata |
 | `404.html` | Resolves clean paths on hosts without rewrite support |
 
@@ -259,13 +262,14 @@ Form blocks validate names, email addresses and required fields before they send
 
 ### Before you publish
 
-The export dialog has a size report and a preview of the files it will write. Keep **Clean, minimal code** on to strip comments and extra whitespace from exported pages. Exported pages carry only the CSS rules and script features their blocks use, and only the fonts those rules set. The weight panel measures each page as it will download. Every export folder includes host configuration files such as `vercel.json`, `netlify.toml`, `_redirects`, `_headers` and `.nojekyll`; the guide's Export and publish chapter has the exact steps.
+The export dialog has a size report and a preview of the files it will write. Keep **Clean, minimal code** on to strip comments and extra whitespace from exported pages. Exported pages carry only the HTML, CSS rules and script features their blocks use, and only the fonts the page shows. The weight panel measures each page as it will download. Host configuration files such as `vercel.json`, `netlify.toml`, `_redirects`, `_headers` and `.nojekyll` are optional: turn on **Include hosting files** in the export dialog to add them at the root of the ZIP, or use the Deployment assistant, which adds the files for the host you pick. The guide's Export and publish chapter has the exact steps.
 
 ### What the ZIP contains
 
-- One HTML file per page, with only the styles and script features that page uses.
-- Only the font files the pages set, stored once in `fonts/`.
-- `vercel.json`, `netlify.toml`, `_redirects`, `_headers` and `.nojekyll` for static hosts. The Deployment assistant can also add `CNAME` for a custom domain.
+- One HTML file per page, with only the styles, script features and fonts that page uses.
+- Only the font files the pages need, stored once in `fonts/`. A page with no text has no font files and no font request.
+- Optional `vercel.json`, `netlify.toml`, `_redirects`, `_headers` and `.nojekyll` when **Include hosting files** is on. The Deployment assistant can add the files for one host, including `CNAME` for a custom domain.
+- No runtime script when the site has no interactive blocks.
 - Tablet rules at 1024 pixels and below, and mobile rules at 640 pixels and below.
 - Page CSS and any imported head tags or scripts you chose to keep.
 - `robots.txt`, `sitemap.xml` and a README with the site settings.
@@ -290,7 +294,7 @@ App navigation uses clean addresses, not file extensions:
 
 How it works:
 
-1. On a static host, `_redirects`, `netlify.toml` or `vercel.json` serves the matching file. `_redirects` and `netlify.toml` cover `index`, `dashboard`, `studio`, `store`, `guide`, `code-guide`, `changelog`, `privacy`, `terms` and `sitemap`.
+1. On a static host, the files in `export/` (`_redirects`, `netlify.toml` or `vercel.json`) serve the matching file. Copy the file you need to the site root. `_redirects` and `netlify.toml` cover `index`, `dashboard`, `studio`, `store`, `guide`, `code-guide`, `changelog`, `privacy`, `terms` and `sitemap`.
 2. On a host without rewrite support, `404.html` contains a small router that loads the requested page file, keeps the clean address and refuses unknown or path traversal requests.
 3. `js/clean-urls.js` strips `.html` from the address bar, rewrites same origin links and cleans the canonical and social share address. It also cleans links that the studio and the dashboard add after the page loads. The studio keeps clean links with a hash, such as `studio#/project/2`.
 4. Opening the folder with `file://` still works: `js/clean-urls.js` points clean links back at the `.html` files, and the studio uses `studio.html` in that mode.

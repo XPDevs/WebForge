@@ -1324,18 +1324,25 @@
   function saveDeployPrefs(p) {
     try { localStorage.setItem('webforge.deploy', JSON.stringify(p)); } catch (e) {}
   }
-  function installDeploy() {
-    var base = window.exportZipFiles;
-    window.exportZipFiles = function () {
-      var files = base.apply(this, arguments);
-      var p = deployPrefs();
-      var host = HOSTS[p.host] || HOSTS.any;
-      var names = files.map(function (f) { return f.name; });
-      (host.files(p.domain) || []).forEach(function (f) {
-        if (names.indexOf(f.name) < 0) files.push(f);
-      });
-      return files;
-    };
+  function deployHostFiles(key, domain) {
+    var host = HOSTS[key] || HOSTS.any;
+    var files = (host.files(domain) || []).slice();
+    /* Netlify and Cloudflare Pages need the page redirect rules as well as
+       their own config file. */
+    if ((key === 'netlify' || key === 'cloudflare') && typeof window.siteHostFiles === 'function') {
+      var base = window.siteHostFiles() || [];
+      var hit = base.filter(function (f) { return f.name === '_redirects'; })[0];
+      if (hit && !files.some(function (f) { return f.name === '_redirects'; })) files.push(hit);
+    }
+    return files;
+  }
+  function deploymentFiles() {
+    var p = deployPrefs();
+    var files = (typeof exportZipFiles === 'function' ? exportZipFiles() : []).slice();
+    deployHostFiles(p.host || '', p.domain || '').forEach(function (f) {
+      if (!files.some(function (x) { return x.name === f.name; })) files.push(f);
+    });
+    return files;
   }
   function openDeploy() {
     var p = deployPrefs();
@@ -1353,9 +1360,12 @@
     function renderDeploy() {
       var host = HOSTS[p.host] || HOSTS.any;
       id('depSteps').innerHTML = host.steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('');
-      var baseNames = ['.nojekyll', '_headers', '_redirects', 'netlify.toml', 'vercel.json'];
-      var extra = (host.files(p.domain) || []).filter(function (f) { return baseNames.indexOf(f.name) < 0; });
-      id('depFiles').textContent = 'Every export includes .nojekyll, _headers, _redirects, netlify.toml and vercel.json.' + (extra.length ? ' This host also adds ' + extra.map(function (f) { return f.name; }).join(', ') + '.' : ' No extra files are needed for ' + host.name + '.');
+      var hostFiles = deployHostFiles(p.host || '', p.domain || '');
+      var names = hostFiles.map(function (f) { return f.name; });
+      id('depFiles').textContent = (names.length
+        ? 'The deployment ZIP adds ' + names.join(', ') + ' for ' + host.name + '.'
+        : 'This host needs no host config files.') +
+        ' Hosting files stay out of the normal ZIP unless you turn on Include hosting files in the Export dialog.';
       var checks = (window.WFMore && WFMore.publishChecks) ? WFMore.publishChecks() : [];
       var warn = checks.filter(function (c) { return c.sev === 'warn'; }).length;
       id('depChecks').innerHTML = checks.map(function (c) {
@@ -1379,7 +1389,7 @@
         copyText(lines.join('\n')).then(function (ok) { notify(ok ? 'Checklist copied' : 'Copy failed, select the text instead'); });
       }
       if (ev.target.closest('#depZip')) {
-        var files = exportZipFiles();
+        var files = deploymentFiles();
         download((exportName() || 'site') + '.zip', zipStore(files), 'application/zip');
         notify('ZIP downloaded with ' + files.length + ' files');
       }
@@ -1405,7 +1415,6 @@
   function install() {
     installForms();
     installLanguages();
-    installDeploy();
     addToolsButton();
     if (typeof ACTIONS !== 'undefined' && Array.isArray(ACTIONS)) {
       ACTIONS.push(
@@ -1422,7 +1431,7 @@
         { g: 'Tools', l: 'Deployment assistant', k: '', r: openDeploy }
       );
     }
-    window.WFTools = { hub: openHub, content: openContent, code: openCode, motion: openMotion, svg: openSvg, image: openImage, languages: openLanguages, forms: openForms, layout: openLayout, deploy: openDeploy, importHtml: openImport, reflow: reflow, setLanguage: setLanguage };
+    window.WFTools = { hub: openHub, content: openContent, code: openCode, motion: openMotion, svg: openSvg, image: openImage, languages: openLanguages, forms: openForms, layout: openLayout, deploy: openDeploy, deployFiles: deploymentFiles, importHtml: openImport, reflow: reflow, setLanguage: setLanguage };
     window.__wfToolsReady = true;
   }
   if (window.__wfReady) install();

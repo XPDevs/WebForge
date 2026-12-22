@@ -1955,7 +1955,8 @@ html[data-ui-theme="dark"] .el-tools{box-shadow:0 0 0 calc(1px / var(--wfc-zoom,
         <label class="opt-row"><input type="checkbox" id="optFluid" checked><span><b>Fill the browser window</b><small>Blocks keep their place from the left and right edges. A block at the side in the studio sits at the side in the browser, not in a centred column.</small></span></label>
         <label class="opt-row"><input type="checkbox" id="optSplit"><span><b>Separate CSS and JS files</b><small>Write styles.css and script.js next to the page instead of inline. The folder stays ready to host as it is.</small></span></label>
         <label class="opt-row"><input type="checkbox" id="optMin"><span><b>Clean, minimal code</b><small>Remove comments, extra spaces and empty attributes. Fonts go in one shared folder, not inside every page.</small></span></label>
-        <div class="hintline" style="margin-top:2px">Only the styles and script features this site uses are included. The ZIP also holds host files such as vercel.json, netlify.toml and _redirects.</div>
+        <label class="opt-row"><input type="checkbox" id="optHost"><span><b>Include hosting files</b><small>Adds vercel.json, netlify.toml, _redirects, _headers and .nojekyll to the ZIP for static hosts. Leave it off to download only your site files.</small></span></label>
+        <div class="hintline" style="margin-top:2px">Only the styles, script features and fonts this site uses are included. Hosting files stay out of the ZIP until you turn them on.</div>
         <div class="zip-list" id="zipPrev"></div>
       </div>
       <div id="expSite" class="hide">
@@ -4240,11 +4241,11 @@ function pageFileName(page){return isHomePage(page)?'index.html':page.slug+'.htm
 function pageFiles(){return state.pages.map(p=>({name:pageFileName(p),text:buildPageDoc(p)}))}
 /* Folder exports keep the fonts in one shared fonts/ folder. Every page links
    to those files, so a page is a few kilobytes instead of a font bundle. */
-function folderSiteDoc(){
+function splitSiteDoc(shareFonts,noRouter){
   const start=curPage();
   const pages=resolvePages(state.pages);
   return lazyImages(SD.buildDoc({mode:'site',theme:state.theme,meta:state.meta,pages:pages,page:resolveEl(start),
-    title:start.title||state.name||'Untitled project',desc:start.desc||'',fluid:fluidOn(),localFonts:'files'}));
+    title:start.title||state.name||'Untitled project',desc:start.desc||'',fluid:fluidOn(),localFonts:shareFonts?'files':'embed',noRouter:!!noRouter}));
 }
 function folderPageFiles(){return state.pages.map(p=>({name:pageFileName(p),text:buildPageDoc(p,'files')}))}
 function fontBytes(key){
@@ -4426,7 +4427,7 @@ function siteReadme(){
   if(state.meta.version)lines.push('  Version '+state.meta.version);
   if(state.meta.date)lines.push('  Date '+state.meta.date);
   lines.push('','Responsive versions','  Tablet rules apply below 1024 pixels.','  Mobile rules apply below 640 pixels.','  Switch the canvas to Tablet or Mobile in the studio to adjust one screen only.');
-  lines.push('','Host files','  The folder includes vercel.json, netlify.toml, _redirects, _headers and .nojekyll so it can go straight to a static host.');
+  lines.push('','Host files','  Host files are optional. Turn on Include hosting files in the Export dialog to add vercel.json, netlify.toml, _redirects, _headers and .nojekyll, or use the Deployment assistant to add the files one host needs.');
   lines.push('','How to use','  Open index.html in a browser to view the site locally.','  Upload the folder to any static file host to make it public.','  There is no build step, no database and no server code.','  Every page is a plain HTML file. Styles and scripts are inline unless you choose separate files at export.','  Uploaded photos live in the images folder at up to four widths. Each page uses srcset so a phone picks a small copy.');
   if(optimiseOn())lines.push('  Used font files live in the fonts folder and every page links to them.');
   if(state.meta.notes)lines.push('','Notes',state.meta.notes);
@@ -4525,14 +4526,15 @@ function stripForSplit(html,hasCss,hasJs){
 function splitExportFiles(){
   const single=$('optSingle').checked;
   const shareFonts=!single&&optimiseOn();
-  const siteDoc=shareFonts?folderSiteDoc():buildHtml();
+  const siteDoc=splitSiteDoc(shareFonts,!single);
   const rawCss=firstStyleBlock(siteDoc);
   const css=optimiseOn()?minifyCss(rawCss):rawCss;
   let docs=single?[{name:'index.html',text:siteDoc}]:shareFonts?folderPageFiles():pageFiles();
   let images=[];
   if(!single){const resp=responsiveImageFiles(docs);docs=resp.docs;images=resp.files}
-  const scriptSource=single?siteDoc:((docs[0]&&docs[0].text)||siteDoc);
-  const js=bodyInlineScripts(scriptSource).filter(s=>String(s).trim()).join('\n\n');
+  /* Every page shares one script, so the script must carry the runtime for
+     all pages, not only the first page. */
+  const js=bodyInlineScripts(siteDoc).filter(s=>String(s).trim()).join('\n\n');
   const htmlDocs=docs.map(f=>({name:f.name,text:stripForSplit(f.text,!!css.trim(),!!js.trim())}));
   const files=htmlDocs.slice();
   if(css.trim())files.push({name:'styles.css',text:css});
@@ -4576,7 +4578,7 @@ function exportZipFiles(){
     files.push({name:'robots.txt',text:'User-agent: *\nAllow: /\nSitemap: sitemap.xml\n'});
     files.push({name:'sitemap.xml',text:sitemapText(state.pages,state.meta.site||'https://example.com')});
   }
-  siteHostFiles().forEach(f=>{if(!files.some(x=>x.name===f.name))files.push(f)});
+  if($('optHost')&&$('optHost').checked)siteHostFiles().forEach(f=>{if(!files.some(x=>x.name===f.name))files.push(f)});
   if($('optReadme').checked)files.push({name:'README.txt',text:siteReadme()});
   if($('optProject').checked)files.push({name:exportName()+'.forge.json',text:projectJson()});
   const on=optimiseOn();let saved=0;
@@ -4633,7 +4635,7 @@ function initOutput(){
     toast(ok?'Copied to clipboard':'Copy failed, select the text instead');
   });
   $('expName').addEventListener('input',refreshExportPreview);
-  ['optProject','optReadme','optSingle','optFluid','optSplit'].forEach(id=>$(id).addEventListener('change',refreshExportPreview));
+  ['optProject','optReadme','optSingle','optFluid','optSplit','optHost'].forEach(id=>$(id).addEventListener('change',refreshExportPreview));
   $('dlSplitHtml').addEventListener('click',()=>downloadSplit('html'));
   $('dlSplitCss').addEventListener('click',()=>downloadSplit('css'));
   $('dlSplitJs').addEventListener('click',()=>downloadSplit('js'));
