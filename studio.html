@@ -480,6 +480,8 @@ body.wf-resizing,body.wf-resizing *{cursor:var(--wf-rs-cursor,nwse-resize)!impor
 #welcome .wbox{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(900px 500px at 20% 0%,#e9eefb,#f5f6f8 70%)}
 .wcard{width:100%;max-width:820px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 30px 80px rgba(16,24,40,.18);padding:30px 32px;max-height:92vh;overflow:auto}
 .wbrand{display:flex;align-items:center;gap:9px;margin-bottom:18px}
+.wlang{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:11px;color:var(--mu)}
+.wlang select{height:28px;border:1px solid var(--line);border-radius:6px;background:var(--sf);color:var(--ink);font-size:11.5px;padding:0 6px;max-width:190px;font-family:inherit}
 .wcard h1{font-family:var(--dp);font-size:32px;font-weight:800;letter-spacing:-.035em;line-height:1.1;margin-bottom:8px}
 .wcard .wlead{font-size:13px;color:var(--mu);line-height:1.7;max-width:600px;margin-bottom:20px}
 .wgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
@@ -2074,6 +2076,7 @@ html[data-ui-theme="dark"] .el-tools{box-shadow:0 0 0 calc(1px / var(--wfc-zoom,
       <div class="wbrand">
         <img class="brandmark" src="assets/favicon.svg" width="30" height="30" alt="" aria-hidden="true">
         <span class="brandname">WebForge</span><span class="brandtag">Studio</span>
+        <label class="wlang"><span>Language</span><select id="welcomeLang" autocomplete="off"></select></label>
       </div>
       <h1>Build a real website, with room to be exact.</h1>
       <p class="wlead">This is not a hosted product. It is a complete design studio inside one file, with finished templates, precise controls and a clean export. Nothing is uploaded, nothing is locked, and no account exists to cancel.</p>
@@ -2182,8 +2185,11 @@ html[data-ui-theme="dark"] .el-tools{box-shadow:0 0 0 calc(1px / var(--wfc-zoom,
         </section>
         <section class="settings-pane" data-set-pane="language">
           <h3 class="set-title">Language</h3>
-          <p class="set-sub">The site language sets the html lang value in every export. Extra languages hold translated text for each block.</p>
-          <div class="set-field"><label>Site language</label><input class="fin set-code" id="setLang" list="setLangList" placeholder="en" autocomplete="off"><datalist id="setLangList"><option value="en"><option value="en-GB"><option value="fr"><option value="de"><option value="es"><option value="pt"><option value="it"><option value="nl"><option value="pl"><option value="cy"><option value="ga"><option value="sv"><option value="tr"><option value="ru"><option value="uk"><option value="ar"><option value="he"><option value="hi"><option value="ja"><option value="ko"><option value="zh"></datalist></div>
+          <p class="set-sub">Choose the language for WebForge and the default language for your website.</p>
+          <div class="set-field"><label for="setUiLang">Studio language</label><select class="fin" id="setUiLang" autocomplete="off"></select></div>
+          <p class="set-sub" style="margin-top:-4px">Changes the language of the WebForge interface. Your website can use a different language.</p>
+          <div class="set-field"><label for="setLang">Site language</label><input class="fin set-code" id="setLang" list="setLangList" placeholder="en-GB" autocomplete="off"><datalist id="setLangList"></datalist></div>
+          <p class="set-sub" style="margin-top:-4px">The site language sets the html lang value in every export. Extra languages hold translated text for each block.</p>
           <div class="set-row">
             <div class="set-meta"><b id="setLangTitle">Extra languages</b><small id="setLangNote">No other languages yet.</small></div>
             <button class="btn sm" type="button" id="setOpenLanguages">Manage languages</button>
@@ -2320,6 +2326,7 @@ html[data-ui-theme="dark"] .el-tools{box-shadow:0 0 0 calc(1px / var(--wfc-zoom,
 <script src="js/studio-data.js"></script>
 <script src="js/studio-content.js"></script>
 <script src="js/studio-templates.js"></script>
+<script src="js/studio-i18n.js"></script>
 <script>
 'use strict';
 const SD = window.StudioData;
@@ -2361,20 +2368,23 @@ function syncPageIds(){
   pidc=Math.max(1,maxP+1);pageNum=maxN+1;
 }
 const freshTheme=()=>({accent:'#2f5bea',ink:'#101318',mu:'#6d7480',line:'#e4e7ec',tint:'#f8f9fb',head:"'Bricolage Grotesque',Georgia,serif",body:'Inter,system-ui,sans-serif',radius:10,width:1280,bg:'#ffffff',bgImage:''});
-const freshMeta=()=>({lang:'en',favicon:'',og:'',css:'',head:'',author:'',org:'',version:'',date:'',notes:'',sizing:'stretch'});
+function uiLang(){return (prefs&&prefs.uiLang)||'en-GB'}
+const freshMeta=()=>({lang:uiLang(),favicon:'',og:'',css:'',head:'',author:'',org:'',version:'',date:'',notes:'',sizing:'stretch'});
 const PREF_KEY='webforge.studio.settings.v1';
-const DEFAULT_PREFS={uiTheme:'light',density:'comfortable',motion:true,grid:true,snap:true,dots:true,fit:true,expFluid:true,expSplit:false,expMin:true,expProject:true,expReadme:true,expSingle:false,expName:'',useMedia:false,workMode:'visual',codeLayout:'split',codeDevice:'d'};
+const DEFAULT_PREFS={uiLang:'en-GB',uiTheme:'light',density:'comfortable',motion:true,grid:true,snap:true,dots:true,fit:true,expFluid:true,expSplit:false,expMin:true,expProject:true,expReadme:true,expSingle:false,expName:'',useMedia:false,workMode:'visual',codeLayout:'split',codeDevice:'d'};
 let prefs=Object.assign({},DEFAULT_PREFS);
 function loadPrefs(){
   let saved=null;
   try{saved=JSON.parse(localStorage.getItem(PREF_KEY)||'null')}catch(e){}
   if(saved&&typeof saved==='object')prefs=Object.assign({},DEFAULT_PREFS,saved);
+  if(!window.WFi18n||!WFi18n.langs.some(l=>l.code===prefs.uiLang))prefs.uiLang='en-GB';
   if(!['light','dark','system'].includes(prefs.uiTheme))prefs.uiTheme='light';
   if(!['comfortable','compact'].includes(prefs.density))prefs.density='comfortable';
   if(!['visual','code'].includes(prefs.workMode))prefs.workMode='visual';
   if(!['split','code','preview'].includes(prefs.codeLayout))prefs.codeLayout='split';
   if(!['d','t','m'].includes(prefs.codeDevice))prefs.codeDevice='d';
   try{localStorage.setItem('webforge.optimise',prefs.expMin?'1':'0')}catch(e){}
+  if(window.WFi18n)WFi18n.setLang(prefs.uiLang);
 }
 function savePrefs(){try{localStorage.setItem(PREF_KEY,JSON.stringify(prefs))}catch(e){}}
 function systemDark(){try{return window.matchMedia('(prefers-color-scheme: dark)').matches}catch(e){return false}}
@@ -4753,7 +4763,7 @@ function syncPage(){
   $('pgTitle').value=p.title||'';
   $('pgDesc').value=p.desc||'';
   if($('pgLang')&&m.lang&&!Array.from($('pgLang').options).some(o=>o.value===m.lang)){const o=document.createElement('option');o.value=m.lang;o.textContent=m.lang;$('pgLang').appendChild(o)}
-  $('pgLang').value=m.lang||'en';
+  $('pgLang').value=m.lang||uiLang();
   $('pgOg').value=m.og||'';
   $('pgFav').value=m.favicon||'';
   $('pgHead').value=m.head||'';
@@ -6640,15 +6650,17 @@ function syncSettingsUI(){
   const setVal=(id,v)=>{const el=$(id);if(el&&document.activeElement!==el)el.value=v};
   setVal('setProjectName',state.name||'');
   setVal('setExpName',prefs.expName||'');
-  setVal('setLang',state.meta.lang||'en');
+  setVal('setUiLang',prefs.uiLang||'en-GB');
+  syncUiLangSelects();
+  setVal('setLang',state.meta.lang||uiLang());
   const map={setOptFluid:'expFluid',setOptSplit:'expSplit',setOptMin:'expMin',setOptProject:'expProject',setOptReadme:'expReadme',setOptSingle:'expSingle'};
   Object.keys(map).forEach(id=>{const el=$(id);if(el)el.checked=!!prefs[map[id]]});
   const langs=Array.isArray(state.meta.langs)?state.meta.langs.filter(Boolean):[];
   if($('setLangNote'))$('setLangNote').textContent=langs.length?langs.length+' extra language'+(langs.length===1?'':'s')+': '+langs.map(L=>L.code+(L.label?' ('+L.label+')':'')).join(', '):'No other languages yet.';
-  if($('setLangExample'))$('setLangExample').textContent=state.meta.lang||'en';
+  if($('setLangExample'))$('setLangExample').textContent=state.meta.lang||uiLang();
   if($('setStorageInfo'))$('setStorageInfo').textContent=(storeMode==='indexeddb'?'IndexedDB in this browser':'Local storage in this browser')+', '+projectList().length+' website'+(projectList().length===1?'':'s')+'.';
   if($('setStorageBadge'))$('setStorageBadge').textContent=storeMode==='indexeddb'?'IndexedDB':'Local';
-  if($('setFooter'))$('setFooter').textContent='Studio: '+(prefs.uiTheme==='system'?'System':prefs.uiTheme==='dark'?'Dark':'Light')+' · Density: '+prefs.density+' · Site: '+(state.meta.lang||'en');
+  if($('setFooter'))$('setFooter').textContent='Studio: '+(prefs.uiTheme==='system'?'System':prefs.uiTheme==='dark'?'Dark':'Light')+' · Density: '+prefs.density+' · Site: '+(state.meta.lang||uiLang());
 }
 function syncSettingsSite(){
   if(!$('setAccent'))return;
@@ -6669,6 +6681,30 @@ function selectSettingsTab(name){
   qa('#settingsNav [data-set-tab]').forEach(b=>b.classList.toggle('on',b.dataset.setTab===name));
   qa('[data-set-pane]').forEach(p=>p.classList.toggle('on',p.dataset.setPane===name));
   if($('settingsPanes'))$('settingsPanes').scrollTop=0;
+}
+function syncUiLangSelects(){
+  ['setUiLang','welcomeLang'].forEach(id=>{const el=$(id);if(el)el.value=prefs.uiLang||'en-GB'});
+}
+function setStudioLanguage(code){
+  if(!window.WFi18n)return;
+  const old=prefs.uiLang||'en-GB';
+  const next=WFi18n.setLang(code);
+  if(next!==prefs.uiLang){prefs.uiLang=next;savePrefs();}
+  if(next!==old&&(!state.meta.lang||state.meta.lang===old)){
+    state.meta.lang=next;syncPage();save();commit();
+  }
+  syncSettingsUI();syncUiLangSelects();
+}
+function initUiLanguage(){
+  if(!window.WFi18n)return;
+  const opts=WFi18n.langs.map(l=>'<option value="'+esc(l.code)+'">'+esc(l.native)+'</option>').join('');
+  ['setUiLang','welcomeLang'].forEach(id=>{
+    const el=$(id);if(!el)return;
+    el.innerHTML=opts;el.value=prefs.uiLang||'en-GB';
+    el.addEventListener('change',()=>setStudioLanguage(el.value));
+  });
+  const pg=$('pgLang');if(pg)pg.innerHTML=opts;
+  const dl=$('setLangList');if(dl)dl.innerHTML=WFi18n.langs.map(l=>'<option value="'+esc(l.code)+'">').join('');
 }
 function openSettings(tab){
   syncSettingsUI();syncSettingsSite();
@@ -6706,8 +6742,8 @@ function initSettings(){
   $('setOpenTheme').addEventListener('click',()=>{closeModal('m-settings');const t=qa('.ptab[data-rpane="theme"]')[0];if(t)t.click();openPanel('right')});
   $('setLang').addEventListener('change',e=>{
     const v=String(e.target.value||'').trim();
-    if(!/^[a-z]{2,3}(-[a-zA-Z0-9]{2,8})?$/.test(v)){toast('Use a language code like en, en-GB or fr');syncSettingsUI();return}
-    state.meta.lang=v;syncPage();save();commit();syncSettingsUI();toast('Site language set to '+v);
+    if(!/^[a-z]{2,3}(-[a-zA-Z0-9]{2,8})?$/.test(v)){syncSettingsUI();return}
+    state.meta.lang=v;syncPage();save();commit();syncSettingsUI();
   });
   $('setOpenLanguages').addEventListener('click',()=>{closeModal('m-settings');if(window.WFTools&&WFTools.languages)WFTools.languages();else toast('The language tool is still loading')});
   $('setOpenExport').addEventListener('click',()=>{closeModal('m-settings');openModal('m-export');prepareExport()});
@@ -6718,7 +6754,7 @@ function initSettings(){
   $('setImport').addEventListener('click',()=>{closeModal('m-settings');importProject()});
   $('setClearRecent').addEventListener('click',()=>{try{localStorage.removeItem('webforge.recent')}catch(e){};toast('Recent blocks cleared')});
   $('setResetPrefs').addEventListener('click',()=>{
-    askConfirm({title:'Reset the studio settings',msg:'Theme, density, motion, editor and export options go back to their defaults. Your website and its site theme are not changed.',ok:'Reset settings',onOk:()=>{prefs=Object.assign({},DEFAULT_PREFS);savePrefs();applyPrefs();render();toast('Studio settings reset')}});
+    askConfirm({title:'Reset the studio settings',msg:'Theme, density, motion, editor and export options go back to their defaults. Your website and its site theme are not changed.',ok:'Reset settings',onOk:()=>{prefs=Object.assign({},DEFAULT_PREFS);savePrefs();if(window.WFi18n)WFi18n.setLang(prefs.uiLang);applyPrefs();render()}});
   });
   const exportBack={optFluid:'expFluid',optSplit:'expSplit',optProject:'expProject',optReadme:'expReadme',optSingle:'expSingle'};
   Object.keys(exportBack).forEach(id=>{const el=$(id);if(!el)return;el.addEventListener('change',()=>{prefs[exportBack[id]]=el.checked;savePrefs();syncSettingsUI()})});
@@ -6730,6 +6766,7 @@ function initSettings(){
 /* Startup */
 function initApp(){
   applyPrefs();
+  initUiLanguage();
   applyTheme();
   buildInsert();
   initInspector();initLayers();initViewControls();initOutput();initPanels();initPages();initPalette();initModals();initMenus();initKeys();initConfirm();initWorkspaceExtras();initWelcome();initTokens();initComponents();initLibrary();initFind();initSettings();initTableBuilder();initContextMenu();initCodeBuilder();

@@ -59,7 +59,7 @@
   }
   function defaultMeta() {
     if (typeof freshMeta === 'function') return freshMeta();
-    return { lang: 'en', favicon: '', og: '', css: '', head: '', author: '', org: '', version: '', date: '', notes: '', sizing: 'stretch' };
+    return { lang: 'en-GB', favicon: '', og: '', css: '', head: '', author: '', org: '', version: '', date: '', notes: '', sizing: 'stretch' };
   }
   function cleanMeta(raw) {
     var out = {};

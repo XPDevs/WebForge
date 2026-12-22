@@ -2146,7 +2146,7 @@ function buildDocNow(o) {
   const pages = o.pages || [];
   const page = o.page || pages[0];
   const mode = o.mode || 'page';
-  const lang = meta.lang || 'en';
+  const lang = meta.lang || 'en-GB';
   const title = o.title || (page && (page.title || page.name)) || 'Untitled project';
   const desc = o.desc !== undefined ? o.desc : ((page && page.desc) || '');
   const rules = deviceRules(pages);
@@ -2230,7 +2230,7 @@ function previewDoc(t, pageIndex, opts) {
   const prev = PREVIEW_PAGES;
   PREVIEW_PAGES = pages.map(p => ({ slug: p.slug, name: p.name }));
   try {
-    return buildDoc({ theme, meta: { lang: 'en' }, pages: [page], page, mode: 'flow', title: (page && page.title) || t.name, desc: t.desc || '', localFonts: true });
+    return buildDoc({ theme, meta: { lang: 'en-GB' }, pages: [page], page, mode: 'flow', title: (page && page.title) || t.name, desc: t.desc || '', localFonts: true });
   } finally { PREVIEW_PAGES = prev; }
 }
 

@@ -80,7 +80,7 @@ test.describe('Core studio bugs', () => {
     expect(out.pages).toBe(1);
     expect(out.names).toEqual(['Home']);
     expect(out.css).toBe('');
-    expect(out.lang).toBe('en');
+    expect(out.lang).toBe('en-GB');
     expect(out.collections).toBe(0);
     expect(out.els).toBeGreaterThan(0);
   });
