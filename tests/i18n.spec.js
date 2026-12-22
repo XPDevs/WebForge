@@ -158,6 +158,7 @@ test.describe('Studio language and site language', () => {
 
   test('every language translates the interface, sets the direction and keeps Korean variants apart', async ({ page }) => {
     await boot(page);
+    await page.evaluate(() => { addEl('h2', { text: 'Test' }); });
     const out = await page.evaluate(() => {
       const res = {};
       for (const l of WFi18n.langs) {
@@ -183,6 +184,60 @@ test.describe('Studio language and site language', () => {
     expect(out['en-US'].themeColour).toBe('Theme color');
     expect(out['ko-KR'].websites).toBe('웹사이트');
     expect(out['ko-KP'].websites).toBe('웹페지');
+
+    const us = await page.evaluate(() => {
+      WFi18n.setLang('en-US');
+      const res = {
+        centre: WFi18n.t('Centre horizontally'),
+        surface: WFi18n.t('Colour and surface'),
+        text: WFi18n.t('Text colour'),
+        org: WFi18n.t('Course, client or organisation')
+      };
+      WFi18n.setLang('en-GB');
+      return res;
+    });
+    expect(us).toEqual({
+      centre: 'Center horizontally',
+      surface: 'Color and surface',
+      text: 'Text color',
+      org: 'Course, client or organization'
+    });
+
+    const rtl = await page.evaluate(() => {
+      WFi18n.setLang('ar');
+      const dir = (sel) => { const el = document.querySelector(sel); return el ? getComputedStyle(el).direction : 'missing'; };
+      const res = { html: document.documentElement.dir, canvas: dir('#canvas'), cel: dir('#canvas .cel'), code: dir('#cbInput') };
+      WFi18n.setLang('en-GB');
+      return res;
+    });
+    expect(rtl).toEqual({ html: 'rtl', canvas: 'ltr', cel: 'ltr', code: 'ltr' });
+  });
+
+  test('a site language chosen by hand does not follow later studio language changes', async ({ page }) => {
+    await boot(page);
+    await page.evaluate(() => openSettings('language'));
+    await page.locator('#setUiLang').selectOption('fr');
+    expect(await page.evaluate(() => state.meta.lang)).toBe('fr');
+    await page.locator('#setLang').fill('en-GB');
+    await page.locator('#setLang').dispatchEvent('change');
+    expect(await page.evaluate(() => ({ site: state.meta.lang, custom: state.meta.langUser }))).toEqual({ site: 'en-GB', custom: true });
+    await page.locator('#setUiLang').selectOption('de');
+    const out = await page.evaluate(() => ({ ui: prefs.uiLang, site: state.meta.lang }));
+    expect(out).toEqual({ ui: 'de', site: 'en-GB' });
+  });
+
+  test('the dashboard uses the studio language setting', async ({ page }) => {
+    await boot(page);
+    await page.evaluate(() => {
+      const k = 'webforge.studio.settings.v1';
+      const p = JSON.parse(localStorage.getItem(k) || '{}');
+      p.uiLang = 'ar';
+      localStorage.setItem(k, JSON.stringify(p));
+    });
+    await page.goto('/dashboard.html');
+    await page.waitForFunction(() => window.WFRoutes !== undefined, null, { timeout: 30000 });
+    const out = await page.evaluate(() => ({ lang: document.documentElement.lang, dir: document.documentElement.dir }));
+    expect(out).toEqual({ lang: 'ar', dir: 'rtl' });
   });
 
   test('toasts are gone after actions that used to announce themselves', async ({ page }) => {

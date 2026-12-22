@@ -301,12 +301,17 @@ button{cursor:pointer;background:none;border:0}
   </div>
 </div>
 
+<script src="js/studio-i18n.js"></script>
 <script src="js/studio-routes.js"></script>
 
 <script>
 (function () {
   'use strict';
   var routes = window.WFRoutes;
+  try {
+    var uiPrefs = JSON.parse(localStorage.getItem('webforge.studio.settings.v1') || 'null');
+    if (uiPrefs && window.WFi18n) WFi18n.setLang(uiPrefs.uiLang || 'en-GB');
+  } catch (error) {}
   var DB_NAME = 'webforge.studio';
   var PROJ_KEY = 'webforge.projects.v2';
   var sites = document.getElementById('sites');

@@ -1457,6 +1457,9 @@ html[data-ui-theme="dark"] .el-tools{box-shadow:0 0 0 calc(1px / var(--wfc-zoom,
   #leftToggle{display:inline-flex}
   #canvasWrap{padding:14px 10px 60px}
 }
+/* The interface language never changes the direction of the website canvas or the code editor. */
+html[dir="rtl"] #canvas,html[dir="rtl"] #canvas .cel,html[dir="rtl"] #canvas .cel *,html[dir="rtl"] .cb-pre,html[dir="rtl"] .cb-input,html[dir="rtl"] textarea,html[dir="rtl"] pre,html[dir="rtl"] code{direction:ltr}
+html[dir="rtl"] #canvas #hint{direction:rtl}
 </style>
 <link rel="stylesheet" href="css/site-footer.css">
 <link rel="manifest" href="manifest.webmanifest">
@@ -2369,7 +2372,7 @@ function syncPageIds(){
 }
 const freshTheme=()=>({accent:'#2f5bea',ink:'#101318',mu:'#6d7480',line:'#e4e7ec',tint:'#f8f9fb',head:"'Bricolage Grotesque',Georgia,serif",body:'Inter,system-ui,sans-serif',radius:10,width:1280,bg:'#ffffff',bgImage:''});
 function uiLang(){return (prefs&&prefs.uiLang)||'en-GB'}
-const freshMeta=()=>({lang:uiLang(),favicon:'',og:'',css:'',head:'',author:'',org:'',version:'',date:'',notes:'',sizing:'stretch'});
+const freshMeta=()=>({lang:uiLang(),langUser:false,favicon:'',og:'',css:'',head:'',author:'',org:'',version:'',date:'',notes:'',sizing:'stretch'});
 const PREF_KEY='webforge.studio.settings.v1';
 const DEFAULT_PREFS={uiLang:'en-GB',uiTheme:'light',density:'comfortable',motion:true,grid:true,snap:true,dots:true,fit:true,expFluid:true,expSplit:false,expMin:true,expProject:true,expReadme:true,expSingle:false,expName:'',useMedia:false,workMode:'visual',codeLayout:'split',codeDevice:'d'};
 let prefs=Object.assign({},DEFAULT_PREFS);
@@ -4821,7 +4824,7 @@ function initPanels(){
   $('pgTitle').addEventListener('change',()=>commit());
   $('pgDesc').addEventListener('input',e=>{curPage().desc=e.target.value;syncSeo();save()});
   $('pgDesc').addEventListener('change',()=>commit());
-  bind('pgLang','lang');bind('pgOg','og',syncSeo);bind('pgFav','favicon');bind('pgHead','head');bind('pgCss','css');
+  $('pgLang').addEventListener('input',()=>{state.meta.langUser=true});bind('pgLang','lang');bind('pgOg','og',syncSeo);bind('pgFav','favicon');bind('pgHead','head');bind('pgCss','css');
   bind('pgAuthor','author',syncSeo);bind('pgOrg','org',syncSeo);bind('pgVersion','version');bind('pgDate','date');bind('pgNotes','notes');
   $('pgTheme').addEventListener('input',e=>{state.theme.accent=e.target.value;applyTheme();render();save();commitThemeSoon()});
 
@@ -6690,7 +6693,7 @@ function setStudioLanguage(code){
   const old=prefs.uiLang||'en-GB';
   const next=WFi18n.setLang(code);
   if(next!==prefs.uiLang){prefs.uiLang=next;savePrefs();}
-  if(next!==old&&(!state.meta.lang||state.meta.lang===old)){
+  if(next!==old&&(!state.meta.lang||(!state.meta.langUser&&state.meta.lang===old))){
     state.meta.lang=next;syncPage();save();commit();
   }
   syncSettingsUI();syncUiLangSelects();
@@ -6743,7 +6746,7 @@ function initSettings(){
   $('setLang').addEventListener('change',e=>{
     const v=String(e.target.value||'').trim();
     if(!/^[a-z]{2,3}(-[a-zA-Z0-9]{2,8})?$/.test(v)){syncSettingsUI();return}
-    state.meta.lang=v;syncPage();save();commit();syncSettingsUI();
+    state.meta.lang=v;state.meta.langUser=true;syncPage();save();commit();syncSettingsUI();
   });
   $('setOpenLanguages').addEventListener('click',()=>{closeModal('m-settings');if(window.WFTools&&WFTools.languages)WFTools.languages();else toast('The language tool is still loading')});
   $('setOpenExport').addEventListener('click',()=>{closeModal('m-settings');openModal('m-export');prepareExport()});

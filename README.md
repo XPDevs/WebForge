@@ -453,7 +453,7 @@ Everything the studio and this website can do, grouped by area. Every step runs 
 
 ### Language
 
-- **Studio language setting**: choose the language of the WebForge Studio interface in Settings, Language or on the welcome screen. Cards, dialogs, menus, labels, buttons, placeholders and tooltips switch at once, including panels opened later.
+- **Studio language setting**: choose the language of the WebForge Studio interface in Settings, Language or on the welcome screen. Common labels, dialogs, menus, buttons, placeholders and tooltips switch at once, including panels opened later. Some specialist block names and long help text stay in English. The dashboard uses the same language setting.
 - **27 interface languages**: British English is the default, American English is the second English option, and 25 other major languages are included: French, Spanish, German, Italian, Portuguese, Dutch, Swedish, Norwegian Bokmål, Danish, Finnish, Polish, Russian, Ukrainian, Turkish, Arabic, Hebrew, Hindi, Indonesian, Vietnamese, Thai, Chinese Simplified, Chinese Traditional, Japanese, Korean (South Korea) and Korean (North Korea).
 - **Direction and language tags**: Arabic and Hebrew switch the interface to right to left. The studio sets the html lang and dir attributes to match.
 - **Site language follows the studio language by default**: a new website starts in the language chosen for WebForge. A different site language can still be set for a website or a page, and changing the studio language later leaves a site language chosen by hand alone.
