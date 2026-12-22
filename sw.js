@@ -4,7 +4,7 @@
    /changelog, /privacy, /terms, /sitemap) resolve to the real .html files so the address bar
    never has to show the extension. */
 
-const CACHE = 'webforge-v39';
+const CACHE = 'webforge-v40';
 const CORE = [
   './index.html',
   './dashboard.html',

@@ -14,6 +14,10 @@
     },
     {
       "type": "improved",
+      "text": "Complete interface translation. Block names, categories, the Insert panel, Layers, style controls, dialogs and dashboard counts now change with the selected language. Changing the website language also switches the interface and element names when that language is supported. Language updates are batched into one frame and skip canvas content and previews for smoother editing."
+    },
+    {
+      "type": "improved",
       "text": "Toast notifications removed. The small messages that appeared at the bottom middle of the screen after actions such as adding an image are gone. The save note under the save icon and the status bar still show the current state."
     },
     {
@@ -26,7 +30,7 @@
     },
     {
       "type": "new",
-      "text": "The offline cache moves to version 39 for this release"
+      "text": "The offline cache moves to version 40 for this release"
     }
   ],
   "minVersion": "3.0.0"
