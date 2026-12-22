@@ -56,14 +56,46 @@ test.describe('Phone editing view', () => {
       await page.waitForFunction(READY, null, { timeout: 30000 });
       await page.waitForFunction(STUDIO, null, { timeout: 30000 });
       await expect(page.locator('#phoneView')).toBeVisible();
+      await page.evaluate(() => {
+        addEl('h2', { text: 'Fits on a phone' });
+        addEl('p', { text: 'A short line that wraps on narrow screens.' });
+        addEl('img', { src: 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==', alt: 'Test picture' });
+        addEl('button', { text: 'Go', href: '#' });
+      });
       const size = await page.evaluate(() => {
         const btn = document.getElementById('saveBtn').getBoundingClientRect();
         const doc = document.documentElement;
-        return { width: btn.width, right: btn.right, over: doc.scrollWidth - doc.clientWidth };
+        const addBar = document.getElementById('phoneAddBar');
+        const chips = Array.from(addBar.querySelectorAll('.ph-chip')).map((el) => {
+          const r = el.getBoundingClientRect();
+          return { text: el.textContent, left: r.left, right: r.right };
+        });
+        const small = [];
+        document.querySelectorAll('#phoneView button, #phoneView select, #phoneView input:not(.ph-file), #phoneView textarea').forEach((el) => {
+          if (!el.offsetParent) return;
+          const r = el.getBoundingClientRect();
+          if (r.width < 44 || r.height < 44) small.push((el.id || el.className || el.tagName) + ' ' + r.width.toFixed(1) + 'x' + r.height.toFixed(1));
+        });
+        return {
+          width: btn.width,
+          height: btn.height,
+          right: btn.right,
+          over: doc.scrollWidth - doc.clientWidth,
+          addOver: addBar.scrollWidth - addBar.clientWidth,
+          chips,
+          small
+        };
       });
-      expect(size.width, `save button at ${width}px`).toBeGreaterThan(20);
+      expect(size.width, `save button width at ${width}px`).toBeGreaterThanOrEqual(44);
+      expect(size.height, `save button height at ${width}px`).toBeGreaterThanOrEqual(44);
       expect(size.right, `save button right edge at ${width}px`).toBeLessThanOrEqual(width);
       expect(size.over, `horizontal overflow at ${width}px`).toBeLessThanOrEqual(1);
+      expect(size.addOver, `add bar overflow at ${width}px`).toBeLessThanOrEqual(1);
+      for (const chip of size.chips) {
+        expect(chip.left, `${chip.text} chip left at ${width}px`).toBeGreaterThanOrEqual(0);
+        expect(chip.right, `${chip.text} chip right at ${width}px`).toBeLessThanOrEqual(width);
+      }
+      expect(size.small, `tap targets under 44px at ${width}px`).toEqual([]);
     }
   });
 
