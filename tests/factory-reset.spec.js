@@ -24,6 +24,7 @@ test.describe('Factory reset', () => {
       localStorage.setItem('webforge.layouts', JSON.stringify([{ name: 'My layout', page: 'Home', rows: [] }]));
       localStorage.setItem('webforge.deploy', JSON.stringify({ host: 'netlify' }));
       localStorage.setItem('wf.cloud.on', 'true');
+      localStorage.setItem('wf-cart:/studio', JSON.stringify([{ id: 'p1', qty: 2 }]));
       sessionStorage.setItem('wf.cloud.token', JSON.stringify({ t: 'tok', e: Date.now() + 1000 }));
       prefs.density = 'compact';
       savePrefs();
@@ -39,7 +40,8 @@ test.describe('Factory reset', () => {
       components: (await dbAll('components')).length,
       recent: JSON.parse(localStorage.getItem('webforge.recent') || '[]').length,
       ui: JSON.parse(localStorage.getItem('webforge.studio.settings.v1') || '{}').uiLang,
-      density: prefs.density
+      density: prefs.density,
+      cart: localStorage.getItem('wf-cart:/studio')
     }));
     expect(before.projects).toBe(1);
     expect(before.assets).toBe(3);
@@ -47,6 +49,7 @@ test.describe('Factory reset', () => {
     expect(before.recent).toBeGreaterThan(0);
     expect(before.ui).toBe('fr');
     expect(before.density).toBe('compact');
+    expect(before.cart).toContain('p1');
 
     await page.evaluate(async () => {
       if ('caches' in window) {
@@ -122,12 +125,13 @@ test.describe('Factory reset', () => {
         req.onerror = () => resolve({ error: true });
       });
       const cacheNames = ('caches' in window) ? await caches.keys() : [];
-      return { local, session, rows, probe: cacheNames.includes('webforge-probe') };
+      return { local, session, rows, probe: cacheNames.includes('webforge-probe'), cart: localStorage.getItem('wf-cart:/studio') };
     });
     expect(after.local).toEqual([]);
     expect(after.session).toEqual([]);
     expect(after.rows).toEqual({ projects: 0, assets: 0, components: 0, settings: 0 });
     expect(after.probe).toBe(false);
+    expect(after.cart).toBeNull();
 
     await page.goto('/dashboard.html');
     await page.waitForSelector('#empty:not([hidden])');

@@ -1781,7 +1781,7 @@ html[dir="rtl"] #canvas #hint{direction:rtl}
         <input type="file" id="assetInput" accept="image/*,video/*,audio/*,.svg,.woff,.woff2,.ttf,.otf" multiple style="display:none">
         <div class="meta-box" id="libSummary" style="margin:8px 0">No assets yet.</div>
         <div class="lib-grid" id="libList"></div>
-        <div class="theme-note">Assets are read in this browser and kept in its database. Upload images, video, audio and fonts. Insert or replace pictures, video and audio on matching blocks, check size and usage, and remove what you do not need. The export carries the file data itself.</div>
+        <div class="theme-note">Assets are read in this browser and kept in its database. Upload images, video, audio and fonts. Insert or replace pictures, video and audio on matching blocks, check size and usage, and remove what you do not need. The export carries the file data itself. Images, SVG and fonts can be up to 25 MB each. Video and audio files can be up to 100 MB each.</div>
       </div>
       <div class="page-sec">
         <h4>Media on this page</h4>
@@ -5017,19 +5017,35 @@ function hashStr(str){
 function readAsDataURL(file){
   return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(file)});
 }
+/* A file with a missing or generic browser type still gets the data URL
+   prefix of its real media type, so the player can use it. */
+async function readMediaDataURL(file,type){
+  const data=await readAsDataURL(file);
+  const m=/^data:([^;,]*)(;[^,]*)?,/.exec(data);
+  if(!m||!type)return data;
+  return 'data:'+type+(m[2]||'')+','+data.slice(m[0].length);
+}
+const ASSET_MAX_BYTES=25*1024*1024,MEDIA_MAX_BYTES=100*1024*1024;
 /* Shrink large photos and convert them to WebP before they enter the library.
    This keeps the browser store and every export much smaller. Each raster
    photo also keeps up to three smaller copies, so an export can offer real
    responsive image sets. Video, audio, fonts and other files are kept as they are. */
 function mediaTypeOf(file){
-  const t=file&&file.type;if(t)return t;
+  const raw=String((file&&file.type)||'').toLowerCase();
   const m=String((file&&file.name)||'').toLowerCase().match(/\.([a-z0-9]+)$/);const k=m?m[1]:'';
-  return ({png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',gif:'image/gif',svg:'image/svg+xml',avif:'image/avif',bmp:'image/bmp',mp4:'video/mp4',webm:'video/webm',mov:'video/quicktime',m4v:'video/mp4',ogv:'video/ogg',mp3:'audio/mpeg',wav:'audio/wav',ogg:'audio/ogg',m4a:'audio/mp4',flac:'audio/flac',aac:'audio/aac'}[k])||'application/octet-stream';
+  const guessed=({png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',gif:'image/gif',svg:'image/svg+xml',avif:'image/avif',bmp:'image/bmp',mp4:'video/mp4',webm:'video/webm',mov:'video/quicktime',m4v:'video/mp4',ogv:'video/ogg',mp3:'audio/mpeg',wav:'audio/wav',ogg:'audio/ogg',m4a:'audio/mp4',flac:'audio/flac',aac:'audio/aac'}[k])||'';
+  if(raw&&raw!=='application/octet-stream')return raw;
+  return guessed||raw||'application/octet-stream';
+}
+function assetLimitOf(file){
+  const kind=assetKindOf({name:file&&file.name,type:mediaTypeOf(file)});
+  return kind==='video'||kind==='audio'?MEDIA_MAX_BYTES:ASSET_MAX_BYTES;
 }
 async function optimiseImage(file){
   try{
     if(!/^image\//.test(file.type)||/svg|gif|avif/i.test(file.type)){
-      return {data:await readAsDataURL(file),size:file.size,type:mediaTypeOf(file),name:file.name};
+      const type=mediaTypeOf(file);
+      return {data:await readMediaDataURL(file,type),size:file.size,type,name:file.name};
     }
     const url=URL.createObjectURL(file);
     const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});
@@ -5068,7 +5084,7 @@ async function optimiseImage(file){
     const name=file.name.replace(/\.[a-z0-9]+$/i,'')+(type==='image/webp'?'.webp':'.jpg');
     return {data,size,type,name,w,h,variants};
   }catch(e){
-    try{return {data:await readAsDataURL(file),size:file.size,type:mediaTypeOf(file),name:file.name}}catch(e2){return null}
+    try{const type=mediaTypeOf(file);return {data:await readMediaDataURL(file,type),size:file.size,type,name:file.name}}catch(e2){return null}
   }
 }
 function isPictureUrl(u,strict){
@@ -5250,7 +5266,7 @@ function initLibrary(){
     if(!files.length)return;
     let added=0,dupes=0,skipped=0;
     for(const f of files){
-      if(f.size>25*1024*1024){skipped++;continue}
+      if(f.size>assetLimitOf(f)){skipped++;continue}
       try{
         const opt=await optimiseImage(f);
         if(!opt){skipped++;continue}
@@ -7129,8 +7145,8 @@ function flushSave(){
 }
 function clearWebStorage(storage){
   try{
-    const keys=[];
-    for(let i=0;i<storage.length;i++){const k=storage.key(i);if(k&&(k.indexOf('webforge.')===0||k.indexOf('wf.')===0))keys.push(k)}
+    const keys=[];const prefixes=['webforge.','wf.','wf-cart:'];
+    for(let i=0;i<storage.length;i++){const k=storage.key(i);if(k&&prefixes.some(p=>k.indexOf(p)===0))keys.push(k)}
     keys.forEach(k=>{try{storage.removeItem(k)}catch(e){}});
   }catch(e){}
 }

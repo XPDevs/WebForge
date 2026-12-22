@@ -206,16 +206,20 @@ test.describe('Components and the shared library', () => {
     await page.locator('.ptab[data-rpane="assets"]').click();
     await page.locator('#assetInput').setInputFiles([
       { name: 'clip.mp4', mimeType: 'video/mp4', buffer: Buffer.from([0, 0, 0, 24, 102, 116, 121, 112, 109, 112, 52, 50]) },
-      { name: 'sound.mp3', mimeType: 'audio/mpeg', buffer: Buffer.from([255, 251, 144, 100, 0, 0, 0, 0]) }
+      { name: 'sound.mp3', mimeType: 'audio/mpeg', buffer: Buffer.from([255, 251, 144, 100, 0, 0, 0, 0]) },
+      { name: 'voice.ogg', mimeType: 'application/octet-stream', buffer: Buffer.from([79, 103, 103, 83, 0, 0, 0, 0]) }
     ]);
-    await expect.poll(() => page.evaluate(() => assetsCache.map((a) => a.name).sort())).toEqual(['clip.mp4', 'sound.mp3']);
+    await expect.poll(() => page.evaluate(() => assetsCache.map((a) => a.name).sort())).toEqual(['clip.mp4', 'sound.mp3', 'voice.ogg']);
     await expect(page.locator('#libList')).toContainText('Video');
     await expect(page.locator('#libList')).toContainText('Audio');
-    const ids = await page.evaluate(() => assetsCache.map((a) => ({ id: a.id, name: a.name, type: a.type })));
+    const ids = await page.evaluate(() => assetsCache.map((a) => ({ id: a.id, name: a.name, type: a.type, data: a.data.slice(0, 40) })));
     const video = ids.find((a) => a.name === 'clip.mp4');
     const audio = ids.find((a) => a.name === 'sound.mp3');
+    const voice = ids.find((a) => a.name === 'voice.ogg');
     expect(video.type).toBe('video/mp4');
     expect(audio.type).toBe('audio/mpeg');
+    expect(voice.type).toBe('audio/ogg');
+    expect(voice.data.startsWith('data:audio/ogg;base64,')).toBe(true);
 
     await page.locator(`#libList [data-ains="${video.id}"]`).click();
     const afterVideo = await page.evaluate(() => {
@@ -225,7 +229,9 @@ test.describe('Components and the shared library', () => {
     expect(afterVideo.type).toBe('video');
     expect(afterVideo.src.startsWith('data:video/mp4')).toBe(true);
     expect(afterVideo.videoType).toBe('video/mp4');
+    expect(afterVideo.html).toContain('src="data:video/mp4;base64,');
     expect(afterVideo.html).toContain('type="video/mp4"');
+    expect(afterVideo.html).not.toContain('w3schools');
 
     await page.locator('.ptab[data-rpane="assets"]').click();
     await page.locator(`#libList [data-ains="${audio.id}"]`).click();
@@ -236,6 +242,7 @@ test.describe('Components and the shared library', () => {
     expect(afterAudio.type).toBe('audio');
     expect(afterAudio.src.startsWith('data:audio/mpeg')).toBe(true);
     expect(afterAudio.audioType).toBe('audio/mpeg');
+    expect(afterAudio.html).toContain('src="data:audio/mpeg;base64,');
     expect(afterAudio.html).toContain('type="audio/mpeg"');
 
     await page.evaluate((id) => { select(id); }, afterVideo.id);
@@ -248,5 +255,19 @@ test.describe('Components and the shared library', () => {
     expect(replaced.type).toBe('video');
     expect(replaced.src.startsWith('data:video/mp4')).toBe(true);
     expect(replaced.videoType).toBe('video/mp4');
+
+    await page.evaluate(() => save(true));
+    const built = await page.evaluate(() => buildHtml());
+    expect(built).toContain('src="data:video/mp4;base64,');
+    expect(built).toContain('src="data:audio/mpeg;base64,');
+    expect(built).not.toContain('mov_bbb.mp4');
+
+    await page.goto('/studio.html');
+    await page.waitForFunction(READY, null, { timeout: 30000 });
+    await page.waitForFunction(STUDIO, null, { timeout: 30000 });
+    const savedAgain = await page.evaluate(() => buildHtml());
+    expect(savedAgain).toContain('src="data:video/mp4;base64,');
+    expect(savedAgain).toContain('src="data:audio/mpeg;base64,');
+    expect(savedAgain).not.toContain('mov_bbb.mp4');
   });
 });

@@ -28,7 +28,7 @@ const esc=s=>String(s==null?'':s).replace(/&(?!(?:amp|lt|gt|quot);)|[<>"]/g,c=>(
 const lines=(e,d)=>String((e&&e.text)||d||'').split(/[\n|]/);
 const split=(e,d)=>lines(e,d);
 const pairsOf=a=>{const out=[];for(let i=0;i<a.length;i+=2)out.push([a[i]==null?'':a[i],a[i+1]==null?'':a[i+1]]);return out;};
-const safeUrl=v=>{const s=String(v==null?'':v);const n=s.replace(/[\u0000-\u0020]+/g,'').toLowerCase();if(/^(javascript|vbscript):/.test(n))return '#';if(/^data:/.test(n)&&!/^data:image\//.test(n))return '';return s;};
+const safeUrl=v=>{const s=String(v==null?'':v);const n=s.replace(/[\u0000-\u0020]+/g,'').toLowerCase();if(/^(javascript|vbscript):/.test(n))return '#';if(/^data:/.test(n)&&!/^data:(?:image|video|audio)\//.test(n))return '';return s;};
 const PRE_ESC=['text','src','alt','href','ph','placeholder','caption','tabText','title','images','tags','checkout','currency','deadline'];
 /* Plain renderers interpolate text straight into markup. Escape every user
    field once here so canvas, previews and exports are safe by default.

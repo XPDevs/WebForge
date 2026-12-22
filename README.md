@@ -473,7 +473,7 @@ Everything the studio and this website can do, grouped by area. Every step runs 
 ### Assets and media
 
 - Upload images, SVG, video, audio and web fonts (WOFF, WOFF2, TTF, OTF), held in the browser database.
-- The asset library shows the media type for each file. Video and audio files can be inserted into a new matching block or used to replace the source on a selected video or audio block.
+- The asset library shows the media type for each file. Video and audio files can be inserted into a new matching block or used to replace the source on a selected video or audio block. Images, SVG and fonts can be up to 25 MB each; video and audio files can be up to 100 MB each.
 - Large photos are resized to 1600 pixels and converted to WebP before they enter the library. Each uploaded PNG, JPEG or WebP photo keeps two or three smaller copies for responsive use. Paste an image from the clipboard to add it to the canvas.
 - Shared asset library used by every website in this browser: file size, media type, use count across all websites and components, unused filter and delete.
 - **Save to Assets** on any picture or media block copies its pictures into the library, including template pictures and pasted images.
