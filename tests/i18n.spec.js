@@ -156,6 +156,35 @@ test.describe('Studio language and site language', () => {
     expect(out).toEqual({ ui: 'ja', site: 'ja', htmlLang: 'ja' });
   });
 
+  test('every language translates the interface, sets the direction and keeps Korean variants apart', async ({ page }) => {
+    await boot(page);
+    const out = await page.evaluate(() => {
+      const res = {};
+      for (const l of WFi18n.langs) {
+        WFi18n.setLang(l.code);
+        res[l.code] = {
+          settings: WFi18n.t('Studio settings'),
+          websites: WFi18n.t('Websites'),
+          themeColour: WFi18n.t('Theme colour'),
+          dir: document.documentElement.dir,
+          lang: document.documentElement.lang
+        };
+      }
+      WFi18n.setLang('en-GB');
+      return res;
+    });
+    for (const code of Object.keys(out)) {
+      expect(out[code].lang, code).toBe(code);
+      expect(out[code].dir, code).toBe(['ar', 'he'].includes(code) ? 'rtl' : 'ltr');
+      if (code === 'en-GB' || code === 'en-US') continue;
+      expect(out[code].settings, code).not.toBe('Studio settings');
+    }
+    expect(out['en-GB'].themeColour).toBe('Theme colour');
+    expect(out['en-US'].themeColour).toBe('Theme color');
+    expect(out['ko-KR'].websites).toBe('웹사이트');
+    expect(out['ko-KP'].websites).toBe('웹페지');
+  });
+
   test('toasts are gone after actions that used to announce themselves', async ({ page }) => {
     await boot(page);
     await page.evaluate(() => {

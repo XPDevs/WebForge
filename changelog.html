@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Changelog · WebForge Studio</title>
-<meta name="description" content="Release notes for WebForge Studio: what changed in each version, from 3.7.0 to the current 3.10.0 build.">
+<meta name="description" content="Release notes for WebForge Studio: what changed in each version, from 3.7.0 to the current 3.11.0 build.">
 <link rel="canonical" href="https://xpdevs.github.io/WebForge/changelog">
 <meta property="og:title" content="Changelog · WebForge Studio">
-<meta property="og:description" content="Release notes for WebForge Studio: what changed in each version, from 3.7.0 to the current 3.10.0 build.">
+<meta property="og:description" content="Release notes for WebForge Studio: what changed in each version, from 3.7.0 to the current 3.11.0 build.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://xpdevs.github.io/WebForge/changelog">
 <meta property="og:site_name" content="WebForge Studio">
@@ -18,7 +18,7 @@
 <meta property="og:image:alt" content="The WebForge Studio editor on a light card, beside the words Build a website you own.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Changelog · WebForge Studio">
-<meta name="twitter:description" content="Release notes for WebForge Studio: what changed in each version, from 3.7.0 to the current 3.10.0 build.">
+<meta name="twitter:description" content="Release notes for WebForge Studio: what changed in each version, from 3.7.0 to the current 3.11.0 build.">
 <meta name="twitter:image" content="https://xpdevs.github.io/WebForge/assets/og-image.png">
 <meta name="theme-color" content="#1a73e8">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -71,21 +71,35 @@
   </div>
 
   <article class="legal-doc">
-    <div class="chapter-kicker"><span>Project</span><span class="dot"></span><span>Release notes</span><span class="dot"></span><span class="time">Current build 3.10.0</span></div>
+    <div class="chapter-kicker"><span>Project</span><span class="dot"></span><span>Release notes</span><span class="dot"></span><span class="time">Current build 3.11.0</span></div>
     <h1>Changelog</h1>
     <p class="chapter-lead">Every release of WebForge Studio, newest first. Each entry lists what changed and where to read more. The studio reads the latest entry from the same notes at <code>updates.json</code> when it checks for an update.</p>
 
     <div class="legal-meta">
-      <span>Current version 3.10.0</span>
-      <span>Released 15 December 2026</span>
+      <span>Current version 3.11.0</span>
+      <span>Released 22 December 2026</span>
       <span>Free software under the GNU GPL v3</span>
     </div>
 
     <div class="chapter-body">
+      <section class="release-entry" aria-labelledby="v3110">
+        <div class="release-head">
+          <h2 id="v3110">3.11.0</h2>
+          <span class="badge badge-success">Latest</span>
+          <span class="release-date">22 December 2026</span>
+        </div>
+        <p>This release adds a language setting for the WebForge Studio interface, makes the site language follow it by default, and removes the toast notifications.</p>
+        <ul>
+          <li><strong>Studio language setting.</strong> Choose the language of the WebForge interface in Settings, Language or on the welcome screen. British English is the default, American English is the second English option, and 25 other major languages are included: French, Spanish, German, Italian, Portuguese, Dutch, Swedish, Norwegian Bokmål, Danish, Finnish, Polish, Russian, Ukrainian, Turkish, Arabic, Hebrew, Hindi, Indonesian, Vietnamese, Thai, Chinese Simplified, Chinese Traditional, Japanese, Korean (South Korea) and Korean (North Korea). Arabic and Hebrew switch the interface to right to left.</li>
+          <li><strong>Site language defaults to the studio language.</strong> A new website starts in the language you choose for WebForge. You can still give a website a different language, and changing the studio language later leaves a site language you set yourself alone. The site language sets the html lang value in every export.</li>
+          <li><strong>Translations across the interface.</strong> Menus, dialogs, labels, buttons, placeholders and tooltips update when the studio language changes, including panels that open later. Canvas text, code editors and previews stay exactly as written.</li>
+          <li><strong>Toast notifications removed.</strong> The small messages at the bottom middle of the screen after actions such as adding an image or saving are gone.</li>
+        </ul>
+      </section>
+
       <section class="release-entry" aria-labelledby="v3100">
         <div class="release-head">
           <h2 id="v3100">3.10.0</h2>
-          <span class="badge badge-success">Latest</span>
           <span class="release-date">15 December 2026</span>
         </div>
         <p>This release adds a full manual code builder and a code guide with 19 chapters. Everything from 3.9 stays.</p>

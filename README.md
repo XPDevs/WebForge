@@ -1,4 +1,4 @@
-# WebForge Studio 3.10.0
+# WebForge Studio 3.11.0
 
 A manual visual website builder that runs entirely in your browser. Compose pages from real blocks, style every layer, and export plain HTML, CSS and JavaScript you can host anywhere.
 
@@ -6,7 +6,7 @@ The public website and the studio chrome use the XPDevs design system, shared in
 
 **No account. No backend. No copy written by AI. Your files, hosted anywhere.**
 
-Version 3.10 adds a full manual code builder and a deep code guide. Switch the studio to Code mode to write HTML, CSS and JavaScript in virtual files with a live preview on the right. Choose Split, Code, Preview or Full screen, test Desktop, Tablet and Mobile widths, and export one HTML file with CSS and JS inline or a ZIP of every file. The new code guide has 19 chapters and teaches HTML, CSS and JavaScript from the first tag to publishing, with examples for the code builder. Everything from 3.9 stays, including the table builder, the full right click menu and clean, minimal code export. The editor now also keeps responsive image sets, warns about heavy images, shows preview errors in the code builder and offers a compact editing view on a phone.
+Version 3.11 adds a language setting for the WebForge Studio interface, makes the site language follow it by default, and removes the small toast messages at the bottom of the screen. The interface supports 27 languages: British English (default), American English, French, Spanish, German, Italian, Portuguese, Dutch, Swedish, Norwegian Bokmål, Danish, Finnish, Polish, Russian, Ukrainian, Turkish, Arabic, Hebrew, Hindi, Indonesian, Vietnamese, Thai, Chinese Simplified, Chinese Traditional, Japanese, Korean (South Korea) and Korean (North Korea). Version 3.10 adds a full manual code builder and a deep code guide. Switch the studio to Code mode to write HTML, CSS and JavaScript in virtual files with a live preview on the right. Choose Split, Code, Preview or Full screen, test Desktop, Tablet and Mobile widths, and export one HTML file with CSS and JS inline or a ZIP of every file. The new code guide has 19 chapters and teaches HTML, CSS and JavaScript from the first tag to publishing, with examples for the code builder. Everything from 3.9 stays, including the table builder, the full right click menu and clean, minimal code export. The editor now also keeps responsive image sets, warns about heavy images, shows preview errors in the code builder and offers a compact editing view on a phone.
 
 ## Contents
 
@@ -27,7 +27,7 @@ Version 3.10 adds a full manual code builder and a deep code guide. Switch the s
 
 | Item | Detail |
 | --- | --- |
-| **Version** | 3.10.0 |
+| **Version** | 3.11.0 |
 | **Type** | Static browser app, no backend |
 | **Licence** | GNU General Public License, version 3 |
 | **Templates** | 276 complete sites across 49 categories |
@@ -112,6 +112,7 @@ It works from a folder, a static host or a USB stick. Keep the files together: t
 | `js/studio-fonts.js` | Generated font data for single file exports and the shared fonts folder in ZIP exports, built by `npm run fonts` |
 | `js/studio-content.js` | Extra blocks, templates and colour themes |
 | `js/studio-templates.js` | 180 generated sector templates: 24 sectors by page format, each with its own palette, copy and 1 to 4 pages |
+| `js/studio-i18n.js` | Studio interface language engine and dictionaries for 27 languages, including right to left direction for Arabic and Hebrew |
 | `js/studio-more.js` | Folders, tags, bulk actions, named versions, size report, weight panel with image weight warnings and resize, and publish checklist |
 | `js/studio-tools.js` | Content packs, collections, code editor, motion timeline, SVG and image studios, languages, form endpoints, layout presets and the deployment assistant |
 | `js/studio-plus.js` | 191 local Studio actions across 12 categories, with its own searchable panel and command palette entries |
@@ -126,7 +127,7 @@ It works from a folder, a static host or a USB stick. Keep the files together: t
 
 ### Tests
 
-Run `npm install` once, then `npm test` (or `npx playwright test`). The suite starts a local server and runs in Chromium, Firefox and WebKit. Add `--project=chromium`, `--project=firefox` or `--project=webkit` to run one engine. It covers clean addresses and links on every public page, the guide and code guide, the code builder and its export, the error console and formatter, responsive image sets, image weight warnings, the phone editing view, lean exports and host files, blocks, tables, responsive controls, imports, Studio tools, Studio actions, the publishing studio, storage and backups, export options and regression tests for past bugs. Set `WF_TEST_PORT=3101` to run on another port.
+Run `npm install` once, then `npm test` (or `npx playwright test`). The suite starts a local server and runs in Chromium, Firefox and WebKit. Add `--project=chromium`, `--project=firefox` or `--project=webkit` to run one engine. It covers clean addresses and links on every public page, the guide and code guide, the studio language and site language, the code builder and its export, the error console and formatter, responsive image sets, image weight warnings, the phone editing view, lean exports and host files, blocks, tables, responsive controls, imports, Studio tools, Studio actions, the publishing studio, storage and backups, export options and regression tests for past bugs. Set `WF_TEST_PORT=3101` to run on another port.
 
 ### Hosting and configuration
 
@@ -169,7 +170,7 @@ Host configuration files live in `export/`, not the project root. Copy the files
 - **Inspector**: edit layout, typography, spacing, colour, borders, effects and overrides for each breakpoint.
 - **Pages, theme and assets**: manage page addresses, menus, the brand palette, design tokens and imported images in one place.
 - **Command palette**: press `Ctrl K` (or `Cmd K`) to search every action instead of opening panels.
-- **Studio settings**: one dialog for general settings, appearance, editor, site theme, language, export defaults and data. Choose light, dark or system, compact density, reduced motion, fonts, radius, width and the site language.
+- **Studio settings**: one dialog for general settings, appearance, editor, site theme, language, export defaults and data. Choose light, dark or system, compact density, reduced motion, fonts, radius, width, the WebForge interface language and the site language.
 
 ### Sizing a block
 
@@ -344,7 +345,7 @@ On load, when the tab becomes visible after six hours, every six hours, when the
 
 ### Publishing a release
 
-1. Change `<meta name="wf-version" content="3.10.0">` in `studio.html`. Update the same value in `index.html` and `dashboard.html` if you want the pages to agree.
+1. Change `<meta name="wf-version" content="3.11.0">` in `studio.html`. Update the same value in `index.html` and `dashboard.html` if you want the pages to agree.
 2. Change `version`, `build`, `released` and `notes` in `updates.json`.
 3. Change `CACHE` in `sw.js` and the cache note in `updates.json`, so returning visitors get the new files.
 
@@ -449,6 +450,15 @@ Everything the studio and this website can do, grouped by area. Every step runs 
 - Load the college project, print every page and print the page list.
 - Clean addresses such as `/about` that work from a folder or any static host.
 - Custom head tags, site CSS and page CSS.
+
+### Language
+
+- **Studio language setting**: choose the language of the WebForge Studio interface in Settings, Language or on the welcome screen. Cards, dialogs, menus, labels, buttons, placeholders and tooltips switch at once, including panels opened later.
+- **27 interface languages**: British English is the default, American English is the second English option, and 25 other major languages are included: French, Spanish, German, Italian, Portuguese, Dutch, Swedish, Norwegian Bokmål, Danish, Finnish, Polish, Russian, Ukrainian, Turkish, Arabic, Hebrew, Hindi, Indonesian, Vietnamese, Thai, Chinese Simplified, Chinese Traditional, Japanese, Korean (South Korea) and Korean (North Korea).
+- **Direction and language tags**: Arabic and Hebrew switch the interface to right to left. The studio sets the html lang and dir attributes to match.
+- **Site language follows the studio language by default**: a new website starts in the language chosen for WebForge. A different site language can still be set for a website or a page, and changing the studio language later leaves a site language chosen by hand alone.
+- **Canvas and code stay unchanged**: interface translation never changes the text written on the canvas, in the code builder or in previews.
+- **No toast notifications**: messages that used to appear at the bottom middle of the screen after actions such as adding an image are removed. The save note under the save icon and the status bar still show the current state.
 
 ### Theme and design tokens
 
