@@ -18,6 +18,14 @@
     },
     {
       "type": "new",
+      "text": "Shared media library. The studio asset library now accepts video and audio files next to images and fonts. Uploaded video and audio can be inserted or replaced on matching video and audio blocks. The dashboard library shows the media type and offers Rename and Delete on every file."
+    },
+    {
+      "type": "new",
+      "text": "Factory reset. Settings, Data has a Factory reset button with a confirmation dialog. It clears saved websites, saved media such as images, video and audio, components, recent elements, settings and offline caches, then returns to the home page."
+    },
+    {
+      "type": "new",
       "text": "The offline cache moves to version 39 for this release"
     }
   ],

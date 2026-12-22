@@ -89,6 +89,8 @@ a.btn{text-decoration:none}
 .btn.sm{height:26px;padding:0 8px;font-size:11px}
 .btn.danger{color:var(--dg);border-color:#f3c9c9;background:var(--dgs)}
 .btn.danger:hover{background:#fbe0e0}
+.btn.danger.solid{background:var(--dg);border-color:var(--dg);color:#fff}
+.btn.danger.solid:hover{background:var(--dg);filter:brightness(.92)}
 .icon-btn{width:30px;height:30px;border-radius:6px;border:1px solid var(--line);background:var(--sf);color:var(--ink2);display:grid;place-items:center;transition:.15s;flex-shrink:0}
 .icon-btn:hover{background:var(--sf2);color:var(--ink);border-color:var(--line2)}
 .icon-btn:disabled{opacity:.35;cursor:not-allowed}
@@ -553,6 +555,8 @@ body.wf-resizing,body.wf-resizing *{cursor:var(--wf-rs-cursor,nwse-resize)!impor
 .lib-item .lacts button:last-child{border-right:0}
 .lib-item .lacts button:hover{background:var(--sf2);color:var(--ac)}
 .lib-item .lacts button.dg{color:var(--dg)}
+.lib-item .lth.kind-video{background:var(--acs);color:var(--ac);font-weight:700}
+.lib-item .lth.kind-audio{font-weight:700;color:var(--ink2)}
 .find-row{display:flex;gap:8px;align-items:flex-start;padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:var(--sf);font-size:11px}
 .find-row b{font-size:10.5px}
 .find-row .frk{font-family:var(--mono);font-size:9px;color:var(--mu);text-transform:uppercase}
@@ -1774,10 +1778,10 @@ html[dir="rtl"] #canvas #hint{direction:rtl}
           <button class="btn sm" id="assetUploadBtn">Upload files</button>
           <button class="btn sm" id="assetUnusedBtn">Show unused</button>
         </div>
-        <input type="file" id="assetInput" accept="image/*,.svg,.woff,.woff2,.ttf,.otf" multiple style="display:none">
+        <input type="file" id="assetInput" accept="image/*,video/*,audio/*,.svg,.woff,.woff2,.ttf,.otf" multiple style="display:none">
         <div class="meta-box" id="libSummary" style="margin:8px 0">No assets yet.</div>
         <div class="lib-grid" id="libList"></div>
-        <div class="theme-note">Assets are read in this browser and kept in its database. Insert or replace any image, check size and usage, remove what you do not need. The export carries the image data itself.</div>
+        <div class="theme-note">Assets are read in this browser and kept in its database. Upload images, video, audio and fonts. Insert or replace pictures, video and audio on matching blocks, check size and usage, and remove what you do not need. The export carries the file data itself.</div>
       </div>
       <div class="page-sec">
         <h4>Media on this page</h4>
@@ -2245,7 +2249,11 @@ html[dir="rtl"] #canvas #hint{direction:rtl}
             <div class="set-meta"><b>Studio settings</b><small>Put theme, density, editor and export options back to the defaults.</small></div>
             <button class="btn sm danger" type="button" id="setResetPrefs">Reset</button>
           </div>
-          <div class="set-note">A reset of the studio settings does not change your website. Export a project file before you clear browser data.</div>
+          <div class="set-row">
+            <div class="set-meta"><b>Factory reset</b><small>Clear every website, saved media, component, recent block and setting. Start again as a new user.</small></div>
+            <button class="btn sm danger" type="button" id="setFactoryReset">Factory reset</button>
+          </div>
+          <div class="set-note">A reset of the studio settings does not change your website. Export a project file before you clear browser data. A factory reset clears everything and cannot be undone.</div>
         </section>
       </div>
     </div>
@@ -2522,7 +2530,9 @@ function detachComponent(el){
 
 /* Persistence */
 function projectData(){return {id:activeProjectId,updated:Date.now(),name:state.name,pages:state.pages,pageId:state.pageId,theme:state.theme,meta:state.meta,collections:state.collections||[],code:state.code}}
+let factoryResetting=false;
 function save(now){
+  if(factoryResetting)return false;
   clearTimeout(saveTimer);
   $('saveState').textContent='Saving';
   const write=async()=>{
@@ -5010,11 +5020,16 @@ function readAsDataURL(file){
 /* Shrink large photos and convert them to WebP before they enter the library.
    This keeps the browser store and every export much smaller. Each raster
    photo also keeps up to three smaller copies, so an export can offer real
-   responsive image sets. */
+   responsive image sets. Video, audio, fonts and other files are kept as they are. */
+function mediaTypeOf(file){
+  const t=file&&file.type;if(t)return t;
+  const m=String((file&&file.name)||'').toLowerCase().match(/\.([a-z0-9]+)$/);const k=m?m[1]:'';
+  return ({png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',gif:'image/gif',svg:'image/svg+xml',avif:'image/avif',bmp:'image/bmp',mp4:'video/mp4',webm:'video/webm',mov:'video/quicktime',m4v:'video/mp4',ogv:'video/ogg',mp3:'audio/mpeg',wav:'audio/wav',ogg:'audio/ogg',m4a:'audio/mp4',flac:'audio/flac',aac:'audio/aac'}[k])||'application/octet-stream';
+}
 async function optimiseImage(file){
   try{
     if(!/^image\//.test(file.type)||/svg|gif|avif/i.test(file.type)){
-      return {data:await readAsDataURL(file),size:file.size,type:file.type||'application/octet-stream',name:file.name};
+      return {data:await readAsDataURL(file),size:file.size,type:mediaTypeOf(file),name:file.name};
     }
     const url=URL.createObjectURL(file);
     const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});
@@ -5053,7 +5068,7 @@ async function optimiseImage(file){
     const name=file.name.replace(/\.[a-z0-9]+$/i,'')+(type==='image/webp'?'.webp':'.jpg');
     return {data,size,type,name,w,h,variants};
   }catch(e){
-    try{return {data:await readAsDataURL(file),size:file.size,type:file.type||'application/octet-stream',name:file.name}}catch(e2){return null}
+    try{return {data:await readAsDataURL(file),size:file.size,type:mediaTypeOf(file),name:file.name}}catch(e2){return null}
   }
 }
 function isPictureUrl(u,strict){
@@ -5164,6 +5179,13 @@ function assetUsage(){
 }
 function assetSiteCount(use){return use&&use.sites?Object.keys(use.sites).length:0}
 function extOf(name){const m=String(name||'').match(/\.([a-z0-9]+)$/i);return m?m[1].toUpperCase():'FILE'}
+function assetKindOf(a){
+  const t=String((a&&a.type)||'').toLowerCase(),n=String((a&&a.name)||'').toLowerCase();
+  if(/^image\//.test(t)||/\.(svg|png|jpe?g|gif|webp|avif|bmp)$/.test(n))return 'image';
+  if(/^video\//.test(t)||/\.(mp4|webm|mov|m4v|ogv)$/.test(n))return 'video';
+  if(/^audio\//.test(t)||/\.(mp3|wav|ogg|m4a|flac|aac)$/.test(n))return 'audio';
+  return 'file';
+}
 function renderLibrary(){
   const box=$('libList');if(!box)return;
   syncInsertMediaOpt();
@@ -5172,35 +5194,51 @@ function renderLibrary(){
   const unused=all.filter(a=>!uses[a.data]);
   const total=all.reduce((n,a)=>n+(a.size||0),0);
   if($('libTotal'))$('libTotal').textContent=all.length?all.length+' files':'';
-  if($('libSummary'))$('libSummary').innerHTML=all.length?`<b>${all.length}</b> asset${all.length===1?'':'s'}, <b>${fmtBytes(total)}</b> stored${unused.length?', <b style="color:var(--warn)">'+unused.length+' unused</b>':', every asset in use'}.`:'No assets yet. Upload an image or an SVG and it is stored in this browser database.';
+  if($('libSummary'))$('libSummary').innerHTML=all.length?`<b>${all.length}</b> asset${all.length===1?'':'s'}, <b>${fmtBytes(total)}</b> stored${unused.length?', <b style="color:var(--warn)">'+unused.length+' unused</b>':', every asset in use'}.`:'No assets yet. Upload an image, video, audio file or font and it is stored in this browser database.';
   const list=libUnused?unused:all;
   if($('assetUnusedBtn'))$('assetUnusedBtn').textContent=libUnused?'Show all':'Show unused';
   if(!list.length){box.innerHTML=all.length?'<div class="theme-note" style="grid-column:1/-1;margin:0">Every asset is in use on a website.</div>':'';return}
   box.innerHTML=list.map(a=>{
-    const isImg=/^image\//.test(a.type)||/\.svg$/i.test(a.name);
-    const thumb=isImg?`<div class="lth" style="background-image:url('${a.data}')"></div>`:`<div class="lth">${esc(extOf(a.name))}</div>`;
+    const kind=assetKindOf(a),isImg=kind==='image';
+    const label=kind==='video'?'Video':kind==='audio'?'Audio':kind==='image'?'Image':'File';
+    const thumb=isImg?`<div class="lth" style="background-image:url('${a.data}')"></div>`:`<div class="lth kind-${kind}">${esc(extOf(a.name))}</div>`;
     const use=uses[a.data],used=use?use.count:0,sites=assetSiteCount(use);
     const where=used?(sites?'in use on '+sites+(sites===1?' website':' websites'):'in use in a component'):'unused';
-    return `<div class="lib-item">${thumb}<div class="lmeta"><b title="${esc(a.name)}">${esc(a.name)}</b>${fmtBytes(a.size)} ${where}</div>
-      <div class="lacts"><button type="button" data-ains="${escA(a.id)}" title="Insert or replace on the selected block">Insert</button><button type="button" data-arep="${escA(a.id)}" title="Use on the selected image block">Replace</button><button type="button" class="dg" data-adel="${escA(a.id)}" title="Delete asset">Delete</button></div></div>`;
+    return `<div class="lib-item">${thumb}<div class="lmeta"><b title="${esc(a.name)}">${esc(a.name)}</b>${label} · ${fmtBytes(a.size)} ${where}</div>
+      <div class="lacts"><button type="button" data-ains="${escA(a.id)}" title="Insert or replace on the selected ${kind==='file'?'media':kind} block">Insert</button><button type="button" data-arep="${escA(a.id)}" title="Use on the selected ${kind==='file'?'media':kind} block">Replace</button><button type="button" class="dg" data-adel="${escA(a.id)}" title="Delete asset">Delete</button></div></div>`;
   }).join('');
 }
 function insertAsset(id,replaceOnly){
   const a=assetsCache.find(x=>x.id===id);if(!a)return;
   const el=selected();
-  const media=/^image\//.test(a.type)||/\.svg$/i.test(a.name);
-  if(!media)return toast('That file is stored for download and custom code, it is not an image');
-  const canMedia=!!(el&&MEDIA_TYPES.has(el.type));
+  const kind=assetKindOf(a);
+  const baseName=(a.name||'Media').replace(/\.[a-z0-9]+$/i,'').replace(/[-_]+/g,' ')||'Media';
+  if(kind==='video'||kind==='audio'){
+    const can=!!(el&&el.type===kind);
+    if(replaceOnly&&!can)return toast('Select a '+kind+' block first');
+    if(can){
+      el.src=a.data;el[kind==='video'?'videoType':'audioType']=a.type||(kind==='video'?'video/mp4':'audio/mpeg');
+      render();renderLayers();syncStyle();commit();save();
+      toast((kind==='video'?'Video':'Audio')+' set from the library');
+      return;
+    }
+    if(kind==='video')addEl('video',{src:a.data,videoType:a.type||'video/mp4',alt:baseName});
+    else addEl('audio',{src:a.data,audioType:a.type||'audio/mpeg',text:baseName});
+    save();
+    return;
+  }
+  if(kind!=='image')return toast('That file is stored for download and custom code, it cannot be placed on the page');
+  const canMedia=!!(el&&MEDIA_TYPES.has(el.type)&&!['video','audio','iframe'].includes(el.type));
   if(replaceOnly&&!canMedia)return toast('Select an image or media block first');
   if(canMedia&&(replaceOnly||!el.src||el.src.startsWith('data:'))){
     el.src=a.data;
-    if(!el.alt)el.alt=a.name.replace(/\.[a-z0-9]+$/i,'').replace(/[-_]+/g,' ');
+    if(!el.alt)el.alt=baseName;
     if(NOBG_TYPES.includes(el.type))el.nobg=true;
     render();renderLayers();syncStyle();commit();save();
     toast('Image set from the library');
     return;
   }
-  addEl('img',{src:a.data,alt:a.name.replace(/\.[a-z0-9]+$/i,'').replace(/[-_]+/g,' '),nobg:true});
+  addEl('img',{src:a.data,alt:baseName,nobg:true});
   save();
 }
 function initLibrary(){
@@ -5219,7 +5257,7 @@ function initLibrary(){
         const data=opt.data;
         const hash=hashStr(data);
         if(assetsCache.some(a=>a.hash===hash)){dupes++;continue}
-        persistAsset({id:'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:opt.name,type:opt.type||'application/octet-stream',size:opt.size,data,hash,w:opt.w||0,h:opt.h||0,variants:opt.variants||null,created:Date.now()});
+        persistAsset({id:'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:opt.name,type:opt.type||mediaTypeOf(f),size:opt.size,data,hash,w:opt.w||0,h:opt.h||0,variants:opt.variants||null,created:Date.now()});
         added++;
       }catch(err){skipped++}
     }
@@ -5357,6 +5395,7 @@ function askConfirm(opts){
   $('confirmLabel').textContent=opts.label||'Name';
   $('confirmInput').value=opts.value||'';
   $('confirmYes').textContent=opts.ok||'Continue';
+  $('confirmYes').className='btn '+(opts.danger?'danger solid':'primary');
   confirmCb=opts.onOk||null;
   $('m-confirm').classList.add('open');
   if(opts.label)$('confirmInput').focus();
@@ -6759,6 +6798,15 @@ function initSettings(){
   $('setResetPrefs').addEventListener('click',()=>{
     askConfirm({title:'Reset the studio settings',msg:'Theme, density, motion, editor and export options go back to their defaults. Your website and its site theme are not changed.',ok:'Reset settings',onOk:()=>{prefs=Object.assign({},DEFAULT_PREFS);savePrefs();if(window.WFi18n)WFi18n.setLang(prefs.uiLang);applyPrefs();render()}});
   });
+  if($('setFactoryReset'))$('setFactoryReset').addEventListener('click',()=>{
+    askConfirm({
+      title:'Are you sure you want to do this?',
+      msg:'This resets WebForge to a brand new state. It clears every saved website, all saved media such as images, video and audio, recent elements, components and all settings in this browser. This cannot be undone.',
+      ok:'Yes, I am sure',
+      danger:true,
+      onOk:factoryResetNow
+    });
+  });
   const exportBack={optFluid:'expFluid',optSplit:'expSplit',optProject:'expProject',optReadme:'expReadme',optSingle:'expSingle'};
   Object.keys(exportBack).forEach(id=>{const el=$(id);if(!el)return;el.addEventListener('change',()=>{prefs[exportBack[id]]=el.checked;savePrefs();syncSettingsUI()})});
   if($('optMin'))$('optMin').addEventListener('change',()=>window.wfExportMin($('optMin').checked));
@@ -6946,6 +6994,7 @@ async function initStorage(){
 let libPending=[],libRetryTimer=0,libRetryCount=0,libWarned=false;
 const LIB_MAX_RETRIES=3,LIB_RETRY_MS=700;
 function libraryWrite(store,op,val){
+  if(factoryResetting)return;
   if(storeMode!=='indexeddb'){
     try{localStorage.setItem(store==='components'?LOCAL_COMP_KEY:LOCAL_ASSET_KEY,JSON.stringify(store==='components'?componentsCache:assetsCache))}catch(e){}
     return;
@@ -7007,6 +7056,7 @@ function dropAsset(id){
 function projectList(){return projectsCache}
 function writeProjects(l){projectsCache=l;schedulePersist()}
 function schedulePersist(){
+  if(factoryResetting)return;
   clearTimeout(persistTimer);
   persistTimer=setTimeout(persistNow,220);
 }
@@ -7015,6 +7065,7 @@ function projectSig(p){
   return [p.id,p.updated||0,p.name||'',p.status||'',p.folder||'',(p.tags||[]).join(','),(p.versions||[]).length,(p.pages||[]).length,p.pageId||''].join('|');
 }
 function persistNow(){
+  if(factoryResetting)return Promise.resolve(false);
   clearTimeout(persistTimer);persistTimer=0;
   /* Saves run one after another, so two writes cannot overlap and leave an
      older copy of a website in the database. */
@@ -7023,6 +7074,7 @@ function persistNow(){
 }
 let dbFailed=false;
 async function persistWrite(){
+  if(factoryResetting)return false;
   if(storeMode!=='indexeddb'){
     try{localStorage.setItem(PROJ_KEY,JSON.stringify(projectsCache))}
     catch(e){
@@ -7071,8 +7123,60 @@ async function persistWrite(){
   }
 }
 function flushSave(){
+  if(factoryResetting)return;
   if(savePending){try{save(true)}catch(e){}}
   else if(persistTimer)persistNow();
+}
+function clearWebStorage(storage){
+  try{
+    const keys=[];
+    for(let i=0;i<storage.length;i++){const k=storage.key(i);if(k&&(k.indexOf('webforge.')===0||k.indexOf('wf.')===0))keys.push(k)}
+    keys.forEach(k=>{try{storage.removeItem(k)}catch(e){}});
+  }catch(e){}
+}
+function clearStudioCaches(){
+  try{
+    if(!('caches' in window))return Promise.resolve();
+    return caches.keys().then(keys=>Promise.all(keys.filter(k=>k.indexOf('webforge-')===0).map(k=>caches.delete(k)))).catch(()=>{});
+  }catch(e){return Promise.resolve()}
+}
+function unregisterStudioWorkers(){
+  try{
+    if(!('serviceWorker' in navigator)||!navigator.serviceWorker.getRegistrations)return Promise.resolve();
+    return navigator.serviceWorker.getRegistrations().then(regs=>Promise.all(regs.map(r=>r.unregister()))).catch(()=>{});
+  }catch(e){return Promise.resolve()}
+}
+function deleteStudioDatabase(){
+  return new Promise(resolve=>{
+    try{if(db){try{db.close()}catch(e){}}db=null;dbOpening=null;}catch(e){}
+    if(!('indexedDB' in window))return resolve();
+    let done=false;const finish=()=>{if(!done){done=true;resolve()}};
+    try{
+      const req=indexedDB.deleteDatabase(DB_NAME);
+      req.onsuccess=finish;req.onerror=finish;req.onblocked=finish;
+      setTimeout(finish,1200);
+    }catch(e){finish()}
+  });
+}
+async function factoryResetNow(){
+  factoryResetting=true;
+  clearTimeout(saveTimer);clearTimeout(persistTimer);clearTimeout(libRetryTimer);libRetryTimer=0;libPending=[];savePending=false;
+  clearWebStorage(localStorage);clearWebStorage(sessionStorage);
+  projectsCache=[];assetsCache=[];componentsCache=[];settingsCache={};persistedSigs=null;libWarned=false;
+  try{
+    if((storeMode==='indexeddb'||db)&&('indexedDB' in window)){
+      if(!db)await openDB();
+      if(db){
+        for(const name of ['projects','assets','components','settings']){try{await dbReplace(name,[])}catch(e){}}
+        try{db.close()}catch(e){}
+        db=null;dbOpening=null;
+      }
+    }
+  }catch(e){}
+  await deleteStudioDatabase();
+  await clearStudioCaches();
+  await unregisterStudioWorkers();
+  location.replace('index.html');
 }
 window.addEventListener('pagehide',flushSave);
 /* A phone does not always run beforeunload. Save when the tab goes away. */

@@ -6,7 +6,7 @@ The public website and the studio chrome use the XPDevs design system, shared in
 
 **No account. No backend. No copy written by AI. Your files, hosted anywhere.**
 
-Version 3.11 adds a language setting for the WebForge Studio interface, makes the site language follow it by default, and removes the small toast messages at the bottom of the screen. The interface supports 27 languages: British English (default), American English, French, Spanish, German, Italian, Portuguese, Dutch, Swedish, Norwegian Bokmål, Danish, Finnish, Polish, Russian, Ukrainian, Turkish, Arabic, Hebrew, Hindi, Indonesian, Vietnamese, Thai, Chinese Simplified, Chinese Traditional, Japanese, Korean (South Korea) and Korean (North Korea). Version 3.10 adds a full manual code builder and a deep code guide. Switch the studio to Code mode to write HTML, CSS and JavaScript in virtual files with a live preview on the right. Choose Split, Code, Preview or Full screen, test Desktop, Tablet and Mobile widths, and export one HTML file with CSS and JS inline or a ZIP of every file. The new code guide has 19 chapters and teaches HTML, CSS and JavaScript from the first tag to publishing, with examples for the code builder. Everything from 3.9 stays, including the table builder, the full right click menu and clean, minimal code export. The editor now also keeps responsive image sets, warns about heavy images, shows preview errors in the code builder and offers a compact editing view on a phone.
+Version 3.11 adds a language setting for the WebForge Studio interface, makes the site language follow it by default, removes the small toast messages at the bottom of the screen, adds video and audio files to the shared media library and adds a full factory reset. The dashboard library can rename and delete media. The interface supports 27 languages: British English (default), American English, French, Spanish, German, Italian, Portuguese, Dutch, Swedish, Norwegian Bokmål, Danish, Finnish, Polish, Russian, Ukrainian, Turkish, Arabic, Hebrew, Hindi, Indonesian, Vietnamese, Thai, Chinese Simplified, Chinese Traditional, Japanese, Korean (South Korea) and Korean (North Korea). Version 3.10 adds a full manual code builder and a deep code guide. Switch the studio to Code mode to write HTML, CSS and JavaScript in virtual files with a live preview on the right. Choose Split, Code, Preview or Full screen, test Desktop, Tablet and Mobile widths, and export one HTML file with CSS and JS inline or a ZIP of every file. The new code guide has 19 chapters and teaches HTML, CSS and JavaScript from the first tag to publishing, with examples for the code builder. Everything from 3.9 stays, including the table builder, the full right click menu and clean, minimal code export. The editor now also keeps responsive image sets, warns about heavy images, shows preview errors in the code builder and offers a compact editing view on a phone.
 
 ## Contents
 
@@ -170,7 +170,7 @@ Host configuration files live in `export/`, not the project root. Copy the files
 - **Inspector**: edit layout, typography, spacing, colour, borders, effects and overrides for each breakpoint.
 - **Pages, theme and assets**: manage page addresses, menus, the brand palette, design tokens and imported images in one place.
 - **Command palette**: press `Ctrl K` (or `Cmd K`) to search every action instead of opening panels.
-- **Studio settings**: one dialog for general settings, appearance, editor, site theme, language, export defaults and data. Choose light, dark or system, compact density, reduced motion, fonts, radius, width, the WebForge interface language and the site language.
+- **Studio settings**: one dialog for general settings, appearance, editor, site theme, language, export defaults and data. Choose light, dark or system, compact density, reduced motion, fonts, radius, width, the WebForge interface language and the site language. Settings, Data has a full factory reset with a confirmation dialog.
 
 ### Sizing a block
 
@@ -472,11 +472,12 @@ Everything the studio and this website can do, grouped by area. Every step runs 
 
 ### Assets and media
 
-- Upload images, SVG and web fonts (WOFF, WOFF2, TTF, OTF), held in the browser database.
+- Upload images, SVG, video, audio and web fonts (WOFF, WOFF2, TTF, OTF), held in the browser database.
+- The asset library shows the media type for each file. Video and audio files can be inserted into a new matching block or used to replace the source on a selected video or audio block.
 - Large photos are resized to 1600 pixels and converted to WebP before they enter the library. Each uploaded PNG, JPEG or WebP photo keeps two or three smaller copies for responsive use. Paste an image from the clipboard to add it to the canvas.
-- Shared asset library used by every website in this browser: file size, use count across all websites and components, unused filter and delete.
+- Shared asset library used by every website in this browser: file size, media type, use count across all websites and components, unused filter and delete.
 - **Save to Assets** on any picture or media block copies its pictures into the library, including template pictures and pasted images.
-- The dashboard lists the shared asset library, with a preview and the number of websites that use each asset.
+- The dashboard lists the shared asset library, with a preview, the media type and the number of websites that use each file. Every card has Rename and Delete actions. Renaming or deleting a library file does not change copies already placed on a website.
 - Media list for the current page with alt text editing and image replacement.
 - Folder, separate file and ZIP exports write uploaded photos into an `images/` folder at up to four widths and add `srcset` and `sizes` to those images, so a phone picks a smaller copy. The single website file export keeps one inline copy, so it stays one file. Images at a web address stay at that address.
 
@@ -553,6 +554,7 @@ Ten local tools in one dialog. Nothing is uploaded.
 - Version comparison shows added and removed pages, block counts, titles, descriptions, theme values and metadata.
 - Project statistics, session activity, storage report and an autosave pause.
 - Project file backup, import and reset this page.
+- Factory reset in Settings, Data: a centered confirmation dialog explains that it clears every saved website, all saved media such as images, video and audio, components, recent elements, settings and offline caches. Confirm with Yes, I am sure to clear everything and return to the home page as a new user.
 - A save writes only the website that changed, and the browser database reconnects by itself after another tab closes it.
 - The local draft copy is optional: a project too large for local storage saves straight to the browser database, and a database error retries on the next save instead of falling back for the rest of the session.
 - Component and asset writes retry three times. If the database still fails, the studio stops retrying and shows one warning that asks you to export the project.
