@@ -37,6 +37,8 @@
 .chapter-body .release-entry ul{margin-top:var(--space-3)}
 .release-more{padding-top:var(--space-6);border-top:1px solid var(--border)}
 </style>
+<link rel="stylesheet" href="css/site-controls.css">
+<script src="js/site-i18n.js"></script>
 </head>
 <body>
 <a class="skip-link" href="#changelogMain">Skip to the changelog</a>
@@ -92,7 +94,10 @@
         <ul>
           <li><strong>Studio language setting.</strong> Choose the language of the WebForge interface in Settings, Language or on the welcome screen. British English is the default, American English is the second English option, and 25 other major languages are included: French, Spanish, German, Italian, Portuguese, Dutch, Swedish, Norwegian Bokmål, Danish, Finnish, Polish, Russian, Ukrainian, Turkish, Arabic, Hebrew, Hindi, Indonesian, Vietnamese, Thai, Chinese Simplified, Chinese Traditional, Japanese, Korean (South Korea) and Korean (North Korea). Arabic and Hebrew switch the interface to right to left.</li>
           <li><strong>Site language defaults to the studio language.</strong> A new website starts in the language you choose for WebForge. You can still give a website a different language, and changing the studio language later leaves a site language you set yourself alone. The site language sets the html lang value in every export.</li>
-          <li><strong>Interface translations.</strong> Common menus, dialogs, labels, buttons, placeholders and tooltips update when the studio language changes, including panels that open later. Some specialist block names and help text stay in English. Canvas text, code editors and previews stay exactly as written.</li>
+          <li><strong>Complete interface translation.</strong> Block names, categories, menus, dialogs, labels, buttons, placeholders, tooltips, status text, audit checks and dashboard counts update when the studio language changes, including panels that open later. Choosing a supported site language in Settings, Language or in the Page tab also switches the WebForge interface and element names to that language. Canvas text, page names, code editors and previews stay exactly as written.</li>
+          <li><strong>Stability and speed.</strong> Interface language updates are batched into one animation frame and skip canvas content and previews, so edits stay smooth. The full automated suite passes on Chromium, Firefox and WebKit.</li>
+          <li><strong>Language follows every public page.</strong> The studio language choice now applies to the home page, dashboard, template store, guide, code guide, changelog, legal pages, site map and 404 page. Each page has a small language dropdown in the top area on desktop and mobile, shows the current code such as EN-GB, and carries a settings icon that opens Studio settings. With no saved choice, the browser language picks the default, and English browsers get EN-GB.</li>
+          <li><strong>Code tab edits the visual site.</strong> Opening Code mode on a visual project shows the HTML files for your pages plus styles.css and script.js. Edits to page text return to the visual blocks, and CSS and script edits apply to visual previews and exports.</li>
           <li><strong>Toast notifications removed.</strong> The small messages at the bottom middle of the screen after actions such as adding an image or saving are gone.</li>
           <li><strong>Shared media library.</strong> Upload video and audio files next to images and fonts in the studio Assets tab, and insert or replace them on matching video and audio blocks. The dashboard library shows the media type and offers Rename and Delete on every file. Images, SVG and fonts can be up to 25 MB each; video and audio files can be up to 100 MB each.</li>
           <li><strong>Factory reset.</strong> Settings, Data has a Factory reset button. A centered dialog asks for confirmation and lists what it clears. On confirmation it removes saved websites, all saved media such as images, video and audio, components, recent elements, settings and offline caches, then returns to the home page as a new user.</li>
@@ -212,5 +217,6 @@
 </footer>
 
 <script src="js/clean-urls.js" defer></script>
+<script src="js/site-controls.js"></script>
 </body>
 </html>

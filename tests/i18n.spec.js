@@ -251,4 +251,143 @@ test.describe('Studio language and site language', () => {
     await expect(page.locator('#styleBody')).toBeVisible();
     await expect(page.locator('#toast')).toHaveCount(0);
   });
+
+  test('every language translates all block names and categories and the insert panel uses them', async ({ page }) => {
+    await boot(page);
+    await page.evaluate(() => { save(true); commit(); });
+    await page.evaluate(() => openSettings('language'));
+    await page.locator('#setUiLang').selectOption('fr');
+    await expect(page.locator('#homeBtn')).toHaveText('Sites');
+    await page.locator('#setDone').click();
+    await page.locator('.ptab[data-pane="insert"]').click();
+    await expect(page.locator('#catChips .chip[data-cat="All"]')).toHaveText('Tous');
+    await expect(page.locator('#catChips .chip[data-cat="Layout"]')).toHaveText('Mise en page');
+    await expect(page.locator('.el-card[data-type="h1"] .lb')).toHaveText('Titre 1');
+    await expect(page.locator('.el-card[data-type="p"] .lb')).toHaveText('Paragraphe');
+    await expect(page.locator('#elSearch')).toHaveAttribute('placeholder', 'Rechercher des blocs ' + await page.evaluate(() => Object.keys(REG).length));
+
+    await page.evaluate(() => addEl('h1', { text: 'Bonjour' }));
+    await expect(page.locator('#layerList .layer .ln').last()).toHaveText('Titre 1');
+    await page.locator('.ptab[data-pane="style"]').click();
+    await expect(page.locator('#styleBody .sel-head h3')).toHaveText('Titre 1');
+    await expect(page.locator('#typeSwitch option:checked')).toContainText('Titre 1');
+    await page.locator('.ptab[data-pane="insert"]').click();
+    await page.locator('#elSearch').fill('Titre');
+    await expect(page.locator('.el-card[data-type="h1"]')).toHaveCount(1);
+
+    const missing = await page.evaluate(() => {
+      const labels = [...new Set([...Object.values(REG).map((r) => r.lb), ...CATS])];
+      const out = [];
+      for (const l of WFi18n.langs) {
+        if (l.code === 'en-GB') continue;
+        WFi18n.setLang(l.code);
+        for (const k of labels) {
+          const v = WFi18n.t(k);
+          if (!v || !/\S/.test(v)) out.push(l.code + ':blank:' + k);
+        }
+        for (const k of ['Heading 1', 'Paragraph', 'Feature card', 'Search {n} blocks']) {
+          if (l.code !== 'en-US' && WFi18n.t(k) === k) out.push(l.code + ':same:' + k);
+        }
+      }
+      WFi18n.setLang('en-GB');
+      out.push(WFi18n.getLang());
+      return out;
+    });
+    expect(missing).toEqual(['en-GB']);
+  });
+
+  test('changing the website language translates the studio and element names too', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await boot(page);
+    await page.evaluate(() => { addEl('h1', { text: 'Hello' }); openSettings('language'); });
+    await expect(page.locator('.el-card[data-type="h1"] .lb')).toHaveText('Heading 1');
+
+    await page.locator('#setLang').fill('fr');
+    await page.locator('#setLang').dispatchEvent('change');
+    await expect(page.locator('#homeBtn')).toHaveText('Sites');
+    await expect(page.locator('#addPage')).toContainText('Nouvelle page');
+    await expect(page.locator('.el-card[data-type="h1"] .lb').first()).toHaveText('Titre 1');
+    await expect(page.locator('#layerList .layer .ln').last()).toHaveText('Titre 1');
+    let out = await page.evaluate(() => ({ ui: prefs.uiLang, site: state.meta.lang, siteCustom: state.meta.langUser, pgLang: document.getElementById('pgLang').value }));
+    expect(out).toEqual({ ui: 'fr', site: 'fr', siteCustom: true, pgLang: 'fr' });
+
+    // The language field inside the page panel changes the site language and the studio language.
+    await page.locator('#setDone').click();
+    await page.locator('.ptab[data-rpane="page"]').click();
+    await page.locator('#pgLang').selectOption('es');
+    await expect(page.locator('#homeBtn')).toHaveText('Sitios');
+    await expect(page.locator('.el-card[data-type="h1"] .lb').first()).toHaveText('Título 1');
+    await expect(page.locator('#layerList .layer .ln').last()).toHaveText('Título 1');
+    out = await page.evaluate(() => ({ ui: prefs.uiLang, site: state.meta.lang, htmlLang: document.documentElement.lang }));
+    expect(out).toEqual({ ui: 'es', site: 'es', htmlLang: 'es' });
+    expect(errors).toEqual([]);
+  });
+
+  test('the dashboard translates dynamic counts and actions', async ({ page }) => {
+    await boot(page);
+    await page.evaluate(async () => {
+      addEl('h1', { text: 'Hello' });
+      await persistNow();
+      const k = 'webforge.studio.settings.v1';
+      const p = JSON.parse(localStorage.getItem(k) || '{}');
+      p.uiLang = 'fr';
+      localStorage.setItem(k, JSON.stringify(p));
+    });
+    await page.goto('/dashboard.html');
+    await expect(page.locator('.site')).toHaveCount(1);
+    const expected = await page.evaluate(() => ({
+      count: WFi18n.t('{n} website', { n: 1 }),
+      page: WFi18n.t('{n} page', { n: 1 }),
+      block: WFi18n.t('{n} block', { n: 1 }),
+      saved: WFi18n.t('Saved {when}', { when: WFi18n.t('just now') }),
+      open: WFi18n.t('Open')
+    }));
+    await expect(page.locator('#count')).toHaveText(expected.count);
+    await expect(page.locator('.site-meta')).toContainText(expected.page);
+    await expect(page.locator('.site-meta')).toContainText(expected.block);
+    await expect(page.locator('.site-meta')).toContainText(expected.saved);
+    await expect(page.locator('.site-open')).toContainText(expected.open);
+  });
+
+  test('user page names stay as written while the page panel, Check tab and device controls translate', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await boot(page);
+    await page.evaluate(() => { addEl('h1', { text: 'Bonjour' }); addEl('h1', { text: 'Encore' }); });
+    await page.evaluate(() => openSettings('language'));
+    await page.locator('#setUiLang').selectOption('fr');
+    await page.locator('#setDone').click();
+
+    const labels = await page.evaluate(() => ({
+      currentPage: WFi18n.t('Current page'),
+      tabletVersion: WFi18n.t('{name} version', { name: WFi18n.t('Tablet') }),
+      hideOn: WFi18n.t('Hide on {name}', { name: WFi18n.t('Tablet') }),
+      order: WFi18n.t('Order'),
+      width: WFi18n.t('Width %'),
+      space: WFi18n.t('Space above, px'),
+      auditTitle: WFi18n.t('{name} has no page title', { name: 'Home' }),
+      select: WFi18n.t('Select')
+    }));
+
+    await page.locator('.ptab[data-rpane="page"]').click();
+    await expect(page.locator('#pageSelect')).toHaveAttribute('aria-label', labels.currentPage);
+    await expect(page.locator('#pageSelect option').first()).toHaveText('Home');
+    await expect(page.locator('#seoTitle')).toHaveText('Home');
+    await expect(page.locator('#seoTitle')).not.toHaveText('Maison');
+
+    await page.locator('.ptab[data-rpane="check"]').click();
+    await expect(page.locator('#auditList')).toContainText(labels.auditTitle);
+    await expect(page.locator('#auditList')).toContainText(labels.select);
+    await expect(page.locator('#auditList')).not.toContainText('Maison');
+
+    await page.evaluate(() => { state.vp = 't'; syncStyle(); });
+    await expect(page.locator('#styleBody')).toContainText(labels.tabletVersion);
+    await expect(page.locator('#styleBody')).toContainText(labels.hideOn);
+    await expect(page.locator('#styleBody')).toContainText(labels.order);
+    await expect(page.locator('#styleBody')).toContainText(labels.width);
+    await expect(page.locator('#styleBody')).toContainText(labels.space);
+    await expect(page.locator('#styleBody')).not.toContainText('Tablet version');
+    expect(errors).toEqual([]);
+  });
 });

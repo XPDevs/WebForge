@@ -1,0 +1,147 @@
+/* Shared language picker and settings icon on public pages. */
+.wf-top-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+.wf-lang {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.wf-lang-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--border, #d7dce5);
+  border-radius: 999px;
+  background: var(--bg, #fff);
+  color: var(--text, #101318);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .03em;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background .2s ease, border-color .2s ease;
+}
+.wf-lang-btn:hover,
+.wf-lang-btn[aria-expanded="true"] {
+  background: var(--active-item, #eef2f7);
+  border-color: var(--border-strong, #c5ccd8);
+}
+.wf-lang-btn svg {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  opacity: .65;
+}
+.wf-lang-btn .wf-lang-code {
+  display: inline-block;
+  min-width: 34px;
+  text-align: center;
+}
+.wf-lang-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 60;
+  min-width: 220px;
+  max-height: 320px;
+  margin: 0;
+  padding: 6px;
+  overflow-y: auto;
+  list-style: none;
+  border: 1px solid var(--border, #d7dce5);
+  border-radius: 12px;
+  background: var(--bg, #fff);
+  box-shadow: 0 14px 34px rgba(16, 24, 40, .18);
+}
+.wf-lang-menu[hidden] { display: none; }
+.wf-lang-menu li { margin: 0; padding: 0; }
+.wf-lang-opt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text, #101318);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+}
+.wf-lang-opt:hover,
+.wf-lang-opt:focus-visible {
+  background: var(--active-item, #eef2f7);
+  outline: none;
+}
+.wf-lang-opt[aria-selected="true"] {
+  font-weight: 700;
+}
+.wf-lang-opt small {
+  color: var(--text-muted, #5f6773);
+  font-size: 11px;
+  font-weight: 600;
+}
+.wf-settings-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  flex: none;
+  border: 1px solid var(--border, #d7dce5);
+  border-radius: 999px;
+  background: var(--bg, #fff);
+  color: var(--text, #101318);
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background .2s ease, border-color .2s ease;
+}
+.wf-settings-link:hover {
+  background: var(--active-item, #eef2f7);
+  border-color: var(--border-strong, #c5ccd8);
+  color: var(--text, #101318);
+  text-decoration: none;
+}
+.wf-settings-link svg {
+  width: 15px;
+  height: 15px;
+}
+.doc-top .wf-top-tools { margin-left: 4px; }
+@media (max-width: 900px) {
+  .doc-top-in .wf-top-tools { order: 2; margin-left: auto; }
+  .doc-top-in .doc-cta { order: 3; margin-left: 0; }
+  .doc-top-in .doc-search { order: 4; }
+  .doc-top-in .doc-nav { order: 5; }
+}
+@media (max-width: 768px) {
+  .topbar .wf-top-tools { gap: 6px; }
+  .topbar .wf-lang-btn { height: 32px; padding: 0 8px; }
+  .topbar .wf-settings-link { width: 32px; height: 32px; }
+}
+@media (max-width: 420px) {
+  .wf-lang-btn > svg:first-child { display: none; }
+  .wf-lang-menu { min-width: 190px; max-width: calc(100vw - 24px); }
+}
+#phoneView .ph-tools { display: flex; align-items: center; gap: 6px; flex: none; }
+#phoneView .wf-lang-btn { height: 44px; padding: 0 9px; border-color: var(--line, #e3e6ec); background: var(--sf2, #f7f8fa); color: var(--ink, #101318); font-size: 12px; }
+#phoneView .wf-settings-link { width: 44px; height: 44px; border-color: var(--line, #e3e6ec); background: var(--sf2, #f7f8fa); color: var(--ink, #101318); }
+#phoneView .wf-lang-menu { z-index: 210; top: calc(100% + 4px); border-color: var(--line, #e3e6ec); }
+@media (max-width: 380px) {
+  #phoneView .wf-lang-btn { padding: 0 7px; }
+}
+html[dir="rtl"] .wf-lang-menu { right: auto; left: 0; }
+html[dir="rtl"] .wf-lang-opt { text-align: right; }

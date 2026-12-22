@@ -1344,7 +1344,7 @@ html[data-ui-theme="dark"] .el-tools{box-shadow:0 0 0 calc(1px / var(--wfc-zoom,
 
 /* top bar: keep Export and the main controls on screen at every width */
 @media (max-width:1740px){
-  #topbar .btn.ghost,#settingsBtn,#aboutBtn{display:none}
+  #topbar .btn.ghost,#aboutBtn{display:none}
   #tbMoreWrap{display:block}
 }
 @media (max-width:1300px){
@@ -1468,6 +1468,7 @@ html[dir="rtl"] #canvas #hint{direction:rtl}
 <link rel="stylesheet" href="css/site-footer.css">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1a73e8">
+<link rel="stylesheet" href="css/site-controls.css">
 </head>
 <body class="editing">
 
@@ -1513,6 +1514,7 @@ html[dir="rtl"] #canvas #hint{direction:rtl}
   </button>
   <button class="btn ghost" data-open="m-shortcuts"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M8 13h8"/></svg>Shortcuts</button>
   <a class="btn ghost" href="guide" data-wf-page="guide"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>Guide</a>
+  <div class="wf-top-tools" id="studioTopTools"></div>
   <button class="icon-btn" id="settingsBtn" data-open="m-settings" title="Studio settings" aria-label="Studio settings">
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
   </button>
@@ -1720,7 +1722,7 @@ html[dir="rtl"] #canvas #hint{direction:rtl}
       <div class="page-sec">
         <h4>Site</h4>
         <div class="frow">
-          <div class="fg"><label class="fl">Language</label><select class="fin" id="pgLang"><option value="en">English</option><option value="en-GB">English, United Kingdom</option><option value="fr">French</option><option value="de">German</option><option value="es">Spanish</option><option value="pt">Portuguese</option><option value="ja">Japanese</option></select></div>
+          <div class="fg"><label class="fl">Language</label><select class="fin" id="pgLang" data-i18n-skip><option value="en">English</option><option value="en-GB">English, United Kingdom</option><option value="fr">French</option><option value="de">German</option><option value="es">Spanish</option><option value="pt">Portuguese</option><option value="ja">Japanese</option></select></div>
           <div class="fg"><label class="fl">Theme colour</label><input class="fin" id="pgTheme" type="color" value="#2f5bea" style="padding:3px 4px"></div>
         </div>
         <div class="field"><label>Social image URL</label><input class="fin" id="pgOg" placeholder="https://example.com/cover.jpg"></div>
@@ -1741,12 +1743,12 @@ html[dir="rtl"] #canvas #hint{direction:rtl}
       <div class="page-sec">
         <h4>Search preview</h4>
         <div class="seo-card">
-          <div class="seo-url" id="seoUrl">example.com</div>
-          <div class="seo-title" id="seoTitle">Page title</div>
-          <div class="seo-desc" id="seoDesc">Add a description to control how this page appears in search results.</div>
+          <div class="seo-url" id="seoUrl" data-i18n-skip>example.com</div>
+          <div class="seo-title" id="seoTitle" data-i18n-skip>Page title</div>
+          <div class="seo-desc" id="seoDesc" data-i18n-skip>Add a description to control how this page appears in search results.</div>
           <div class="seo-social">
             <img id="seoImg" alt="Social preview image" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Crect width='120' height='120' fill='%23edf1fe'/%3E%3Ctext x='60' y='68' font-family='Georgia' font-size='34' fill='%232f5bea' text-anchor='middle'%3EW%3C/text%3E%3C/svg%3E">
-            <div><div style="font-size:12px;font-weight:700" id="seoSocialTitle">Page title</div><div style="font-size:12px;color:var(--mu);line-height:1.5;margin-top:2px" id="seoSocialDesc">Your description appears here when the page is shared.</div></div>
+            <div><div style="font-size:12px;font-weight:700" id="seoSocialTitle" data-i18n-skip>Page title</div><div style="font-size:12px;color:var(--mu);line-height:1.5;margin-top:2px" id="seoSocialDesc" data-i18n-skip>Your description appears here when the page is shared.</div></div>
           </div>
         </div>
       </div>
@@ -2083,7 +2085,7 @@ html[dir="rtl"] #canvas #hint{direction:rtl}
       <div class="wbrand">
         <img class="brandmark" src="assets/favicon.svg" width="30" height="30" alt="" aria-hidden="true">
         <span class="brandname">WebForge</span><span class="brandtag">Studio</span>
-        <label class="wlang"><span>Language</span><select id="welcomeLang" autocomplete="off"></select></label>
+        <label class="wlang"><span>Language</span><select id="welcomeLang" autocomplete="off" data-i18n-skip></select></label>
       </div>
       <h1>Build a real website, with room to be exact.</h1>
       <p class="wlead">This is not a hosted product. It is a complete design studio inside one file, with finished templates, precise controls and a clean export. Nothing is uploaded, nothing is locked, and no account exists to cancel.</p>
@@ -2193,7 +2195,7 @@ html[dir="rtl"] #canvas #hint{direction:rtl}
         <section class="settings-pane" data-set-pane="language">
           <h3 class="set-title">Language</h3>
           <p class="set-sub">Choose the language for WebForge and the default language for your website.</p>
-          <div class="set-field"><label for="setUiLang">Studio language</label><select class="fin" id="setUiLang" autocomplete="off"></select></div>
+          <div class="set-field"><label for="setUiLang">Studio language</label><select class="fin" id="setUiLang" autocomplete="off" data-i18n-skip></select></div>
           <p class="set-sub" style="margin-top:-4px">Changes the language of the WebForge interface. Your website can use a different language.</p>
           <div class="set-field"><label for="setLang">Site language</label><input class="fin set-code" id="setLang" list="setLangList" placeholder="en-GB" autocomplete="off"><datalist id="setLangList"></datalist></div>
           <p class="set-sub" style="margin-top:-4px">The site language sets the html lang value in every export. Extra languages hold translated text for each block.</p>
@@ -2380,6 +2382,27 @@ function syncPageIds(){
 }
 const freshTheme=()=>({accent:'#2f5bea',ink:'#101318',mu:'#6d7480',line:'#e4e7ec',tint:'#f8f9fb',head:"'Bricolage Grotesque',Georgia,serif",body:'Inter,system-ui,sans-serif',radius:10,width:1280,bg:'#ffffff',bgImage:''});
 function uiLang(){return (prefs&&prefs.uiLang)||'en-GB'}
+function wfBrowserLang(){
+  var list=[];
+  try{if(navigator.languages&&navigator.languages.length)list=Array.prototype.slice.call(navigator.languages);if(navigator.language)list.push(navigator.language)}catch(e){}
+  if(!list.length)list=['en-GB'];
+  var supported=window.WFi18n?WFi18n.langs.map(function(l){return l.code}):[];
+  for(var i=0;i<list.length;i++){
+    var raw=String(list[i]||'').toLowerCase().replace(/_/g,'-'),base=raw.split('-')[0];
+    if(base==='en')return 'en-GB';
+    if(base==='zh')return /(?:tw|hk|mo|hant)/.test(raw)?'zh-TW':'zh-CN';
+    if(base==='ko')return raw==='ko-kp'?'ko-KP':'ko-KR';
+    if(base==='nb'||base==='nn'||base==='no')return 'nb';
+    if(base==='he'||base==='iw')return 'he';
+    if(base==='id'||base==='in')return 'id';
+    for(var j=0;j<supported.length;j++){
+      var c=supported[j];
+      if(c!=='en-GB'&&c!=='en-US'&&(c===base||c.toLowerCase()===raw))return c;
+    }
+  }
+  return 'en-GB';
+}
+function tr(text,vars){return window.WFi18n?WFi18n.t(text,vars):String(text==null?'':text)}
 const freshMeta=()=>({lang:uiLang(),langUser:false,favicon:'',og:'',css:'',head:'',author:'',org:'',version:'',date:'',notes:'',sizing:'stretch'});
 const PREF_KEY='webforge.studio.settings.v1';
 const DEFAULT_PREFS={uiLang:'en-GB',uiTheme:'light',density:'comfortable',motion:true,grid:true,snap:true,dots:true,fit:true,expFluid:true,expSplit:false,expMin:true,expProject:true,expReadme:true,expSingle:false,expName:'',useMedia:false,workMode:'visual',codeLayout:'split',codeDevice:'d'};
@@ -2387,7 +2410,9 @@ let prefs=Object.assign({},DEFAULT_PREFS);
 function loadPrefs(){
   let saved=null;
   try{saved=JSON.parse(localStorage.getItem(PREF_KEY)||'null')}catch(e){}
+  const hadSavedLang=!!(saved&&typeof saved==='object'&&typeof saved.uiLang==='string'&&saved.uiLang);
   if(saved&&typeof saved==='object')prefs=Object.assign({},DEFAULT_PREFS,saved);
+  if(!hadSavedLang)prefs.uiLang=wfBrowserLang();
   if(!window.WFi18n||!WFi18n.langs.some(l=>l.code===prefs.uiLang))prefs.uiLang='en-GB';
   if(!['light','dark','system'].includes(prefs.uiTheme))prefs.uiTheme='light';
   if(!['comfortable','compact'].includes(prefs.density))prefs.density='comfortable';
@@ -2395,7 +2420,6 @@ function loadPrefs(){
   if(!['split','code','preview'].includes(prefs.codeLayout))prefs.codeLayout='split';
   if(!['d','t','m'].includes(prefs.codeDevice))prefs.codeDevice='d';
   try{localStorage.setItem('webforge.optimise',prefs.expMin?'1':'0')}catch(e){}
-  if(window.WFi18n)WFi18n.setLang(prefs.uiLang);
 }
 function savePrefs(){try{localStorage.setItem(PREF_KEY,JSON.stringify(prefs))}catch(e){}}
 function systemDark(){try{return window.matchMedia('(prefers-color-scheme: dark)').matches}catch(e){return false}}
@@ -2534,7 +2558,7 @@ let factoryResetting=false;
 function save(now){
   if(factoryResetting)return false;
   clearTimeout(saveTimer);
-  $('saveState').textContent='Saving';
+  $('saveState').textContent=tr('Saving');
   const write=async()=>{
     savePending=false;
     let draftOk=true;
@@ -2548,7 +2572,7 @@ function save(now){
     }
     try{if(typeof syncRegistry==='function')syncRegistry();}catch(e){}
     if(!draftOk&&storeMode!=='indexeddb'){
-      $('saveState').textContent='Not saved';
+      $('saveState').textContent=tr('Not saved');
       toast('The browser is out of space. Export a project file to keep your work safe.');
       return false;
     }
@@ -2556,7 +2580,7 @@ function save(now){
     let ok=true;
     try{ok=await persistNow()}catch(e){ok=false}
     if(!draftOk&&storeMode!=='indexeddb')ok=false;
-    $('saveState').textContent=ok?'Saved locally':(dbFailed?'Retrying save':'Not saved');
+    $('saveState').textContent=tr(ok?'Saved locally':(dbFailed?'Retrying save':'Not saved'));
     return ok;
   };
   if(now)return write();
@@ -2750,7 +2774,7 @@ function commit(){
 function updHistButtons(){
   $('undoBtn').disabled=hidx<=0;
   $('redoBtn').disabled=hidx>=hist.length-1;
-  $('sbHist').textContent='History '+(hidx+1)+' of '+hist.length;
+  $('sbHist').textContent=tr('History {shown} of {total}',{shown:hidx+1,total:hist.length});
   if(typeof renderHistory==='function')renderHistory();
 }
 function restore(h){
@@ -2792,7 +2816,7 @@ function switchPage(id,quiet){
   if(!quiet)toast(curPage().name+' opened');
 }
 function addPage(){
-  askConfirm({title:'New page',msg:'Give the page a name. A matching address is created for you, and the page starts empty.',label:'Page name',value:'New page',ok:'Create page',onOk:(name)=>{
+  askConfirm({title:'New page',msg:'Give the page a name. A matching address is created for you, and the page starts empty.',label:'Page name',value:tr('New page'),ok:'Create page',onOk:(name)=>{
     if(!name)return;
     const page=newPage(name.trim(),uniqueSlug(name));
     state.pages.push(page);state.pageId=page.id;state.sel=null;
@@ -2823,7 +2847,7 @@ function setPageSlug(v){
 function removePage(id){
   if(state.pages.length<2)return toast('A site needs at least one page');
   const p=state.pages.find(x=>x.id===id);if(!p)return;
-  askConfirm({title:'Delete '+p.name,msg:'The page and its layers are removed. Undo remains available in this session.',ok:'Delete page',onOk:()=>{
+  askConfirm({title:tr('Delete {name}',{name:p.name}),msg:'The page and its layers are removed. Undo remains available in this session.',ok:'Delete page',onOk:()=>{
     const i=state.pages.findIndex(x=>x.id===id);
     state.pages=state.pages.filter(x=>x.id!==id);
     state.pages.forEach(pg=>pg.els.forEach(e=>{if(e.href==='#/'+p.slug)e.href='#/'}));
@@ -2840,13 +2864,13 @@ function movePage(dir){
 }
 function renderPages(){
   const sel=$('pageSelect');
-  if(sel)sel.innerHTML=state.pages.map(p=>`<option value="${escA(p.id)}" ${p.id===state.pageId?'selected':''}>${esc(p.name)}</option>`).join('');
+  if(sel)sel.innerHTML=state.pages.map(p=>`<option value="${escA(p.id)}" ${p.id===state.pageId?'selected':''} data-i18n-skip>${esc(p.name)}</option>`).join('');
   const list=$('pagesList');
   if(list)list.innerHTML=state.pages.map((p,i)=>`<div class="layer ${p.id===state.pageId?'on':''}" data-pid="${escA(p.id)}">
     <span class="lm" title="Page number in the studio address">${String(p.num||i+1).padStart(2,'0')}</span>
-    <span class="ln">${esc(p.name)}<span class="pslug">#/${esc(p.slug)}</span></span>
+    <span class="ln" data-i18n-skip>${esc(p.name)}<span class="pslug">#/${esc(p.slug)}</span></span>
     <span class="pact" data-del-page="${escA(p.id)}" title="Delete page"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></span>
-  </div>`).join('')||'<div class="el-empty">No pages yet.</div>';
+  </div>`).join('')||'<div class="el-empty">'+esc(tr('No pages yet.'))+'</div>';
   const up=$('pageUp'),down=$('pageDown');
   if(up)up.disabled=pageIdx()<=0;
   if(down)down.disabled=pageIdx()>=state.pages.length-1;
@@ -3566,11 +3590,11 @@ function orderLayer(dir){
 }
 
 function updStatus(){
-  $('elCount').textContent=state.els.length+' element'+(state.els.length===1?'':'s');
+  $('elCount').textContent=tr(state.els.length===1?'{n} element':'{n} elements',{n:state.els.length});
   const el=selected();
   const many=selIds();
-  $('sbSel').textContent=many.length>1?many.length+' blocks selected':el?((el.name||REG[el.type]?.lb||'Element')+' at '+Math.round(el.x)+', '+Math.round(el.y)):'No selection';
-  $('sbHist').textContent='History '+(hidx+1);
+  $('sbSel').textContent=many.length>1?tr('{n} blocks selected',{n:many.length}):el?tr('{tag} at {x}, {y}',{tag:el.name||tr(REG[el.type]?.lb||'Element'),x:Math.round(el.x),y:Math.round(el.y)}):tr('No selection');
+  $('sbHist').textContent=tr('History {n}',{n:hidx+1});
   $('zoomVal').textContent=Math.round(state.zoom*100)+'%';
 }
 function syncPositionFields(){
@@ -3709,15 +3733,15 @@ function fieldHTML(f,el){
 }
 function syncStyle(){
   const el=selected(), body=$('styleBody'), empty=$('styleEmpty');
-  if(!el){empty.style.display='block';body.innerHTML='';$('alignTools').classList.add('hide');return}
+  if(!el){  empty.style.display='block';body.innerHTML='';$('alignTools').classList.add('hide');return}
   const many=selectedEls();
   const multi=many.length>1;
   empty.style.display='none';
   $('alignTools').classList.remove('hide');
   const view=resolveEl(el);
-  const label=multi?many.length+' blocks selected':(el.name||REG[el.type]?.lb||el.type);
+  const label=multi?tr('{n} blocks selected',{n:many.length}):(el.name||(el.comp&&(compById(el.comp)||{}).name)||tr(REG[el.type]?.lb||el.type));
   const multiNote=multi?`<div style="padding:10px 12px;border-bottom:1px solid var(--line);background:var(--acs)">
-    <div class="stroke-note"><b>${many.length} blocks selected.</b> Every change on this panel applies to all of them. The fields show the first block. Shift click adds or removes a block.</div>
+    <div class="stroke-note"><b>${esc(tr('{n} blocks selected.',{n:many.length}))}</b> ${esc(tr('Every change on this panel applies to all of them. The fields show the first block. Shift click adds or removes a block.'))}</div>
     <div class="btn-set" style="margin-top:7px">
       <button class="bset" type="button" data-multi="align-left">Left</button>
       <button class="bset" type="button" data-multi="align-center">Centre</button>
@@ -3732,10 +3756,10 @@ function syncStyle(){
     <button class="btn sm" type="button" data-multi="duplicate" style="width:100%;margin-top:7px">Duplicate all</button>
     <button class="btn sm danger" type="button" data-multi="delete" style="width:100%;margin-top:5px">Delete all</button>
   </div>`:'';
-  const typeOpts=Object.keys(REG).sort((a,b)=>REG[a].cat.localeCompare(REG[b].cat)||REG[a].lb.localeCompare(REG[b].lb)).map(k=>`<option value="${k}" ${k===el.type?'selected':''}>${esc(REG[k].cat)} · ${esc(REG[k].lb)}</option>`).join('');
+  const typeOpts=Object.keys(REG).sort((a,b)=>REG[a].cat.localeCompare(REG[b].cat)||REG[a].lb.localeCompare(REG[b].lb)).map(k=>`<option value="${k}" ${k===el.type?'selected':''}>${esc(tr(REG[k].cat))} · ${esc(tr(REG[k].lb))}</option>`).join('');
   const master=el.comp?compById(el.comp):null;
-  const compNote=el.comp?`<div style="padding:10px 12px;border-bottom:1px solid var(--line);background:var(--sf2)"><div class="row between"><b style="font-size:12px">Component, ${esc(master?master.name:'missing master')}</b><span class="tiny">${master?componentsCache.filter(c=>c.id===el.comp).length+' master':'detached'}</span></div><p style="font-size:10px;color:var(--mu);margin-top:3px;line-height:1.5">Content and style edits here update every copy on every page. Position and size stay local to this instance.</p><button class="btn sm" type="button" data-act="detach" style="width:100%;margin-top:6px">Detach instance</button></div>`:'';
-  body.innerHTML=`<div class="sel-head"><span class="mono">${esc((REG[el.type]?.ic||'EL').slice(0,3))}</span><div><h3>${esc(label)}</h3><p>${esc(REG[el.type]?.tag||'element')} at ${Math.round(el.x)}, ${Math.round(el.y)}</p></div></div>
+  const compNote=el.comp?`<div style="padding:10px 12px;border-bottom:1px solid var(--line);background:var(--sf2)"><div class="row between"><b style="font-size:12px">${esc(tr('Component, {name}',{name:master?master.name:tr('missing master')}))}</b><span class="tiny">${esc(master?tr('{n} master',{n:componentsCache.filter(c=>c.id===el.comp).length}):tr('detached'))}</span></div><p style="font-size:10px;color:var(--mu);margin-top:3px;line-height:1.5">${esc(tr('Content and style edits here update every copy on every page. Position and size stay local to this instance.'))}</p><button class="btn sm" type="button" data-act="detach" style="width:100%;margin-top:6px">${esc(tr('Detach instance'))}</button></div>`:'';
+  body.innerHTML=`<div class="sel-head"><span class="mono">${esc((REG[el.type]?.ic||'EL').slice(0,3))}</span><div><h3 data-i18n-skip>${esc(label)}</h3><p data-i18n-skip>${esc(tr('{tag} at {x}, {y}',{tag:tr(REG[el.type]?.tag||'element'),x:Math.round(el.x),y:Math.round(el.y)}))}</p></div></div>
   <div style="padding:8px 12px;border-bottom:1px solid var(--line)">
     <label class="fl" style="margin-bottom:4px">Block type</label>
     <select class="fin" id="typeSwitch" aria-label="Change block type">${typeOpts}</select>
@@ -3754,18 +3778,18 @@ function syncStyle(){
 }
 function devicePanelHTML(el){
   const dev=state.vp,r=(el.resp&&el.resp[dev])||{};
-  if(dev==='d')return `<div class="sec"><button class="sec-h" type="button">Device versions<svg class="caret" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="sec-b">
-    <div class="stroke-note">Desktop is the master layout. Switch to Tablet or Mobile in the stage bar above the canvas to hide, reorder, resize or restyle this block for that screen. Each screen keeps its own overrides and receives them as media queries in the export.</div>
-    <div class="meta-box" style="margin-top:7px">${['t','m'].map(k=>{const o=(el.resp&&el.resp[k])||{};const n=Object.keys(o).filter(x=>o[x]!=='' && o[x]!==undefined && o[x]!==false).length;return '<div class="row between"><b>'+(k==='t'?'Tablet':'Mobile')+'</b><span>'+(n?n+' overrides':'Inherits desktop')+'</span></div>'}).join('')}</div>
+  if(dev==='d')return `<div class="sec" data-i18n-skip><button class="sec-h" type="button">${esc(tr('Device versions'))}<svg class="caret" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="sec-b">
+    <div class="stroke-note">${esc(tr('Desktop is the master layout. Switch to Tablet or Mobile in the stage bar above the canvas to hide, reorder, resize or restyle this block for that screen. Each screen keeps its own overrides and receives them as media queries in the export.'))}</div>
+    <div class="meta-box" style="margin-top:7px">${['t','m'].map(k=>{const o=(el.resp&&el.resp[k])||{};const n=Object.keys(o).filter(x=>o[x]!=='' && o[x]!==undefined && o[x]!==false).length;return '<div class="row between"><b>'+esc(tr(k==='t'?'Tablet':'Mobile'))+'</b><span>'+esc(n?tr('{n} overrides',{n}):tr('Inherits desktop'))+'</span></div>'}).join('')}</div>
   </div></div>`;
-  const name=dev==='t'?'Tablet':'Mobile';
-  return `<div class="sec"><button class="sec-h" type="button">${name} version<svg class="caret" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="sec-b">
-    <div class="toggler"><span>Hide on ${name.toLowerCase()}</span><button class="tg ${r.hide?'on':''}" data-r="hide" type="button" aria-label="Hide on ${name}"></button></div>
-    <div class="frow" style="margin-top:6px"><div class="fg"><label class="fl">Order</label><input class="fin" type="number" data-r="order" value="${escA(r.order!==undefined?r.order:'')}" placeholder="auto"></div><div class="fg"><label class="fl">Width %</label><input class="fin" type="number" min="10" max="100" data-r="w" value="${escA(r.w||'')}" placeholder="100"></div></div>
-    <div class="frow" style="margin-top:6px"><div class="fg"><label class="fl">Space above, px</label><input class="fin" type="number" min="0" data-r="gap" value="${escA(r.gap!==undefined?r.gap:'')}" placeholder="0"></div></div>
-    <div class="fg" style="margin-top:6px"><label class="fl">Alignment</label><div class="btn-set">${[['','Auto'],['left','Left'],['center','Centre'],['right','Right']].map(([v,l])=>`<button class="bset ${(r.align||'')===v?'on':''}" data-r="align" data-v="${v}" type="button">${l}</button>`).join('')}</div></div>
-    <div class="fg" style="margin-top:6px"><label class="fl">Custom CSS for ${name.toLowerCase()}</label><textarea class="fin" data-r="css" rows="3" placeholder="padding-top:8px; border-radius:0">${esc(r.css||'')}</textarea></div>
-    <button class="btn sm" data-act="resetdev" type="button" style="width:100%;justify-content:center">Reset ${name.toLowerCase()} version</button>
+  const name=tr(dev==='t'?'Tablet':'Mobile');
+  return `<div class="sec" data-i18n-skip><button class="sec-h" type="button">${esc(tr('{name} version',{name}))}<svg class="caret" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="sec-b">
+    <div class="toggler"><span>${esc(tr('Hide on {name}',{name}))}</span><button class="tg ${r.hide?'on':''}" data-r="hide" type="button" aria-label="${escA(tr('Hide on {name}',{name}))}"></button></div>
+    <div class="frow" style="margin-top:6px"><div class="fg"><label class="fl">${esc(tr('Order'))}</label><input class="fin" type="number" data-r="order" value="${escA(r.order!==undefined?r.order:'')}" placeholder="${escA(tr('Auto'))}"></div><div class="fg"><label class="fl">${esc(tr('Width %'))}</label><input class="fin" type="number" min="10" max="100" data-r="w" value="${escA(r.w||'')}" placeholder="100"></div></div>
+    <div class="frow" style="margin-top:6px"><div class="fg"><label class="fl">${esc(tr('Space above, px'))}</label><input class="fin" type="number" min="0" data-r="gap" value="${escA(r.gap!==undefined?r.gap:'')}" placeholder="0"></div></div>
+    <div class="fg" style="margin-top:6px"><label class="fl">${esc(tr('Alignment'))}</label><div class="btn-set">${[['','Auto'],['left','Left'],['center','Centre'],['right','Right']].map(([v,l])=>`<button class="bset ${(r.align||'')===v?'on':''}" data-r="align" data-v="${v}" type="button">${esc(tr(l))}</button>`).join('')}</div></div>
+    <div class="fg" style="margin-top:6px"><label class="fl">${esc(tr('Custom CSS for {name}',{name}))}</label><textarea class="fin" data-r="css" rows="3" placeholder="padding-top:8px; border-radius:0">${esc(r.css||'')}</textarea></div>
+    <button class="btn sm" data-act="resetdev" type="button" style="width:100%;justify-content:center">${esc(tr('Reset {name} version',{name}))}</button>
   </div></div>`;
 }
 function applyRespRaw(k,val,node){
@@ -3897,15 +3921,15 @@ function initInspector(){
 }
 
 /* Layers */
-function layerName(e){const m=e.comp?compById(e.comp):null;return e.name||(m&&m.name)||REG[e.type]?.lb||e.type}
+function layerName(e){const m=e.comp?compById(e.comp):null;return e.name||(m&&m.name)||tr(REG[e.type]?.lb||e.type)}
 function renderLayers(){
   const list=$('layerList'), q=($('layerSearch').value||'').toLowerCase().trim();
-  if(!state.els.length){list.innerHTML='<div class="el-empty">No layers yet. Add an element from the insert panel.</div>';return}
-  const items=state.els.map((e,i)=>({e,i})).reverse().filter(({e})=>!q||layerName(e).toLowerCase().includes(q));
-  if(!items.length){list.innerHTML='<div class="el-empty">No layers match that filter.</div>';return}
+  if(!state.els.length){list.innerHTML='<div class="el-empty">'+esc(tr('No layers yet. Add an element from the insert panel.'))+'</div>';return}
+  const items=state.els.map((e,i)=>({e,i})).reverse().filter(({e})=>{if(!q)return true;const raw=e.name||((e.comp&&compById(e.comp)||{}).name)||REG[e.type]?.lb||e.type;return raw.toLowerCase().includes(q)||tr(REG[e.type]?.lb||e.type).toLowerCase().includes(q)});
+  if(!items.length){list.innerHTML='<div class="el-empty">'+esc(tr('No layers match that filter.'))+'</div>';return}
   list.innerHTML=items.map(({e,i})=>`<div class="layer ${isSelected(e.id)?'on':''}" data-id="${escA(e.id)}">
     <span class="lm">${esc((REG[e.type]?.ic||'EL').slice(0,3))}</span>
-    <span class="ln">${esc(layerName(e))}</span>
+    <span class="ln" data-i18n-skip>${esc(layerName(e))}</span>
     <span class="la ${e.visible===false?'off':''}" data-eye="${escA(e.id)}" title="Show or hide layer">${e.visible===false?'<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3l18 18"/><path d="M10 6h.01"/><path d="M6.7 6.7A9.6 9.6 0 002 12s4 7 10 7a9.6 9.6 0 005.3-1.7"/></svg>':'<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>'}</span>
     <span class="la ${e.locked?'':'off'}" data-lock="${escA(e.id)}" title="Lock layer"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></span>
   </div>`).join('');
@@ -3935,7 +3959,7 @@ function buildInsert(){
     syncInsertMediaOpt();
   }
   const chips=$('catChips');
-  chips.innerHTML=['All',...CATS].map(c=>`<button class="chip ${c==='All'?'on':''}" data-cat="${c}">${c}</button>`).join('');
+  chips.innerHTML=['All',...CATS].map(c=>`<button class="chip ${c==='All'?'on':''}" data-cat="${escA(c)}">${esc(tr(c))}</button>`).join('');
   chips.addEventListener('click',ev=>{
     const b=ev.target.closest('.chip');if(!b)return;
     qa('.chip').forEach(x=>x.classList.toggle('on',x===b));
@@ -4059,20 +4083,21 @@ function observeThumbs(){
 }
 
 function insertCard(k,v){
-  return `<div class="el-card" role="button" tabindex="0" draggable="true" data-type="${k}" title="${esc(v.lb)}, ${esc(v.cat)}"><span class="el-thumb" data-thumb="${k}" aria-hidden="true"></span><span class="lb">${esc(v.lb)}</span></div>`;
+  const lb=tr(v.lb),cat=tr(v.cat);
+  return `<div class="el-card" role="button" tabindex="0" draggable="true" data-type="${k}" title="${esc(lb)}, ${esc(cat)}"><span class="el-thumb" data-thumb="${k}" aria-hidden="true"></span><span class="lb">${esc(lb)}</span></div>`;
 }
 
 function renderInsert(cat,q){
   q=(q||'').toLowerCase().trim();
   syncInsertTheme();
   const wrap=$('elList');
-  const groups=CATS.map(c=>({c,items:Object.entries(REG).filter(([k,v])=>v.cat===c&&(cat==='All'||cat===c)&&(!q||v.lb.toLowerCase().includes(q)||k.toLowerCase().includes(q)))})).filter(g=>g.items.length);
+  const groups=CATS.map(c=>({c,items:Object.entries(REG).filter(([k,v])=>v.cat===c&&(cat==='All'||cat===c)&&(!q||v.lb.toLowerCase().includes(q)||tr(v.lb).toLowerCase().includes(q)||k.toLowerCase().includes(q)))})).filter(g=>g.items.length);
   const comps=(cat==='All'||cat==='Components')?componentsCache.filter(m=>!q||String(m.name||'').toLowerCase().includes(q)||String((REG[m.el&&m.el.type]||{}).lb||'').toLowerCase().includes(q)):[];
-  if(!groups.length&&!comps.length){wrap.innerHTML='<div class="el-empty">Nothing matches that search.<br>Try a shorter word, or clear the filter.</div>';return}
-  const compHTML=comps.length?`<div class="el-group"><div class="el-head">Your components<span>${comps.length}</span></div><div class="el-grid">${comps.map(compCard).join('')}</div></div>`:'';
+  if(!groups.length&&!comps.length){wrap.innerHTML='<div class="el-empty">'+esc(tr('Nothing matches that search.'))+'<br>'+esc(tr('Try a shorter word, or clear the filter.'))+'</div>';return}
+  const compHTML=comps.length?`<div class="el-group"><div class="el-head">${esc(tr('Your components'))}<span>${comps.length}</span></div><div class="el-grid">${comps.map(compCard).join('')}</div></div>`:'';
   const recent=!q&&cat==='All'?recentTypes():[];
-  const recentHTML=recent.length?`<div class="el-group"><div class="el-head">Recent<span>${recent.length}</span></div><div class="el-grid">${recent.map(k=>insertCard(k,REG[k])).join('')}</div></div>`:'';
-  wrap.innerHTML=compHTML+recentHTML+groups.map(g=>`<div class="el-group"><div class="el-head">${g.c}<span>${g.items.length}</span>${g.c==='Tables'?'<button type="button" class="tb-launch" data-tablebuilder title="Open the table builder">Build table</button>':''}</div><div class="el-grid">${g.items.map(([k,v])=>insertCard(k,v)).join('')}</div></div>`).join('');
+  const recentHTML=recent.length?`<div class="el-group"><div class="el-head">${esc(tr('Recent'))}<span>${recent.length}</span></div><div class="el-grid">${recent.map(k=>insertCard(k,REG[k])).join('')}</div></div>`:'';
+  wrap.innerHTML=compHTML+recentHTML+groups.map(g=>`<div class="el-group"><div class="el-head">${esc(tr(g.c))}<span>${g.items.length}</span>${g.c==='Tables'?'<button type="button" class="tb-launch" data-tablebuilder title="'+esc(tr('Open the table builder'))+'">'+esc(tr('Build table'))+'</button>':''}</div><div class="el-grid">${g.items.map(([k,v])=>insertCard(k,v)).join('')}</div></div>`).join('');
   let dragType=null;
   qa('.el-card[data-type]').forEach(c=>{
     c.addEventListener('dragstart',ev=>{dragType=c.dataset.type;ev.dataTransfer.effectAllowed='copy';ev.dataTransfer.setData('text/plain',dragType)});
@@ -4237,18 +4262,41 @@ function responsiveImageFiles(docs){
   });
   return {docs:out,files};
 }
+let cbNoOverrides=false;
+function applyCodeOverrides(html){
+  if(cbNoOverrides||!state.code||state.code.source!=='visual')return html;
+  const c=state.code;
+  if(c.cssEdited){
+    const f=cbFile('styles.css');
+    if(f){
+      const style='<style>\n'+f.text+'\n</style>';
+      if(/<style\b[^>]*>[\s\S]*?<\/style>/i.test(html))html=html.replace(/<style\b[^>]*>[\s\S]*?<\/style>/i,()=>style);
+      else if(/<\/head\s*>/i.test(html))html=html.replace(/<\/head\s*>/i,()=>style+'\n</head>');
+    }
+  }
+  if(c.jsEdited){
+    const f=cbFile('script.js');
+    if(f&&String(f.text||'').trim()){
+      html=html.replace(/<script\b(?![^>]*\bsrc\s*=)[^>]*>[\s\S]*?<\/script>/gi,'');
+      const script='<script>\n'+cbJsInline(f.text)+'\n<\/script>';
+      if(/<\/body\s*>/i.test(html))html=html.replace(/<\/body\s*>/i,()=>script+'\n</body>');
+      else html+=script;
+    }
+  }
+  return html;
+}
 function buildHtml(){
   const start=curPage();
   const pages=resolvePages(state.pages);
-  return lazyImages(SD.buildDoc({mode:'site',theme:state.theme,meta:state.meta,pages:pages,page:resolveEl(start),
-    title:start.title||state.name||'Untitled project',desc:start.desc||'',fluid:fluidOn(),localFonts:'embed'}));
+  return applyCodeOverrides(lazyImages(SD.buildDoc({mode:'site',theme:state.theme,meta:state.meta,pages:pages,page:resolveEl(start),
+    title:start.title||state.name||'Untitled project',desc:start.desc||'',fluid:fluidOn(),localFonts:'embed'})));
 }
 function buildPageDoc(page,fontMode){
   const prevSlug=ACTIVE_PREVIEW_SLUG;
   ACTIVE_PREVIEW_SLUG=page.slug;SD.setActiveSlug(page.slug);EXPORT_MODE='file';
   try{
-    return lazyImages(SD.buildDoc({mode:'page',theme:state.theme,meta:state.meta,pages:[resolveEl(page)],page:resolveEl(page),
-      title:page.title||page.name,desc:page.desc||'',fluid:fluidOn(),localFonts:fontMode||'embed'}));
+    return applyCodeOverrides(lazyImages(SD.buildDoc({mode:'page',theme:state.theme,meta:state.meta,pages:[resolveEl(page)],page:resolveEl(page),
+      title:page.title||page.name,desc:page.desc||'',fluid:fluidOn(),localFonts:fontMode||'embed'})));
   }finally{ACTIVE_PREVIEW_SLUG=prevSlug;SD.setActiveSlug(prevSlug||'');EXPORT_MODE='hash'}
 }
 let ACTIVE_PREVIEW_SLUG='';
@@ -4259,8 +4307,8 @@ function pageFiles(){return state.pages.map(p=>({name:pageFileName(p),text:build
 function splitSiteDoc(shareFonts,noRouter){
   const start=curPage();
   const pages=resolvePages(state.pages);
-  return lazyImages(SD.buildDoc({mode:'site',theme:state.theme,meta:state.meta,pages:pages,page:resolveEl(start),
-    title:start.title||state.name||'Untitled project',desc:start.desc||'',fluid:fluidOn(),localFonts:shareFonts?'files':'embed',noRouter:!!noRouter}));
+  return applyCodeOverrides(lazyImages(SD.buildDoc({mode:'site',theme:state.theme,meta:state.meta,pages:pages,page:resolveEl(start),
+    title:start.title||state.name||'Untitled project',desc:start.desc||'',fluid:fluidOn(),localFonts:shareFonts?'files':'embed',noRouter:!!noRouter})));
 }
 function folderPageFiles(){return state.pages.map(p=>({name:pageFileName(p),text:buildPageDoc(p,'files')}))}
 function fontBytes(key){
@@ -4366,8 +4414,8 @@ function fitPreview(){
 let rvSlug='';
 function reviewHtml(slug){
   const page=state.pages.find(p=>p.slug===slug)||curPage();
-  return lazyImages(SD.buildDoc({mode:'site',theme:state.theme,meta:state.meta,pages:resolvePages(state.pages),page:resolveEl(page),
-    title:page.title||state.name||'Untitled project',desc:page.desc||'',fluid:fluidOn()}));
+  return applyCodeOverrides(lazyImages(SD.buildDoc({mode:'site',theme:state.theme,meta:state.meta,pages:resolvePages(state.pages),page:resolveEl(page),
+    title:page.title||state.name||'Untitled project',desc:page.desc||'',fluid:fluidOn()})));
 }
 function reviewPage(slug){
   if(slug)rvSlug=slug;
@@ -4723,7 +4771,7 @@ function loadTemplate(t){
   const replacesSite=Array.isArray(t.pages)&&t.pages.length>0;
   const hasWork=replacesSite?state.pages.some(p=>(p.els||[]).length>0):state.els.length>0;
   if(hasWork){
-    askConfirm({title:'Load '+t.name,msg:replacesSite?'This template replaces the whole site, including every page. Undo remains available in this session.':'This template replaces everything on the current page. Your other pages are left as they are. Undo remains available in this session.',ok:'Load template',onOk:()=>applyTemplate(t)});
+    askConfirm({title:tr('Load {name}',{name:t.name}),msg:replacesSite?'This template replaces the whole site, including every page. Undo remains available in this session.':'This template replaces everything on the current page. Your other pages are left as they are. Undo remains available in this session.',ok:'Load template',onOk:()=>applyTemplate(t)});
     return;
   }
   applyTemplate(t);
@@ -4793,8 +4841,8 @@ function syncPage(){
 }
 function syncSeo(){
   const p=curPage(),m=state.meta;
-  const title=$('pgTitle').value||p.name||'Page title';
-  const desc=$('pgDesc').value||'Add a description to control how this page appears in search results.';
+  const title=$('pgTitle').value||p.name||tr('Page title');
+  const desc=$('pgDesc').value||tr('Add a description to control how this page appears in search results.');
   $('seoUrl').textContent=(state.name||'example').toLowerCase().replace(/[^a-z0-9]+/g,'')+'.example.com/'+p.slug;
   $('seoTitle').textContent=title+(m.org?' | '+m.org:'');
   $('seoDesc').textContent=desc;
@@ -4834,7 +4882,7 @@ function initPanels(){
   $('pgTitle').addEventListener('change',()=>commit());
   $('pgDesc').addEventListener('input',e=>{curPage().desc=e.target.value;syncSeo();save()});
   $('pgDesc').addEventListener('change',()=>commit());
-  $('pgLang').addEventListener('input',()=>{state.meta.langUser=true});bind('pgLang','lang');bind('pgOg','og',syncSeo);bind('pgFav','favicon');bind('pgHead','head');bind('pgCss','css');
+  $('pgLang').addEventListener('input',()=>{state.meta.langUser=true});bind('pgLang','lang',()=>{const v=state.meta.lang;if(window.WFi18n&&WFi18n.langs.some(l=>l.code===v)&&v!==prefs.uiLang)setStudioLanguage(v)});bind('pgOg','og',syncSeo);bind('pgFav','favicon');bind('pgHead','head');bind('pgCss','css');
   bind('pgAuthor','author',syncSeo);bind('pgOrg','org',syncSeo);bind('pgVersion','version');bind('pgDate','date');bind('pgNotes','notes');
   $('pgTheme').addEventListener('input',e=>{state.theme.accent=e.target.value;applyTheme();render();save();commitThemeSoon()});
 
@@ -4855,7 +4903,7 @@ function initPanels(){
   $('fontPairs').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;state.theme.head=b.dataset.h;state.theme.body=b.dataset.b;applyTheme();render();save();commit()});
   renderPresets();
   $('savePreset').addEventListener('click',()=>{
-    askConfirm({title:'Save a style preset',msg:'Give this combination of accent, type, radius and surface a name so it can be applied again.',label:'Preset name',value:'My style',ok:'Save preset',onOk:(name)=>{
+    askConfirm({title:'Save a style preset',msg:'Give this combination of accent, type, radius and surface a name so it can be applied again.',label:'Preset name',value:tr('My style'),ok:'Save preset',onOk:(name)=>{
       if(!name)return;
       const list=getPresets();list.push({name,theme:JSON.parse(JSON.stringify(state.theme))});
       saveSetting('presets',list);renderPresets();toast('Preset saved');
@@ -4929,7 +4977,7 @@ function renderComponents(){
 }
 function compCard(m){
   const cid=escA(m.id);
-  return `<div class="el-card comp-card" role="button" tabindex="0" draggable="true" data-comp="${cid}" title="${esc(m.name)}. Click or drag to the canvas to insert."><span class="el-thumb" data-thumb-comp="${cid}" aria-hidden="true"></span><span class="lb">${esc(m.name)}</span><span class="comp-acts"><button type="button" data-compren="${cid}" title="Rename component" aria-label="Rename ${esc(m.name)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg></button><button type="button" data-compdup="${cid}" title="Duplicate component" aria-label="Duplicate ${esc(m.name)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5h10"/></svg></button><button type="button" data-compdel="${cid}" title="Delete component" aria-label="Delete ${esc(m.name)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span></div>`;
+  return `<div class="el-card comp-card" role="button" tabindex="0" draggable="true" data-comp="${cid}" title="${esc(m.name)}. Click or drag to the canvas to insert."><span class="el-thumb" data-thumb-comp="${cid}" aria-hidden="true"></span><span class="lb" data-i18n-skip>${esc(m.name)}</span><span class="comp-acts"><button type="button" data-compren="${cid}" title="Rename component" aria-label="Rename ${esc(m.name)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg></button><button type="button" data-compdup="${cid}" title="Duplicate component" aria-label="Duplicate ${esc(m.name)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5h10"/></svg></button><button type="button" data-compdel="${cid}" title="Delete component" aria-label="Delete ${esc(m.name)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span></div>`;
 }
 function renameComponent(id){
   const m=compById(id);if(!m)return;
@@ -4979,7 +5027,7 @@ function importComponents(file){
 }
 function removeComponent(id){
   const m=compById(id);if(!m)return;
-  askConfirm({title:'Delete '+m.name,msg:'Every copy on every page becomes a normal, independent block. Nothing visual is lost, they just stop sharing edits.',ok:'Delete component',onOk:()=>{
+  askConfirm({title:tr('Delete {name}',{name:m.name}),msg:'Every copy on every page becomes a normal, independent block. Nothing visual is lost, they just stop sharing edits.',ok:'Delete component',onOk:()=>{
     state.pages.forEach(p=>p.els.forEach(e=>{
       if(e.comp===id){
         const layout={id:e.id,x:e.x,y:e.y,w:e.w,h:e.h,zidx:e.zidx,resp:e.resp,rules:e.rules};
@@ -5141,7 +5189,7 @@ async function saveBlockToLibrary(el,btn){
   tpl.content.querySelectorAll('[style]').forEach(n=>{const s=n.getAttribute('style')||'';let m;while((m=mediaRe.exec(s)))add(m[1])});
   if(!urls.length){toast('This block has no picture to save');return}
   const label=btn?btn.textContent:'';
-  if(btn){btn.disabled=true;btn.textContent='Saving'}
+  if(btn){btn.disabled=true;btn.textContent=tr('Saving')}
   let added=0,dupes=0,blocked=0;
   const base=String(el.name||REG[src.type]?.lb||'Picture').replace(/[^\w \-]+/g,' ').trim()||'Picture';
   for(let i=0;i<urls.length&&i<16;i++){
@@ -5289,7 +5337,7 @@ function initLibrary(){
     if(del){
       const a=assetsCache.find(x=>x.id===del.dataset.adel);if(!a)return;
       const uses=(assetUsage()[a.data]||{}).count||0;
-      askConfirm({title:'Delete '+a.name,msg:uses?'This asset is placed '+uses+' time'+(uses===1?'':'s')+' on your websites. Deleting it only removes it from the shared library. Placed pictures keep their own copy.':'This asset is not used on any website. It is removed from the browser database.',ok:'Delete asset',onOk:()=>{dropAsset(a.id);render();commit();save();toast('Asset deleted')}});
+      askConfirm({title:tr('Delete {name}',{name:a.name}),msg:uses?tr(uses===1?'This asset is placed {n} time on your websites. Deleting it only removes it from the shared library. Placed pictures keep their own copy.':'This asset is placed {n} times on your websites. Deleting it only removes it from the shared library. Placed pictures keep their own copy.',{n:uses}):tr('This asset is not used on any website. It is removed from the browser database.'),ok:'Delete asset',onOk:()=>{dropAsset(a.id);render();commit();save();toast('Asset deleted')}});
     }
   });
 }
@@ -5405,12 +5453,12 @@ function openFindModal(){openModal('m-find');const q=$('findQ');if(q){q.focus();
 /* Modals */
 let confirmCb=null;
 function askConfirm(opts){
-  $('confirmTitle').textContent=opts.title||'Are you sure';
-  $('confirmMsg').textContent=opts.msg||'';
+  $('confirmTitle').textContent=tr(opts.title||'Are you sure');
+  $('confirmMsg').textContent=tr(opts.msg||'');
   $('confirmField').style.display=opts.label?'block':'none';
-  $('confirmLabel').textContent=opts.label||'Name';
+  $('confirmLabel').textContent=tr(opts.label||'Name');
   $('confirmInput').value=opts.value||'';
-  $('confirmYes').textContent=opts.ok||'Continue';
+  $('confirmYes').textContent=tr(opts.ok||'Continue');
   $('confirmYes').className='btn '+(opts.danger?'danger solid':'primary');
   confirmCb=opts.onOk||null;
   $('m-confirm').classList.add('open');
@@ -5804,6 +5852,173 @@ function initTableBuilder(){
 window.openTableBuilder=openTableBuilder;
 
 /* ---------- Code builder ---------- */
+function cbHasVisualContent(){
+  return state.pages.some(p=>p.els&&p.els.length)||state.pages.length>1;
+}
+function cbHash(str){
+  let h=2166136261;
+  for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}
+  return (h>>>0).toString(36);
+}
+function cbVisualSignature(){
+  let pages=[];
+  try{pages=state.pages.map(p=>[p.id,p.num,p.name,p.slug,p.title,p.desc,p.css,p.head,p.els])}catch(e){}
+  const data=JSON.stringify({n:state.name,p:pages,t:state.theme,m:state.meta,c:state.collections});
+  return data.length+':'+cbHash(data);
+}
+function cbVisualSnapshotFiles(){
+  const siteDoc=splitSiteDoc(true,true);
+  const rawCss=firstStyleBlock(siteDoc);
+  const js=bodyInlineScripts(siteDoc).filter(s=>String(s).trim()).join('\n\n');
+  const docs=folderPageFiles();
+  const files=docs.map(f=>({name:f.name,text:stripForSplit(f.text,!!rawCss.trim(),!!js.trim())}));
+  files.push({name:'styles.css',text:rawCss.trim()?rawCss:'/* Site styles */\n'});
+  files.push({name:'script.js',text:js.trim()?js:'// Site script\n'});
+  return files;
+}
+function cbSyncFromVisual(){
+  if(!cbHasVisualContent())return false;
+  const c=cbEnsureCode();
+  const sig=cbVisualSignature();
+  if(c.source==='visual'&&c.visualSig===sig)return false;
+  if(c.source==='manual'&&c.visualSig===sig)return false;
+  const prevActive=c.active,prevPreview=c.preview;
+  const prevFiles=Array.isArray(c.files)?c.files.slice():[];
+  let files;
+  try{files=cbVisualSnapshotFiles()}catch(e){return false}
+  if(!files.length)return false;
+  const genNames=files.map(f=>f.name);
+  const htmls=files.filter(f=>cbKind(f.name)==='html');
+  if(c.source!=='manual'){
+    /* Keep files the user added by hand, and keep CSS and script edits,
+       when the visual site changes and the snapshot is rebuilt. */
+    const oldGen=Array.isArray(c.genFiles)?c.genFiles:prevFiles.filter(f=>f.name==='styles.css'||f.name==='script.js'||genNames.indexOf(f.name)>=0).map(f=>f.name);
+    prevFiles.forEach(f=>{
+      if(oldGen.indexOf(f.name)>=0||genNames.indexOf(f.name)>=0)return;
+      if(!files.some(x=>x.name===f.name))files.push(f);
+    });
+    if(c.cssEdited){
+      const oldCss=prevFiles.find(f=>f.name==='styles.css'),newCss=files.find(f=>f.name==='styles.css');
+      if(oldCss&&newCss)newCss.text=oldCss.text;
+    }
+    if(c.jsEdited){
+      const oldJs=prevFiles.find(f=>f.name==='script.js'),newJs=files.find(f=>f.name==='script.js');
+      if(oldJs&&newJs)newJs.text=oldJs.text;
+    }
+  }
+  c.files=files;
+  c.genFiles=files.filter(f=>genNames.indexOf(f.name)>=0).map(f=>f.name);
+  c.active=prevActive&&files.some(f=>f.name===prevActive)?prevActive:(files.find(f=>f.name==='index.html')||htmls[0]||files[0]).name;
+  c.preview=prevPreview&&htmls.some(f=>f.name===prevPreview)?prevPreview:(htmls.find(f=>f.name==='index.html')||htmls[0]||files[0]).name;
+  c.source='visual';
+  c.visualSig=sig;
+  c.htmlEdited=false;
+  return true;
+}
+function cbTextNodes(root){
+  const out=[];
+  if(!root)return out;
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+  let n;
+  while((n=w.nextNode())){
+    if(!n.nodeValue||!/\S/.test(n.nodeValue))continue;
+    if(n.parentElement&&n.parentElement.closest('script,style'))continue;
+    out.push(n);
+  }
+  return out;
+}
+function cbReplaceProp(el,oldText,newText){
+  const old=String(oldText||'').trim(),neu=String(newText||'').trim();
+  if(!old)return false;
+  const props=['text','name','alt','title','desc','caption','price','tabText','ph','placeholder','href','src','label','content','url','items','blurb'];
+  for(let i=0;i<props.length;i++){
+    const k=props[i];
+    if(typeof el[k]!=='string'||el[k].indexOf(old)<0)continue;
+    el[k]=el[k].split(old).join(neu);
+    return true;
+  }
+  return false;
+}
+function cbApplyBlockDiff(el,baseNode,newNode){
+  if(!el||!baseNode||!newNode)return false;
+  if(baseNode.outerHTML===newNode.outerHTML)return false;
+  let changed=false;
+  const bImg=baseNode.querySelector('img'),nImg=newNode.querySelector('img');
+  if(bImg&&nImg){
+    const bs=bImg.getAttribute('src')||'',ns=nImg.getAttribute('src')||'';
+    if(bs!==ns){el.src=ns;changed=true}
+    const ba=bImg.getAttribute('alt')||'',na=nImg.getAttribute('alt')||'';
+    if(ba!==na){el.alt=na;changed=true}
+  }
+  const bA=baseNode.querySelector('a[href]'),nA=newNode.querySelector('a[href]');
+  if(bA&&nA){
+    const bh=bA.getAttribute('href')||'',nh=nA.getAttribute('href')||'';
+    if(bh!==nh){if('href' in el){el.href=nh;changed=true}else if(el.text&&el.text.indexOf(bh)>=0){el.text=el.text.split(bh).join(nh);changed=true}}
+  }
+  const bTexts=cbTextNodes(baseNode),nTexts=cbTextNodes(newNode);
+  if(bTexts.length===nTexts.length){
+    for(let i=0;i<bTexts.length;i++){
+      const oldV=bTexts[i].nodeValue,newV=nTexts[i].nodeValue;
+      if(oldV===newV)continue;
+      if(cbReplaceProp(el,oldV,newV))changed=true;
+    }
+  }else{
+    const simple=/^(?:h[1-6]|p|lead|quote|button|link|badge|tag|label|eyebrow)$/i.test(String(el.type||''));
+    if(simple){
+      const bText=String(baseNode.textContent||'').replace(/\s+/g,' ').trim();
+      const nText=String(newNode.textContent||'').replace(/\s+/g,' ').trim();
+      if(bText&&nText&&bText!==nText&&typeof el.text==='string'&&el.text.replace(/\s+/g,' ').trim()===bText){
+        el.text=nText;changed=true;
+      }
+    }
+  }
+  if(!changed&&typeof el.text==='string'){
+    const bAll=String(baseNode.textContent||'').replace(/\s+/g,' ').trim();
+    const nAll=String(newNode.textContent||'').replace(/\s+/g,' ').trim();
+    if(bAll&&nAll&&bAll!==nAll&&el.text.indexOf(bAll)>=0){
+      el.text=el.text.split(bAll).join(nAll);changed=true;
+    }
+  }
+  return changed;
+}
+function cbRawPageDoc(page){
+  const prev=cbNoOverrides;cbNoOverrides=true;
+  try{return buildPageDoc(page)}catch(e){return ''}finally{cbNoOverrides=prev}
+}
+function cbApplyCodeToVisual(){
+  const c=cbEnsureCode();
+  if(c.source!=='visual'||!cbHasVisualContent())return false;
+  let changed=false;
+  if(c.htmlEdited&&typeof DOMParser!=='undefined'){
+    const parser=new DOMParser();
+    state.pages.forEach(p=>{
+      const f=c.files.find(x=>x.name===pageFileName(p));
+      if(!f)return;
+      const baseHtml=cbRawPageDoc(p);
+      if(!baseHtml)return;
+      const baseDoc=parser.parseFromString(baseHtml,'text/html');
+      const newDoc=parser.parseFromString(f.text,'text/html');
+      const newTitle=String(newDoc.title||'').trim(),baseTitle=String(baseDoc.title||'').trim();
+      if(newTitle&&newTitle!==baseTitle){p.title=newTitle;changed=true}
+      const newDescEl=newDoc.querySelector('meta[name="description"]'),baseDescEl=baseDoc.querySelector('meta[name="description"]');
+      if(newDescEl){
+        const nd=String(newDescEl.getAttribute('content')||''),bd=baseDescEl?String(baseDescEl.getAttribute('content')||''):'';
+        if(nd!==bd){p.desc=nd;changed=true}
+      }
+      (p.els||[]).forEach(el=>{
+        if(!el||!el.id&&el.id!==0)return;
+        const sel='[data-wf-id="'+String(el.id).replace(/"/g,'\\"')+'"]';
+        const baseNode=baseDoc.querySelector(sel),newNode=newDoc.querySelector(sel);
+        if(baseNode&&newNode&&cbApplyBlockDiff(el,baseNode,newNode))changed=true;
+      });
+    });
+    if(changed)c.htmlEdited=false;
+  }
+  const sig=cbVisualSignature();
+  if(sig!==c.visualSig){c.visualSig=sig;}
+  return changed;
+}
+
 const CB_TYPES={html:'HTML',htm:'HTML',css:'CSS',js:'JS',mjs:'JS',json:'JSON',svg:'SVG',xml:'XML',txt:'TEXT',md:'MD'};
 const CB_ALLOWED=['html','htm','css','js','mjs','json','svg','xml','txt','md'];
 let workMode='visual',cbFullscreen=false,cbPreviewTimer=0,cbSaveNoteTimer=0;
@@ -5868,7 +6083,7 @@ function freshCodeFiles(){
     ].join('\n')}
   ];
 }
-function freshCodeState(){return {files:freshCodeFiles(),active:'index.html',preview:'index.html'};}
+function freshCodeState(){return {files:freshCodeFiles(),active:'index.html',preview:'index.html',source:'starter'};}
 function cbExt(name){const m=String(name||'').toLowerCase().match(/\.([a-z0-9]+)$/);return m?m[1]:'';}
 function cbKind(name){const e=cbExt(name);if(e==='html'||e==='htm')return 'html';if(e==='css')return 'css';if(e==='js'||e==='mjs')return 'js';if(e==='json')return 'json';if(e==='svg')return 'svg';if(e==='xml')return 'html';return 'text';}
 function cbLabel(name){return CB_TYPES[cbExt(name)]||'FILE';}
@@ -5895,7 +6110,17 @@ function cbNormaliseState(raw){
   const active=raw&&raw.active&&files.some(f=>f.name===raw.active)?raw.active:(files.find(f=>f.name==='index.html')||files[0]).name;
   const activeHtml=htmls.some(f=>f.name===active);
   const preview=raw&&raw.preview&&htmls.some(f=>f.name===raw.preview)?raw.preview:(activeHtml?active:first.name);
-  return {files,active,preview};
+  const out={files,active,preview};
+  if(raw){
+    const src=String(raw.source||'');
+    if(src==='visual'||src==='manual'||src==='starter')out.source=src;
+    if(typeof raw.visualSig==='string')out.visualSig=raw.visualSig;
+    if(raw.cssEdited)out.cssEdited=true;
+    if(raw.jsEdited)out.jsEdited=true;
+    if(raw.htmlEdited)out.htmlEdited=true;
+    if(Array.isArray(raw.genFiles))out.genFiles=raw.genFiles.map(x=>cbCleanName(String(x||''))).filter(Boolean);
+  }
+  return out;
 }
 function cbEnsureCode(){
   if(!state.code||!Array.isArray(state.code.files)||!state.code.files.length)state.code=freshCodeState();
@@ -6086,10 +6311,17 @@ function cbOpenFile(name,opts){
 function cbOnInput(){
   const f=cbFile(state.code.active);if(!f)return;
   f.text=$('cbInput').value;
+  const c=cbEnsureCode();
+  if(c.source==='visual'){
+    const k=cbKind(f.name);
+    if(k==='html')c.htmlEdited=true;
+    else if(k==='css')c.cssEdited=true;
+    else if(k==='js')c.jsEdited=true;
+  }
   cbPaintEditor();cbUpdateFileHead();
-  if($('cbSaved'))$('cbSaved').textContent='Saving...';
+  if($('cbSaved'))$('cbSaved').textContent=tr('Saving...');
   clearTimeout(cbSaveNoteTimer);
-  cbSaveNoteTimer=setTimeout(()=>{if($('cbSaved'))$('cbSaved').textContent='Saved in this project'},900);
+  cbSaveNoteTimer=setTimeout(()=>{if($('cbSaved'))$('cbSaved').textContent=tr('Saved in this project')},900);
   save();
   clearTimeout(cbPreviewTimer);
   cbPreviewTimer=setTimeout(()=>cbRefreshPreview(true),260);
@@ -6278,7 +6510,7 @@ function cbAddFile(prefill){
 }
 function cbRenameFile(oldName){
   const f=cbFile(oldName);if(!f)return;
-  askConfirm({title:'Rename '+oldName,msg:'Give the file a new name. Update links in other files if they use the old name.',label:'New file name',value:oldName,ok:'Rename file',onOk:(val)=>{
+  askConfirm({title:tr('Rename {name}',{name:oldName}),msg:'Give the file a new name. Update links in other files if they use the old name.',label:'New file name',value:oldName,ok:'Rename file',onOk:(val)=>{
     let name=cbCleanName(val);
     if(!name){toast('Use a valid file name');return cbRenameFile(oldName);}
     if(!cbExt(name))name+='.'+(cbExt(oldName)||'html');
@@ -6302,7 +6534,7 @@ function cbRenameFile(oldName){
 function cbDeleteFile(name){
   const c=cbEnsureCode(),f=cbFile(name);if(!f)return;
   if(cbKind(name)==='html'&&c.files.filter(x=>cbKind(x.name)==='html').length<=1)return toast('Keep one HTML file so the preview has a page');
-  askConfirm({title:'Delete '+name+'?',msg:'The file is removed from this project. Export a ZIP first if you need a copy.',ok:'Delete file',onOk:()=>{
+  askConfirm({title:tr('Delete {name}?',{name:name}),msg:'The file is removed from this project. Export a ZIP first if you need a copy.',ok:'Delete file',onOk:()=>{
     const idx=c.files.findIndex(x=>x.name===name);if(idx<0)return;
     c.files.splice(idx,1);
     if(c.preview===name)c.preview='';
@@ -6373,6 +6605,9 @@ function cbProjectChanged(){
 function setWorkMode(mode,opts){
   opts=opts||{};
   const on=mode==='code';
+  let applied=false;
+  if(on){cbEnsureCode();cbSyncFromVisual();}
+  else if(workMode==='code'){applied=cbApplyCodeToVisual();}
   workMode=on?'code':'visual';
   if(on)cbEnsureCode();
   document.body.classList.toggle('code-mode',on);
@@ -6389,6 +6624,7 @@ function setWorkMode(mode,opts){
     else cbRefreshPreview(true);
   }else{
     cbSetFull(false);
+    if(applied){try{commit()}catch(e){}try{save()}catch(e){}}
     if(typeof fitZoom==='function'&&state.autofit)fitZoom();
     if(typeof render==='function')render();
   }
@@ -6714,11 +6950,12 @@ function syncSettingsUI(){
   const map={setOptFluid:'expFluid',setOptSplit:'expSplit',setOptMin:'expMin',setOptProject:'expProject',setOptReadme:'expReadme',setOptSingle:'expSingle'};
   Object.keys(map).forEach(id=>{const el=$(id);if(el)el.checked=!!prefs[map[id]]});
   const langs=Array.isArray(state.meta.langs)?state.meta.langs.filter(Boolean):[];
-  if($('setLangNote'))$('setLangNote').textContent=langs.length?langs.length+' extra language'+(langs.length===1?'':'s')+': '+langs.map(L=>L.code+(L.label?' ('+L.label+')':'')).join(', '):'No other languages yet.';
+  if($('setLangNote'))$('setLangNote').textContent=langs.length?tr(langs.length===1?'{n} extra language: {list}':'{n} extra languages: {list}',{n:langs.length,list:langs.map(L=>L.code+(L.label?' ('+L.label+')':'')).join(', ')}):tr('No other languages yet.');
   if($('setLangExample'))$('setLangExample').textContent=state.meta.lang||uiLang();
-  if($('setStorageInfo'))$('setStorageInfo').textContent=(storeMode==='indexeddb'?'IndexedDB in this browser':'Local storage in this browser')+', '+projectList().length+' website'+(projectList().length===1?'':'s')+'.';
+  const projects=projectList().length;
+  if($('setStorageInfo'))$('setStorageInfo').textContent=tr(storeMode==='indexeddb'?'IndexedDB in this browser':'Local storage in this browser')+', '+tr(projects===1?'{n} website':'{n} websites',{n:projects})+'.';
   if($('setStorageBadge'))$('setStorageBadge').textContent=storeMode==='indexeddb'?'IndexedDB':'Local';
-  if($('setFooter'))$('setFooter').textContent='Studio: '+(prefs.uiTheme==='system'?'System':prefs.uiTheme==='dark'?'Dark':'Light')+' · Density: '+prefs.density+' · Site: '+(state.meta.lang||uiLang());
+  if($('setFooter'))$('setFooter').textContent=tr('Studio: {theme} · Density: {density} · Site: {site}',{theme:tr(prefs.uiTheme==='system'?'System':prefs.uiTheme==='dark'?'Dark':'Light'),density:tr(prefs.density==='compact'?'Compact':'Comfortable'),site:state.meta.lang||uiLang()});
 }
 function syncSettingsSite(){
   if(!$('setAccent'))return;
@@ -6743,6 +6980,21 @@ function selectSettingsTab(name){
 function syncUiLangSelects(){
   ['setUiLang','welcomeLang'].forEach(id=>{const el=$(id);if(el)el.value=prefs.uiLang||'en-GB'});
 }
+function refreshLanguageUi(){
+  syncSettingsUI();syncUiLangSelects();
+  if($('elSearch'))$('elSearch').placeholder=tr('Search {n} blocks',{n:Object.keys(REG).length});
+  qa('#catChips .chip').forEach(b=>{if(b.dataset.cat)b.textContent=tr(b.dataset.cat)});
+  const cur=(qa('.chip.on')[0]||{}).dataset?.cat||'All';
+  if(typeof renderInsert==='function'&&$('elList'))renderInsert(cur,($('elSearch')&&$('elSearch').value)||'');
+  if(typeof renderLayers==='function')renderLayers();
+  if(typeof renderPages==='function')renderPages();
+  if(typeof renderHistory==='function')renderHistory();
+  if(typeof renderAssets==='function'&&$('assetList'))renderAssets();
+  if(typeof selected==='function'&&selected()&&typeof syncStyle==='function')syncStyle();
+  if(typeof syncPage==='function')syncPage();
+  if($('pane-check')&&!$('pane-check').hidden&&typeof renderAudit==='function')renderAudit();
+  if(window.WFi18n)WFi18n.apply();
+}
 function setStudioLanguage(code){
   if(!window.WFi18n)return;
   const old=prefs.uiLang||'en-GB';
@@ -6751,8 +7003,15 @@ function setStudioLanguage(code){
   if(next!==old&&(!state.meta.lang||(!state.meta.langUser&&state.meta.lang===old))){
     state.meta.lang=next;syncPage();save();commit();
   }
-  syncSettingsUI();syncUiLangSelects();
+  refreshLanguageUi();
 }
+window.addEventListener('storage',function(ev){
+  if(ev.key!==PREF_KEY||!ev.newValue)return;
+  try{
+    const p=JSON.parse(ev.newValue);
+    if(p&&typeof p.uiLang==='string'&&p.uiLang!==prefs.uiLang&&window.WFi18n&&WFi18n.langs.some(l=>l.code===p.uiLang))setStudioLanguage(p.uiLang);
+  }catch(e){}
+});
 function initUiLanguage(){
   if(!window.WFi18n)return;
   const opts=WFi18n.langs.map(l=>'<option value="'+esc(l.code)+'">'+esc(l.native)+'</option>').join('');
@@ -6769,6 +7028,7 @@ function openSettings(tab){
   if(tab)selectSettingsTab(tab);
   openModal('m-settings');
 }
+window.openSettings=openSettings;
 function initSettings(){
   if(!$('settingsNav'))return;
   qa('#settingsNav [data-set-tab]').forEach(b=>b.addEventListener('click',()=>selectSettingsTab(b.dataset.setTab)));
@@ -6801,7 +7061,9 @@ function initSettings(){
   $('setLang').addEventListener('change',e=>{
     const v=String(e.target.value||'').trim();
     if(!/^[a-z]{2,3}(-[a-zA-Z0-9]{2,8})?$/.test(v)){syncSettingsUI();return}
-    state.meta.lang=v;state.meta.langUser=true;syncPage();save();commit();syncSettingsUI();
+    state.meta.lang=v;state.meta.langUser=true;
+    if(window.WFi18n&&WFi18n.langs.some(l=>l.code===v)&&v!==prefs.uiLang)setStudioLanguage(v);
+    syncPage();save();commit();syncSettingsUI();
   });
   $('setOpenLanguages').addEventListener('click',()=>{closeModal('m-settings');if(window.WFTools&&WFTools.languages)WFTools.languages();else toast('The language tool is still loading')});
   $('setOpenExport').addEventListener('click',()=>{closeModal('m-settings');openModal('m-export');prepareExport()});
@@ -6812,7 +7074,7 @@ function initSettings(){
   $('setImport').addEventListener('click',()=>{closeModal('m-settings');importProject()});
   $('setClearRecent').addEventListener('click',()=>{try{localStorage.removeItem('webforge.recent')}catch(e){};toast('Recent blocks cleared')});
   $('setResetPrefs').addEventListener('click',()=>{
-    askConfirm({title:'Reset the studio settings',msg:'Theme, density, motion, editor and export options go back to their defaults. Your website and its site theme are not changed.',ok:'Reset settings',onOk:()=>{prefs=Object.assign({},DEFAULT_PREFS);savePrefs();if(window.WFi18n)WFi18n.setLang(prefs.uiLang);applyPrefs();render()}});
+    askConfirm({title:'Reset the studio settings',msg:'Theme, density, motion, editor and export options go back to their defaults. Your website and its site theme are not changed.',ok:'Reset settings',onOk:()=>{prefs=Object.assign({},DEFAULT_PREFS);savePrefs();if(window.WFi18n)WFi18n.setLang(prefs.uiLang);applyPrefs();render();refreshLanguageUi()}});
   });
   if($('setFactoryReset'))$('setFactoryReset').addEventListener('click',()=>{
     askConfirm({
@@ -6835,6 +7097,7 @@ function initApp(){
   applyPrefs();
   initUiLanguage();
   applyTheme();
+  if(window.WFi18n)WFi18n.setLang(prefs.uiLang||'en-GB');
   buildInsert();
   initInspector();initLayers();initViewControls();initOutput();initPanels();initPages();initPalette();initModals();initMenus();initKeys();initConfirm();initWorkspaceExtras();initWelcome();initTokens();initComponents();initLibrary();initFind();initSettings();initTableBuilder();initContextMenu();initCodeBuilder();
   renderLayers();renderPages();syncPage();
@@ -6851,13 +7114,14 @@ function initApp(){
     if(document.body.classList.contains('editing'))fitElTools();
   },180)});
   const total=Object.keys(REG).length;
-  $('elSearch').placeholder='Search '+total+' blocks';
+  $('elSearch').placeholder=tr('Search {n} blocks',{n:total});
   const tips=['Tip, hold Shift while resizing to scale proportionally.','Tip, press Ctrl K to insert any of the '+total+' elements.','Tip, switch to Tablet or Mobile to set a version for that screen only.','Tip, the preview shows the real exported site at four device widths.','Tip, the website list keeps every project in this browser.','Tip, a ZIP export includes a sitemap, robots file and your project backup.','Tip, the Check tab reviews titles, alt text, contrast and links.'];
   let ti=0;setInterval(()=>{ti=(ti+1)%tips.length;$('statusTip').textContent=tips[ti]},9000);
   window.addEventListener('beforeunload',()=>{if(savePending)save(true)});
   document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.shiftKey&&e.key.toLowerCase()==='f'){e.preventDefault();openFindModal()}});
   if(!state.els.length)commit();
   else commit();
+  if(window.WFi18n&&prefs.uiLang!=='en-GB')WFi18n.apply();
 }
 
 /* ---------- Website registry ---------- */
@@ -7094,7 +7358,7 @@ async function persistWrite(){
   if(storeMode!=='indexeddb'){
     try{localStorage.setItem(PROJ_KEY,JSON.stringify(projectsCache))}
     catch(e){
-      $('saveState').textContent='Not saved';
+      $('saveState').textContent=tr('Not saved');
       toast('The browser is out of space. Export a project file to keep your work safe.');
       return false;
     }
@@ -7128,9 +7392,9 @@ async function persistWrite(){
     if(!('indexedDB' in window)){
       storeMode='local';persistedSigs=null;
       try{localStorage.setItem(PROJ_KEY,JSON.stringify(projectsCache));return true}
-      catch(err){$('saveState').textContent='Not saved';return false}
+      catch(err){$('saveState').textContent=tr('Not saved');return false}
     }
-    $('saveState').textContent='Retrying save';
+    $('saveState').textContent=tr('Retrying save');
     if(!dbFailed){
       dbFailed=true;
       toast('The save did not finish. Your work is kept and the studio will try again on the next change. Export a project file if you need a copy now.');
@@ -7367,9 +7631,10 @@ function renderHistory(){
   const from=Math.max(0,hist.length-18),rows=[];
   for(let i=hist.length-1;i>=from;i--){
     const m=histMeta[i]||{};
-    rows.push(`<button class="hist-row ${i===hidx?'on':''}" data-hist="${i}" type="button"><span class="hi">${String(i+1).padStart(2,'0')}</span><span class="hl">${esc(m.p||'Restore point')}${m.n!==undefined?', '+m.n+' blocks':''}</span><span class="ht">${esc(m.t||'')}</span></button>`);
+    const count=m.n!==undefined?', '+tr(m.n===1?'{n} block':'{n} blocks',{n:m.n}):'';
+    rows.push(`<button class="hist-row ${i===hidx?'on':''}" data-hist="${i}" type="button"><span class="hi">${String(i+1).padStart(2,'0')}</span><span class="hl" data-i18n-skip>${esc(m.p||tr('Restore point'))}${esc(count)}</span><span class="ht">${esc(m.t||'')}</span></button>`);
   }
-  box.innerHTML=rows.join('')||'<div class="hintline">No history yet. The first edit creates a restore point.</div>';
+  box.innerHTML=rows.join('')||'<div class="hintline">'+esc(tr('No history yet. The first edit creates a restore point.'))+'</div>';
 }
 function restoreHist(i){
   if(!(i>=0&&i<hist.length))return;
@@ -7387,7 +7652,7 @@ function renderAssets(){
   $('assetSummary').innerHTML=mediaCount?`<b>${mediaCount}</b> media ${mediaCount===1?'block':'blocks'} on this page. ${missing?`<b style="color:var(--warn)">${missing}</b> missing alt text.`:'All images with a URL have alt text.'}`:'No media blocks on this page yet. Add an image or gallery and its alternative text can be edited here.';
   list.innerHTML=items.map(e=>`<div class="asset-row" data-asset="${escA(e.id)}">
     <div class="athumb">${e.src?`<img src="${esc(e.src)}" alt="">`:esc((REG[e.type]?.ic||'IMG').slice(0,3))}</div>
-    <div class="ameta"><b>${esc(e.name||REG[e.type]?.lb||e.type)}</b><small>${esc(e.src?e.src.replace(/^https?:\/\//,''):'Built in image set')}</small>${e.src?`<input class="asset-alt" data-alt="${escA(e.id)}" value="${esc(e.alt||'')}" placeholder="Describe this image" aria-label="Alt text">`:''}</div>
+    <div class="ameta"><b data-i18n-skip>${esc(e.name||tr(REG[e.type]?.lb||e.type))}</b><small data-i18n-skip>${esc(e.src?e.src.replace(/^https?:\/\//,''):tr('Built in image set'))}</small>${e.src?`<input class="asset-alt" data-alt="${escA(e.id)}" value="${esc(e.alt||'')}" placeholder="Describe this image" aria-label="Alt text">`:''}</div>
   </div>`).join('')||(mediaCount?'<div class="el-empty">No media matches that filter.</div>':'');
 }
 function contrastRatio(a,b){
@@ -7399,51 +7664,51 @@ function runAudit(){
   const checks=[];let score=100;
   const add=(sev,title,detail,elId)=>{checks.push({sev,title,detail,elId});score-=sev==='fail'?12:sev==='warn'?5:0};
   state.pages.forEach(p=>{
-    if(!p.els.length)add('fail',p.name+' is empty','Add at least one section so the page has something to show.',null);
-    if(!p.title)add('fail',p.name+' has no page title','Search results and browser tabs need a title.',null);
-    else if(p.title.length<15)add('warn',p.name+' title is short','Aim for 15 to 60 characters so the page reads clearly in search.',null);
-    else if(p.title.length>60)add('warn',p.name+' title is long','Titles over 60 characters are often cut in search results.',null);
-    if(!p.desc)add('warn',p.name+' has no description','Write one sentence, around 50 to 160 characters.',null);
-    else if(p.desc.length<50)add('warn',p.name+' description is short','Aim for 50 to 160 characters.',null);
+    if(!p.els.length)add('fail',tr('{name} is empty',{name:p.name}),tr('Add at least one section so the page has something to show.'),null);
+    if(!p.title)add('fail',tr('{name} has no page title',{name:p.name}),tr('Search results and browser tabs need a title.'),null);
+    else if(p.title.length<15)add('warn',tr('{name} title is short',{name:p.name}),tr('Aim for 15 to 60 characters so the page reads clearly in search.'),null);
+    else if(p.title.length>60)add('warn',tr('{name} title is long',{name:p.name}),tr('Titles over 60 characters are often cut in search results.'),null);
+    if(!p.desc)add('warn',tr('{name} has no description',{name:p.name}),tr('Write one sentence, around 50 to 160 characters.'),null);
+    else if(p.desc.length<50)add('warn',tr('{name} description is short',{name:p.name}),tr('Aim for 50 to 160 characters.'),null);
     const h1=p.els.filter(e=>e.type==='h1'||e.type==='academicTitle'||e.type==='display');
-    if(!h1.length&&p.els.length)add('warn',p.name+' has no main heading','Add a heading so the page has a clear subject.',null);
-    if(h1.length>1)add('warn',p.name+' has more than one main heading','Keep one heading at the top level and use smaller headings below it.',h1[1]?.id);
+    if(!h1.length&&p.els.length)add('warn',tr('{name} has no main heading',{name:p.name}),tr('Add a heading so the page has a clear subject.'),null);
+    if(h1.length>1)add('warn',tr('{name} has more than one main heading',{name:p.name}),tr('Keep one heading at the top level and use smaller headings below it.'),h1[1]?.id);
     const imgs=p.els.filter(e=>e.src&&['img','imgRounded','figure','coverImage','imageText','heroImage','productGallery','blogHero'].includes(e.type));
-    imgs.forEach(e=>{if(!e.alt)add('warn','An image is missing alt text','Describe the image for people who cannot see it.',e.id)});
+    imgs.forEach(e=>{if(!e.alt)add('warn',tr('An image is missing alt text'),tr('Describe the image for people who cannot see it.'),e.id)});
     const dead=p.els.filter(e=>e.href==='#');
-    if(dead.length>2)add('warn',dead.length+' links point nowhere','Replace placeholder links with a real address or a page.',dead[0]?.id);
-    if(state.pages.length>1&&!p.els.some(e=>e.type==='pagenav'))add('warn',p.name+' has no page menu','A menu makes it easy to move between pages.',null);
+    if(dead.length>2)add('warn',tr('{n} links point nowhere',{n:dead.length}),tr('Replace placeholder links with a real address or a page.'),dead[0]?.id);
+    if(state.pages.length>1&&!p.els.some(e=>e.type==='pagenav'))add('warn',tr('{name} has no page menu',{name:p.name}),tr('A menu makes it easy to move between pages.'),null);
   });
   state.pages.forEach(p=>{
     const heads=p.els.filter(e=>['h1','h2','h3','display','academicTitle'].includes(e.type));
-    if(heads.length&&!['h1','display','academicTitle'].includes(heads[0].type))add('info',p.name+' starts with a lower level heading','A screen reader meets the page through its first heading. Make that heading the main one.',heads[0].id);
+    if(heads.length&&!['h1','display','academicTitle'].includes(heads[0].type))add('info',tr('{name} starts with a lower level heading',{name:p.name}),tr('A screen reader meets the page through its first heading. Make that heading the main one.'),heads[0].id);
     p.els.forEach(e=>{
       const fg=typeof e.col==='string'?e.col:'';
       const bg=typeof e.bg==='string'?e.bg:'';
       if(/^#[0-9a-f]{6}$/i.test(fg)&&/^#[0-9a-f]{6}$/i.test(bg)){
         const cr=contrastRatio(fg,bg);
-        if(cr<4.5&&['p','lead','h1','h2','h3','quote','caption','label','faqItem','abstractBlock'].includes(e.type))add('warn','Low text contrast on '+p.name,'This text sits at '+cr.toFixed(1)+' to 1 against its background. Aim for 4.5 to 1 or higher.',e.id);
+        if(cr<4.5&&['p','lead','h1','h2','h3','quote','caption','label','faqItem','abstractBlock'].includes(e.type))add('warn',tr('Low text contrast on {name}',{name:p.name}),tr('This text sits at {ratio} to 1 against its background. Aim for 4.5 to 1 or higher.',{ratio:cr.toFixed(1)}),e.id);
       }
-      if(typeof e.text==='string'&&/^(click here|read more|learn more|more|here|link)$/i.test(e.text.trim()))add('info','Vague link text on '+p.name,'Name the destination so the link still makes sense out of context.',e.id);
+      if(typeof e.text==='string'&&/^(click here|read more|learn more|more|here|link)$/i.test(e.text.trim()))add('info',tr('Vague link text on {name}',{name:p.name}),tr('Name the destination so the link still makes sense out of context.'),e.id);
     });
     const forms=p.els.filter(e=>/^form/.test(e.type));
-    if(forms.length)add('info',forms.length+' form block'+(forms.length===1?'':'s')+' on '+p.name,'Every field needs a visible label and a clear error message before the form goes live.',forms[0].id);
+    if(forms.length)add('info',tr(forms.length===1?'{n} form block on {name}':'{n} form blocks on {name}',{n:forms.length,name:p.name}),tr('Every field needs a visible label and a clear error message before the form goes live.'),forms[0].id);
   });
   const ratio=contrastRatio(state.theme.accent,'#ffffff');
-  if(ratio<3)add('warn','Accent contrast is low','The accent colour is hard to read on white. Try a deeper colour.',null);
-  if(state.theme.body==='Georgia,serif'&&state.pages.some(p=>p.els.some(e=>e.type==='formContact')))add('info','Serif body with forms','Consider a sans serif body for small form labels.',null);
-  if(state.meta.head||state.meta.css)add('info','Custom code is present','Check custom head tags and CSS in the exported file.',null);
+  if(ratio<3)add('warn',tr('Accent contrast is low'),tr('The accent colour is hard to read on white. Try a deeper colour.'),null);
+  if(state.theme.body==='Georgia,serif'&&state.pages.some(p=>p.els.some(e=>e.type==='formContact')))add('info',tr('Serif body with forms'),tr('Consider a sans serif body for small form labels.'),null);
+  if(state.meta.head||state.meta.css)add('info',tr('Custom code is present'),tr('Check custom head tags and CSS in the exported file.'),null);
   const forms=state.pages.reduce((n,p)=>n+p.els.filter(e=>/^form|Form$|otp|inputText|textarea|selectField/.test(e.type)).length,0);
-  if(forms)add('info',forms+' form blocks found','Forms are visual only. Connect them to your own form service before you export.',null);
+  if(forms)add('info',tr('{n} form blocks found',{n:forms}),tr('Forms are visual only. Connect them to your own form service before you export.'),null);
   const imgs=mediaElements().filter(e=>e.src).length;
-  if(imgs>4)add('info',imgs+' images load from external URLs','Download and host the images yourself for a fully portable site.',null);
+  if(imgs>4)add('info',tr('{n} images load from external URLs',{n:imgs}),tr('Download and host the images yourself for a fully portable site.'),null);
   const pct=Math.max(0,Math.min(100,Math.round(score)));
   $('auditRing').style.setProperty('--p',pct+'%');
   $('auditScore').textContent=pct;
-  $('auditTitle').textContent=pct>=90?'Ready to export':pct>=70?'A few things to improve':'Needs attention';
-  $('auditNote').textContent=checks.length?checks.filter(c=>c.sev!=='info').length+' issues worth a look. Everything is checked locally.':'No issues found. The site is ready to export.';
+  $('auditTitle').textContent=tr(pct>=90?'Ready to export':pct>=70?'A few things to improve':'Needs attention');
+  $('auditNote').textContent=tr(checks.length?'{n} issues worth a look. Everything is checked locally.':'No issues found. The site is ready to export.',{n:checks.filter(c=>c.sev!=='info').length});
   const icon={pass:'&#10003;',warn:'!',fail:'x',info:'i'};
-  $('auditList').innerHTML=checks.length?checks.map(c=>`<button class="check-row ${c.sev}" type="button" ${c.elId?`data-audit-el="${escA(c.elId)}"`:''}><span class="cdot">${icon[c.sev]||'i'}</span><span class="ct"><b>${esc(c.title)}</b><small>${esc(c.detail)}</small></span>${c.elId?'<span class="cgo">Select</span>':''}</button>`).join(''):`<div class="check-row pass"><span class="cdot">&#10003;</span><span class="ct"><b>No issues found</b><small>Titles, descriptions, headings, alt text and links all look good.</small></span></div>`;
+  $('auditList').innerHTML=checks.length?checks.map(c=>`<button class="check-row ${c.sev}" type="button" ${c.elId?`data-audit-el="${escA(c.elId)}"`:''}><span class="cdot">${icon[c.sev]||'i'}</span><span class="ct" data-i18n-skip><b>${esc(c.title)}</b><small>${esc(c.detail)}</small></span>${c.elId?'<span class="cgo">'+esc(tr('Select'))+'</span>':''}</button>`).join(''):`<div class="check-row pass"><span class="cdot">&#10003;</span><span class="ct" data-i18n-skip><b>${esc(tr('No issues found'))}</b><small>${esc(tr('Titles, descriptions, headings, alt text and links all look good.'))}</small></span></div>`;
   return checks;
 }
 function renderAudit(){runAudit()}
@@ -7559,6 +7824,10 @@ let hadDraft=false,bootRoute=true;
   else if(!state.pages.length)newBlankProject();
   if(!document.body.classList.contains('editing'))showEditor();
   if(window.__wfBootCodeMode||prefs.workMode==='code'){window.__wfBootCodeMode=false;setWorkMode('code',{silent:true});}
+  try{
+    const sq=new URLSearchParams(location.search).get('settings');
+    if(sq!==null){const tab=sq&&sq!=='1'?sq:'';if(tab)selectSettingsTab(tab);openSettings(tab||undefined);}
+  }catch(e){}
   syncStudioUrl();
   window.addEventListener('hashchange',()=>{applyStudioRoute()});
   if(location.hash==='#guide')location.replace(wfUrl('guide'));
@@ -7596,5 +7865,6 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
 <script src="js/studio-backup.js"></script>
 <script src="js/studio-codeconsole.js"></script>
 <script src="js/studio-phone.js"></script>
+<script src="js/site-controls.js"></script>
 </body>
 </html>

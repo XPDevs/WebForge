@@ -155,6 +155,8 @@ button{cursor:pointer;background:none;border:0}
   .search{flex:1 1 100%;min-width:0}
 }
 </style>
+<link rel="stylesheet" href="css/site-controls.css">
+<script src="js/site-i18n.js"></script>
 </head>
 <body>
 <header class="site-header">
@@ -308,17 +310,12 @@ button{cursor:pointer;background:none;border:0}
   </div>
 </div>
 
-<script src="js/studio-i18n.js"></script>
 <script src="js/studio-routes.js"></script>
 
 <script>
 (function () {
   'use strict';
   var routes = window.WFRoutes;
-  try {
-    var uiPrefs = JSON.parse(localStorage.getItem('webforge.studio.settings.v1') || 'null');
-    if (uiPrefs && window.WFi18n) WFi18n.setLang(uiPrefs.uiLang || 'en-GB');
-  } catch (error) {}
   var DB_NAME = 'webforge.studio';
   var PROJ_KEY = 'webforge.projects.v2';
   var sites = document.getElementById('sites');
@@ -342,8 +339,15 @@ button{cursor:pointer;background:none;border:0}
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
     });
   }
+  function T(text, vars) { return window.WFi18n ? WFi18n.t(text, vars) : String(text == null ? '' : text); }
   function pad(n) { return String(n).padStart(2, '0'); }
-  function label(status) { return status === 'ready' ? 'Ready' : status === 'review' ? 'In review' : 'Draft'; }
+  function whenText(ts) {
+    var w = routes.when(ts);
+    var m = w.match(/^(\d+) (min|hour|hours|day|days) ago$/);
+    if (m) return T(m[2] === 'min' ? '{n} min ago' : m[2] === 'hour' ? '{n} hour ago' : m[2] === 'hours' ? '{n} hours ago' : m[2] === 'day' ? '{n} day ago' : '{n} days ago', { n: m[1] });
+    return T(w);
+  }
+  function label(status) { return T(status === 'ready' ? 'Ready' : status === 'review' ? 'In review' : 'Draft'); }
   function statusClass(status) { return status === 'ready' ? 'ready' : status === 'review' ? 'review' : ''; }
 
   function legacy() {
@@ -516,27 +520,31 @@ button{cursor:pointer;background:none;border:0}
     var href = routes.studioUrl(p.num);
     var status = p.status || 'draft';
     var chips = pages.slice(0, 5).map(function (pg) {
-      return '<a class="pchip" href="' + routes.studioUrl(p.num, pg.num) + '" title="Open ' + esc(pg.name || 'page') + '">' + esc(pg.name || 'Page') + '</a>';
+      var pgName = pg.name || T('Page');
+      return '<a class="pchip" href="' + routes.studioUrl(p.num, pg.num) + '" data-i18n-skip title="' + esc(T('Open {name}', { name: pgName })) + '">' + esc(pgName) + '</a>';
     }).join('');
     if (pages.length > 5) chips += '<span class="pchip more">+' + (pages.length - 5) + '</span>';
+    var pageText = T(pages.length === 1 ? '{n} page' : '{n} pages', { n: pages.length });
+    var blockText = T(blocks === 1 ? '{n} block' : '{n} blocks', { n: blocks });
+    var savedText = T('Saved {when}', { when: whenText(p.updated) });
     return '<article class="site" data-id="' + esc(p.id) + '">' +
-      '<span class="site-num" title="Website number">' + pad(p.num) + '</span>' +
+      '<span class="site-num" title="' + esc(T('Website number')) + '">' + pad(p.num) + '</span>' +
       '<div class="site-body">' +
-        '<h3><a href="' + href + '">' + esc(p.name || 'Untitled website') + '</a></h3>' +
-        '<p class="site-meta"><span class="status ' + statusClass(status) + '">' + label(status) + '</span>' + pages.length + ' page' + (pages.length === 1 ? '' : 's') + ' · ' + blocks + ' block' + (blocks === 1 ? '' : 's') + ' · Saved ' + esc(routes.when(p.updated)) + '</p>' +
-        (chips ? '<div class="site-pages"><span class="pchip-label">Pages</span>' + chips + '</div>' : '') +
+        '<h3><a href="' + href + '" data-i18n-skip>' + esc(p.name || T('Untitled website')) + '</a></h3>' +
+        '<p class="site-meta"><span class="status ' + statusClass(status) + '">' + esc(label(status)) + '</span>' + esc(pageText) + ' · ' + esc(blockText) + ' · ' + esc(savedText) + '</p>' +
+        (chips ? '<div class="site-pages"><span class="pchip-label">' + esc(T('Pages')) + '</span>' + chips + '</div>' : '') +
       '</div>' +
       '<div class="site-side">' +
-        '<a class="site-open" href="' + href + '" aria-label="Open ' + esc(p.name || 'website') + '">Open' +
+        '<a class="site-open" href="' + href + '" aria-label="' + esc(T('Open {name}', { name: p.name || T('website') })) + '">' + esc(T('Open')) +
           '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>' +
-        '<details class="menu"><summary title="More actions for ' + esc(p.name || 'this website') + '" aria-label="More actions for ' + esc(p.name || 'this website') + '">···</summary>' +
+        '<details class="menu"><summary title="' + esc(T('More actions for {name}', { name: p.name || T('this website') })) + '" aria-label="' + esc(T('More actions for {name}', { name: p.name || T('this website') })) + '">···</summary>' +
           '<div class="menu-pop">' +
-            '<button type="button" data-act="rename">Rename</button>' +
-            '<button type="button" data-act="dup">Duplicate</button>' +
-            '<button type="button" data-act="ready">Mark as ready</button>' +
-            '<button type="button" data-act="review">Move to review</button>' +
-            '<button type="button" data-act="draft">Move to draft</button>' +
-            '<hr><button type="button" class="danger" data-act="del">Delete website</button>' +
+            '<button type="button" data-act="rename">' + esc(T('Rename')) + '</button>' +
+            '<button type="button" data-act="dup">' + esc(T('Duplicate')) + '</button>' +
+            '<button type="button" data-act="ready">' + esc(T('Mark as ready')) + '</button>' +
+            '<button type="button" data-act="review">' + esc(T('Move to review')) + '</button>' +
+            '<button type="button" data-act="draft">' + esc(T('Move to draft')) + '</button>' +
+            '<hr><button type="button" class="danger" data-act="del">' + esc(T('Delete website')) + '</button>' +
           '</div>' +
         '</details>' +
       '</div>' +
@@ -601,26 +609,26 @@ button{cursor:pointer;background:none;border:0}
     if (!libAssets.length) { section.hidden = true; grid.innerHTML = ''; return; }
     var uses = assetUse(), unused = 0, total = 0;
     libAssets.forEach(function (a) { total += Number(a.size) || 0; if (!uses[a.data]) unused++; });
-    document.getElementById('libCount').textContent = libAssets.length + (libAssets.length === 1 ? ' asset' : ' assets') + ' · ' + fmtSize(total);
-    document.getElementById('libFoot').textContent = unused ? unused + (unused === 1 ? ' asset is' : ' assets are') + ' not used on any website yet.' : 'Every asset is used on a website.';
+    document.getElementById('libCount').textContent = T(libAssets.length === 1 ? '{n} asset' : '{n} assets', { n: libAssets.length }) + ' · ' + fmtSize(total);
+    document.getElementById('libFoot').textContent = unused ? T(unused === 1 ? '{n} asset is not used on any website yet.' : '{n} assets are not used on any website yet.', { n: unused }) : T('Every asset is used on a website.');
     grid.innerHTML = libAssets.map(function (a) {
       var kind = assetKind(a), isImg = kind === 'image';
       var use = uses[a.data], sites = use ? Object.keys(use.sites).length : 0;
-      var where = use ? (sites ? 'Used in ' + sites + (sites === 1 ? ' website' : ' websites') : 'Used in a component') : 'Not used yet';
+      var where = use ? (sites ? T(sites === 1 ? 'Used in {n} website' : 'Used in {n} websites', { n: sites }) : T('Used in a component')) : T('Not used yet');
       var ext = (String(a.name || '').match(/\.([a-z0-9]+)$/i) || [])[1];
-      var label = kind === 'video' ? 'Video' : kind === 'audio' ? 'Audio' : kind === 'image' ? 'Image' : (ext ? ext.toUpperCase() : 'File');
+      var label = kind === 'video' ? T('Video') : kind === 'audio' ? T('Audio') : kind === 'image' ? T('Image') : (ext ? ext.toUpperCase() : T('File'));
       var badge = kind === 'video' ? 'VID' : kind === 'audio' ? 'AUD' : (ext ? ext.toUpperCase() : 'FILE');
       return '<div class="lib-card" data-id="' + esc(a.id) + '">' +
-        (isImg ? '<span class="lib-thumb" style="background-image:url(\'' + String(a.data || '').replace(/'/g, '%27') + '\')" role="img" aria-label="' + esc(a.name || 'Asset') + '"></span>' : '<span class="lib-thumb kind-' + kind + '">' + esc(badge.slice(0, 4)) + '</span>') +
-        '<div class="lib-body"><div class="lib-meta"><b title="' + esc(a.name || 'Asset') + '">' + esc(a.name || 'Asset') + '</b><span>' + esc(label) + ' · ' + fmtSize(a.size) + ' · ' + where + '</span></div>' +
-        '<div class="lib-actions"><button type="button" class="btn" data-libact="rename">Rename</button><button type="button" class="btn lib-del" data-libact="del">Delete</button></div></div>' +
+        (isImg ? '<span class="lib-thumb" style="background-image:url(\'' + String(a.data || '').replace(/'/g, '%27') + '\')" role="img" data-i18n-skip aria-label="' + esc(a.name || T('Asset')) + '"></span>' : '<span class="lib-thumb kind-' + kind + '">' + esc(badge.slice(0, 4)) + '</span>') +
+        '<div class="lib-body"><div class="lib-meta"><b data-i18n-skip title="' + esc(a.name || T('Asset')) + '">' + esc(a.name || T('Asset')) + '</b><span>' + esc(label) + ' · ' + fmtSize(a.size) + ' · ' + esc(where) + '</span></div>' +
+        '<div class="lib-actions"><button type="button" class="btn" data-libact="rename">' + esc(T('Rename')) + '</button><button type="button" class="btn lib-del" data-libact="del">' + esc(T('Delete')) + '</button></div></div>' +
       '</div>';
     }).join('');
     section.hidden = false;
   }
 
   function showMessage(text, bad) {
-    message.textContent = text;
+    message.textContent = T(text);
     message.className = 'msg' + (bad ? ' bad' : '');
     message.hidden = false;
   }
@@ -638,8 +646,8 @@ button{cursor:pointer;background:none;border:0}
     document.getElementById('factBlocks').textContent = blocks;
     renderFilters();
     var shown = visible();
-    count.textContent = !all.length ? '' : (shown.length === all.length ? all.length + (all.length === 1 ? ' website' : ' websites') : shown.length + ' of ' + all.length + ' websites');
-    storeNote.textContent = mode === 'indexeddb' ? 'IndexedDB in this browser' : 'Local storage in this browser';
+    count.textContent = !all.length ? '' : (shown.length === all.length ? T(all.length === 1 ? '{n} website' : '{n} websites', { n: all.length }) : T('{shown} of {total} websites', { shown: shown.length, total: all.length }));
+    storeNote.textContent = T(mode === 'indexeddb' ? 'IndexedDB in this browser' : 'Local storage in this browser');
     renderLibrary();
 
     if (!all.length) {
@@ -647,9 +655,9 @@ button{cursor:pointer;background:none;border:0}
       empty.hidden = false;
       empty.innerHTML = '<div class="panel">' +
         '<span class="mark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></span>' +
-        '<h3>No websites yet</h3>' +
-        '<p>Start a blank page or choose a finished template. Everything stays in this browser until you export it.</p>' +
-        '<div class="row"><a class="btn primary" href="studio.html#/new">New website</a><a class="btn" href="store.html">Browse templates</a><a class="btn ghost" href="index.html">Go to the homepage</a></div>' +
+        '<h3>' + esc(T('No websites yet')) + '</h3>' +
+        '<p>' + esc(T('Start a blank page or choose a finished template. Everything stays in this browser until you export it.')) + '</p>' +
+        '<div class="row"><a class="btn primary" href="studio.html#/new">' + esc(T('New website')) + '</a><a class="btn" href="store.html">' + esc(T('Browse templates')) + '</a><a class="btn ghost" href="index.html">' + esc(T('Go to the homepage')) + '</a></div>' +
       '</div>';
       return;
     }
@@ -657,9 +665,9 @@ button{cursor:pointer;background:none;border:0}
       sites.innerHTML = '';
       empty.hidden = false;
       empty.innerHTML = '<div class="panel">' +
-        '<h3>No websites match this view</h3>' +
-        '<p>Try another status, or clear the search to see all ' + all.length + ' websites.</p>' +
-        '<div class="row"><button type="button" class="btn primary" id="clearView">Show all websites</button></div>' +
+        '<h3>' + esc(T('No websites match this view')) + '</h3>' +
+        '<p>' + esc(T('Try another status, or clear the search to see all {n} websites.', { n: all.length })) + '</p>' +
+        '<div class="row"><button type="button" class="btn primary" id="clearView">' + esc(T('Show all websites')) + '</button></div>' +
       '</div>';
       return;
     }
@@ -673,11 +681,11 @@ button{cursor:pointer;background:none;border:0}
 
   function openDialog(opts) {
     pending = opts;
-    dlgTitle.textContent = opts.title;
-    dlgMsg.textContent = opts.msg || '';
+    dlgTitle.textContent = T(opts.title);
+    dlgMsg.textContent = T(opts.msg || '');
     dlgInput.value = opts.value || '';
     dlgInput.hidden = !opts.input;
-    dlgOk.textContent = opts.ok || 'Save';
+    dlgOk.textContent = T(opts.ok || 'Save');
     dlgOk.className = 'btn ' + (opts.danger ? 'danger' : 'primary');
     dlg.hidden = false;
     if (opts.input) setTimeout(function () { dlgInput.focus(); dlgInput.select(); }, 30);
@@ -729,14 +737,14 @@ button{cursor:pointer;background:none;border:0}
 
     if (act === 'rename') {
       openDialog({
-        title: 'Rename website',
-        msg: 'The name appears on the dashboard and in the exported page titles.',
-        input: true, value: p.name || '', ok: 'Save name',
+        title: T('Rename website'),
+        msg: T('The name appears on the dashboard and in the exported page titles.'),
+        input: true, value: p.name || '', ok: T('Save name'),
         onOk: function (name) {
           if (!name) return;
           saveList(all.map(function (x) {
             return x.id === p.id ? Object.assign({}, x, { name: name, updated: Date.now() }) : x;
-          }), 'Website renamed');
+          }), T('Website renamed'));
         }
       });
       return;
@@ -745,25 +753,25 @@ button{cursor:pointer;background:none;border:0}
       var copy = JSON.parse(JSON.stringify(p));
       copy.id = 'w' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
       copy.num = routes.nextProjectNum(all);
-      copy.name = (p.name || 'Website') + ' copy';
+      copy.name = (p.name || T('Website')) + ' ' + T('copy');
       copy.created = Date.now();
       copy.updated = Date.now();
-      saveList([copy].concat(all), 'Website duplicated');
+      saveList([copy].concat(all), T('Website duplicated'));
       return;
     }
     if (act === 'ready' || act === 'review' || act === 'draft') {
       saveList(all.map(function (x) {
         return x.id === p.id ? Object.assign({}, x, { status: act, updated: Date.now() }) : x;
-      }), 'Status set to ' + label(act));
+      }), T('Status set to {status}', { status: label(act) }));
       return;
     }
     if (act === 'del') {
       openDialog({
-        title: 'Delete ' + (p.name || 'this website'),
-        msg: 'The website and all its pages are removed from this browser. An exported ZIP or project file stays yours. This cannot be undone.',
-        ok: 'Delete website', danger: true,
+        title: T('Delete {name}', { name: p.name || T('this website') }),
+        msg: T('The website and all its pages are removed from this browser. An exported ZIP or project file stays yours. This cannot be undone.'),
+        ok: T('Delete website'), danger: true,
         onOk: function () {
-          saveList(all.filter(function (x) { return x.id !== p.id; }), 'Website deleted');
+          saveList(all.filter(function (x) { return x.id !== p.id; }), T('Website deleted'));
         }
       });
     }
@@ -777,9 +785,9 @@ button{cursor:pointer;background:none;border:0}
     var act = btn.getAttribute('data-libact');
     if (act === 'rename') {
       openDialog({
-        title: 'Rename media',
-        msg: 'The new name shows in the shared library. Websites that already use this file keep their own copy.',
-        input: true, value: a.name || '', ok: 'Save name',
+        title: T('Rename media'),
+        msg: T('The new name shows in the shared library. Websites that already use this file keep their own copy.'),
+        input: true, value: a.name || '', ok: T('Save name'),
         onOk: function (name) {
           if (!name) return;
           var next = Object.assign({}, a, { name: name, updated: Date.now() });
@@ -787,7 +795,7 @@ button{cursor:pointer;background:none;border:0}
           writeAsset(next, false, nextList).then(function () {
             libAssets = nextList;
             renderLibrary();
-            showMessage('Media renamed', false);
+            showMessage(T('Media renamed'), false);
           }).catch(function () {
             showMessage('The browser refused the change. Open the studio and try again.', true);
             paint();
@@ -798,15 +806,15 @@ button{cursor:pointer;background:none;border:0}
     }
     if (act === 'del') {
       openDialog({
-        title: 'Delete ' + (a.name || 'this file'),
-        msg: 'The file is removed from the shared library. Websites that already use it keep their own copy. This cannot be undone.',
-        ok: 'Delete media', danger: true,
+        title: T('Delete {name}', { name: a.name || T('this file') }),
+        msg: T('The file is removed from the shared library. Websites that already use it keep their own copy. This cannot be undone.'),
+        ok: T('Delete media'), danger: true,
         onOk: function () {
           var nextList = libAssets.filter(function (x) { return x.id !== a.id; });
           writeAsset(a, true, nextList).then(function () {
             libAssets = nextList;
             renderLibrary();
-            showMessage('Media deleted', false);
+            showMessage(T('Media deleted'), false);
           }).catch(function () {
             showMessage('The browser refused the change. Open the studio and try again.', true);
             paint();
@@ -830,6 +838,7 @@ button{cursor:pointer;background:none;border:0}
   });
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && !dlg.hidden) closeDialog(); });
 
+  window.addEventListener('wf-lang', function () { paint(); renderLibrary(); });
   readProjects().then(function (result) {
     all = result.list;
     mode = result.mode;
@@ -850,5 +859,6 @@ button{cursor:pointer;background:none;border:0}
 })();
 </script>
 
+<script src="js/site-controls.js"></script>
 </body>
 </html>
