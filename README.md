@@ -6,7 +6,7 @@ The public website and the studio chrome use the XPDevs design system, shared in
 
 **No account. No backend. No copy written by AI. Your files, hosted anywhere.**
 
-Version 3.10 adds a full manual code builder and a deep code guide. Switch the studio to Code mode to write HTML, CSS and JavaScript in virtual files with a live preview on the right. Choose Split, Code, Preview or Full screen, test Desktop, Tablet and Mobile widths, and export one HTML file with CSS and JS inline or a ZIP of every file. The new code guide has 19 chapters and teaches HTML, CSS and JavaScript from the first tag to publishing, with examples for the code builder. Everything from 3.9 stays, including the table builder, the full right click menu and clean, minimal code export.
+Version 3.10 adds a full manual code builder and a deep code guide. Switch the studio to Code mode to write HTML, CSS and JavaScript in virtual files with a live preview on the right. Choose Split, Code, Preview or Full screen, test Desktop, Tablet and Mobile widths, and export one HTML file with CSS and JS inline or a ZIP of every file. The new code guide has 19 chapters and teaches HTML, CSS and JavaScript from the first tag to publishing, with examples for the code builder. Everything from 3.9 stays, including the table builder, the full right click menu and clean, minimal code export. The editor now also keeps responsive image sets, warns about heavy images, shows preview errors in the code builder and offers a compact editing view on a phone.
 
 ## Contents
 
@@ -112,7 +112,7 @@ It works from a folder, a static host or a USB stick. Keep the files together: t
 | `js/studio-fonts.js` | Generated font data for single file exports and the shared fonts folder in ZIP exports, built by `npm run fonts` |
 | `js/studio-content.js` | Extra blocks, templates and colour themes |
 | `js/studio-templates.js` | 180 generated sector templates: 24 sectors by page format, each with its own palette, copy and 1 to 4 pages |
-| `js/studio-more.js` | Folders, tags, bulk actions, named versions, size report, weight panel and publish checklist |
+| `js/studio-more.js` | Folders, tags, bulk actions, named versions, size report, weight panel with image weight warnings and resize, and publish checklist |
 | `js/studio-tools.js` | Content packs, collections, code editor, motion timeline, SVG and image studios, languages, form endpoints, layout presets and the deployment assistant |
 | `js/studio-plus.js` | 191 local Studio actions across 12 categories, with its own searchable panel and command palette entries |
 | `js/studio-import.js` | Project JSON importer and the HTML importer that turns every element in a page into its own block |
@@ -120,11 +120,13 @@ It works from a folder, a static host or a USB stick. Keep the files together: t
 | `js/studio-responsive.js` | Desktop, tablet and mobile overrides with live preview and exported media rules |
 | `js/studio-update.js` | Version and service worker update detection |
 | `js/studio-backup.js` | Folder backups, backup restore, storage protection and undo history that survives a reload |
+| `js/studio-codeconsole.js` | Code builder error console for preview errors and failed requests, plus the Format button |
+| `js/studio-phone.js` | Compact phone editing view for text edits, page switching, save, preview and publishing on small screens |
 | `css/fonts.css` | Local Inter, Bricolage Grotesque and JetBrains Mono font faces |
 
 ### Tests
 
-Run `npm install` once, then `npm test` (or `npx playwright test`). The suite starts a local server and runs in Chromium, Firefox and WebKit. Add `--project=chromium`, `--project=firefox` or `--project=webkit` to run one engine. It covers clean addresses and links on every public page, the guide and code guide, the code builder and its export, blocks, tables, responsive controls, imports, Studio tools, Studio actions, the publishing studio, storage and backups, export options and regression tests for past bugs. Set `WF_TEST_PORT=3101` to run on another port.
+Run `npm install` once, then `npm test` (or `npx playwright test`). The suite starts a local server and runs in Chromium, Firefox and WebKit. Add `--project=chromium`, `--project=firefox` or `--project=webkit` to run one engine. It covers clean addresses and links on every public page, the guide and code guide, the code builder and its export, the error console and formatter, responsive image sets, image weight warnings, the phone editing view, blocks, tables, responsive controls, imports, Studio tools, Studio actions, the publishing studio, storage and backups, export options and regression tests for past bugs. Set `WF_TEST_PORT=3101` to run on another port.
 
 ### Hosting and configuration
 
@@ -312,7 +314,7 @@ See [Privacy Policy](privacy.html) and [Terms of Service](terms.html) for the fu
 ### Honest limits
 
 - This is a manual builder, not a hosted platform.
-- There is no server side rendering, built in payment processing, user accounts or automatic responsive image sets.
+- There is no server side rendering, built in payment processing or user accounts. Responsive image sets apply to uploaded photos in folder and ZIP exports. The single website file keeps one inline copy, and images at a web address stay as they are.
 - Store checkout hands off to a payment link you provide.
 - A page whose content is drawn by JavaScript at runtime cannot be imported as editable blocks until it is exported as rendered HTML.
 - Clean URLs need a host that rewrites requests, or the included fallback router. A plain `file://` folder keeps `.html` links.
@@ -388,6 +390,7 @@ Everything the studio and this website can do, grouped by area. Every step runs 
 - Undo and redo, 80 steps of history, autosave in this browser and a status bar with the selection and history count. Undo history survives a reload for seven days.
 - Save icon in the top bar and Ctrl S save the website at once, without a download. A short note under the icon confirms the save and says autosave is on, then fades away after a few seconds.
 - Review mode shows the built site full screen with page controls, so a finished site can be checked on a phone or tablet.
+- Compact phone view at 700 pixels wide and below: edit the text of blocks on the current page, switch pages, save, open the read only preview and open publishing and export. The canvas, drag and drop and styling stay on the desktop editor.
 - Command palette (Ctrl K) that searches project, edit, view, site, file, theme and Studio actions, and every block.
 - Preview overlay at 1440, 1280, 834 and 390 pixels, with a page picker, refresh, open in a tab and print.
 - 21 keyboard shortcuts: Undo (Ctrl Z), Redo (Ctrl Y), command palette (Ctrl K), duplicate (Ctrl D), copy (Ctrl C), cut (Ctrl X), paste (Ctrl V), delete (Del), deselect (Esc), nudge one pixel (arrow keys), nudge ten pixels (Shift and arrow keys), bring forward (Ctrl ]), send backward (Ctrl [), preview (Ctrl Enter), save the website (Ctrl S), download ZIP (Ctrl Shift S), close any panel (Esc), open template store (palette), run site check (palette), find and replace (Ctrl Shift F) and studio settings (Ctrl ,).
@@ -397,6 +400,8 @@ Everything the studio and this website can do, grouped by area. Every step runs 
 - Visual / Code switch in the top bar, the top bar menu and the command palette. `studio?mode=code` opens the code builder directly. The switch remembers your choice.
 - Virtual files stored with the project: a new project starts with `index.html`, `styles.css` and `script.js`. Add, rename, copy and delete files, including files in folders such as `pages/about.html`. Allowed types are HTML, CSS, JS, JSON, SVG, XML, text and Markdown.
 - Code editor with syntax colour for HTML, CSS, JS, JSON and SVG, line numbers, current line and column, Tab and Shift Tab indentation, smart Enter indentation, Ctrl Enter to run the preview immediately and Ctrl S to save.
+- Error console under the editor lists JavaScript errors, unhandled promise rejections, console errors and failed requests such as a missing stylesheet or image. Each entry shows the file and line when known, and a click opens that file at the line. The console clears on each preview run.
+- Format button tidies the active file: two space indentation for HTML, SVG and XML, one declaration per line for CSS, reindented lines for JS and two space JSON for valid JSON. Formatting the same file twice gives the same result.
 - Live preview that inlines local CSS links and `@import`, local scripts (keeping `defer` and module type), local SVG images and CSS `url()` SVG files. Internal links between your own HTML files navigate the preview and update the page selector.
 - Layouts: Split (files, code and preview), Code only, Preview only and Full screen. Preview widths: Desktop, Tablet at 834 pixels and Mobile at 390 pixels. Open tab renders the inlined page in a new browser tab.
 - Export HTML writes the preview page as one file with CSS and JS inlined. Export ZIP writes every virtual file with its folder structure kept.
@@ -452,18 +457,19 @@ Everything the studio and this website can do, grouped by area. Every step runs 
 ### Assets and media
 
 - Upload images, SVG and web fonts (WOFF, WOFF2, TTF, OTF), held in the browser database.
-- Large photos are resized to 1600 pixels and converted to WebP before they enter the library. Paste an image from the clipboard to add it to the canvas.
+- Large photos are resized to 1600 pixels and converted to WebP before they enter the library. Each uploaded PNG, JPEG or WebP photo keeps two or three smaller copies for responsive use. Paste an image from the clipboard to add it to the canvas.
 - Shared asset library used by every website in this browser: file size, use count across all websites and components, unused filter and delete.
 - **Save to Assets** on any picture or media block copies its pictures into the library, including template pictures and pasted images.
 - The dashboard lists the shared asset library, with a preview and the number of websites that use each asset.
 - Media list for the current page with alt text editing and image replacement.
-- Exports carry the image data itself, so a site never depends on a missing file.
+- Folder, separate file and ZIP exports write uploaded photos into an `images/` folder at up to four widths and add `srcset` and `sizes` to those images, so a phone picks a smaller copy. The single website file export keeps one inline copy, so it stays one file. Images at a web address stay at that address.
 
 ### Site check
 
 - Audit score ring that updates as you edit.
 - Run checks, fix titles in one action and a list of results.
 - Checks for missing titles and descriptions, heading order, alt text, links, forms and page weight.
+- Image weight warnings in the Weight tab and the Site audit: choose a size limit in KB, see every image above it with its size, and click Resize to compress the image again and scale it below the limit.
 
 ### Studio actions (191 in 12 groups)
 

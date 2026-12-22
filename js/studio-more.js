@@ -38,6 +38,171 @@
     if (btn) btn.textContent = on ? 'Stop reducing the size' : 'Reduce the export size';
   }
 
+  /* ---------- image weight warnings ---------- */
+  var IMG_LIMIT_KEY = 'webforge.imageLimitKb';
+  var IMG_LIMIT_DEFAULT = 300;
+
+  function clampLimit(n) {
+    n = Number(n);
+    if (!isFinite(n) || n <= 0) return IMG_LIMIT_DEFAULT;
+    return Math.min(5000, Math.max(20, Math.round(n)));
+  }
+  function limitKb() {
+    try {
+      var raw = localStorage.getItem(IMG_LIMIT_KEY);
+      if (raw === null || raw === '') return IMG_LIMIT_DEFAULT;
+      return clampLimit(raw);
+    } catch (e) { return IMG_LIMIT_DEFAULT; }
+  }
+  function setLimitKb(n) {
+    var v = clampLimit(n);
+    try { localStorage.setItem(IMG_LIMIT_KEY, String(v)); } catch (e) {}
+    return v;
+  }
+  function dataBytes(src) {
+    src = txt(src);
+    var i = src.indexOf(',');
+    return i < 0 ? src.length : Math.round((src.length - i - 1) * 0.75);
+  }
+  function isRasterImage(src) {
+    return /^data:image\/(png|jpe?g|webp|gif|bmp|avif)[;,]/i.test(txt(src));
+  }
+  function blockLabel(el) {
+    if (!el) return 'Image';
+    try { return el.name || (typeof REG !== 'undefined' && REG[el.type] && REG[el.type].lb) || el.type || 'Image'; } catch (e) { return el.type || 'Image'; }
+  }
+  function heavyImages() {
+    var out = [];
+    var lim = limitKb() * 1024;
+    try {
+      if (typeof state === 'undefined' || !state || !Array.isArray(state.pages)) return out;
+      state.pages.forEach(function (p) {
+        (p.els || []).forEach(function (e) {
+          if (!e || typeof e.src !== 'string' || !/^data:image\//i.test(e.src)) return;
+          var bytes = dataBytes(e.src);
+          if (bytes > lim) out.push({ page: p, el: e, bytes: bytes });
+        });
+      });
+    } catch (e) {}
+    out.sort(function (a, b) { return b.bytes - a.bytes; });
+    return out;
+  }
+  function drawScaled(img, w, h, quality) {
+    var cv = doc.createElement('canvas');
+    cv.width = Math.max(1, Math.round(w));
+    cv.height = Math.max(1, Math.round(h));
+    var ctx = cv.getContext('2d');
+    if (!ctx) return '';
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(img, 0, 0, cv.width, cv.height);
+    var data = cv.toDataURL('image/webp', quality);
+    if (!/^data:image\/webp/i.test(data)) data = cv.toDataURL('image/jpeg', quality);
+    return data;
+  }
+  function resizeDataUrl(src, limit) {
+    limit = clampLimit(limit === undefined ? limitKb() : limit);
+    var maxBytes = limit * 1024;
+    if (!isRasterImage(src)) return Promise.resolve(null);
+    if (dataBytes(src) <= maxBytes) return Promise.resolve(src);
+    return new Promise(function (resolve) {
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var w = img.naturalWidth || img.width || 0, h = img.naturalHeight || img.height || 0;
+          if (!w || !h) { resolve(null); return; }
+          var cap = 1600;
+          if (Math.max(w, h) > cap) {
+            var s = cap / Math.max(w, h);
+            w = Math.max(1, Math.round(w * s)); h = Math.max(1, Math.round(h * s));
+          }
+          var full = [0.85, 0.75, 0.65, 0.55, 0.45, 0.35];
+          var later = [0.75, 0.55, 0.35];
+          var best = '', bestBytes = Infinity;
+          for (var round = 0; round < 26; round++) {
+            var steps = round === 0 ? full : later;
+            for (var i = 0; i < steps.length; i++) {
+              var out = drawScaled(img, w, h, steps[i]);
+              if (!out) continue;
+              var bytes = dataBytes(out);
+              if (bytes < bestBytes) { bestBytes = bytes; best = out; }
+              if (bytes <= maxBytes) { resolve(out); return; }
+            }
+            if (Math.max(w, h) <= 160) break;
+            w = Math.max(1, Math.round(w * 0.85));
+            h = Math.max(1, Math.round(h * 0.85));
+          }
+          resolve(best && bestBytes <= maxBytes ? best : null);
+        } catch (e) { resolve(null); }
+      };
+      img.onerror = function () { resolve(null); };
+      img.src = src;
+    });
+  }
+  function resizeInSite(oldSrc, limit) {
+    limit = clampLimit(limit === undefined ? limitKb() : limit);
+    if (!isRasterImage(oldSrc)) {
+      toast('Only JPG, PNG, WebP, GIF, BMP and AVIF images can be resized here');
+      return Promise.resolve({ ok: false, message: 'not raster' });
+    }
+    var oldBytes = dataBytes(oldSrc);
+    if (oldBytes <= limit * 1024) {
+      return Promise.resolve({ ok: true, src: oldSrc, bytes: oldBytes, oldBytes: oldBytes, changed: 0, unchanged: true });
+    }
+    return resizeDataUrl(oldSrc, limit).then(function (newSrc) {
+      if (!newSrc) {
+        toast('This image could not be made smaller than ' + limit + ' KB');
+        return { ok: false, message: 'could not shrink' };
+      }
+      var newBytes = dataBytes(newSrc);
+      if (newBytes > limit * 1024) {
+        toast('This image could not be made smaller than ' + limit + ' KB');
+        return { ok: false, message: 'still too big' };
+      }
+      var changed = 0;
+      try {
+        if (typeof state !== 'undefined' && state && Array.isArray(state.pages)) {
+          state.pages.forEach(function (p) {
+            (p.els || []).forEach(function (e) {
+              if (e && e.src === oldSrc) { e.src = newSrc; changed++; }
+            });
+          });
+          if (state.theme && state.theme.bgImage === oldSrc) { state.theme.bgImage = newSrc; changed++; }
+        }
+      } catch (e) {}
+      try {
+        if (typeof assetsCache !== 'undefined' && Array.isArray(assetsCache)) {
+          assetsCache.slice().forEach(function (a) {
+            if (!a || a.data !== oldSrc) return;
+            a.data = newSrc;
+            a.size = newBytes;
+            try { if (typeof hashStr === 'function') a.hash = hashStr(newSrc); } catch (e) {}
+            delete a.variants;
+            try { if (typeof persistAsset === 'function') persistAsset(a); } catch (e) {}
+            changed++;
+          });
+        }
+      } catch (e) {}
+      try { if (typeof render === 'function') render(); } catch (e) {}
+      try { if (typeof renderLayers === 'function') renderLayers(); } catch (e) {}
+      try { if (typeof syncStyle === 'function') syncStyle(); } catch (e) {}
+      try { if (typeof commit === 'function') commit(); } catch (e) {}
+      try { if (typeof save === 'function') save(); } catch (e) {}
+      try { if (typeof renderLibrary === 'function') renderLibrary(); } catch (e) {}
+      toast('Image resized from ' + size(oldBytes) + ' to ' + size(newBytes));
+      return { ok: true, src: newSrc, bytes: newBytes, oldBytes: oldBytes, changed: changed };
+    });
+  }
+  window.WFImageWeight = {
+    limitKb: limitKb,
+    setLimitKb: setLimitKb,
+    dataBytes: dataBytes,
+    isRasterImage: isRasterImage,
+    heavyImages: heavyImages,
+    resizeDataUrl: resizeDataUrl,
+    resizeInSite: resizeInSite
+  };
+
   /* ---------- named versions ---------- */
   function ensureVersionModal() {
     if (byId('wfVersions')) return;
@@ -252,6 +417,13 @@
         '<div class="stack6" id="wHosts"></div>' +
       '</div>' +
       '<div class="page-sec">' +
+        '<h4>Image weights</h4>' +
+        '<label class="fl" for="wImgLimit">Warn above KB</label>' +
+        '<input class="fin" id="wImgLimit" type="number" min="20" max="5000" step="10" inputmode="numeric" title="Warn above KB" aria-label="Warn above image size in KB" style="margin-top:5px">' +
+        '<div class="stack6" id="wHeavy" style="margin-top:8px"></div>' +
+        '<div class="theme-note">Images stored on this site are counted from their embedded data. Images that load from a web address are not checked.</div>' +
+      '</div>' +
+      '<div class="page-sec">' +
         '<h4>Options</h4>' +
         '<div class="btn-row2">' +
           '<button type="button" class="btn sm" id="wRefresh">Measure again</button>' +
@@ -276,6 +448,27 @@
       pane.hidden = !on;
     });
     byId('wRefresh').addEventListener('click', renderWeight);
+    var limInput = byId('wImgLimit');
+    if (limInput) limInput.addEventListener('change', function () {
+      var v = setLimitKb(this.value);
+      this.value = String(v);
+      renderWeight();
+    });
+    var heavyBox = byId('wHeavy');
+    if (heavyBox) heavyBox.addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-wresize]');
+      if (!b) return;
+      var parts = String(b.getAttribute('data-wresize') || '').split('|');
+      var pg = null, el = null;
+      try {
+        (state.pages || []).forEach(function (p) { if (p.id === parts[0]) pg = p; });
+        if (pg) (pg.els || []).forEach(function (e) { if (e.id === parts[1]) el = e; });
+      } catch (e) {}
+      if (!el || !el.src) { renderWeight(); return; }
+      b.disabled = true;
+      b.textContent = 'Resizing';
+      resizeInSite(el.src, limitKb()).then(function () { renderWeight(); });
+    });
     byId('wOptimise').addEventListener('click', function () {
       setOptimise(!optimiseOn());
       renderWeight();
@@ -365,6 +558,20 @@
     byId('wHosts').innerHTML = hostRows.length ? hostRows.map(function (h) {
       return '<div class="wrow tight"><div class="whead"><b>' + esc(h) + '</b><span>' + hosts[h] + (hosts[h] === 1 ? ' image' : ' images') + '</span></div></div>';
     }).join('') : '<div class="hintline">No images with a source yet.</div>';
+    var lim = limitKb();
+    var limInput = byId('wImgLimit');
+    if (limInput && doc.activeElement !== limInput) limInput.value = String(lim);
+    var heavy = heavyImages();
+    var heavyBox = byId('wHeavy');
+    if (heavyBox) {
+      heavyBox.innerHTML = heavy.length ? heavy.map(function (x) {
+        var resize = isRasterImage(x.el.src)
+          ? '<button type="button" class="btn sm" data-wresize="' + esc(x.page.id) + '|' + esc(x.el.id) + '">Resize</button>'
+          : '<span class="tiny">SVG files cannot be resized here.</span>';
+        return '<div class="wrow tight"><div class="whead"><b>' + esc(blockLabel(x.el)) + '</b><span>' + size(x.bytes) + '</span></div>' +
+          '<div class="whead"><small>' + esc(x.page.name) + ', above ' + lim + ' KB</small>' + resize + '</div></div>';
+      }).join('') : '<div class="hintline">No image is above ' + lim + ' KB.</div>';
+    }
     var btn = byId('wOptimise');
     if (btn) btn.textContent = optimiseOn() ? 'Stop reducing the size' : 'Reduce the export size';
   }
@@ -568,7 +775,8 @@
     openVersions: openVersions,
     renderWeight: renderWeight,
     publishChecks: publishChecks,
-    renderExportReport: renderExportReport
+    renderExportReport: renderExportReport,
+    heavyImages: heavyImages
   };
 
   if (window.__wfReady) install();

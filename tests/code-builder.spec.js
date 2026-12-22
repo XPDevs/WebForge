@@ -60,7 +60,8 @@ test.describe('Code builder', () => {
     await page.waitForFunction(READY, null, { timeout: 30000 });
     await expect(page.locator('#codeView')).toBeVisible();
     await expect(page.locator('#modeSwitch [data-workmode="code"]')).toHaveClass(/on/);
-    await expect(page.locator('#cbFrame')).toHaveAttribute('srcdoc', /Build a page/);
+    await expect(page.locator('#cbFrame')).toHaveAttribute('src', /^data:text\/html/);
+    await expect(page.frameLocator('#cbFrame').locator('h1')).toHaveText('Build a page one line at a time.');
     expect(errors).toEqual([]);
   });
 

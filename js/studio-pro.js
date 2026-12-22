@@ -645,10 +645,30 @@
     });
     return out;
   }
+  function imageLimitInfo() {
+    var api = window.WFImageWeight;
+    var limit = 300, list = null;
+    if (api && typeof api.limitKb === 'function') { try { limit = api.limitKb(); } catch (e) {} }
+    else { try { var raw = localStorage.getItem('webforge.imageLimitKb'); if (raw !== null && raw !== '') { var n = Number(raw); if (isFinite(n) && n > 0) limit = Math.min(5000, Math.max(20, Math.round(n))); } } catch (e) {} }
+    if (api && typeof api.heavyImages === 'function') { try { list = api.heavyImages(); } catch (e) { list = null; } }
+    if (!Array.isArray(list)) {
+      list = [];
+      var maxBytes = limit * 1024;
+      pages().forEach(function (p) { (p.els || []).forEach(function (e) {
+        if (!e || typeof e.src !== 'string' || !/^data:image\//i.test(e.src)) return;
+        var i = e.src.indexOf(',');
+        var bytes = i < 0 ? e.src.length : Math.round((e.src.length - i - 1) * 0.75);
+        if (bytes > maxBytes) list.push({ page: p, el: e, bytes: bytes });
+      }); });
+    }
+    return { limit: limit, list: list };
+  }
+  function proCanResize(src) { return /^data:image\/(png|jpe?g|webp|gif|bmp|avif)[;,]/i.test(txt(src)); }
+  function auditImageLabel(el) { return el.name || el.type || 'Image'; }
   function auditData() {
     var slugs = {};
     pages().forEach(function (p) { slugs[p.slug] = true; });
-    var issues = { title: [], desc: [], heading: [], alt: [], links: [], labels: [], duplicates: [], broken: [], weight: [], content: [] };
+    var issues = { title: [], desc: [], heading: [], alt: [], links: [], labels: [], duplicates: [], broken: [], weight: [], heavyImages: [], content: [] };
     var seenTitles = {}, seenSlugs = {}, seenBlocks = {};
     pages().forEach(function (p) {
       if (!txt(p.title)) issues.title.push(p);
@@ -694,8 +714,10 @@
     var imgs = imageEls();
     var remote = imgs.filter(function (x) { return /^https?:/i.test(txt(x.el.src)); }).length;
     var scripts = allEls().filter(function (x) { return /<script\b/i.test(txt(x.el.html)); }).length;
+    var hw = imageLimitInfo();
+    issues.heavyImages = hw.list;
     return {
-      issues: issues, bytes: bytes, images: imgs.length, remote: remote, scripts: scripts,
+      issues: issues, imageLimitKb: hw.limit, bytes: bytes, images: imgs.length, remote: remote, scripts: scripts,
       blocks: allEls().length, pages: pages().length, posts: postItems().length, drafts: postItems().filter(function (p) { return !isPublished(p); }).length, forms: formBlocks().length,
       links: linkHrefs().length, words: issues.content.reduce(function (n, c) { return n + c.words; }, 0)
     };
@@ -716,6 +738,8 @@
     lines.push('', 'Performance');
     lines.push('- Project data, ' + (a.bytes / 1024).toFixed(1) + ' KB');
     lines.push('- Images, ' + a.images + ' (' + a.remote + ' remote)');
+    lines.push('- Images above ' + a.imageLimitKb + ' KB, ' + a.issues.heavyImages.length);
+    a.issues.heavyImages.forEach(function (x) { lines.push('  - ' + x.page.name + ', ' + auditImageLabel(x.el) + ', ' + Math.round(x.bytes / 1024) + ' KB'); });
     lines.push('- Inline scripts in blocks, ' + a.scripts);
     lines.push('', 'Content inventory');
     a.issues.content.forEach(function (c) { lines.push('- ' + c.page.name + ' (' + c.page.slug + '), ' + c.blocks + ' blocks, ' + c.words + ' words'); });
@@ -744,11 +768,14 @@
       section('Accessibility', acc.concat(imgs).slice(0, 40), 'No missing descriptions or heading-order problems.') +
       section('Links', links.concat(broken).slice(0, 40), 'Every internal link points at a page in this project.') +
       section('Performance', [
-        '<b>' + a.images + '</b> images, ' + a.remote + ' loaded from a web address.',
+        '<b>' + a.images + '</b> images, ' + a.remote + ' loaded from a web address.' + (a.issues.heavyImages.length ? ' <b>' + a.issues.heavyImages.length + '</b> ' + (a.issues.heavyImages.length === 1 ? 'image is' : 'images are') + ' above the ' + a.imageLimitKb + ' KB limit.' : ' No image is above the ' + a.imageLimitKb + ' KB limit.'),
         '<b>' + a.scripts + '</b> blocks contain a script.',
         'Project data is <b>' + (a.bytes / 1024).toFixed(1) + ' KB</b> before export.',
         'Export optimisation removes comments and repeated spaces from the HTML.'
-      ], '') +
+      ].concat(a.issues.heavyImages.map(function (x) {
+        var btn = proCanResize(x.el.src) ? ' <button type="button" class="btn sm" data-pro-resize="' + esc(x.page.id) + '|' + esc(x.el.id) + '">Resize</button>' : '';
+        return '<b>' + esc(x.page.name) + '</b> ' + esc(auditImageLabel(x.el)) + ' is ' + Math.round(x.bytes / 1024) + ' KB, above the ' + a.imageLimitKb + ' KB limit.' + btn;
+      })), '') +
       '<section class="wfpro-audit-block"><div class="wfpro-audit-h"><h3>Content inventory</h3><span>' + a.issues.content.length + '</span></div><div class="wfpro-table-wrap"><table class="wfpro-table"><thead><tr><th>Page</th><th>Address</th><th>Blocks</th><th>Words</th></tr></thead><tbody>' +
       a.issues.content.map(function (c) { return '<tr><td>' + esc(c.page.name) + '</td><td><code>' + esc(c.page.slug) + '</code></td><td>' + c.blocks + '</td><td>' + c.words + '</td></tr>'; }).join('') + '</tbody></table></div></section></div>';
   }
@@ -762,7 +789,21 @@
     var foot = o.querySelector('[data-pro-foot]');
     foot.innerHTML = '<button type="button" class="btn" id="wfproAuditMd">Download Markdown</button><button type="button" class="btn" id="wfproAuditJson">Download JSON</button><span style="flex:1"></span><button type="button" class="btn" data-pro-close>Close</button>';
     foot.querySelector('#wfproAuditMd').addEventListener('click', function () { downloadText('site-audit.md', auditMarkdown(a), 'text/markdown'); });
-    foot.querySelector('#wfproAuditJson').addEventListener('click', function () { downloadText('site-audit.json', JSON.stringify({ bytes: a.bytes, pages: a.pages, blocks: a.blocks, issues: { title: a.issues.title.length, desc: a.issues.desc.length, alt: a.issues.alt.length, headings: a.issues.heading.length, links: a.issues.links.length, broken: a.issues.broken.length, forms: a.issues.labels.length, duplicates: a.issues.duplicates.length }, content: a.issues.content }, null, 2), 'application/json'); });
+    foot.querySelector('#wfproAuditJson').addEventListener('click', function () { downloadText('site-audit.json', JSON.stringify({ bytes: a.bytes, pages: a.pages, blocks: a.blocks, imageLimitKb: a.imageLimitKb, issues: { title: a.issues.title.length, desc: a.issues.desc.length, alt: a.issues.alt.length, headings: a.issues.heading.length, links: a.issues.links.length, broken: a.issues.broken.length, forms: a.issues.labels.length, duplicates: a.issues.duplicates.length, heavyImages: a.issues.heavyImages.length }, content: a.issues.content }, null, 2), 'application/json'); });
+    body.querySelectorAll('[data-pro-resize]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var key = String(btn.getAttribute('data-pro-resize') || '').split('|');
+        var pg = null, el = null;
+        pages().forEach(function (p) { if (p.id === key[0]) pg = p; });
+        if (pg) (pg.els || []).forEach(function (e) { if (e.id === key[1]) el = e; });
+        if (!el || !el.src) return;
+        var api = window.WFImageWeight;
+        if (!api || typeof api.resizeInSite !== 'function') { toastMsg('Open the Weight tab to resize images'); return; }
+        btn.disabled = true;
+        btn.textContent = 'Resizing';
+        Promise.resolve(api.resizeInSite(el.src, a.imageLimitKb)).then(function () { openAudit(); });
+      });
+    });
   }
 
   /* ---------- handoff and publishing kit ---------- */
@@ -1166,7 +1207,7 @@
     var a = auditData();
     main.innerHTML = '<div class="wfpro-page-head"><div><div class="eyebrow" style="color:var(--accent-secondary)">Audit</div><h1>Know what needs work.</h1><p>SEO, accessibility, links, forms, performance and content in one local report. No score is invented; every line points at a page or block.</p></div><button type="button" class="btn primary" id="wfproRunAudit">Run full audit</button></div>' +
       '<div class="wfpro-stat-grid"><div><b>' + a.issues.title.length + '</b><span>Missing titles</span></div><div><b>' + a.issues.desc.length + '</b><span>Missing descriptions</span></div><div><b>' + a.issues.alt.length + '</b><span>Images without alt</span></div><div><b>' + a.issues.broken.length + '</b><span>Broken links</span></div><div><b>' + a.issues.labels.length + '</b><span>Forms without endpoint</span></div><div><b>' + (a.bytes / 1024).toFixed(0) + ' KB</b><span>Project data</span></div></div>' +
-      '<div class="wfpro-two"><section class="wfpro-panel-card"><div class="wfpro-card-h"><h2>Fast checks</h2></div><div class="wfpro-attention">' + attentionRow(a.issues.title.length, 'browser titles', 'audit') + attentionRow(a.issues.desc.length, 'page descriptions', 'audit') + attentionRow(a.issues.alt.length, 'image descriptions', 'audit') + attentionRow(a.issues.heading.length, 'heading order', 'audit') + attentionRow(a.issues.duplicates.length, 'duplicate content', 'audit') + '</div></section><section class="wfpro-panel-card"><div class="wfpro-card-h"><h2>Performance</h2></div><div class="wfpro-index-list"><div class="wfpro-index-row"><b>Project data</b><code>' + (a.bytes / 1024).toFixed(1) + ' KB</code><span>before export</span></div><div class="wfpro-index-row"><b>Images</b><code>' + a.images + '</code><span>' + a.remote + ' remote</span></div><div class="wfpro-index-row"><b>Inline scripts</b><code>' + a.scripts + '</code><span>inside blocks</span></div><div class="wfpro-index-row"><b>Words</b><code>' + a.words + '</code><span>across the site</span></div></div><button type="button" class="btn sm" id="wfproAuditDownload" style="margin-top:12px">Download audit</button></section></div>';
+      '<div class="wfpro-two"><section class="wfpro-panel-card"><div class="wfpro-card-h"><h2>Fast checks</h2></div><div class="wfpro-attention">' + attentionRow(a.issues.title.length, 'browser titles', 'audit') + attentionRow(a.issues.desc.length, 'page descriptions', 'audit') + attentionRow(a.issues.alt.length, 'image descriptions', 'audit') + attentionRow(a.issues.heading.length, 'heading order', 'audit') + attentionRow(a.issues.duplicates.length, 'duplicate content', 'audit') + '</div></section><section class="wfpro-panel-card"><div class="wfpro-card-h"><h2>Performance</h2></div><div class="wfpro-index-list"><div class="wfpro-index-row"><b>Project data</b><code>' + (a.bytes / 1024).toFixed(1) + ' KB</code><span>before export</span></div><div class="wfpro-index-row"><b>Images</b><code>' + a.images + '</code><span>' + a.remote + ' remote</span></div><div class="wfpro-index-row"><b>Inline scripts</b><code>' + a.scripts + '</code><span>inside blocks</span></div><div class="wfpro-index-row"><b>Images above ' + a.imageLimitKb + ' KB</b><code>' + a.issues.heavyImages.length + '</code><span>size limit</span></div><div class="wfpro-index-row"><b>Words</b><code>' + a.words + '</code><span>across the site</span></div></div><button type="button" class="btn sm" id="wfproAuditDownload" style="margin-top:12px">Download audit</button></section></div>';
     var run = main.querySelector('#wfproRunAudit'); if (run) run.addEventListener('click', openAudit);
     var dl = main.querySelector('#wfproAuditDownload'); if (dl) dl.addEventListener('click', function () { downloadText('site-audit.md', auditMarkdown(a), 'text/markdown'); });
     main.querySelectorAll('[data-pro-go]').forEach(function (b) { b.addEventListener('click', function () { tab = b.getAttribute('data-pro-go'); renderPanel(); }); });
