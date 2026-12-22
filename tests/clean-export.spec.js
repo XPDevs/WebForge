@@ -165,6 +165,13 @@ test.describe('Clean, minimal export', () => {
     await expect(page.locator('#m-export.open')).toBeVisible();
     await expect(page.locator('#optMin')).toBeChecked();
     await expect(page.locator('#optMin').locator('..')).toContainText('Clean, minimal code');
+    await expect(page.locator('#optHost')).not.toBeChecked();
+    await expect(page.locator('#optHost').locator('..')).toContainText('Include hosting files');
+    await expect(page.locator('#zipPrev')).not.toContainText('vercel.json');
+    await page.locator('#optHost').check();
+    await expect(page.locator('#zipPrev')).toContainText('vercel.json');
+    await page.locator('#optHost').uncheck();
+    await expect(page.locator('#zipPrev')).not.toContainText('vercel.json');
     const prev = await page.locator('#zipPrev').textContent();
     expect(prev).toContain('fonts/');
     expect(prev).toContain('index.html');

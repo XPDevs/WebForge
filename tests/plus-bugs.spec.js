@@ -238,6 +238,7 @@ test.describe('Studio+ bug fixes', () => {
       document.getElementById('optSingle').checked = true;
       document.getElementById('optReadme').checked = false;
       document.getElementById('optProject').checked = false;
+      document.getElementById('optHost').checked = true;
       window.WFPlus.run('export-zip');
       return (window.__zipFiles || []).map((f) => f.name);
     });

@@ -1288,28 +1288,23 @@
   var HOSTS = {
     github: {
       name: 'GitHub Pages',
-      steps: ['Create a repository and upload the unzipped files to its root.', 'Open Settings, then Pages, and set the source to the main branch and the root folder.', 'Wait for the first build, then open the address GitHub shows.'],
-      files: function (d) { return [{ name: '.nojekyll', text: '' }].concat(d ? [{ name: 'CNAME', text: d + '\n' }] : []); }
+      steps: ['Create a repository and upload the unzipped files to its root.', 'Open Settings, then Pages, and set the source to the main branch and the root folder.', 'Wait for the first build, then open the address GitHub shows.']
     },
     netlify: {
       name: 'Netlify',
-      steps: ['Open the Netlify dashboard and choose Add a new site.', 'Drag the unzipped folder onto the deploy area, or connect the repository.', 'Set the publish directory to the folder that holds index.html.'],
-      files: function () { return [{ name: 'netlify.toml', text: '[build]\n  publish = "."\n' }]; }
+      steps: ['Open the Netlify dashboard and choose Add a new site.', 'Drag the unzipped folder onto the deploy area, or connect the repository.', 'Set the publish directory to the folder that holds index.html.']
     },
     cloudflare: {
       name: 'Cloudflare Pages',
-      steps: ['Create a Pages project and connect the repository, or use direct upload.', 'Leave the build command empty and set the output directory to the folder with index.html.', 'Deploy and check the preview address before adding a domain.'],
-      files: function () { return [{ name: '_headers', text: '/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n' }]; }
+      steps: ['Create a Pages project and connect the repository, or use direct upload.', 'Leave the build command empty and set the output directory to the folder with index.html.', 'Deploy and check the preview address before adding a domain.']
     },
     vercel: {
       name: 'Vercel',
-      steps: ['Create a project and import the repository, or use the command line upload.', 'Choose the Other framework preset and leave the build command empty.', 'Set the output directory to the folder that holds index.html.'],
-      files: function () { return [{ name: 'vercel.json', text: '{\n  "cleanUrls": true,\n  "trailingSlash": false\n}\n' }]; }
+      steps: ['Create a project and import the repository, or use the command line upload.', 'Choose the Other framework preset and leave the build command empty.', 'Set the output directory to the folder that holds index.html.']
     },
     any: {
       name: 'Any static host',
-      steps: ['Upload the unzipped folder to your web space with FTP or the host file manager.', 'Point the domain at the folder that holds index.html.', 'Open every page and check the phone width before you share the address.'],
-      files: function () { return []; }
+      steps: ['Upload the unzipped folder to your web space with FTP or the host file manager.', 'Point the domain at the folder that holds index.html.', 'Open every page and check the phone width before you share the address.']
     }
   };
   function deployPrefs() {
@@ -1324,18 +1319,24 @@
   function saveDeployPrefs(p) {
     try { localStorage.setItem('webforge.deploy', JSON.stringify(p)); } catch (e) {}
   }
-  function installDeploy() {
-    var base = window.exportZipFiles;
-    window.exportZipFiles = function () {
-      var files = base.apply(this, arguments);
-      var p = deployPrefs();
-      var host = HOSTS[p.host] || HOSTS.any;
-      var names = files.map(function (f) { return f.name; });
-      (host.files(p.domain) || []).forEach(function (f) {
-        if (names.indexOf(f.name) < 0) files.push(f);
-      });
-      return files;
-    };
+  function deployHostFiles(key, domain) {
+    var base = typeof window.siteHostFiles === 'function' ? (window.siteHostFiles() || []) : [];
+    function pick(name) { return base.filter(function (f) { return f.name === name; })[0]; }
+    var names = key === 'github' ? ['.nojekyll']
+      : key === 'netlify' ? ['netlify.toml', '_redirects']
+      : key === 'cloudflare' ? ['_redirects', '_headers']
+      : key === 'vercel' ? ['vercel.json'] : [];
+    var files = names.map(pick).filter(Boolean);
+    if (key === 'github' && domain) files.push({ name: 'CNAME', text: domain + '\n' });
+    return files;
+  }
+  function deploymentFiles() {
+    var p = deployPrefs();
+    var files = (typeof exportZipFiles === 'function' ? exportZipFiles() : []).slice();
+    deployHostFiles(p.host || '', p.domain || '').forEach(function (f) {
+      if (!files.some(function (x) { return x.name === f.name; })) files.push(f);
+    });
+    return files;
   }
   function openDeploy() {
     var p = deployPrefs();
@@ -1353,9 +1354,12 @@
     function renderDeploy() {
       var host = HOSTS[p.host] || HOSTS.any;
       id('depSteps').innerHTML = host.steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('');
-      var baseNames = ['.nojekyll', '_headers', '_redirects', 'netlify.toml', 'vercel.json'];
-      var extra = (host.files(p.domain) || []).filter(function (f) { return baseNames.indexOf(f.name) < 0; });
-      id('depFiles').textContent = 'Every export includes .nojekyll, _headers, _redirects, netlify.toml and vercel.json.' + (extra.length ? ' This host also adds ' + extra.map(function (f) { return f.name; }).join(', ') + '.' : ' No extra files are needed for ' + host.name + '.');
+      var hostFiles = deployHostFiles(p.host || '', p.domain || '');
+      var names = hostFiles.map(function (f) { return f.name; });
+      id('depFiles').textContent = (names.length
+        ? 'The deployment ZIP adds ' + names.join(', ') + ' for ' + host.name + '.'
+        : 'This host needs no host config files.') +
+        ' Hosting files stay out of the normal ZIP unless you turn on Include hosting files in the Export dialog.';
       var checks = (window.WFMore && WFMore.publishChecks) ? WFMore.publishChecks() : [];
       var warn = checks.filter(function (c) { return c.sev === 'warn'; }).length;
       id('depChecks').innerHTML = checks.map(function (c) {
@@ -1379,7 +1383,7 @@
         copyText(lines.join('\n')).then(function (ok) { notify(ok ? 'Checklist copied' : 'Copy failed, select the text instead'); });
       }
       if (ev.target.closest('#depZip')) {
-        var files = exportZipFiles();
+        var files = deploymentFiles();
         download((exportName() || 'site') + '.zip', zipStore(files), 'application/zip');
         notify('ZIP downloaded with ' + files.length + ' files');
       }
@@ -1405,7 +1409,6 @@
   function install() {
     installForms();
     installLanguages();
-    installDeploy();
     addToolsButton();
     if (typeof ACTIONS !== 'undefined' && Array.isArray(ACTIONS)) {
       ACTIONS.push(
@@ -1422,7 +1425,7 @@
         { g: 'Tools', l: 'Deployment assistant', k: '', r: openDeploy }
       );
     }
-    window.WFTools = { hub: openHub, content: openContent, code: openCode, motion: openMotion, svg: openSvg, image: openImage, languages: openLanguages, forms: openForms, layout: openLayout, deploy: openDeploy, importHtml: openImport, reflow: reflow, setLanguage: setLanguage };
+    window.WFTools = { hub: openHub, content: openContent, code: openCode, motion: openMotion, svg: openSvg, image: openImage, languages: openLanguages, forms: openForms, layout: openLayout, deploy: openDeploy, deployFiles: deploymentFiles, importHtml: openImport, reflow: reflow, setLanguage: setLanguage };
     window.__wfToolsReady = true;
   }
   if (window.__wfReady) install();

@@ -596,7 +596,7 @@
           <p>For a static site, clean URLs need one of three things:</p>
           <ol>
             <li><strong>A host with pretty URLs</strong>: Netlify, Cloudflare Pages and Vercel can serve <code>/about</code> from <code>about.html</code>.</li>
-            <li><strong>Rewrite rules</strong>: the included <code>_redirects</code> and <code>vercel.json</code> map clean paths to files.</li>
+            <li><strong>Rewrite rules</strong>: turn on <strong>Include hosting files</strong> in the Export dialog to add <code>_redirects</code>, <code>netlify.toml</code> and <code>vercel.json</code> that map clean paths to files.</li>
             <li><strong>A fallback router</strong>: the included <code>404.html</code> recognises a clean path, loads the matching page and keeps the address clean.</li>
           </ol>
           <p>When you test a folder by double clicking <code>index.html</code>, use the file links shown in the export README. Clean URLs require a server or the fallback router; that is a hosting feature, not a different page structure.</p>
@@ -843,15 +843,15 @@
           </div>
           <p>Keep the project file and the published ZIP separate. The ZIP is the public artifact; the project is how you edit it later. A ZIP cannot be reopened as a project, and a project file is not a website.</p>
           <p><strong>Clean, minimal code</strong> is on by default. Exported pages and styles drop comments, empty attributes and extra spaces without changing how the site looks. Only the CSS rules and script features the blocks on a page use are written, and a font file is included only when the page sets that font. Each block carries one id attribute, and each font file is stored once in the <code>fonts/</code> folder and linked by every page, so pages stay small. The single website file still keeps its fonts inside the one file. Turn the option off in the Export dialog or Studio settings to get the older, unminified output.</p>
-          <p>Every exported ZIP folder includes <code>vercel.json</code>, <code>netlify.toml</code>, <code>_redirects</code>, <code>_headers</code> and <code>.nojekyll</code> beside <code>index.html</code>, so the unzipped folder can go straight to a static host. The Deployment assistant adds <code>CNAME</code> when you enter a custom domain for GitHub Pages.</p>
+          <p>Host configuration files are optional. Turn on <strong>Include hosting files</strong> in the Export dialog to add <code>vercel.json</code>, <code>netlify.toml</code>, <code>_redirects</code>, <code>_headers</code> and <code>.nojekyll</code> beside <code>index.html</code>. The Deployment assistant adds the files for the host you pick, including <code>CNAME</code> when you enter a custom domain for GitHub Pages.</p>
 
           <h2 id="clean-url-hosting">Clean URLs on a host</h2>
           <p>A page's address should be <code>example.com/about</code>, not <code>example.com/about.html</code>. The file is still <code>about.html</code>; the host or router hides the extension.</p>
-          <p>Static hosts handle this in different ways. The deployment package includes the right configuration where it can:</p>
+          <p>Static hosts handle this in different ways. Turn on <strong>Include hosting files</strong>, or use the Deployment assistant, to get the right configuration for a host:</p>
           <ul>
-            <li><strong>Netlify</strong>: pretty URLs and the included <code>_redirects</code> map clean paths to files.</li>
-            <li><strong>Cloudflare Pages</strong>: automatic HTML handling plus the redirect rules for explicit paths.</li>
-            <li><strong>Vercel</strong>: <code>cleanUrls</code> in <code>vercel.json</code>.</li>
+            <li><strong>Netlify</strong>: pretty URLs; with hosting files on, <code>_redirects</code> and <code>netlify.toml</code> map clean paths to files.</li>
+            <li><strong>Cloudflare Pages</strong>: automatic HTML handling plus <code>_headers</code> and <code>_redirects</code> when hosting files are on.</li>
+            <li><strong>Vercel</strong>: <code>cleanUrls</code> in <code>vercel.json</code> when hosting files are on.</li>
             <li><strong>GitHub Pages</strong>: the included <code>404.html</code> router recognises clean paths and loads the matching file while keeping the address clean.</li>
             <li><strong>Any static server</strong>: add rewrite rules or use the 404 router as a fallback.</li>
           </ul>
