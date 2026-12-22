@@ -1288,28 +1288,23 @@
   var HOSTS = {
     github: {
       name: 'GitHub Pages',
-      steps: ['Create a repository and upload the unzipped files to its root.', 'Open Settings, then Pages, and set the source to the main branch and the root folder.', 'Wait for the first build, then open the address GitHub shows.'],
-      files: function (d) { return [{ name: '.nojekyll', text: '' }].concat(d ? [{ name: 'CNAME', text: d + '\n' }] : []); }
+      steps: ['Create a repository and upload the unzipped files to its root.', 'Open Settings, then Pages, and set the source to the main branch and the root folder.', 'Wait for the first build, then open the address GitHub shows.']
     },
     netlify: {
       name: 'Netlify',
-      steps: ['Open the Netlify dashboard and choose Add a new site.', 'Drag the unzipped folder onto the deploy area, or connect the repository.', 'Set the publish directory to the folder that holds index.html.'],
-      files: function () { return [{ name: 'netlify.toml', text: '[build]\n  publish = "."\n' }]; }
+      steps: ['Open the Netlify dashboard and choose Add a new site.', 'Drag the unzipped folder onto the deploy area, or connect the repository.', 'Set the publish directory to the folder that holds index.html.']
     },
     cloudflare: {
       name: 'Cloudflare Pages',
-      steps: ['Create a Pages project and connect the repository, or use direct upload.', 'Leave the build command empty and set the output directory to the folder with index.html.', 'Deploy and check the preview address before adding a domain.'],
-      files: function () { return [{ name: '_headers', text: '/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n' }]; }
+      steps: ['Create a Pages project and connect the repository, or use direct upload.', 'Leave the build command empty and set the output directory to the folder with index.html.', 'Deploy and check the preview address before adding a domain.']
     },
     vercel: {
       name: 'Vercel',
-      steps: ['Create a project and import the repository, or use the command line upload.', 'Choose the Other framework preset and leave the build command empty.', 'Set the output directory to the folder that holds index.html.'],
-      files: function () { return [{ name: 'vercel.json', text: '{\n  "cleanUrls": true,\n  "trailingSlash": false\n}\n' }]; }
+      steps: ['Create a project and import the repository, or use the command line upload.', 'Choose the Other framework preset and leave the build command empty.', 'Set the output directory to the folder that holds index.html.']
     },
     any: {
       name: 'Any static host',
-      steps: ['Upload the unzipped folder to your web space with FTP or the host file manager.', 'Point the domain at the folder that holds index.html.', 'Open every page and check the phone width before you share the address.'],
-      files: function () { return []; }
+      steps: ['Upload the unzipped folder to your web space with FTP or the host file manager.', 'Point the domain at the folder that holds index.html.', 'Open every page and check the phone width before you share the address.']
     }
   };
   function deployPrefs() {
@@ -1325,15 +1320,14 @@
     try { localStorage.setItem('webforge.deploy', JSON.stringify(p)); } catch (e) {}
   }
   function deployHostFiles(key, domain) {
-    var host = HOSTS[key] || HOSTS.any;
-    var files = (host.files(domain) || []).slice();
-    /* Netlify and Cloudflare Pages need the page redirect rules as well as
-       their own config file. */
-    if ((key === 'netlify' || key === 'cloudflare') && typeof window.siteHostFiles === 'function') {
-      var base = window.siteHostFiles() || [];
-      var hit = base.filter(function (f) { return f.name === '_redirects'; })[0];
-      if (hit && !files.some(function (f) { return f.name === '_redirects'; })) files.push(hit);
-    }
+    var base = typeof window.siteHostFiles === 'function' ? (window.siteHostFiles() || []) : [];
+    function pick(name) { return base.filter(function (f) { return f.name === name; })[0]; }
+    var names = key === 'github' ? ['.nojekyll']
+      : key === 'netlify' ? ['netlify.toml', '_redirects']
+      : key === 'cloudflare' ? ['_redirects', '_headers']
+      : key === 'vercel' ? ['vercel.json'] : [];
+    var files = names.map(pick).filter(Boolean);
+    if (key === 'github' && domain) files.push({ name: 'CNAME', text: domain + '\n' });
     return files;
   }
   function deploymentFiles() {

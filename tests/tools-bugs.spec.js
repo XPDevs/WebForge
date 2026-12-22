@@ -292,6 +292,33 @@ test.describe('Studio tools bug fixes', () => {
     expect(rotated.pixel[2]).toBeLessThan(100);
   });
 
+  test('deployment files come from the shared host templates', async ({ page }) => {
+    await boot(page);
+    const out = await page.evaluate(() => {
+      document.getElementById('optHost').checked = false;
+      localStorage.setItem('webforge.deploy', JSON.stringify({ host: 'cloudflare' }));
+      const cf = WFTools.deployFiles();
+      localStorage.setItem('webforge.deploy', JSON.stringify({ host: 'netlify' }));
+      const nl = WFTools.deployFiles();
+      localStorage.setItem('webforge.deploy', JSON.stringify({ host: 'github', domain: 'example.com' }));
+      const gh = WFTools.deployFiles();
+      localStorage.removeItem('webforge.deploy');
+      const base = siteHostFiles();
+      return {
+        cfNames: cf.map((f) => f.name),
+        cfHeaders: (cf.find((f) => f.name === '_headers') || {}).text || '',
+        baseHeaders: base.find((f) => f.name === '_headers').text,
+        nlNames: nl.map((f) => f.name),
+        ghNames: gh.map((f) => f.name)
+      };
+    });
+    expect(out.cfNames).toEqual(expect.arrayContaining(['_redirects', '_headers']));
+    expect(out.cfHeaders).toBe(out.baseHeaders);
+    expect(out.cfHeaders).toContain('X-Frame-Options: SAMEORIGIN');
+    expect(out.nlNames).toEqual(expect.arrayContaining(['netlify.toml', '_redirects']));
+    expect(out.ghNames).toEqual(expect.arrayContaining(['.nojekyll', 'CNAME']));
+  });
+
   test('deployment defaults are saved and corrupted preferences are ignored', async ({ page }) => {
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));

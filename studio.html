@@ -4258,8 +4258,9 @@ function fontBytes(key){
 }
 function fontFileEntries(htmls){
   const docs=htmls.map(h=>{
-    const m=/<style>([\s\S]*?)<\/style>/i.exec(h);
-    return {raw:h.replace(/<style>[\s\S]*?<\/style>/gi,'').replace(/<script[\s\S]*?<\/script>/gi,''),css:m?m[1]:''};
+    const css=[];
+    const raw=String(h).replace(/<style\b[^>]*>([\s\S]*?)<\/style>/gi,(m,c)=>{css.push(c);return ''}).replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'');
+    return {raw,css:css.join('\n')};
   });
   const list=SD.fontFiles(state.theme,docs.map(d=>d.raw).join('\n'),docs.map(d=>d.css).join('\n'))||[];
   return list.map(f=>({name:'fonts/'+f.file,bytes:fontBytes(f.key),font:true}));
@@ -4395,8 +4396,8 @@ function exportName(){
   const raw=($('expName').value||'').trim()||slug()||'site';
   return raw.toLowerCase().replace(/[^a-z0-9]+/g,'')||'site';
 }
-/* Host configuration files travel in every exported site folder, so the
-   unzipped folder can go straight to a static host. */
+/* Host configuration files are optional in the ZIP. The deployment assistant
+   adds the files for the chosen host. */
 function cleanUrlRules(pages){
   const rows=[];
   (pages||[]).forEach((p,i)=>{
@@ -4539,7 +4540,7 @@ function splitExportFiles(){
   const files=htmlDocs.slice();
   if(css.trim())files.push({name:'styles.css',text:css});
   if(js.trim())files.push({name:'script.js',text:js});
-  if(shareFonts)fontFileEntries(htmlDocs.map(f=>f.text)).forEach(f=>{if(f.bytes.length)files.push(f)});
+  if(shareFonts)fontFileEntries(docs.map(f=>f.text)).forEach(f=>{if(f.bytes.length)files.push(f)});
   images.forEach(f=>files.push(f));
   return {docs:htmlDocs,css:css,js:js,files:files};
 }

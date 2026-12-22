@@ -195,6 +195,49 @@ test.describe('Lean export and host files', () => {
     expect(out.index).not.toContain('data:font/woff2');
   });
 
+  test('custom head CSS keeps the fonts and theme tokens it uses', async ({ page }) => {
+    await boot(page);
+    const out = await page.evaluate(() => {
+      addEl('p', { text: 'Custom head copy.' });
+      state.meta.head = '<style>.x{font-family:"Bricolage Grotesque";color:var(--wf-tint)}</style>';
+      state.pages[0].head = '<style>.y{border-color:var(--wf-ac)}</style>';
+      save(true);
+      commit();
+      const files = exportZipFiles();
+      const html = files.find((f) => f.name === 'index.html').text;
+      const site = buildHtml();
+      const siteStyle = (site.match(/<style>([\s\S]*?)<\/style>/) || ['', ''])[1];
+      return {
+        fonts: files.filter((f) => /^fonts\//.test(f.name)).map((f) => f.name),
+        htmlHasHead: html.includes('.x{font-family:"Bricolage Grotesque";color:var(--wf-tint)}') && html.includes('.y{border-color:var(--wf-ac)}'),
+        hasFace: html.includes("font-family:'Bricolage Grotesque'"),
+        root: (siteStyle.match(/:root\{([^}]*)\}/) || ['', ''])[1]
+      };
+    });
+    expect(out.fonts).toContain('fonts/bricolage-grotesque.woff2');
+    expect(out.htmlHasHead).toBe(true);
+    expect(out.hasFace).toBe(true);
+    expect(out.root).toContain('--wf-tint');
+    expect(out.root).toContain('--wf-ac');
+  });
+
+  test('separate files list the font folder in the preview and output', async ({ page }) => {
+    await boot(page);
+    const out = await page.evaluate(() => {
+      addEl('p', { text: 'Font folder copy.' });
+      save(true);
+      commit();
+      const split = splitExportFiles();
+      refreshSplitPreview();
+      return {
+        names: split.files.map((f) => f.name),
+        preview: document.getElementById('splitPrev').textContent
+      };
+    });
+    expect(out.names).toContain('fonts/inter.woff2');
+    expect(out.preview).toContain('fonts/inter.woff2');
+  });
+
   test('host config files stay out of the ZIP until the option is on and follow the page list', async ({ page }) => {
     await boot(page);
     const out = await page.evaluate(() => {

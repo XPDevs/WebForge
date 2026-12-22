@@ -2014,15 +2014,16 @@ function pruneRootVars(css, refs) {
   });
   return css.replace(m[0], kept.length ? ':root{' + kept.join(';') + '}' : '');
 }
-function themeCSS(theme, extra, ctx) {
+function themeCSS(theme, extra, ctx, headRefs) {
   const t = Object.assign(freshTheme(), theme || {});
   const extraCss = String(extra || '');
+  const refsExtra = extraCss + '\n' + String(headRefs || '');
   /* Prune only the shared component CSS; the page shell below is always needed. */
-  const anim = ctx ? pruneCss(ANIM_CSS, ctx, extraCss) : ANIM_CSS;
-  const block = ctx ? pruneCss(BLOCK_CSS, ctx, extraCss) : BLOCK_CSS;
-  const runtime = ctx ? pruneCss(RUNTIME_CSS, ctx, extraCss) : RUNTIME_CSS;
-  const responsive = ctx ? pruneCss(RESPONSIVE_CSS, ctx, extraCss) : RESPONSIVE_CSS;
-  const tokens = ctx ? pruneCss(TOKEN_CSS, ctx, extraCss) : TOKEN_CSS;
+  const anim = ctx ? pruneCss(ANIM_CSS, ctx, refsExtra) : ANIM_CSS;
+  const block = ctx ? pruneCss(BLOCK_CSS, ctx, refsExtra) : BLOCK_CSS;
+  const runtime = ctx ? pruneCss(RUNTIME_CSS, ctx, refsExtra) : RUNTIME_CSS;
+  const responsive = ctx ? pruneCss(RESPONSIVE_CSS, ctx, refsExtra) : RESPONSIVE_CSS;
+  const tokens = ctx ? pruneCss(TOKEN_CSS, ctx, refsExtra) : TOKEN_CSS;
   const fluid = !ctx || !!(ctx.classes && ctx.classes['wf-fluid']);
   const flow = !ctx || !!ctx.flow;
   const wfxCol = !ctx || !!(ctx.classes && ctx.classes['wfx-col']);
@@ -2051,15 +2052,28 @@ ${responsive}
 ${tokens}
 ${extraCss}
 ${wfxCol ? '.wfx-col *{color:inherit!important}' : ''}`;
-  return pruneRootVars(css, ctx && ctx.raw);
+  return pruneRootVars(css, (ctx && ctx.raw ? ctx.raw : '') + '\n' + String(headRefs || ''));
 }
-function headBlock(theme, meta, title, desc, css, deviceRulesCSS, ctx) {
+/* Custom head tags can carry their own style blocks and inline styles. They
+   stay in the page as written, but the theme variables, keyframes and fonts
+   they use must survive the trim. */
+function headCssText(head) {
+  if (!head) return '';
+  const parts = [];
+  const text = String(head);
+  text.replace(/<style\b[^>]*>([\s\S]*?)<\/style>/gi, (m, css) => { parts.push(css); return m; });
+  text.replace(/\sstyle\s*=\s*(?:"([^"]*)"|'([^']*)')/gi, (m, a, b) => { parts.push(a || b || ''); return m; });
+  return parts.join('\n');
+}
+function headBlock(theme, meta, title, desc, css, deviceRulesCSS, ctx, customHead) {
   const m = meta || {};
-  const style = themeCSS(theme, (css || '') + (m.css || '') + (deviceRulesCSS || ''), ctx);
-  const fontHref = fontFamilies(theme, ctx ? ctx.raw : '', style);
+  const headCss = headCssText(customHead);
+  const style = themeCSS(theme, (css || '') + (m.css || '') + (deviceRulesCSS || ''), ctx, headCss);
+  const fontCssSource = headCss ? style + '\n' + headCss : style;
+  const fontHref = fontFamilies(theme, ctx ? ctx.raw : '', fontCssSource);
   const sharedFonts = !!(ctx && ctx.localFonts === 'files');
   const embed = !!(ctx && ctx.localFonts === 'embed') || sharedFonts;
-  const fontCss = sharedFonts ? embeddedFontCss(theme, ctx.raw, style, 'files') : embed ? embeddedFontCss(theme, ctx.raw, style) : '';
+  const fontCss = sharedFonts ? embeddedFontCss(theme, ctx.raw, fontCssSource, 'files') : embed ? embeddedFontCss(theme, ctx.raw, fontCssSource) : '';
   return `<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>${esc(title)}</title>
@@ -2138,6 +2152,7 @@ function buildDocNow(o) {
   const rules = deviceRules(pages);
   const pageCss = pages.map(p => (!p.css ? '' : (mode === 'site' && pages.length > 1 ? scopePageCss(p.css, p.slug) : p.css))).filter(Boolean).join('\n');
   const pageHead = pages.map(p => (p && p.head) || '').filter(Boolean).join('\n');
+  const customHead = [meta && meta.head, pageHead].filter(Boolean).join('\n');
   const bodyScript = (meta && meta.script) ? `<script>${meta.script}</script>` : '';
   const layout = { fluid: !!o.fluid, width: Number(theme.width) || 1280 };
   if (mode === 'site') {
@@ -2147,7 +2162,7 @@ function buildDocNow(o) {
     return `<!DOCTYPE html>
 <html lang="${esc(lang)}">
 <head>
-${headBlock(theme, meta, title, desc, pageCss, rules, ctx)}
+${headBlock(theme, meta, title, desc, pageCss, rules, ctx, customHead)}
 ${pageHead}
 </head>
 <body data-start="${esc(page.slug)}">
@@ -2164,7 +2179,7 @@ ${bodyScript}
     return `<!DOCTYPE html>
 <html lang="en">
 <head>
-${headBlock(theme, meta, title, '', '', '', ctx)}
+${headBlock(theme, meta, title, '', '', '', ctx, (meta && meta.head) || '')}
 </head>
 <body>
 ${bodyHtml}
@@ -2177,7 +2192,7 @@ ${bodyHtml}
   return `<!DOCTYPE html>
 <html lang="${esc(lang)}">
 <head>
-${headBlock(theme, meta, title, desc, pageCss, rules, ctx)}
+${headBlock(theme, meta, title, desc, pageCss, rules, ctx, customHead)}
 ${pageHead}
 </head>
 <body>
