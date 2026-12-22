@@ -182,6 +182,8 @@ img{display:block;max-width:100%}
 <link rel="manifest" href="manifest.webmanifest">
 <script src="js/clean-urls.js" defer></script>
 <meta name="theme-color" content="#1a73e8">
+<link rel="stylesheet" href="css/site-controls.css">
+<script src="js/site-i18n.js"></script>
 </head>
 <body>
 <header class="site-header">
@@ -336,6 +338,7 @@ var SD=window.StudioData, TPL=SD.TPL;
 var $=function(id){return document.getElementById(id)};
 var qa=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
 var esc=SD.esc, tplTheme=SD.tplTheme, tplPages=SD.tplPages, tplCounts=SD.tplCounts;
+function T(s,v){return window.WFi18n?WFi18n.t(s,v):String(s==null?'':s).replace(/\{(\w+)\}/g,function(m,k){return v&&v[k]!==undefined?v[k]:m})}
 
 var cat='All', sort='curated', current=-1, detailDev=1280, detailPage=0;
 try{var catParam=new URLSearchParams(location.search).get('cat');if(catParam)cat=catParam;}catch(e){}
@@ -353,7 +356,7 @@ function filtered(){
     var t=o.t;
     if(cat!=='All'&&t.cat!==cat)return false;
     if(!q)return true;
-    var hay=[t.name,t.desc,t.cat,(t.tags||[]).join(' '),t.blurb||'',(t.includes||[]).join(' ')].join(' ').toLowerCase();
+    var hay=[t.name,t.desc,t.cat,(t.tags||[]).join(' '),t.blurb||'',(t.includes||[]).join(' '),T(t.name),T(t.desc),T(t.cat),T(t.blurb||''),(t.tags||[]).map(function(x){return T(x)}).join(' '),(t.includes||[]).map(function(x){return T(x)}).join(' ')].join(' ').toLowerCase();
     return hay.indexOf(q)>=0;
   });
   if(sort==='name')list.sort(function(a,b){return a.t.name.localeCompare(b.t.name)});
@@ -367,7 +370,7 @@ function renderFacts(){
   var pages=0,blocks=0,cats={};
   TPL.forEach(function(t){var c=tplCounts(t);pages+=c.pages;blocks+=c.els;cats[t.cat]=1});
   $('fTpl').textContent=TPL.length;
-  var ht=$('heroTitle');if(ht)ht.textContent=TPL.length+' finished websites, ready to become yours.';
+  var ht=$('heroTitle');if(ht)ht.textContent=T('{n} finished websites, ready to become yours.',{n:TPL.length});
   $('fCat').textContent=Object.keys(cats).length;
   $('fPage').textContent=pages;
   $('fBlock').textContent=blocks;
@@ -378,29 +381,29 @@ function renderCats(){
   var names=['All'].concat(Object.keys(counts));
   $('cats').innerHTML=names.map(function(c){
     var n=c==='All'?TPL.length:counts[c];
-    return '<button class="chip '+(c===cat?'on':'')+'" data-cat="'+esc(c)+'" type="button">'+esc(c)+'<b>'+n+'</b></button>';
+    return '<button class="chip '+(c===cat?'on':'')+'" data-cat="'+esc(c)+'" type="button">'+esc(T(c))+'<b>'+n+'</b></button>';
   }).join('');
 }
 function renderGrid(){
   var list=filtered();
-  $('count').textContent=list.length+' of '+TPL.length+' templates';
+  $('count').textContent=T('{n} of {m} templates',{n:list.length,m:TPL.length});
   if(!list.length){
-    $('grid').innerHTML='<div class="empty"><h3>Nothing matches that search</h3><p>Try a shorter word, another category, or clear the search field.</p></div>';
+    $('grid').innerHTML='<div class="empty"><h3>'+esc(T('Nothing matches that search'))+'</h3><p>'+esc(T('Try a shorter word, another category, or clear the search field.'))+'</p></div>';
     return;
   }
   $('grid').innerHTML=list.map(function(o){
     var t=o.t,c=tplCounts(t),th=tplTheme(t);
     return '<article class="card" data-i="'+o.i+'">'+
       '<div class="shot" data-shot="'+o.i+'" style="background:'+th.bg+'">'+
-        '<span class="loading">Live preview</span>'+
-        '<span class="ftag">'+esc(t.cat)+'</span>'+
-        '<span class="fpages">'+c.pages+(c.pages===1?' page':' pages')+'</span>'+
-        (t['new']?'<span class="fnew">New</span>':'')+
+        '<span class="loading">'+esc(T('Live preview'))+'</span>'+
+        '<span class="ftag">'+esc(T(t.cat))+'</span>'+
+        '<span class="fpages">'+esc(T(c.pages===1?'{n} page':'{n} pages',{n:c.pages}))+'</span>'+
+        (t['new']?'<span class="fnew">'+esc(T('New'))+'</span>':'')+
       '</div>'+
-      '<div class="card-body"><h3>'+esc(t.name)+'</h3><p>'+esc(t.desc)+'</p>'+
-        '<div class="meta"><span>'+c.els+' blocks</span><span>'+esc((t.tags||[])[0]||t.cat)+'</span><span>'+(th.radius<4?'Crisp corners':'Soft corners')+'</span></div>'+
+      '<div class="card-body"><h3>'+esc(T(t.name))+'</h3><p>'+esc(T(t.desc))+'</p>'+
+        '<div class="meta"><span>'+esc(T('{n} blocks',{n:c.els}))+'</span><span>'+esc(T((t.tags||[])[0]||t.cat))+'</span><span>'+esc(T(th.radius<4?'Crisp corners':'Soft corners'))+'</span></div>'+
       '</div>'+
-      '<div class="card-foot"><button class="btn sm" type="button" data-preview="'+o.i+'">Preview</button><button class="btn sm primary" type="button" data-use="'+o.i+'">Use</button></div>'+
+      '<div class="card-foot"><button class="btn sm" type="button" data-preview="'+o.i+'">'+esc(T('Preview'))+'</button><button class="btn sm primary" type="button" data-use="'+o.i+'">'+esc(T('Use'))+'</button></div>'+
     '</article>';
   }).join('');
   hydrate();
@@ -416,7 +419,7 @@ function hydrate(){
     var i=+box.dataset.shot,t=TPL[i];if(!t)return;
     var w=box.clientWidth||300;
     var f=document.createElement('iframe');
-    f.title=t.name+' live preview';
+    f.title=T('{name} live preview',{name:T(t.name)});
     f.setAttribute('loading','lazy');
     f.srcdoc=docFor(i,0);
     f.style.width=CARD_W+'px';
@@ -436,10 +439,10 @@ function openDetail(i){
   var t=TPL[i];if(!t)return;
   current=i;detailPage=0;detailDev=1280;
   $('detail').classList.add('open');
-  $('dname').textContent=t.name;
-  $('dcat').textContent=t.cat;
+  $('dname').textContent=T(t.name);
+  $('dcat').textContent=T(t.cat);
   var c=tplCounts(t);
-  $('dmeta').textContent=c.pages+(c.pages===1?' page, ':' pages, ')+c.els+' blocks';
+  $('dmeta').textContent=T(c.pages===1?'{n} page, {m} blocks':'{n} pages, {m} blocks',{n:c.pages,m:c.els});
   qa('#ddevices button').forEach(function(b){b.classList.toggle('on',+b.dataset.dv===1280)});
   renderDetailPages();
   renderDetailSide();
@@ -450,35 +453,35 @@ function renderDetailPages(){
   var t=TPL[current];
   var pages=tplPages(t);
   $('dpages').innerHTML=pages.map(function(p,ix){
-    return '<button type="button" data-page="'+ix+'" class="'+(ix===detailPage?'on':'')+'">'+(ix+1)+'. '+esc(p.name||('Page '+(ix+1)))+'</button>';
+    return '<button type="button" data-page="'+ix+'" class="'+(ix===detailPage?'on':'')+'">'+(ix+1)+'. '+esc(T(p.name||('Page '+(ix+1))))+'</button>';
   }).join('');
 }
 function renderDetailSide(){
   var t=TPL[current],th=tplTheme(t),c=tplCounts(t),pages=tplPages(t);
   var palette=[th.accent,th.ink,th.mu,th.line,th.tint,th.bg];
   var includes=t.includes&&t.includes.length?t.includes:derivedIncludes(t,pages);
-  $('dside').innerHTML='<div class="dt-cat">'+esc(t.cat)+'</div>'+
-    '<h2>'+esc(t.name)+'</h2>'+
-    '<p class="lead">'+esc(t.blurb||t.desc)+'</p>'+
-    '<div class="tagrow" style="margin-top:10px">'+(t.tags||[]).map(function(x){return '<span>'+esc(x)+'</span>'}).join('')+'</div>'+
-    '<div class="statrow"><div><b>'+c.pages+'</b><span>'+(c.pages===1?'Page':'Pages')+'</span></div><div><b>'+c.els+'</b><span>Blocks</span></div><div><b>'+(th.radius<4?'Crisp':'Soft')+'</b><span>Corners</span></div></div>'+
-    '<h4>Pages in this site</h4><div class="plist">'+pages.map(function(p,ix){
-      return '<div><b>'+String(ix+1).padStart(2,'0')+'</b><span>'+esc(p.name||('Page '+(ix+1)))+'</span><span>'+((p.els||[]).length)+' blocks</span></div>';
+  $('dside').innerHTML='<div class="dt-cat">'+esc(T(t.cat))+'</div>'+
+    '<h2>'+esc(T(t.name))+'</h2>'+
+    '<p class="lead">'+esc(T(t.blurb||t.desc))+'</p>'+
+    '<div class="tagrow" style="margin-top:10px">'+(t.tags||[]).map(function(x){return '<span>'+esc(T(x))+'</span>'}).join('')+'</div>'+
+    '<div class="statrow"><div><b>'+c.pages+'</b><span>'+esc(T(c.pages===1?'Page':'Pages'))+'</span></div><div><b>'+c.els+'</b><span>'+esc(T('Blocks'))+'</span></div><div><b>'+esc(T(th.radius<4?'Crisp':'Soft'))+'</b><span>'+esc(T('Corners'))+'</span></div></div>'+
+    '<h4>'+esc(T('Pages in this site'))+'</h4><div class="plist">'+pages.map(function(p,ix){
+      return '<div><b>'+String(ix+1).padStart(2,'0')+'</b><span>'+esc(T(p.name||('Page '+(ix+1))))+'</span><span>'+esc(T('{n} blocks',{n:(p.els||[]).length}))+'</span></div>';
     }).join('')+'</div>'+
-    '<h4>What is included</h4><div class="list">'+includes.map(function(x){return '<span>'+esc(x)+'</span>'}).join('')+'</div>'+
-    '<h4>Palette</h4><div class="pal">'+palette.map(function(x){return '<i style="background:'+x+'"></i>'}).join('')+'</div>'+
-    '<h4>Typography</h4><p class="lead">'+esc(th.head.split(',')[0].replace(/'/g,''))+' for headings. '+esc(th.body.split(',')[0].replace(/'/g,''))+' for text.</p>'+
-    '<div class="dactions"><button class="btn primary" type="button" data-use="'+current+'">Use this template</button><button class="btn" type="button" id="dback2">Keep browsing</button></div>'+
-    '<p class="dnote">Using a template creates a new website in your studio. Your current project is not touched.</p>';
+    '<h4>'+esc(T('What is included'))+'</h4><div class="list">'+includes.map(function(x){return '<span>'+esc(T(x))+'</span>'}).join('')+'</div>'+
+    '<h4>'+esc(T('Palette'))+'</h4><div class="pal">'+palette.map(function(x){return '<i style="background:'+x+'"></i>'}).join('')+'</div>'+
+    '<h4>'+esc(T('Typography'))+'</h4><p class="lead">'+esc(T('{font} for headings. {body} for text.',{font:th.head.split(',')[0].replace(/'/g,''),body:th.body.split(',')[0].replace(/'/g,'')}))+'</p>'+
+    '<div class="dactions"><button class="btn primary" type="button" data-use="'+current+'">'+esc(T('Use this template'))+'</button><button class="btn" type="button" id="dback2">'+esc(T('Keep browsing'))+'</button></div>'+
+    '<p class="dnote">'+esc(T('Using a template creates a new website in your studio. Your current project is not touched.'))+'</p>';
 }
 function derivedIncludes(t,pages){
   var cats=[];
   (pages[0].els||[]).forEach(function(pair){var c=SD.REG[pair[0]]&&SD.REG[pair[0]].cat;if(c&&cats.indexOf(c)<0)cats.push(c)});
-  var out=[pages.length+(pages.length===1?' complete page':' complete pages')];
-  cats.slice(0,4).forEach(function(c){out.push(c+' blocks, ready to edit')});
-  out.push('Theme palette and font pairing');
-  out.push('Tablet and mobile versions');
-  out.push('ZIP with sitemap and project file');
+  var out=[T(pages.length===1?'{n} complete page':'{n} complete pages',{n:pages.length})];
+  cats.slice(0,4).forEach(function(c){out.push(T('{c} blocks, ready to edit',{c:T(c)}))});
+  out.push(T('Theme palette and font pairing'));
+  out.push(T('Tablet and mobile versions'));
+  out.push(T('ZIP with sitemap and project file'));
   return out;
 }
 function renderDetailFrame(){
@@ -492,7 +495,7 @@ function renderDetailFrame(){
   frame.style.height=Math.round(h*scale)+'px';
   frame.innerHTML='';
   var f=document.createElement('iframe');
-  f.title=t.name+' preview';
+  f.title=T('{name} preview',{name:T(t.name)});
   f.style.width=w+'px';
   f.style.height=h+'px';
   f.style.transform='scale('+scale+')';
@@ -575,8 +578,13 @@ document.addEventListener('keydown',function(e){
     }
   }catch(e){}
 })();
+window.addEventListener('wf-lang',function(){
+  renderFacts();renderCats();renderGrid();
+  if(current>=0){renderDetailPages();renderDetailSide();}
+});
 renderFacts();renderCats();renderGrid();
 </script>
 <script>if("serviceWorker" in navigator&&location.protocol!=="file:")navigator.serviceWorker.register("sw.js").catch(function(){});</script>
+<script src="js/site-controls.js"></script>
 </body>
 </html>

@@ -173,6 +173,8 @@ a{color:var(--link)}
   .code-actions a{flex:none}
 }
 </style>
+<link rel="stylesheet" href="css/site-controls.css">
+<script src="js/site-i18n.js"></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -421,14 +423,21 @@ a{color:var(--link)}
   var PROJ_KEY = 'webforge.projects.v2';
   var box = document.getElementById('mine');
   var text = document.getElementById('mineText');
+  var countNow = 0;
+
+  function drawCount() {
+    if (!box || !text || countNow <= 0) return;
+    var t = window.WFi18n ? function (s, v) { return WFi18n.t(s, v); } : function (s, v) { return s.replace(/\{(\w+)\}/g, function (m, k) { return v && v[k] !== undefined ? v[k] : m; }); };
+    text.innerHTML = t(countNow === 1 ? 'You have {n} website in this browser.' : 'You have {n} websites in this browser.', { n: '<b>' + countNow + '</b>' });
+    box.hidden = false;
+  }
 
   function show(count) {
     if (!box || !text) return;
-    if (count > 0) {
-      text.innerHTML = 'You have <b>' + count + '</b> website' + (count === 1 ? '' : 's') + ' in this browser.';
-      box.hidden = false;
-    }
+    countNow = count;
+    drawCount();
   }
+  window.addEventListener('wf-lang', drawCount);
   function legacyCount() {
     try {
       var list = JSON.parse(localStorage.getItem(PROJ_KEY) || '[]');
@@ -467,5 +476,6 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   navigator.serviceWorker.register('sw.js').catch(function () {});
 }
 </script>
+<script src="js/site-controls.js"></script>
 </body>
 </html>

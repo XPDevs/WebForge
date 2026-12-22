@@ -47,6 +47,13 @@
   function text(value) {
     return String(value == null ? '' : value).replace(/\s+/g, ' ').trim();
   }
+  function T(value, vars) {
+    return window.WFi18n ? WFi18n.t(value, vars) : String(value == null ? '' : value).replace(/\{(\w+)\}/g, function (m, k) { return vars && vars[k] !== undefined ? vars[k] : m; });
+  }
+  function chapterTitle(chapter) {
+    if (!chapter) return T('Guide');
+    return T(chapter.dataset.title || text(chapter.querySelector('h1') ? chapter.querySelector('h1').textContent : '') || 'Guide');
+  }
 
   function escapeHtml(value) {
     return String(value == null ? '' : value)
@@ -84,9 +91,9 @@
   }
 
   function readingTime(chapter) {
-    if (!chapter) return '1 min read';
+    if (!chapter) return T('1 min read');
     var words = text(chapter.querySelector('.chapter-body') ? chapter.querySelector('.chapter-body').textContent : chapter.textContent).split(/\s+/).length;
-    return Math.max(1, Math.round(words / 220)) + ' min read';
+    return T('{n} min read', { n: Math.max(1, Math.round(words / 220)) });
   }
 
   function setActiveChapter(chapter) {
@@ -108,8 +115,8 @@
       if (group) group.classList.toggle('is-active', on);
     });
 
-    if (crumb) crumb.textContent = chapter.dataset.title || text(chapter.querySelector('h1').textContent) || 'Guide';
-    doc.title = (chapter.dataset.title || 'Guide') + ' · ' + titleSuffix;
+    if (crumb) crumb.textContent = chapterTitle(chapter);
+    doc.title = chapterTitle(chapter) + ' · ' + T(titleSuffix);
 
     var timeNode = chapter.querySelector('[data-reading-time]');
     if (timeNode) timeNode.textContent = readingTime(chapter);
@@ -149,14 +156,14 @@
     if (prev) {
       pagerPrev.hidden = false;
       pagerPrev.href = '#' + prev.dataset.chapter;
-      pagerPrev.querySelector('b').textContent = (prev.dataset.number || '') + ' · ' + (prev.dataset.title || 'Previous chapter');
+      pagerPrev.querySelector('b').textContent = (prev.dataset.number || '') + ' · ' + T(prev.dataset.title || 'Previous chapter');
     } else {
       pagerPrev.hidden = true;
     }
     if (next) {
       pagerNext.hidden = false;
       pagerNext.href = '#' + next.dataset.chapter;
-      pagerNext.querySelector('b').textContent = (next.dataset.number || '') + ' · ' + (next.dataset.title || 'Next chapter');
+      pagerNext.querySelector('b').textContent = (next.dataset.number || '') + ' · ' + T(next.dataset.title || 'Next chapter');
     } else {
       pagerNext.hidden = true;
     }
@@ -244,8 +251,9 @@
   }
 
   function buildSearchIndex() {
+    searchIndex = [];
     chapters.forEach(function (chapter) {
-      var chapterTitle = chapter.dataset.title || 'Chapter';
+      var chapterTitle = T(chapter.dataset.title || 'Chapter');
       Array.prototype.forEach.call(chapter.querySelectorAll('.chapter-body h2[id], .chapter-body h3[id]'), function (heading) {
         var parts = [];
         var node = heading.nextElementSibling;
@@ -289,12 +297,12 @@
     });
     searchResults.hidden = false;
     if (searchEmpty) searchEmpty.hidden = matches.length > 0;
-    if (searchCount) searchCount.textContent = matches.length + (matches.length === 1 ? ' section' : ' sections');
+    if (searchCount) searchCount.textContent = T(matches.length === 1 ? '{n} section' : '{n} sections', { n: matches.length });
 
     searchList.innerHTML = matches.slice(0, 50).map(function (item) {
       return '<li><a href="#' + escapeHtml(item.id) + '">' +
         '<b>' + escapeHtml(item.title) + '</b>' +
-        '<small>' + escapeHtml(item.chapterTitle) + (item.level === 3 ? ' · subsection' : '') + '</small>' +
+        '<small>' + escapeHtml(item.chapterTitle) + (item.level === 3 ? escapeHtml(T(' · subsection')) : '') + '</small>' +
         '</a></li>';
     }).join('');
 
@@ -328,7 +336,7 @@
         feedbackDone = true;
         var thanks = doc.createElement('span');
         thanks.className = 'thanks';
-        thanks.textContent = button.dataset.feedback === 'yes' ? 'Thank you. Glad it helped.' : 'Thank you. That is useful to know.';
+        thanks.textContent = T(button.dataset.feedback === 'yes' ? 'Thank you. Glad it helped.' : 'Thank you. That is useful to know.');
         feedback.innerHTML = '';
         feedback.appendChild(thanks);
       });
@@ -388,6 +396,13 @@
     }
 
     bindFeedback();
+
+    window.addEventListener('wf-lang', function () {
+      buildSearchIndex();
+      var chapter = chapterById(activeChapter);
+      if (chapter) setActiveChapter(chapter);
+      if (searchInput && searchInput.value) renderSearch(searchInput.value);
+    });
 
     window.addEventListener('beforeprint', function () {
       chapters.forEach(function (chapter) { chapter.hidden = false; });

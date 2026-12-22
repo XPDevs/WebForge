@@ -140,6 +140,7 @@
     view.innerHTML =
       '<div class="ph-head">' +
         '<div class="ph-title"><b id="phoneName">Untitled project</b><small id="phoneMeta">Phone editing</small></div>' +
+        '<div class="ph-tools" id="phoneTools"></div>' +
       '</div>' +
       '<div class="ph-bar">' +
         '<label class="ph-field"><span>Page</span><select id="phonePage" aria-label="Page to edit"></select></label>' +
@@ -159,6 +160,9 @@
       '<div class="ph-list" id="phoneList"></div>' +
       '<input type="file" id="phoneImgInput" class="ph-file" accept="image/*" tabindex="-1" aria-hidden="true">';
     doc.body.appendChild(view);
+    try {
+      if (window.WFControls && window.WFControls.mount) window.WFControls.mount(byId('phoneTools'), { studioMode: true, gear: true, ids: false });
+    } catch (e) {}
     listEl = byId('phoneList');
     pageSel = byId('phonePage');
     addBar = byId('phoneAddBar');

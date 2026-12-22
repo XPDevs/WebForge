@@ -30,7 +30,15 @@
     },
     {
       "type": "new",
-      "text": "The offline cache moves to version 40 for this release"
+      "text": "Public site language. The language chosen in studio settings now applies to the home page, dashboard, template store, guide, code guide, changelog, privacy policy, terms, site map and 404 page. Each page has a small language dropdown in the top area on desktop and mobile and a settings icon. With no saved choice, the browser language picks the default and English browsers get EN-GB."
+    },
+    {
+      "type": "new",
+      "text": "Code tab edits the visual site. Code mode now opens one HTML file per visual page plus styles.css and script.js, keeping multiple files in one project. Page text edits return to the visual blocks, and CSS and script edits apply to visual previews and exports."
+    },
+    {
+      "type": "new",
+      "text": "The offline cache moves to version 41 for this release"
     }
   ],
   "minVersion": "3.0.0"

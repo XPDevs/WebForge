@@ -56,6 +56,8 @@ h1{margin:0 0 var(--space-3);font-size:2.25rem;line-height:1.2;font-weight:700;l
 }
 @media (prefers-reduced-motion:reduce){.spinner{animation:none}}
 </style>
+<link rel="stylesheet" href="css/site-controls.css">
+<script src="js/site-i18n.js"></script>
 </head>
 <body>
 
@@ -220,7 +222,7 @@ h1{margin:0 0 var(--space-3);font-size:2.25rem;line-height:1.2;font-weight:700;l
   } catch (e) { /* ignore */ }
 
   var target = new URL(pages[name], base);
-  loadingText.textContent = 'Opening ' + name + '…';
+  loadingText.textContent = window.WFi18n ? WFi18n.t('Opening {name}…', { name: name }) : ('Opening ' + name + '…');
 
   fetch(target.href, { cache: 'no-store', credentials: 'same-origin' })
     .then(function (response) {
@@ -241,5 +243,6 @@ h1{margin:0 0 var(--space-3);font-size:2.25rem;line-height:1.2;font-weight:700;l
 })();
 </script>
 
+<script src="js/site-controls.js"></script>
 </body>
 </html>
