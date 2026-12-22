@@ -86,8 +86,8 @@ test.describe('Components and the shared library', () => {
     expect(await page.evaluate(() => componentsCache.length)).toBe(2);
 
     await page.locator('#compImport').setInputFiles(payload);
-    await expect(page.locator('#toastMsg')).toContainText('already here');
     expect(await page.evaluate(() => componentsCache.length)).toBe(2);
+    await expect(page.locator('#toast')).toHaveCount(0);
   });
 
   test('Save to Assets copies block pictures into the shared library', async ({ page }) => {
@@ -102,18 +102,19 @@ test.describe('Components and the shared library', () => {
       data: assetsCache[0].data,
       hash: assetsCache[0].hash,
       note: document.getElementById('insMediaNote').textContent,
-      toast: document.getElementById('toastMsg').textContent
+      toastEl: !!document.getElementById('toast')
     }));
     expect(asset.type).toBe('image/svg+xml');
     expect(asset.data).toBe(RED);
     expect(asset.name).toBe('Image.svg');
     expect(asset.hash).toBeTruthy();
     expect(asset.note).toBe('1 picture in Assets, newest first');
-    expect(asset.toast).toContain('saved to Assets');
+    expect(asset.toastEl).toBe(false);
 
     await page.locator('#saveSrcAsset').click();
-    await expect.poll(() => page.evaluate(() => document.getElementById('toastMsg').textContent)).toContain('already there');
+    await page.waitForTimeout(200);
     expect(await page.evaluate(() => assetsCache.length)).toBe(1);
+    await expect(page.locator('#toast')).toHaveCount(0);
   });
 
   test('asset use counts cover every website and show on the dashboard', async ({ page }) => {
@@ -147,5 +148,126 @@ test.describe('Components and the shared library', () => {
     await expect(page.locator('#libGrid .lib-card')).toHaveCount(1);
     await expect(page.locator('#libGrid .lib-card')).toContainText('Used in 2 websites');
     await expect(page.locator('#libFoot')).toContainText('Every asset is used on a website');
+  });
+
+  test('the dashboard library renames and deletes saved media', async ({ page }) => {
+    await page.evaluate(async () => {
+      assetsCache.length = 0;
+      persistAsset({ id: 'av1', name: 'clip.mp4', type: 'video/mp4', size: 4096, data: 'data:video/mp4;base64,AAAA', hash: 'hv1', created: Date.now() });
+      persistAsset({ id: 'aa1', name: 'sound.mp3', type: 'audio/mpeg', size: 2048, data: 'data:audio/mpeg;base64,AAAA', hash: 'ha1', created: Date.now() });
+      await new Promise((r) => setTimeout(r, 400));
+    });
+    await page.goto('/dashboard.html');
+    await page.waitForSelector('#libSection:not([hidden])');
+    await expect(page.locator('#libGrid .lib-card')).toHaveCount(2);
+    await expect(page.locator('#libGrid')).toContainText('Video');
+    await expect(page.locator('#libGrid')).toContainText('Audio');
+    await expect(page.locator('#libGrid')).toContainText('clip.mp4');
+    await expect(page.locator('#libGrid')).toContainText('sound.mp3');
+
+    const videoCard = page.locator('#libGrid .lib-card', { hasText: 'clip.mp4' });
+    await videoCard.locator('[data-libact="rename"]').click();
+    await expect(page.locator('#dlg')).toBeVisible();
+    await expect(page.locator('#dlgTitle')).toHaveText('Rename media');
+    await page.fill('#dlgInput', 'holiday-clip.mp4');
+    await page.click('#dlgOk');
+    await expect.poll(async () => (await page.locator('#libGrid .lib-meta b').allTextContents()).sort()).toEqual(['holiday-clip.mp4', 'sound.mp3']);
+
+    await page.reload();
+    await page.waitForSelector('#libSection:not([hidden])');
+    expect((await page.locator('#libGrid .lib-meta b').allTextContents()).sort()).toEqual(['holiday-clip.mp4', 'sound.mp3']);
+
+    const renamed = page.locator('#libGrid .lib-card', { hasText: 'holiday-clip.mp4' });
+    await renamed.locator('[data-libact="del"]').click();
+    await expect(page.locator('#dlgTitle')).toContainText('holiday-clip.mp4');
+    await expect(page.locator('#dlgOk')).toHaveText('Delete media');
+    await page.click('#dlgOk');
+    await expect(page.locator('#libGrid .lib-card')).toHaveCount(1);
+    await expect(page.locator('#libGrid .lib-card')).toContainText('sound.mp3');
+
+    await page.reload();
+    await page.waitForSelector('#libSection:not([hidden])');
+    await expect(page.locator('#libGrid .lib-card')).toHaveCount(1);
+    await expect(page.locator('#libGrid .lib-card')).toContainText('sound.mp3');
+    const stored = await page.evaluate(() => new Promise((resolve) => {
+      const req = indexedDB.open('webforge.studio', 2);
+      req.onsuccess = () => {
+        const d = req.result;
+        const r = d.transaction('assets', 'readonly').objectStore('assets').getAll();
+        r.onsuccess = () => { d.close(); resolve(r.result.map((a) => a.name)); };
+      };
+    }));
+    expect(stored).toEqual(['sound.mp3']);
+  });
+
+  test('the asset library stores video and audio files and places them on matching blocks', async ({ page }) => {
+    await expect(page.locator('#assetInput')).toHaveAttribute('accept', /video\/\*/);
+    await expect(page.locator('#assetInput')).toHaveAttribute('accept', /audio\/\*/);
+    await page.locator('.ptab[data-rpane="assets"]').click();
+    await page.locator('#assetInput').setInputFiles([
+      { name: 'clip.mp4', mimeType: 'video/mp4', buffer: Buffer.from([0, 0, 0, 24, 102, 116, 121, 112, 109, 112, 52, 50]) },
+      { name: 'sound.mp3', mimeType: 'audio/mpeg', buffer: Buffer.from([255, 251, 144, 100, 0, 0, 0, 0]) },
+      { name: 'voice.ogg', mimeType: 'application/octet-stream', buffer: Buffer.from([79, 103, 103, 83, 0, 0, 0, 0]) }
+    ]);
+    await expect.poll(() => page.evaluate(() => assetsCache.map((a) => a.name).sort())).toEqual(['clip.mp4', 'sound.mp3', 'voice.ogg']);
+    await expect(page.locator('#libList')).toContainText('Video');
+    await expect(page.locator('#libList')).toContainText('Audio');
+    const ids = await page.evaluate(() => assetsCache.map((a) => ({ id: a.id, name: a.name, type: a.type, data: a.data.slice(0, 40) })));
+    const video = ids.find((a) => a.name === 'clip.mp4');
+    const audio = ids.find((a) => a.name === 'sound.mp3');
+    const voice = ids.find((a) => a.name === 'voice.ogg');
+    expect(video.type).toBe('video/mp4');
+    expect(audio.type).toBe('audio/mpeg');
+    expect(voice.type).toBe('audio/ogg');
+    expect(voice.data.startsWith('data:audio/ogg;base64,')).toBe(true);
+
+    await page.locator(`#libList [data-ains="${video.id}"]`).click();
+    const afterVideo = await page.evaluate(() => {
+      const el = state.els[state.els.length - 1];
+      return { id: el.id, type: el.type, src: el.src, videoType: el.videoType, html: SD.elMarkup(el) };
+    });
+    expect(afterVideo.type).toBe('video');
+    expect(afterVideo.src.startsWith('data:video/mp4')).toBe(true);
+    expect(afterVideo.videoType).toBe('video/mp4');
+    expect(afterVideo.html).toContain('src="data:video/mp4;base64,');
+    expect(afterVideo.html).toContain('type="video/mp4"');
+    expect(afterVideo.html).not.toContain('w3schools');
+
+    await page.locator('.ptab[data-rpane="assets"]').click();
+    await page.locator(`#libList [data-ains="${audio.id}"]`).click();
+    const afterAudio = await page.evaluate(() => {
+      const el = state.els[state.els.length - 1];
+      return { type: el.type, src: el.src, audioType: el.audioType, html: SD.elMarkup(el) };
+    });
+    expect(afterAudio.type).toBe('audio');
+    expect(afterAudio.src.startsWith('data:audio/mpeg')).toBe(true);
+    expect(afterAudio.audioType).toBe('audio/mpeg');
+    expect(afterAudio.html).toContain('src="data:audio/mpeg;base64,');
+    expect(afterAudio.html).toContain('type="audio/mpeg"');
+
+    await page.evaluate((id) => { select(id); }, afterVideo.id);
+    await page.locator('.ptab[data-rpane="assets"]').click();
+    await page.locator(`#libList [data-arep="${video.id}"]`).click();
+    const replaced = await page.evaluate((id) => {
+      const el = state.els.find((e) => e.id === id);
+      return { type: el.type, src: el.src, videoType: el.videoType };
+    }, afterVideo.id);
+    expect(replaced.type).toBe('video');
+    expect(replaced.src.startsWith('data:video/mp4')).toBe(true);
+    expect(replaced.videoType).toBe('video/mp4');
+
+    await page.evaluate(() => save(true));
+    const built = await page.evaluate(() => buildHtml());
+    expect(built).toContain('src="data:video/mp4;base64,');
+    expect(built).toContain('src="data:audio/mpeg;base64,');
+    expect(built).not.toContain('mov_bbb.mp4');
+
+    await page.goto('/studio.html');
+    await page.waitForFunction(READY, null, { timeout: 30000 });
+    await page.waitForFunction(STUDIO, null, { timeout: 30000 });
+    const savedAgain = await page.evaluate(() => buildHtml());
+    expect(savedAgain).toContain('src="data:video/mp4;base64,');
+    expect(savedAgain).toContain('src="data:audio/mpeg;base64,');
+    expect(savedAgain).not.toContain('mov_bbb.mp4');
   });
 });

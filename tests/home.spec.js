@@ -43,9 +43,11 @@ test.describe('Home page and dashboard', () => {
     await expect.poll(() => new URL(page.url()).pathname).toBe('/changelog');
     await expect(page).toHaveTitle(/changelog/i);
     await expect(page.locator('h1')).toHaveText('Changelog');
-    await expect(page.locator('.release-entry').first()).toContainText('3.10.0');
-    await expect(page.locator('.release-entry').first()).toContainText('Manual code builder');
-    await expect(page.locator('.release-entry').first()).toContainText('Code guide');
+    await expect(page.locator('.release-entry').first()).toContainText('3.11.0');
+    await expect(page.locator('.release-entry').first()).toContainText('Studio language setting');
+    await expect(page.locator('.release-entry').first()).toContainText('Toast notifications removed');
+    await expect(page.locator('.release-entry').nth(1)).toContainText('Manual code builder');
+    await expect(page.locator('.release-entry').nth(1)).toContainText('Code guide');
     await expect(page.locator('.site-footer')).toBeVisible();
     expect(errors).toEqual([]);
   });

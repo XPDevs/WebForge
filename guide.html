@@ -100,6 +100,7 @@
           <li><a href="#inspector" data-section-link="inspector">Inspector</a></li>
           <li><a href="#pages-theme-assets" data-section-link="pages-theme-assets">Pages, theme and assets</a></li>
           <li><a href="#command-palette" data-section-link="command-palette">Command palette</a></li>
+          <li><a href="#language" data-section-link="language">Language</a></li>
         </ul>
       </div>
 
@@ -237,7 +238,7 @@
             <div class="feature-card"><b>Static output</b><span>The result is a folder of files that works on any static host, a USB stick or a local folder.</span></div>
             <div class="feature-card"><b>Code when you want it</b><span>Switch to Code mode to write HTML, CSS and JavaScript by hand with a live preview. The <a href="code-guide">Code guide</a> teaches all three languages in depth.</span></div>
           </div>
-          <div class="callout note"><span class="mark">i</span><div><b>This guide is for the current 3.10.0 build.</b> Labels may move slightly between releases. The concepts, the block model and the export contract are stable.</div></div>
+          <div class="callout note"><span class="mark">i</span><div><b>This guide is for the current 3.11.0 build.</b> Labels may move slightly between releases. The concepts, the block model and the export contract are stable.</div></div>
 
           <h2 id="what-you-own">What you own</h2>
           <p>You own the exported files, the editable project file and the content you wrote. The studio does not claim a licence over your work and does not need to stay installed for the site to keep working.</p>
@@ -411,7 +412,7 @@
             <div class="feature-card"><b>Pages</b><span>Create, rename, reorder and delete pages. Set the page title, description, address and page CSS.</span></div>
             <div class="feature-card"><b>Page</b><span>Metadata for each page, background, canvas width and search settings.</span></div>
             <div class="feature-card"><b>Theme</b><span>Global colours, fonts, radius, shadow, content width and reusable tokens.</span></div>
-            <div class="feature-card"><b>Assets</b><span>Images and files used by the project. Keep the asset list clean before exporting.</span></div>
+            <div class="feature-card"><b>Assets</b><span>Images, video, audio and files used by the project. The shared library keeps media for every website in this browser, and the dashboard can rename or delete each file. Images and fonts can be up to 25 MB each, and video and audio files up to 100 MB each. Keep the asset list clean before exporting.</span></div>
             <div class="feature-card"><b>Check</b><span>Readiness checks for links, metadata, forms and common publishing mistakes.</span></div>
             <div class="feature-card"><b>Weight</b><span>Page weight, image sizes and the exported footprint.</span></div>
           </div>
@@ -419,6 +420,10 @@
           <h2 id="command-palette">The command palette</h2>
           <p>Press <kbd>Ctrl</kbd> <kbd>K</kbd> or <kbd>Cmd</kbd> <kbd>K</kbd> to search every action in the studio. Type a block name, a page action or a tool. The palette is faster than hunting through menus once you know roughly what the action is called.</p>
           <p><kbd>Alt</kbd> <kbd>P</kbd> opens the Studio actions panel directly. <kbd>Escape</kbd> closes the current panel or dialog. The palette and the Studio actions search are different: the palette covers the whole studio, while the Studio actions panel groups transformations and production actions.</p>
+
+          <h2 id="language">Language</h2>
+          <p>Open <strong>Studio settings</strong> and choose <strong>Language</strong>, or pick a language on the welcome screen. The WebForge interface supports 27 languages: British English (default), American English, French, Spanish, German, Italian, Portuguese, Dutch, Swedish, Norwegian Bokmål, Danish, Finnish, Polish, Russian, Ukrainian, Turkish, Arabic, Hebrew, Hindi, Indonesian, Vietnamese, Thai, Chinese Simplified, Chinese Traditional, Japanese, Korean (South Korea) and Korean (North Korea). Arabic and Hebrew switch the interface to right to left.</p>
+          <p>The language you choose for WebForge is also the default site language for a new website. You can set a different site language in Settings, Language or in the Page tab, and the export writes that value as the html lang attribute. Changing the studio language later updates the site language only when the website still uses the previous studio language or has no language set, so a site language chosen by hand stays as you set it. Common labels, dialogs, menus and messages are translated, while some specialist block names and long help text stay in English. The words on your canvas and in the code builder stay as you wrote them.</p>
         </div>
       </section>
 
@@ -1088,7 +1093,7 @@
     <div class="toc-empty" id="tocEmpty">Choose a chapter to see its sections.</div>
     <div class="toc-foot">
       <a href="studio">Open WebForge Studio</a><br>
-      Current build: documentation for 3.10.0.
+      Current build: documentation for 3.11.0.
     </div>
   </aside>
 </div>

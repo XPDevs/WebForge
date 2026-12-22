@@ -231,7 +231,7 @@ test.describe('Table builder', () => {
     });
     expect(focused).toEqual(['1', '2']);
 
-    // A blocked clipboard shows a clear hint instead of failing silently.
+    // A blocked clipboard leaves the table alone and shows no notification.
     await page.evaluate(() => {
       Object.defineProperty(navigator, 'clipboard', {
         configurable: true,
@@ -239,7 +239,9 @@ test.describe('Table builder', () => {
       });
     });
     await page.locator('#tbPaste').click();
-    await expect(page.locator('#toastMsg')).toContainText('Press Ctrl V in a cell');
+    await expect(page.locator('#toast')).toHaveCount(0);
+    const after = await gridValues(page);
+    expect(after.find((v) => v[0] === 0 && v[1] === 0)[2]).toBe('Alpha');
   });
 
   test('a table block offers the builder from its right-click menu', async ({ page }) => {

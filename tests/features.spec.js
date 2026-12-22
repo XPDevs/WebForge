@@ -176,7 +176,10 @@ test.describe('Recovery, review and images', () => {
     await page.goto('/studio.html?new');
     await page.waitForFunction(READY, null, { timeout: 30000 });
 
-    const html = await page.evaluate(() => buildHtml());
+    const html = await page.evaluate(() => {
+      addEl('p', { text: 'Local fonts stay in the export.' });
+      return buildHtml();
+    });
     expect(html).not.toContain('fonts.googleapis.com');
     expect(html).not.toContain('fonts.gstatic.com');
     expect(html).toContain('@font-face');

@@ -1540,7 +1540,7 @@
 
   add('seo-lang', 'SEO', 'Set the page language', 'Tell browsers and screen readers which language the site is written in.',
     function () {
-      promptText('Page language', 'Use a two letter code such as en, fr, de, es, pt or cy.', 'Language code', state.meta.lang || 'en', function (v) {
+      promptText('Page language', 'Use a two letter code such as en, fr, de, es, pt or cy.', 'Language code', state.meta.lang || 'en-GB', function (v) {
         state.meta.lang = v.toLowerCase().slice(0, 8);
         if (typeof syncPage === 'function') syncPage();
         commitUI('Language set to ' + state.meta.lang);

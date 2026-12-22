@@ -1032,7 +1032,7 @@
       var sync = function () {
         syncLangFromMeta();
         var list = langs();
-        sel.innerHTML = '<option value="">' + esc((state.meta.lang || 'en') + ', default') + '</option>' + list.map(function (L) { return '<option value="' + esc(L.code) + '">' + esc(L.code + ', ' + L.label) + '</option>'; }).join('');
+        sel.innerHTML = '<option value="">' + esc((state.meta.lang || 'en-GB') + ', default') + '</option>' + list.map(function (L) { return '<option value="' + esc(L.code) + '">' + esc(L.code + ', ' + L.label) + '</option>'; }).join('');
         sel.value = LANG;
         sel.style.display = list.length ? '' : 'none';
       };
@@ -1044,7 +1044,7 @@
   function openLanguages() {
     var o = sheet('wfLang', 'Languages', 'Add a language, translate the text on every block, then export one folder per language. Layout, colours and images are shared.');
     bodyOf(o).innerHTML =
-      '<div class="field"><label>Default language code</label><input class="fin" id="langDefault" value="' + esc(txt(state.meta.lang || 'en')) + '" placeholder="en"><small>Two letter codes like en, fr, de or cy. This sits on the html element of every export.</small></div>' +
+      '<div class="field"><label>Default language code</label><input class="fin" id="langDefault" value="' + esc(txt(state.meta.lang || 'en-GB')) + '" placeholder="en"><small>Two letter codes like en, fr, de or cy. This sits on the html element of every export.</small></div>' +
       '<div class="tool-sec"><div class="tool-sec-h">Languages</div><div id="langList"></div></div>' +
       '<div class="tool-row" style="margin-top:8px"><input class="fin" id="langCode" placeholder="fr" style="max-width:90px"><input class="fin" id="langLabel" placeholder="French"><button type="button" class="btn sm" id="langAdd">Add language</button></div>' +
       '<div class="tool-note">Switch the editing language in the top bar. Text you change while another language is selected is stored for that language only. Switch back to the default to edit the original. Menus and page addresses stay shared, so translate the navigation blocks as well.</div>';

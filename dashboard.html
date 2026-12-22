@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="wf-version" content="3.10.0">
+<meta name="wf-version" content="3.11.0">
 <title>Dashboard · WebForge Studio</title>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <meta name="description" content="Your WebForge dashboard. Open a saved website or page straight away, see draft, review and ready work, or start a new site. No account and nothing is uploaded.">
@@ -122,12 +122,19 @@ button{cursor:pointer;background:none;border:0}
 .ov-actions{display:flex;justify-content:flex-end;gap:var(--space-3);margin-top:var(--space-5)}
 
 /* shared asset library */
-.lib-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:var(--space-3)}
-.lib-card{display:flex;align-items:center;gap:var(--space-3);min-width:0;padding:var(--space-3);background:var(--card-bg);border:1px solid var(--card-border);border-radius:var(--radius-xl);box-shadow:var(--shadow-card)}
+.lib-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:var(--space-3)}
+.lib-card{display:flex;align-items:flex-start;gap:var(--space-3);min-width:0;padding:var(--space-3);background:var(--card-bg);border:1px solid var(--card-border);border-radius:var(--radius-xl);box-shadow:var(--shadow-card)}
 .lib-thumb{display:grid;place-items:center;width:48px;height:48px;flex:none;overflow:hidden;border:1px solid var(--card-border);border-radius:var(--radius-md);background:var(--surface-sunken) center/cover no-repeat;font-size:12px;font-weight:600;color:var(--text-muted)}
+.lib-thumb.kind-video{border-color:var(--info-bg);background:var(--info-bg);color:var(--primary)}
+.lib-thumb.kind-audio{border-color:var(--border);background:var(--surface-sunken);color:var(--text)}
+.lib-body{min-width:0;flex:1}
 .lib-meta{min-width:0}
 .lib-meta b{display:block;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lib-meta span{display:block;margin-top:2px;font-size:12px;color:var(--text-muted)}
+.lib-actions{display:flex;flex-wrap:wrap;gap:var(--space-2);margin-top:var(--space-2)}
+.lib-actions .btn{min-height:30px;padding:4px 12px;font-size:12px;border-radius:var(--radius-pill)}
+.lib-actions .lib-del{background:var(--error-bg);border-color:transparent;color:var(--error)}
+.lib-actions .lib-del:hover{background:var(--error-bg);filter:brightness(.95)}
 .lib-foot{margin-top:var(--space-3);font-size:14px;color:var(--text-muted)}
 #libSection[hidden]{display:none}
 
@@ -301,12 +308,17 @@ button{cursor:pointer;background:none;border:0}
   </div>
 </div>
 
+<script src="js/studio-i18n.js"></script>
 <script src="js/studio-routes.js"></script>
 
 <script>
 (function () {
   'use strict';
   var routes = window.WFRoutes;
+  try {
+    var uiPrefs = JSON.parse(localStorage.getItem('webforge.studio.settings.v1') || 'null');
+    if (uiPrefs && window.WFi18n) WFi18n.setLang(uiPrefs.uiLang || 'en-GB');
+  } catch (error) {}
   var DB_NAME = 'webforge.studio';
   var PROJ_KEY = 'webforge.projects.v2';
   var sites = document.getElementById('sites');
@@ -322,6 +334,7 @@ button{cursor:pointer;background:none;border:0}
   var dlgInput = document.getElementById('dlgInput');
   var dlgOk = document.getElementById('dlgOk');
   var dlgCancel = document.getElementById('dlgCancel');
+  var libGrid = document.getElementById('libGrid');
   var all = [], libAssets = [], libComponents = [], mode = 'local', filter = 'all', term = '', pending = null;
 
   function esc(value) {
@@ -379,10 +392,23 @@ button{cursor:pointer;background:none;border:0}
     });
   }
 
+  function readLocalLibrary() {
+    var out = { assets: [], components: [] };
+    try {
+      var a = JSON.parse(localStorage.getItem('webforge.assets.v1') || '[]');
+      if (Array.isArray(a)) out.assets = a.filter(function (x) { return x && typeof x === 'object'; });
+    } catch (e) {}
+    try {
+      var c = JSON.parse(localStorage.getItem('webforge.components.v1') || '[]');
+      if (Array.isArray(c)) out.components = c.filter(function (x) { return x && typeof x === 'object'; });
+    } catch (e) {}
+    return out;
+  }
+
   /* Read the shared asset and component stores from the same database. */
   function readLibrary() {
     return new Promise(function (resolve) {
-      var empty = { assets: [], components: [] };
+      var empty = readLocalLibrary();
       if (!('indexedDB' in window)) return resolve(empty);
       var settled = false;
       var finish = function (v) { if (!settled) { settled = true; resolve(v); } };
@@ -410,6 +436,38 @@ button{cursor:pointer;background:none;border:0}
       req.onerror = function () { finish(empty); };
       req.onblocked = function () { finish(empty); };
       setTimeout(function () { finish(empty); }, 4000);
+    });
+  }
+
+  /* Add, rename or delete one shared asset. */
+  function writeAsset(asset, remove, nextList) {
+    return new Promise(function (resolve, reject) {
+      if (mode !== 'indexeddb') {
+        try { localStorage.setItem('webforge.assets.v1', JSON.stringify(nextList)); resolve(); }
+        catch (e) { reject(e); }
+        return;
+      }
+      var req;
+      try { req = indexedDB.open(DB_NAME, 2); } catch (e) { return reject(e); }
+      req.onupgradeneeded = function () {
+        var d = req.result;
+        if (!d.objectStoreNames.contains('projects')) d.createObjectStore('projects', { keyPath: 'id' });
+        if (!d.objectStoreNames.contains('settings')) d.createObjectStore('settings', { keyPath: 'key' });
+        if (!d.objectStoreNames.contains('components')) d.createObjectStore('components', { keyPath: 'id' });
+        if (!d.objectStoreNames.contains('assets')) d.createObjectStore('assets', { keyPath: 'id' });
+      };
+      req.onsuccess = function () {
+        var d = req.result;
+        try {
+          var tx = d.transaction('assets', 'readwrite');
+          var store = tx.objectStore('assets');
+          if (remove) store.delete(asset.id); else store.put(asset);
+          tx.oncomplete = function () { d.close(); resolve(); };
+          tx.onerror = tx.onabort = function () { d.close(); reject(tx.error); };
+        } catch (e) { d.close(); reject(e); }
+      };
+      req.onerror = function () { reject(req.error); };
+      req.onblocked = function () { reject(new Error('The database is blocked by another tab.')); };
     });
   }
 
@@ -528,23 +586,34 @@ button{cursor:pointer;background:none;border:0}
     });
     return map;
   }
+  function assetKind(a) {
+    var t = String((a && a.type) || '').toLowerCase();
+    var n = String((a && a.name) || '').toLowerCase();
+    if (/^image\//.test(t) || /\.(svg|png|jpe?g|gif|webp|avif|bmp)$/.test(n)) return 'image';
+    if (/^video\//.test(t) || /\.(mp4|webm|mov|m4v|ogv)$/.test(n)) return 'video';
+    if (/^audio\//.test(t) || /\.(mp3|wav|ogg|m4a|flac|aac)$/.test(n)) return 'audio';
+    return 'file';
+  }
   function renderLibrary() {
     var section = document.getElementById('libSection');
     if (!section) return;
-    var grid = document.getElementById('libGrid');
+    var grid = libGrid || document.getElementById('libGrid');
     if (!libAssets.length) { section.hidden = true; grid.innerHTML = ''; return; }
     var uses = assetUse(), unused = 0, total = 0;
     libAssets.forEach(function (a) { total += Number(a.size) || 0; if (!uses[a.data]) unused++; });
     document.getElementById('libCount').textContent = libAssets.length + (libAssets.length === 1 ? ' asset' : ' assets') + ' · ' + fmtSize(total);
     document.getElementById('libFoot').textContent = unused ? unused + (unused === 1 ? ' asset is' : ' assets are') + ' not used on any website yet.' : 'Every asset is used on a website.';
     grid.innerHTML = libAssets.map(function (a) {
-      var isImg = /^image\//.test(a.type) || /\.svg$/i.test(a.name || '');
+      var kind = assetKind(a), isImg = kind === 'image';
       var use = uses[a.data], sites = use ? Object.keys(use.sites).length : 0;
       var where = use ? (sites ? 'Used in ' + sites + (sites === 1 ? ' website' : ' websites') : 'Used in a component') : 'Not used yet';
       var ext = (String(a.name || '').match(/\.([a-z0-9]+)$/i) || [])[1];
-      return '<div class="lib-card">' +
-        (isImg ? '<span class="lib-thumb" style="background-image:url(\'' + String(a.data || '').replace(/'/g, '%27') + '\')" role="img" aria-label="' + esc(a.name || 'Asset') + '"></span>' : '<span class="lib-thumb">' + esc((ext ? ext.toUpperCase() : 'FILE').slice(0, 4)) + '</span>') +
-        '<div class="lib-meta"><b title="' + esc(a.name || 'Asset') + '">' + esc(a.name || 'Asset') + '</b><span>' + fmtSize(a.size) + ' · ' + where + '</span></div>' +
+      var label = kind === 'video' ? 'Video' : kind === 'audio' ? 'Audio' : kind === 'image' ? 'Image' : (ext ? ext.toUpperCase() : 'File');
+      var badge = kind === 'video' ? 'VID' : kind === 'audio' ? 'AUD' : (ext ? ext.toUpperCase() : 'FILE');
+      return '<div class="lib-card" data-id="' + esc(a.id) + '">' +
+        (isImg ? '<span class="lib-thumb" style="background-image:url(\'' + String(a.data || '').replace(/'/g, '%27') + '\')" role="img" aria-label="' + esc(a.name || 'Asset') + '"></span>' : '<span class="lib-thumb kind-' + kind + '">' + esc(badge.slice(0, 4)) + '</span>') +
+        '<div class="lib-body"><div class="lib-meta"><b title="' + esc(a.name || 'Asset') + '">' + esc(a.name || 'Asset') + '</b><span>' + esc(label) + ' · ' + fmtSize(a.size) + ' · ' + where + '</span></div>' +
+        '<div class="lib-actions"><button type="button" class="btn" data-libact="rename">Rename</button><button type="button" class="btn lib-del" data-libact="del">Delete</button></div></div>' +
       '</div>';
     }).join('');
     section.hidden = false;
@@ -695,6 +764,53 @@ button{cursor:pointer;background:none;border:0}
         ok: 'Delete website', danger: true,
         onOk: function () {
           saveList(all.filter(function (x) { return x.id !== p.id; }), 'Website deleted');
+        }
+      });
+    }
+  });
+  libGrid.addEventListener('click', function (ev) {
+    var btn = ev.target.closest('[data-libact]');
+    if (!btn) return;
+    var card = btn.closest('.lib-card');
+    var a = card && libAssets.filter(function (x) { return x.id === card.getAttribute('data-id'); })[0];
+    if (!a) return;
+    var act = btn.getAttribute('data-libact');
+    if (act === 'rename') {
+      openDialog({
+        title: 'Rename media',
+        msg: 'The new name shows in the shared library. Websites that already use this file keep their own copy.',
+        input: true, value: a.name || '', ok: 'Save name',
+        onOk: function (name) {
+          if (!name) return;
+          var next = Object.assign({}, a, { name: name, updated: Date.now() });
+          var nextList = libAssets.map(function (x) { return x.id === a.id ? next : x; });
+          writeAsset(next, false, nextList).then(function () {
+            libAssets = nextList;
+            renderLibrary();
+            showMessage('Media renamed', false);
+          }).catch(function () {
+            showMessage('The browser refused the change. Open the studio and try again.', true);
+            paint();
+          });
+        }
+      });
+      return;
+    }
+    if (act === 'del') {
+      openDialog({
+        title: 'Delete ' + (a.name || 'this file'),
+        msg: 'The file is removed from the shared library. Websites that already use it keep their own copy. This cannot be undone.',
+        ok: 'Delete media', danger: true,
+        onOk: function () {
+          var nextList = libAssets.filter(function (x) { return x.id !== a.id; });
+          writeAsset(a, true, nextList).then(function () {
+            libAssets = nextList;
+            renderLibrary();
+            showMessage('Media deleted', false);
+          }).catch(function () {
+            showMessage('The browser refused the change. Open the studio and try again.', true);
+            paint();
+          });
         }
       });
     }
