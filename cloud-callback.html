@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Cloud backup sign-in — WebForge Studio</title>
+<style>
+  body { font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: #101318; background: #fff; margin: 0; padding: 32px 20px; text-align: center; }
+  p { margin: 0; }
+</style>
+</head>
+<body>
+<p id="cloudCallbackMsg">Sign-in finished. You can close this window.</p>
+<script>
+(function () {
+  var query = new URLSearchParams(location.search);
+  var payload = {
+    type: 'wf-cloud-oauth',
+    code: query.get('code') || '',
+    state: query.get('state') || '',
+    error: query.get('error') || ''
+  };
+  var note = document.getElementById('cloudCallbackMsg');
+  if (note) note.textContent = payload.error ? 'Sign-in did not finish. You can close this window.' : 'Sign-in finished. You can close this window.';
+  try {
+    if (window.opener && !window.opener.closed) window.opener.postMessage(payload, location.origin);
+  } catch (e) {}
+  setTimeout(function () { try { window.close(); } catch (e) {} }, 200);
+})();
+</script>
+</body>
+</html>

@@ -96,7 +96,7 @@ test.describe('Home page and dashboard', () => {
     await page.goto('/privacy.html');
     await expect(page.locator('.chapter-body')).toContainText('picsum.photos');
     await expect(page.locator('.chapter-body')).toContainText('No font request goes to Google');
-    await expect(page.locator('.kv, .chapter-kicker')).toContainText('Last updated 18 December 2026');
+    await expect(page.locator('.kv, .chapter-kicker')).toContainText('Last updated 23 December 2026');
     await page.goto('/sitemap.html');
     await expect(page.locator('.chapter-lead')).toContainText('live at studio');
     await expect(page.locator('.legal-meta')).toContainText('10 site pages');

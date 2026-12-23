@@ -234,6 +234,11 @@
     return true;
   }
 
+  /* Cloud backup reuses the same payload and restore path, so both keep the
+     same format and merge rules. */
+  window.wfBackupPayload = backupPayload;
+  window.wfRestoreData = restoreData;
+
   window.wfPersistUndo = function () {
     clearTimeout(undoTimer);
     undoTimer = setTimeout(function () {
