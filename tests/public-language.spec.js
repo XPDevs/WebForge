@@ -20,7 +20,8 @@ test.describe('Public page language and code tab sync', () => {
     await expect(page.locator('#wfLangBtn .wf-lang-code')).toHaveText('FR');
     await expect(page.locator('#title')).not.toHaveText('Build a website in your browser.');
     expect(await page.evaluate(() => document.documentElement.lang)).toBe('fr');
-    expect(await page.locator('#wfSettingsLink').getAttribute('href')).toContain('settings');
+    await expect(page.locator('#wfSettingsLink')).toHaveAttribute('aria-haspopup', 'dialog');
+    expect(await page.locator('#wfSettingsLink').evaluate((el) => el.tagName)).toBe('BUTTON');
     await fr.close();
 
     const en = await browser.newContext({ locale: 'en-US' });
@@ -49,6 +50,14 @@ test.describe('Public page language and code tab sync', () => {
       expect(await page.evaluate(() => document.documentElement.lang), path).toBe('es');
       const text = await page.locator('h1, #headline').first().textContent();
       expect(text, path).not.toMatch(/Build a website in your browser|Your websites|Changelog|Privacy Policy|Terms of Service|That page is not here/);
+      const before = page.url();
+      await page.locator('#wfSettingsLink').click();
+      await expect(page.locator('#wfSettingsModal'), path).toBeVisible();
+      await expect(page.locator('#wfSettingsLang'), path).toHaveValue('es');
+      expect(page.url(), path).toBe(before);
+      await page.locator('#wfSettingsDone').click();
+      await expect(page.locator('#wfSettingsModal'), path).toBeHidden();
+      expect(page.url(), path).toBe(before);
     }
   });
 
@@ -63,21 +72,42 @@ test.describe('Public page language and code tab sync', () => {
         res[l.code] = {
           lang: document.documentElement.lang,
           dir: document.documentElement.dir,
-          title: WFi18n.t('Build a website in your browser.')
+          title: WFi18n.t('Build a website in your browser.'),
+          modal: {
+            title: WFi18n.t('Studio settings'),
+            section: WFi18n.t('Language'),
+            label: WFi18n.t('Studio language'),
+            sub: WFi18n.t('Choose the language for WebForge. It applies to every page and saves in this browser.'),
+            note: WFi18n.t('Changes the language of the WebForge interface. Your website can use a different language.'),
+            close: WFi18n.t('Close settings'),
+            done: WFi18n.t('Done')
+          }
         };
       }
       WFi18n.setLang('en-GB', { persist: false });
       return res;
     });
     expect(Object.keys(out).length).toBe(27);
+    const modalSource = {
+      title: 'Studio settings',
+      section: 'Language',
+      label: 'Studio language',
+      sub: 'Choose the language for WebForge. It applies to every page and saves in this browser.',
+      note: 'Changes the language of the WebForge interface. Your website can use a different language.',
+      close: 'Close settings',
+      done: 'Done'
+    };
     for (const code of Object.keys(out)) {
       expect(out[code].lang, code).toBe(code);
       expect(out[code].dir, code).toBe(['ar', 'he'].includes(code) ? 'rtl' : 'ltr');
-      if (code !== 'en-GB' && code !== 'en-US') expect(out[code].title, code).not.toBe('Build a website in your browser.');
+      if (code !== 'en-GB' && code !== 'en-US') {
+        expect(out[code].title, code).not.toBe('Build a website in your browser.');
+        for (const key of Object.keys(modalSource)) expect(out[code].modal[key], code + ' modal ' + key).not.toBe(modalSource[key]);
+      }
     }
   });
 
-  test('mobile shows the dropdown and the settings icon opens studio settings', async ({ page }) => {
+  test('mobile shows the dropdown and the settings icon opens the settings modal in place', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 740 });
     await page.goto('/guide.html');
     await waitLang(page, 'en-GB');
@@ -86,10 +116,38 @@ test.describe('Public page language and code tab sync', () => {
     expect(box.x).toBeGreaterThan(0);
     expect(box.x + box.width).toBeLessThanOrEqual(376);
     await expect(page.locator('#wfSettingsLink')).toBeVisible();
+    const before = page.url();
+    await page.locator('#wfLangBtn').click();
+    await expect(page.locator('#wfLangMenu')).toBeVisible();
     await page.locator('#wfSettingsLink').click();
-    await page.waitForFunction(READY, null, { timeout: 30000 });
-    await expect(page.locator('#m-settings')).toHaveClass(/open/);
-    await expect(page.locator('#settingsNav .on')).toHaveAttribute('data-set-tab', 'language');
+    await expect(page.locator('#wfSettingsModal')).toBeVisible();
+    await expect(page.locator('#wfLangMenu')).toBeHidden();
+    await expect(page.locator('#wfSettingsModal [role="dialog"]')).toBeVisible();
+    await expect(page.locator('#wfSettingsTitle')).toHaveText('Studio settings');
+    await expect(page.locator('#wfSettingsLang')).toHaveValue('en-GB');
+    await expect(page.locator('#wfSettingsLang option')).toHaveCount(27);
+    expect(page.url()).toBe(before);
+    const modalBox = await page.locator('.wf-settings-dialog').boundingBox();
+    expect(modalBox.x).toBeGreaterThanOrEqual(0);
+    expect(modalBox.x + modalBox.width).toBeLessThanOrEqual(376);
+    for (const target of ['.wf-settings-close', '#wfSettingsDone']) {
+      const box = await page.locator(target).boundingBox();
+      expect(box.width, target).toBeGreaterThanOrEqual(44);
+      expect(box.height, target).toBeGreaterThanOrEqual(44);
+    }
+    await page.locator('#wfSettingsLang').selectOption('fr');
+    await page.waitForFunction(() => document.documentElement.lang === 'fr');
+    await expect(page.locator('#wfLangBtn .wf-lang-code')).toHaveText('FR');
+    await expect(page.locator('#wfSettingsTitle')).toHaveText('Paramètres du studio');
+    expect(page.url()).toBe(before);
+    await page.locator('#wfSettingsDone').click();
+    await expect(page.locator('#wfSettingsModal')).toBeHidden();
+    expect(page.url()).toBe(before);
+    await page.locator('#wfSettingsLink').click();
+    await expect(page.locator('#wfSettingsModal')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#wfSettingsModal')).toBeHidden();
+    await expect(page.locator('#wfSettingsLink')).toBeFocused();
   });
 
   test('a failed language download retries when selected again', async ({ page }) => {

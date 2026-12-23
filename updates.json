@@ -38,7 +38,11 @@
     },
     {
       "type": "new",
-      "text": "The offline cache moves to version 41 for this release"
+      "text": "The settings icon on every public page now opens the settings window directly, without leaving the page."
+    },
+    {
+      "type": "new",
+      "text": "The offline cache moves to version 42 for this release"
     }
   ],
   "minVersion": "3.0.0"
