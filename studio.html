@@ -2268,6 +2268,8 @@ html[dir="rtl"] #canvas #hint{direction:rtl}
           <div class="set-field"><label for="setBackendUrl">Backend address</label><input class="fin set-code" id="setBackendUrl" type="url" inputmode="url" placeholder="https://api.example.com" autocomplete="off" spellcheck="false"></div>
           <p class="set-sub" id="setBackendNote" style="margin-top:-4px" aria-live="polite">Off. Nothing is sent to a server.</p>
           <div class="set-note">Saved in this browser only. Nothing is sent until you turn the backend on.</div>
+          <div class="set-note">Purchase checkout sends a POST request to /checkout on this address with the cart items and total as JSON. Reply with JSON that has a url field for the payment page. The backend must allow cross-origin requests (CORS) from your site.<br><code class="set-code">POST /checkout</code> &rarr; <code class="set-code">{"url":"https://pay.example.com/session"}</code></div>
+          <div class="set-note">Previews and exports include this address only when the backend is on and the site has purchase elements.</div>
         </section>
       </div>
     </div>
@@ -4298,18 +4300,23 @@ function applyCodeOverrides(html){
   }
   return html;
 }
+/* Previews and exports carry the backend address only while the backend is on.
+   The document builder adds it only to pages with purchase elements. */
+function backendForExport(){
+  try{const b=window.WFBackend&&WFBackend.read();return b&&b.on&&b.url?b.url:''}catch(e){return ''}
+}
 function buildHtml(){
   const start=curPage();
   const pages=resolvePages(state.pages);
   return applyCodeOverrides(lazyImages(SD.buildDoc({mode:'site',theme:state.theme,meta:state.meta,pages:pages,page:resolveEl(start),
-    title:start.title||state.name||'Untitled project',desc:start.desc||'',fluid:fluidOn(),localFonts:'embed'})));
+    title:start.title||state.name||'Untitled project',desc:start.desc||'',fluid:fluidOn(),backend:backendForExport(),localFonts:'embed'})));
 }
 function buildPageDoc(page,fontMode){
   const prevSlug=ACTIVE_PREVIEW_SLUG;
   ACTIVE_PREVIEW_SLUG=page.slug;SD.setActiveSlug(page.slug);EXPORT_MODE='file';
   try{
     return applyCodeOverrides(lazyImages(SD.buildDoc({mode:'page',theme:state.theme,meta:state.meta,pages:[resolveEl(page)],page:resolveEl(page),
-      title:page.title||page.name,desc:page.desc||'',fluid:fluidOn(),localFonts:fontMode||'embed'})));
+      title:page.title||page.name,desc:page.desc||'',fluid:fluidOn(),backend:backendForExport(),localFonts:fontMode||'embed'})));
   }finally{ACTIVE_PREVIEW_SLUG=prevSlug;SD.setActiveSlug(prevSlug||'');EXPORT_MODE='hash'}
 }
 let ACTIVE_PREVIEW_SLUG='';
@@ -4321,7 +4328,7 @@ function splitSiteDoc(shareFonts,noRouter){
   const start=curPage();
   const pages=resolvePages(state.pages);
   return applyCodeOverrides(lazyImages(SD.buildDoc({mode:'site',theme:state.theme,meta:state.meta,pages:pages,page:resolveEl(start),
-    title:start.title||state.name||'Untitled project',desc:start.desc||'',fluid:fluidOn(),localFonts:shareFonts?'files':'embed',noRouter:!!noRouter})));
+    title:start.title||state.name||'Untitled project',desc:start.desc||'',fluid:fluidOn(),backend:backendForExport(),localFonts:shareFonts?'files':'embed',noRouter:!!noRouter})));
 }
 function folderPageFiles(){return state.pages.map(p=>({name:pageFileName(p),text:buildPageDoc(p,'files')}))}
 function fontBytes(key){
@@ -4428,7 +4435,7 @@ let rvSlug='';
 function reviewHtml(slug){
   const page=state.pages.find(p=>p.slug===slug)||curPage();
   return applyCodeOverrides(lazyImages(SD.buildDoc({mode:'site',theme:state.theme,meta:state.meta,pages:resolvePages(state.pages),page:resolveEl(page),
-    title:page.title||state.name||'Untitled project',desc:page.desc||'',fluid:fluidOn()})));
+    title:page.title||state.name||'Untitled project',desc:page.desc||'',fluid:fluidOn(),backend:backendForExport()})));
 }
 function reviewPage(slug){
   if(slug)rvSlug=slug;
@@ -4699,6 +4706,7 @@ function initOutput(){
   $('pvDevices').addEventListener('click',ev=>{const b=ev.target.closest('[data-pv]');if(!b)return;pvDev=+b.dataset.pv;qa('#pvDevices button').forEach(x=>x.classList.toggle('on',x===b));fitPreview()});
   $('pvPage').addEventListener('change',e=>{pvSlug=e.target.value;openPreview(pvDev)});
   window.addEventListener('resize',()=>{if($('preview').classList.contains('open'))fitPreview()});
+  window.addEventListener('wf-backend',()=>{if($('preview')&&$('preview').classList.contains('open'))openPreview(pvDev)});
   $('dlHtml').addEventListener('click',()=>{const html=buildHtml();download((exportName()||'site')+'.html',optimiseOn()?optimiseDoc(html):html,'text/html');toast('Website file downloaded')});
   $('dlZip').addEventListener('click',()=>{
     const files=exportZipFiles();
