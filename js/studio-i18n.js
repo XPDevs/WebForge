@@ -37332,6 +37332,107 @@
     "Add a backend address first.": "먼저 백엔드 주소를 추가하세요.",
     "This browser blocked local storage. The setting was not saved.": "이 브라우저가 로컬 저장소를 차단했습니다. 설정이 저장되지 않았습니다."
   });
+  /* Purchase checkout notes for the backend pane. */
+  add("fr", {
+    "Purchase checkout sends a POST request to /checkout on this address with the cart items and total as JSON. Reply with JSON that has a url field for the payment page. The backend must allow cross-origin requests (CORS) from your site.": "Le paiement des achats envoie une requête POST à /checkout sur cette adresse avec les articles du panier et le total en JSON. Répondez avec du JSON contenant un champ url pour la page de paiement. Le backend doit autoriser les requêtes cross-origin (CORS) depuis votre site.",
+    "Previews and exports include this address only when the backend is on and the site has purchase elements.": "Les aperçus et les exports incluent cette adresse uniquement quand le backend est activé et que le site contient des éléments d'achat."
+  });
+  add("es", {
+    "Purchase checkout sends a POST request to /checkout on this address with the cart items and total as JSON. Reply with JSON that has a url field for the payment page. The backend must allow cross-origin requests (CORS) from your site.": "El pago de las compras envía una solicitud POST a /checkout en esta dirección con los artículos del carrito y el total en JSON. Responde con JSON que tenga un campo url para la página de pago. El backend debe permitir solicitudes de origen cruzado (CORS) desde tu sitio.",
+    "Previews and exports include this address only when the backend is on and the site has purchase elements.": "Las vistas previas y las exportaciones incluyen esta dirección solo cuando el backend está activado y el sitio tiene elementos de compra."
+  });
+  add("de", {
+    "Purchase checkout sends a POST request to /checkout on this address with the cart items and total as JSON. Reply with JSON that has a url field for the payment page. The backend must allow cross-origin requests (CORS) from your site.": "Der Kaufabschluss sendet eine POST-Anfrage an /checkout auf dieser Adresse mit den Warenkorbeinträgen und der Summe als JSON. Antworten Sie mit JSON, das ein Feld url für die Zahlungsseite enthält. Das Backend muss Cross-Origin-Anfragen (CORS) von Ihrer Website zulassen.",
+    "Previews and exports include this address only when the backend is on and the site has purchase elements.": "Vorschauen und Exporte enthalten diese Adresse nur, wenn das Backend eingeschaltet ist und die Website Kaufelemente enthält."
+  });
+  add("it", {
+    "Purchase checkout sends a POST request to /checkout on this address with the cart items and total as JSON. Reply with JSON that has a url field for the payment page. The backend must allow cross-origin requests (CORS) from your site.": "Il pagamento degli acquisti invia una richiesta POST a /checkout su questo indirizzo con gli articoli del carrello e il totale in JSON. Rispondi con JSON che contenga un campo url per la pagina di pagamento. Il backend deve consentire richieste cross-origin (CORS) dal tuo sito.",
+    "Previews and exports include this address only when the backend is on and the site has purchase elements.": "Le anteprime e le esportazioni includono questo indirizzo solo quando il backend è attivo e il sito contiene elementi di acquisto."
+  });
+  add("pt", {
+    "Purchase checkout sends a POST request to /checkout on this address with the cart items and total as JSON. Reply with JSON that has a url field for the payment page. The backend must allow cross-origin requests (CORS) from your site.": "O pagamento das compras envia um pedido POST para /checkout neste endereço com os artigos do carrinho e o total em JSON. Responda com JSON que tenha um campo url para a página de pagamento. O backend tem de permitir pedidos cross-origin (CORS) do seu site.",
+    "Previews and exports include this address only when the backend is on and the site has purchase elements.": "As pré-visualizações e exportações incluem este endereço apenas quando o backend está ativado e o site tem elementos de compra."
+  });
+  add("nl", {
+    "Purchase checkout sends a POST request to /checkout on this address with the cart items and total as JSON. Reply with JSON that has a url field for the payment page. The backend must allow cross-origin requests (CORS) from your site.": "De afrekening van aankopen stuurt een POST-verzoek naar /checkout op dit adres met de winkelwagenartikelen en het totaal als JSON. Antwoord met JSON met een url-veld voor de betaalpagina. De backend moet cross-origin verzoeken (CORS) vanaf uw site toestaan.",
+    "Previews and exports include this address only when the backend is on and the site has purchase elements.": "Voorbeelden en exports bevatten dit adres alleen als de backend aan staat en de site aankoopelementen heeft."
+  });
+  add("sv", {
+    "Purchase checkout sends a POST request to /checkout on this address with the cart items and total as JSON. Reply with JSON that has a url field for the payment page. The backend must allow cross-origin requests (CORS) from your site.": "Kassan för köp skickar en POST-begäran till /checkout på den här adressen med varukorgens artiklar och summan som JSON. Svara med JSON som har ett url-fält för betalsidan. Backend måste tillåta cross-origin-förfrågningar (CORS) från din webbplats.",
+    "Previews and exports include this address only when the backend is on and the site has purchase elements.": "Förhandsvisningar och exporter tar bara med den här adressen när backend är på och webbplatsen har köpelement."
+  });
+  add("nb", {
+    "Purchase checkout sends a POST request to /checkout on this address with the cart items and total as JSON. Reply with JSON that has a url field for the payment page. The backend must allow cross-origin requests (CORS) from your site.": "Kassen for kjøp sender en POST-forespørsel til /checkout på denne adressen med handlekurvens varer og summen som JSON. Svar med JSON som har et url-felt for betalingssiden. Backend må tillate cross-origin-forespørsler (CORS) fra nettstedet ditt.",
+    "Previews and exports include this address only when the backend is on and the site has purchase elements.": "Forhåndsvisninger og eksporter tar med denne adressen bare når backend er på og nettstedet har kjøpselementer."
+  });
+  add("da", {
+    "Purchase checkout sends a POST request to /checkout on this address with the cart items and total as JSON. Reply with JSON that has a url field for the payment page. The backend must allow cross-origin requests (CORS) from your site.": "Betalingen for køb sender en POST-anmodning til /checkout på denne adresse med kurvens varer og totalen som JSON. Svar med JSON, der har et url-felt til betalingssiden. Backend skal tillade cross-origin-anmodninger (CORS) fra dit websted.",
+    "Previews and exports include this address only when the backend is on and the site has purchase elements.": "Forhåndsvisninger og eksporter medtager kun denne adresse, når backend er slået til, og webstedet har købselementer."
+  });
+  add("fi", {
+    "Purchase checkout sends a POST request to /checkout on this address with the cart items and total as JSON. Reply with JSON that has a url field for the payment page. The backend must allow cross-origin requests (CORS) from your site.": "Ostosten kassa lähettää POST-pyynnön polkuun /checkout tässä osoitteessa sisältäen ostoskorin tuotteet ja summan JSONina. Vastaa JSONilla, jossa on url-kenttä maksusivulle. Backendin on sallittava cross-origin-pyynnöt (CORS) sivustoltasi.",
+    "Previews and exports include this address only when the backend is on and the site has purchase elements.": "Esikatselut ja viennit sisältävät tämän osoitteen vain, kun backend on päällä ja sivustolla on ostoelementtejä."
+  });
+  add("pl", {
+    "Purchase checkout sends a POST request to /checkout on this address with the cart items and total as JSON. Reply with JSON that has a url field for the payment page. The backend must allow cross-origin requests (CORS) from your site.": "Płatność za zakupy wysyła żądanie POST do /checkout pod tym adresem z produktami koszyka i sumą w JSON. Odpowiedz JSON-em z polem url prowadzącym do strony płatności. Backend musi zezwalać na żądania cross-origin (CORS) z twojej strony.",
+    "Previews and exports include this address only when the backend is on and the site has purchase elements.": "Podglądy i eksporty zawierają ten adres tylko wtedy, gdy backend jest włączony, a witryna ma elementy zakupowe."
+  });
+  add("ru", {
+    "Purchase checkout sends a POST request to /checkout on this address with the cart items and total as JSON. Reply with JSON that has a url field for the payment page. The backend must allow cross-origin requests (CORS) from your site.": "Оплата покупок отправляет POST-запрос к /checkout по этому адресу с товарами корзины и суммой в JSON. Ответьте JSON с полем url для страницы оплаты. Backend должен разрешать кросс-доменные запросы (CORS) с вашего сайта.",
+    "Previews and exports include this address only when the backend is on and the site has purchase elements.": "Предпросмотры и экспорт включают этот адрес, только когда backend включён, а на сайте есть элементы покупки."
+  });
+  add("uk", {
+    "Purchase checkout sends a POST request to /checkout on this address with the cart items and total as JSON. Reply with JSON that has a url field for the payment page. The backend must allow cross-origin requests (CORS) from your site.": "Оплата покупок надсилає POST-запит до /checkout за цією адресою з товарами кошика й сумою в JSON. Відповідайте JSON із полем url для сторінки оплати. Backend має дозволяти крос-доменні запити (CORS) з вашого сайту.",
+    "Previews and exports include this address only when the backend is on and the site has purchase elements.": "Попередній перегляд і експорт містять цю адресу, лише коли backend увімкнено, а на сайті є елементи покупки."
+  });
+  add("tr", {
+    "Purchase checkout sends a POST request to /checkout on this address with the cart items and total as JSON. Reply with JSON that has a url field for the payment page. The backend must allow cross-origin requests (CORS) from your site.": "Satın alma ödemesi bu adreste /checkout yoluna sepet ürünlerini ve toplamı JSON olarak içeren bir POST isteği gönderir. Ödeme sayfası için url alanı olan JSON ile yanıtlayın. Backend, sitenizden gelen cross-origin isteklere (CORS) izin vermelidir.",
+    "Previews and exports include this address only when the backend is on and the site has purchase elements.": "Önizlemeler ve dışa aktarımlar bu adresi yalnızca backend açıkken ve sitede satın alma öğeleri varsa içerir."
+  });
+  add("ar", {
+    "Purchase checkout sends a POST request to /checkout on this address with the cart items and total as JSON. Reply with JSON that has a url field for the payment page. The backend must allow cross-origin requests (CORS) from your site.": "يرسل الدفع للمشتريات طلب POST إلى /checkout على هذا العنوان مع عناصر السلة والمجموع بصيغة JSON. رُدّ ببيانات JSON تحتوي على حقل url لصفحة الدفع. يجب أن تسمح الواجهة الخلفية بطلبات النطاقات المتقاطعة (CORS) من موقعك.",
+    "Previews and exports include this address only when the backend is on and the site has purchase elements.": "تتضمن المعاينات والتصديرات هذا العنوان فقط عندما تكون الواجهة الخلفية مشغّلة ويحتوي الموقع على عناصر شراء."
+  });
+  add("he", {
+    "Purchase checkout sends a POST request to /checkout on this address with the cart items and total as JSON. Reply with JSON that has a url field for the payment page. The backend must allow cross-origin requests (CORS) from your site.": "תשלום הרכישות שולח בקשת POST אל /checkout בכתובת זו עם פריטי הסל והסכום הכולל כ-JSON. החזר JSON עם שדה url עבור עמוד התשלום. ה-Backend חייב לאפשר בקשות חוצות מקור (CORS) מהאתר שלך.",
+    "Previews and exports include this address only when the backend is on and the site has purchase elements.": "תצוגות מקדימות וייצוא כוללים את הכתובת הזו רק כשה-Backend פועל ובאתר יש רכיבי רכישה."
+  });
+  add("hi", {
+    "Purchase checkout sends a POST request to /checkout on this address with the cart items and total as JSON. Reply with JSON that has a url field for the payment page. The backend must allow cross-origin requests (CORS) from your site.": "खरीद का भुगतान इस पते पर /checkout को कार्ट के आइटम और कुल राशि के साथ JSON में POST अनुरोध भेजता है। भुगतान पृष्ठ के लिए url फ़ील्ड वाली JSON से उत्तर दें। बैकएंड को आपकी साइट से क्रॉस-ओरिजिन अनुरोध (CORS) की अनुमति देनी होगी।",
+    "Previews and exports include this address only when the backend is on and the site has purchase elements.": "पूर्वावलोकन और निर्यात यह पता केवल तब शामिल करते हैं जब बैकएंड चालू हो और साइट में खरीद तत्व हों।"
+  });
+  add("id", {
+    "Purchase checkout sends a POST request to /checkout on this address with the cart items and total as JSON. Reply with JSON that has a url field for the payment page. The backend must allow cross-origin requests (CORS) from your site.": "Pembayaran pembelian mengirim permintaan POST ke /checkout di alamat ini dengan item keranjang dan total dalam JSON. Balas dengan JSON yang memiliki kolom url untuk halaman pembayaran. Backend harus mengizinkan permintaan lintas asal (CORS) dari situs Anda.",
+    "Previews and exports include this address only when the backend is on and the site has purchase elements.": "Pratinjau dan ekspor menyertakan alamat ini hanya saat backend aktif dan situs memiliki elemen pembelian."
+  });
+  add("vi", {
+    "Purchase checkout sends a POST request to /checkout on this address with the cart items and total as JSON. Reply with JSON that has a url field for the payment page. The backend must allow cross-origin requests (CORS) from your site.": "Thanh toán mua hàng gửi yêu cầu POST đến /checkout tại địa chỉ này với các mặt hàng trong giỏ và tổng tiền dưới dạng JSON. Hãy trả lời bằng JSON có trường url cho trang thanh toán. Backend phải cho phép các yêu cầu khác nguồn (CORS) từ trang web của bạn.",
+    "Previews and exports include this address only when the backend is on and the site has purchase elements.": "Bản xem trước và bản xuất chỉ bao gồm địa chỉ này khi backend đang bật và trang web có các phần tử mua hàng."
+  });
+  add("th", {
+    "Purchase checkout sends a POST request to /checkout on this address with the cart items and total as JSON. Reply with JSON that has a url field for the payment page. The backend must allow cross-origin requests (CORS) from your site.": "การชำระเงินสำหรับการซื้อจะส่งคำขอ POST ไปที่ /checkout บนที่อยู่นี้พร้อมรายการในตะกร้าและยอดรวมเป็น JSON ตอบกลับด้วย JSON ที่มีฟิลด์ url สำหรับหน้าชำระเงิน backend ต้องอนุญาตคำขอข้ามแหล่งที่มา (CORS) จากไซต์ของคุณ",
+    "Previews and exports include this address only when the backend is on and the site has purchase elements.": "ตัวอย่างและการส่งออกจะรวมที่อยู่นี้เฉพาะเมื่อ backend เปิดอยู่และไซต์มีองค์ประกอบการซื้อ"
+  });
+  add("zh-CN", {
+    "Purchase checkout sends a POST request to /checkout on this address with the cart items and total as JSON. Reply with JSON that has a url field for the payment page. The backend must allow cross-origin requests (CORS) from your site.": "购买结账会以 JSON 形式将购物车商品和总额通过 POST 请求发送到该地址上的 /checkout。请用包含 url 字段的 JSON 回复，指向支付页面。后端必须允许来自你的网站的跨域请求 (CORS)。",
+    "Previews and exports include this address only when the backend is on and the site has purchase elements.": "仅当后端开启且网站包含购买元素时，预览和导出才会包含此地址。"
+  });
+  add("zh-TW", {
+    "Purchase checkout sends a POST request to /checkout on this address with the cart items and total as JSON. Reply with JSON that has a url field for the payment page. The backend must allow cross-origin requests (CORS) from your site.": "購買結帳會以 JSON 形式將購物車商品與總額透過 POST 要求傳送到此位址上的 /checkout。請以包含 url 欄位的 JSON 回覆，指向付款頁面。後端必須允許來自你的網站的跨來源請求 (CORS)。",
+    "Previews and exports include this address only when the backend is on and the site has purchase elements.": "僅在後端開啟且網站包含購買元素時，預覽與匯出才會包含此位址。"
+  });
+  add("ja", {
+    "Purchase checkout sends a POST request to /checkout on this address with the cart items and total as JSON. Reply with JSON that has a url field for the payment page. The backend must allow cross-origin requests (CORS) from your site.": "購入のチェックアウトは、カートの商品と合計を JSON として、このアドレスの /checkout に POST リクエストで送ります。決済ページの url フィールドを含む JSON で応答してください。バックエンドはあなたのサイトからのクロスオリジンリクエスト (CORS) を許可する必要があります。",
+    "Previews and exports include this address only when the backend is on and the site has purchase elements.": "プレビューとエクスポートにこのアドレスが含まれるのは、バックエンドがオンで、サイトに購入要素がある場合だけです。"
+  });
+  add("ko-KR", {
+    "Purchase checkout sends a POST request to /checkout on this address with the cart items and total as JSON. Reply with JSON that has a url field for the payment page. The backend must allow cross-origin requests (CORS) from your site.": "구매 결제는 장바구니 항목과 합계를 JSON으로 이 주소의 /checkout에 POST 요청으로 보냅니다. 결제 페이지의 url 필드가 있는 JSON으로 응답하십시오. 백엔드는 사이트의 교차 출처 요청(CORS)을 허용해야 합니다.",
+    "Previews and exports include this address only when the backend is on and the site has purchase elements.": "미리보기와 내보내기는 백엔드가 켜져 있고 사이트에 구매 요소가 있을 때만 이 주소를 포함합니다."
+  });
+  add("ko-KP", {
+    "Purchase checkout sends a POST request to /checkout on this address with the cart items and total as JSON. Reply with JSON that has a url field for the payment page. The backend must allow cross-origin requests (CORS) from your site.": "구매 결제는 장바구니 항목과 합계를 JSON으로 이 주소의 /checkout에 POST 요청으로 보냅니다. 결제 페이지의 url 항목이 있는 JSON으로 응답하십시오. 백엔드는 사이트의 교차 출처 요청(CORS)을 허용해야 합니다.",
+    "Previews and exports include this address only when the backend is on and the site has purchase elements.": "미리보기와 내보내기는 백엔드가 켜져 있고 사이트에 구매 요소가 있을 때만 이 주소를 포함합니다."
+  });
   /* Remove scanned runtime examples and unused template keys. */
   (function () {
     var drop = ["Home, 0 blocks", "Home, 1 blocks", "Home, 2 blocks", "{mode}, {n} website.", "{mode}, {n} websites."];
