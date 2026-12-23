@@ -36956,6 +36956,382 @@
   add("en-US", {
     "Order": "Order"
   });
+  /* User-configured backend settings. */
+  add("fr", {
+    "Backend": "Backend",
+    "Experimental": "Expérimental",
+    "Connect your own backend for features that need a server, such as purchase elements. It is off by default.": "Connectez votre propre backend pour les fonctions qui ont besoin d'un serveur, comme les éléments d'achat. Il est désactivé par défaut.",
+    "Use my backend": "Utiliser mon backend",
+    "Requests go only to the address you set. WebForge has no server.": "Les requêtes vont uniquement à l'adresse que vous définissez. WebForge n'a pas de serveur.",
+    "Backend address": "Adresse du backend",
+    "Off. Nothing is sent to a server.": "Désactivé. Rien n'est envoyé à un serveur.",
+    "Saved in this browser only. Nothing is sent until you turn the backend on.": "Enregistré uniquement dans ce navigateur. Rien n'est envoyé tant que vous n'activez pas le backend.",
+    "On. Requests go to your backend only.": "Activé. Les requêtes vont uniquement à votre backend.",
+    "Off. Your address is saved but nothing is sent.": "Désactivé. Votre adresse est enregistrée mais rien n'est envoyé.",
+    "Use a base https address, such as https://api.example.com. For local testing, http://localhost works.": "Utilisez une adresse de base https, comme https://api.example.com. Pour les tests locaux, http://localhost fonctionne.",
+    "Add a backend address first.": "Ajoutez d'abord une adresse de backend.",
+    "This browser blocked local storage. The setting was not saved.": "Ce navigateur a bloqué le stockage local. Le réglage n'a pas été enregistré."
+  });
+  add("es", {
+    "Backend": "Backend",
+    "Experimental": "Experimental",
+    "Connect your own backend for features that need a server, such as purchase elements. It is off by default.": "Conecta tu propio backend para funciones que necesitan un servidor, como los elementos de compra. Está desactivado por defecto.",
+    "Use my backend": "Usar mi backend",
+    "Requests go only to the address you set. WebForge has no server.": "Las solicitudes van solo a la dirección que indicas. WebForge no tiene servidor.",
+    "Backend address": "Dirección del backend",
+    "Off. Nothing is sent to a server.": "Desactivado. No se envía nada a ningún servidor.",
+    "Saved in this browser only. Nothing is sent until you turn the backend on.": "Guardado solo en este navegador. No se envía nada hasta que actives el backend.",
+    "On. Requests go to your backend only.": "Activado. Las solicitudes van solo a tu backend.",
+    "Off. Your address is saved but nothing is sent.": "Desactivado. Tu dirección está guardada, pero no se envía nada.",
+    "Use a base https address, such as https://api.example.com. For local testing, http://localhost works.": "Usa una dirección base https, como https://api.example.com. Para pruebas locales, http://localhost funciona.",
+    "Add a backend address first.": "Añade primero una dirección de backend.",
+    "This browser blocked local storage. The setting was not saved.": "Este navegador bloqueó el almacenamiento local. No se guardó el ajuste."
+  });
+  add("de", {
+    "Backend": "Backend",
+    "Experimental": "Experimentell",
+    "Connect your own backend for features that need a server, such as purchase elements. It is off by default.": "Verbinden Sie Ihr eigenes Backend für Funktionen, die einen Server brauchen, etwa Kaufelemente. Es ist standardmäßig ausgeschaltet.",
+    "Use my backend": "Mein Backend verwenden",
+    "Requests go only to the address you set. WebForge has no server.": "Anfragen gehen nur an die Adresse, die Sie eingeben. WebForge hat keinen Server.",
+    "Backend address": "Backend-Adresse",
+    "Off. Nothing is sent to a server.": "Aus. Es wird nichts an einen Server gesendet.",
+    "Saved in this browser only. Nothing is sent until you turn the backend on.": "Nur in diesem Browser gespeichert. Es wird nichts gesendet, bis Sie das Backend einschalten.",
+    "On. Requests go to your backend only.": "Ein. Anfragen gehen nur an Ihr Backend.",
+    "Off. Your address is saved but nothing is sent.": "Aus. Ihre Adresse ist gespeichert, aber es wird nichts gesendet.",
+    "Use a base https address, such as https://api.example.com. For local testing, http://localhost works.": "Verwenden Sie eine https-Basisadresse, zum Beispiel https://api.example.com. Für lokale Tests funktioniert http://localhost.",
+    "Add a backend address first.": "Fügen Sie zuerst eine Backend-Adresse hinzu.",
+    "This browser blocked local storage. The setting was not saved.": "Dieser Browser hat den lokalen Speicher blockiert. Die Einstellung wurde nicht gespeichert."
+  });
+  add("it", {
+    "Backend": "Backend",
+    "Experimental": "Sperimentale",
+    "Connect your own backend for features that need a server, such as purchase elements. It is off by default.": "Collega il tuo backend per le funzioni che richiedono un server, come gli elementi di acquisto. È disattivato per impostazione predefinita.",
+    "Use my backend": "Usa il mio backend",
+    "Requests go only to the address you set. WebForge has no server.": "Le richieste vanno solo all'indirizzo che imposti. WebForge non ha un server.",
+    "Backend address": "Indirizzo del backend",
+    "Off. Nothing is sent to a server.": "Disattivato. Non viene inviato nulla a un server.",
+    "Saved in this browser only. Nothing is sent until you turn the backend on.": "Salvato solo in questo browser. Non viene inviato nulla finché non attivi il backend.",
+    "On. Requests go to your backend only.": "Attivato. Le richieste vanno solo al tuo backend.",
+    "Off. Your address is saved but nothing is sent.": "Disattivato. Il tuo indirizzo è salvato ma non viene inviato nulla.",
+    "Use a base https address, such as https://api.example.com. For local testing, http://localhost works.": "Usa un indirizzo di base https, come https://api.example.com. Per i test locali, http://localhost funziona.",
+    "Add a backend address first.": "Aggiungi prima un indirizzo del backend.",
+    "This browser blocked local storage. The setting was not saved.": "Questo browser ha bloccato l'archiviazione locale. L'impostazione non è stata salvata."
+  });
+  add("pt", {
+    "Backend": "Backend",
+    "Experimental": "Experimental",
+    "Connect your own backend for features that need a server, such as purchase elements. It is off by default.": "Ligue o seu próprio backend para funcionalidades que precisam de um servidor, como os elementos de compra. Está desativado por predefinição.",
+    "Use my backend": "Usar o meu backend",
+    "Requests go only to the address you set. WebForge has no server.": "Os pedidos vão apenas para o endereço que define. O WebForge não tem servidor.",
+    "Backend address": "Endereço do backend",
+    "Off. Nothing is sent to a server.": "Desativado. Nada é enviado para um servidor.",
+    "Saved in this browser only. Nothing is sent until you turn the backend on.": "Guardado apenas neste navegador. Nada é enviado até ativar o backend.",
+    "On. Requests go to your backend only.": "Ativado. Os pedidos vão apenas para o seu backend.",
+    "Off. Your address is saved but nothing is sent.": "Desativado. O seu endereço está guardado, mas nada é enviado.",
+    "Use a base https address, such as https://api.example.com. For local testing, http://localhost works.": "Use um endereço base https, como https://api.example.com. Para testes locais, http://localhost funciona.",
+    "Add a backend address first.": "Adicione primeiro um endereço de backend.",
+    "This browser blocked local storage. The setting was not saved.": "Este navegador bloqueou o armazenamento local. A definição não foi guardada."
+  });
+  add("nl", {
+    "Backend": "Backend",
+    "Experimental": "Experimenteel",
+    "Connect your own backend for features that need a server, such as purchase elements. It is off by default.": "Verbind uw eigen backend voor functies die een server nodig hebben, zoals aankoopelementen. Het staat standaard uit.",
+    "Use my backend": "Mijn backend gebruiken",
+    "Requests go only to the address you set. WebForge has no server.": "Verzoeken gaan alleen naar het adres dat u instelt. WebForge heeft geen server.",
+    "Backend address": "Backendadres",
+    "Off. Nothing is sent to a server.": "Uit. Er wordt niets naar een server verstuurd.",
+    "Saved in this browser only. Nothing is sent until you turn the backend on.": "Alleen in deze browser opgeslagen. Er wordt niets verstuurd tot u het backend inschakelt.",
+    "On. Requests go to your backend only.": "Aan. Verzoeken gaan alleen naar uw backend.",
+    "Off. Your address is saved but nothing is sent.": "Uit. Uw adres is opgeslagen, maar er wordt niets verstuurd.",
+    "Use a base https address, such as https://api.example.com. For local testing, http://localhost works.": "Gebruik een https-basisadres, zoals https://api.example.com. Voor lokaal testen werkt http://localhost.",
+    "Add a backend address first.": "Voeg eerst een backendadres toe.",
+    "This browser blocked local storage. The setting was not saved.": "Deze browser heeft lokale opslag geblokkeerd. De instelling is niet opgeslagen."
+  });
+  add("sv", {
+    "Backend": "Backend",
+    "Experimental": "Experimentell",
+    "Connect your own backend for features that need a server, such as purchase elements. It is off by default.": "Anslut din egen backend för funktioner som behöver en server, till exempel köpelement. Den är av som standard.",
+    "Use my backend": "Använd min backend",
+    "Requests go only to the address you set. WebForge has no server.": "Förfrågningar går bara till adressen du anger. WebForge har ingen server.",
+    "Backend address": "Backendadress",
+    "Off. Nothing is sent to a server.": "Av. Inget skickas till en server.",
+    "Saved in this browser only. Nothing is sent until you turn the backend on.": "Sparas bara i den här webbläsaren. Inget skickas förrän du slår på backend.",
+    "On. Requests go to your backend only.": "På. Förfrågningar går bara till din backend.",
+    "Off. Your address is saved but nothing is sent.": "Av. Din adress är sparad men inget skickas.",
+    "Use a base https address, such as https://api.example.com. For local testing, http://localhost works.": "Använd en https-basadress, till exempel https://api.example.com. För lokal testning fungerar http://localhost.",
+    "Add a backend address first.": "Lägg till en backendadress först.",
+    "This browser blocked local storage. The setting was not saved.": "Den här webbläsaren blockerade lokal lagring. Inställningen sparades inte."
+  });
+  add("nb", {
+    "Backend": "Backend",
+    "Experimental": "Eksperimentell",
+    "Connect your own backend for features that need a server, such as purchase elements. It is off by default.": "Koble til din egen backend for funksjoner som trenger en server, som kjøpselementer. Den er av som standard.",
+    "Use my backend": "Bruk min backend",
+    "Requests go only to the address you set. WebForge has no server.": "Forespørsler går bare til adressen du angir. WebForge har ingen server.",
+    "Backend address": "Backendadresse",
+    "Off. Nothing is sent to a server.": "Av. Ingenting sendes til en server.",
+    "Saved in this browser only. Nothing is sent until you turn the backend on.": "Lagres bare i denne nettleseren. Ingenting sendes før du slår på backend.",
+    "On. Requests go to your backend only.": "På. Forespørsler går bare til din backend.",
+    "Off. Your address is saved but nothing is sent.": "Av. Adressen din er lagret, men ingenting sendes.",
+    "Use a base https address, such as https://api.example.com. For local testing, http://localhost works.": "Bruk en https-basisadresse, for eksempel https://api.example.com. For lokal testing fungerer http://localhost.",
+    "Add a backend address first.": "Legg til en backendadresse først.",
+    "This browser blocked local storage. The setting was not saved.": "Denne nettleseren blokkerte lokal lagring. Innstillingen ble ikke lagret."
+  });
+  add("da", {
+    "Backend": "Backend",
+    "Experimental": "Eksperimentel",
+    "Connect your own backend for features that need a server, such as purchase elements. It is off by default.": "Forbind din egen backend til funktioner, der har brug for en server, som købselementer. Den er slået fra som standard.",
+    "Use my backend": "Brug min backend",
+    "Requests go only to the address you set. WebForge has no server.": "Anmodninger går kun til den adresse, du angiver. WebForge har ingen server.",
+    "Backend address": "Backendadresse",
+    "Off. Nothing is sent to a server.": "Fra. Der sendes intet til en server.",
+    "Saved in this browser only. Nothing is sent until you turn the backend on.": "Gemt i denne browser kun. Der sendes intet, før du slår backend til.",
+    "On. Requests go to your backend only.": "Til. Anmodninger går kun til din backend.",
+    "Off. Your address is saved but nothing is sent.": "Fra. Din adresse er gemt, men der sendes intet.",
+    "Use a base https address, such as https://api.example.com. For local testing, http://localhost works.": "Brug en https-basisadresse, f.eks. https://api.example.com. Til lokal test virker http://localhost.",
+    "Add a backend address first.": "Tilføj først en backendadresse.",
+    "This browser blocked local storage. The setting was not saved.": "Denne browser blokerede lokalt lager. Indstillingen blev ikke gemt."
+  });
+  add("fi", {
+    "Backend": "Backend",
+    "Experimental": "Kokeellinen",
+    "Connect your own backend for features that need a server, such as purchase elements. It is off by default.": "Yhdistä oma backend-palvelusi ominaisuuksiin, jotka tarvitsevat palvelimen, kuten osto-osiot. Se on oletuksena pois päältä.",
+    "Use my backend": "Käytä omaa backend-palveluani",
+    "Requests go only to the address you set. WebForge has no server.": "Pyynnöt menevät vain määrittämääsi osoitteeseen. WebForgella ei ole palvelinta.",
+    "Backend address": "Backend-osoite",
+    "Off. Nothing is sent to a server.": "Pois. Mitään ei lähetetä palvelimelle.",
+    "Saved in this browser only. Nothing is sent until you turn the backend on.": "Tallennetaan vain tähän selaimeen. Mitään ei lähetetä, ennen kuin otat backend-palvelun käyttöön.",
+    "On. Requests go to your backend only.": "Päällä. Pyynnöt menevät vain omaan backend-palveluusi.",
+    "Off. Your address is saved but nothing is sent.": "Pois. Osoitteesi on tallennettu, mutta mitään ei lähetetä.",
+    "Use a base https address, such as https://api.example.com. For local testing, http://localhost works.": "Käytä https-perusosoitetta, kuten https://api.example.com. Paikalliseen testaukseen http://localhost toimii.",
+    "Add a backend address first.": "Lisää ensin backend-osoite.",
+    "This browser blocked local storage. The setting was not saved.": "Tämä selain esti paikallisen tallennustilan. Asetusta ei tallennettu."
+  });
+  add("pl", {
+    "Backend": "Backend",
+    "Experimental": "Eksperymentalne",
+    "Connect your own backend for features that need a server, such as purchase elements. It is off by default.": "Podłącz własny backend do funkcji, które potrzebują serwera, takich jak elementy zakupu. Jest domyślnie wyłączony.",
+    "Use my backend": "Użyj mojego backendu",
+    "Requests go only to the address you set. WebForge has no server.": "Żądania trafiają tylko na adres, który ustawisz. WebForge nie ma serwera.",
+    "Backend address": "Adres backendu",
+    "Off. Nothing is sent to a server.": "Wyłączone. Nic nie jest wysyłane na serwer.",
+    "Saved in this browser only. Nothing is sent until you turn the backend on.": "Zapisane tylko w tej przeglądarce. Nic nie jest wysyłane, dopóki nie włączysz backendu.",
+    "On. Requests go to your backend only.": "Włączone. Żądania trafiają tylko do twojego backendu.",
+    "Off. Your address is saved but nothing is sent.": "Wyłączone. Twój adres jest zapisany, ale nic nie jest wysyłane.",
+    "Use a base https address, such as https://api.example.com. For local testing, http://localhost works.": "Użyj bazowego adresu https, na przykład https://api.example.com. Do testów lokalnych działa http://localhost.",
+    "Add a backend address first.": "Najpierw dodaj adres backendu.",
+    "This browser blocked local storage. The setting was not saved.": "Ta przeglądarka zablokowała lokalną pamięć. Ustawienie nie zostało zapisane."
+  });
+  add("ru", {
+    "Backend": "Backend",
+    "Experimental": "Экспериментально",
+    "Connect your own backend for features that need a server, such as purchase elements. It is off by default.": "Подключите собственный backend для функций, которым нужен сервер, например элементов покупки. По умолчанию он выключен.",
+    "Use my backend": "Использовать мой backend",
+    "Requests go only to the address you set. WebForge has no server.": "Запросы идут только на указанный вами адрес. У WebForge нет сервера.",
+    "Backend address": "Адрес backend",
+    "Off. Nothing is sent to a server.": "Выкл. Ничего не отправляется на сервер.",
+    "Saved in this browser only. Nothing is sent until you turn the backend on.": "Сохраняется только в этом браузере. Ничего не отправляется, пока вы не включите backend.",
+    "On. Requests go to your backend only.": "Вкл. Запросы идут только на ваш backend.",
+    "Off. Your address is saved but nothing is sent.": "Выкл. Ваш адрес сохранён, но ничего не отправляется.",
+    "Use a base https address, such as https://api.example.com. For local testing, http://localhost works.": "Используйте базовый адрес https, например https://api.example.com. Для локальной проверки подходит http://localhost.",
+    "Add a backend address first.": "Сначала добавьте адрес backend.",
+    "This browser blocked local storage. The setting was not saved.": "Этот браузер заблокировал локальное хранилище. Настройка не сохранена."
+  });
+  add("uk", {
+    "Backend": "Backend",
+    "Experimental": "Експериментально",
+    "Connect your own backend for features that need a server, such as purchase elements. It is off by default.": "Підключіть власний backend для функцій, яким потрібен сервер, наприклад елементів покупки. Типово він вимкнений.",
+    "Use my backend": "Використовувати мій backend",
+    "Requests go only to the address you set. WebForge has no server.": "Запити йдуть лише на вказану вами адресу. У WebForge немає сервера.",
+    "Backend address": "Адреса backend",
+    "Off. Nothing is sent to a server.": "Вимк. Нічого не надсилається на сервер.",
+    "Saved in this browser only. Nothing is sent until you turn the backend on.": "Зберігається лише в цьому браузері. Нічого не надсилається, доки ви не ввімкнете backend.",
+    "On. Requests go to your backend only.": "Увімк. Запити йдуть лише на ваш backend.",
+    "Off. Your address is saved but nothing is sent.": "Вимк. Вашу адресу збережено, але нічого не надсилається.",
+    "Use a base https address, such as https://api.example.com. For local testing, http://localhost works.": "Використовуйте базову адресу https, наприклад https://api.example.com. Для локальної перевірки підходить http://localhost.",
+    "Add a backend address first.": "Спочатку додайте адресу backend.",
+    "This browser blocked local storage. The setting was not saved.": "Цей браузер заблокував локальне сховище. Налаштування не збережено."
+  });
+  add("tr", {
+    "Backend": "Backend",
+    "Experimental": "Deneysel",
+    "Connect your own backend for features that need a server, such as purchase elements. It is off by default.": "Sunucu gerektiren özellikler için kendi backend'inizi bağlayın, örneğin satın alma öğeleri. Varsayılan olarak kapalıdır.",
+    "Use my backend": "Backend'imi kullan",
+    "Requests go only to the address you set. WebForge has no server.": "İstekler yalnızca ayarladığınız adrese gider. WebForge'un sunucusu yoktur.",
+    "Backend address": "Backend adresi",
+    "Off. Nothing is sent to a server.": "Kapalı. Hiçbir şey bir sunucuya gönderilmez.",
+    "Saved in this browser only. Nothing is sent until you turn the backend on.": "Yalnızca bu tarayıcıda kaydedilir. Backend'i açana kadar hiçbir şey gönderilmez.",
+    "On. Requests go to your backend only.": "Açık. İstekler yalnızca sizin backend'inize gider.",
+    "Off. Your address is saved but nothing is sent.": "Kapalı. Adresiniz kaydedildi ancak hiçbir şey gönderilmiyor.",
+    "Use a base https address, such as https://api.example.com. For local testing, http://localhost works.": "https ile başlayan bir temel adres kullanın, örneğin https://api.example.com. Yerel test için http://localhost çalışır.",
+    "Add a backend address first.": "Önce bir backend adresi ekleyin.",
+    "This browser blocked local storage. The setting was not saved.": "Bu tarayıcı yerel depolamayı engelledi. Ayar kaydedilmedi."
+  });
+  add("ar", {
+    "Backend": "الواجهة الخلفية",
+    "Experimental": "تجريبي",
+    "Connect your own backend for features that need a server, such as purchase elements. It is off by default.": "اربط الواجهة الخلفية الخاصة بك للميزات التي تحتاج إلى خادم، مثل عناصر الشراء. وهي متوقفة افتراضيًا.",
+    "Use my backend": "استخدم الواجهة الخلفية الخاصة بي",
+    "Requests go only to the address you set. WebForge has no server.": "تذهب الطلبات فقط إلى العنوان الذي تحدده. ليس لدى WebForge خادم.",
+    "Backend address": "عنوان الواجهة الخلفية",
+    "Off. Nothing is sent to a server.": "متوقف. لا يتم إرسال أي شيء إلى خادم.",
+    "Saved in this browser only. Nothing is sent until you turn the backend on.": "محفوظ في هذا المتصفح فقط. لا يتم إرسال أي شيء حتى تشغّل الواجهة الخلفية.",
+    "On. Requests go to your backend only.": "مشغّل. تذهب الطلبات فقط إلى الواجهة الخلفية الخاصة بك.",
+    "Off. Your address is saved but nothing is sent.": "متوقف. تم حفظ عنوانك ولكن لا يتم إرسال أي شيء.",
+    "Use a base https address, such as https://api.example.com. For local testing, http://localhost works.": "استخدم عنوانًا أساسيًا يبدأ بـ https، مثل https://api.example.com. للاختبار المحلي، يعمل http://localhost.",
+    "Add a backend address first.": "أضف عنوان الواجهة الخلفية أولًا.",
+    "This browser blocked local storage. The setting was not saved.": "حظر هذا المتصفح التخزين المحلي. لم يتم حفظ الإعداد."
+  });
+  add("he", {
+    "Backend": "Backend",
+    "Experimental": "ניסיוני",
+    "Connect your own backend for features that need a server, such as purchase elements. It is off by default.": "חבר את ה-Backend שלך לתכונות שצריכות שרת, כמו רכיבי רכישה. הוא כבוי כברירת מחדל.",
+    "Use my backend": "השתמש ב-Backend שלי",
+    "Requests go only to the address you set. WebForge has no server.": "בקשות נשלחות רק לכתובת שתגדיר. ל-WebForge אין שרת.",
+    "Backend address": "כתובת ה-Backend",
+    "Off. Nothing is sent to a server.": "כבוי. שום דבר לא נשלח לשרת.",
+    "Saved in this browser only. Nothing is sent until you turn the backend on.": "נשמר בדפדפן הזה בלבד. שום דבר לא נשלח עד שתפעיל את ה-Backend.",
+    "On. Requests go to your backend only.": "פעיל. בקשות נשלחות רק ל-Backend שלך.",
+    "Off. Your address is saved but nothing is sent.": "כבוי. הכתובת שלך נשמרה אבל שום דבר לא נשלח.",
+    "Use a base https address, such as https://api.example.com. For local testing, http://localhost works.": "השתמש בכתובת בסיס https, כמו https://api.example.com. לבדיקה מקומית, http://localhost עובד.",
+    "Add a backend address first.": "הוסף קודם כתובת Backend.",
+    "This browser blocked local storage. The setting was not saved.": "הדפדפן הזה חסם את האחסון המקומי. ההגדרה לא נשמרה."
+  });
+  add("hi", {
+    "Backend": "बैकएंड",
+    "Experimental": "प्रयोगात्मक",
+    "Connect your own backend for features that need a server, such as purchase elements. It is off by default.": "जिन सुविधाओं को सर्वर चाहिए, उनके लिए अपना बैकएंड जोड़ें, जैसे खरीदारी तत्व। यह डिफ़ॉल्ट रूप से बंद है।",
+    "Use my backend": "मेरा बैकएंड इस्तेमाल करें",
+    "Requests go only to the address you set. WebForge has no server.": "अनुरोध सिर्फ़ उसी पते पर जाते हैं जो आप सेट करते हैं। WebForge का कोई सर्वर नहीं है।",
+    "Backend address": "बैकएंड पता",
+    "Off. Nothing is sent to a server.": "बंद। सर्वर पर कुछ भी नहीं भेजा जाता।",
+    "Saved in this browser only. Nothing is sent until you turn the backend on.": "सिर्फ़ इस ब्राउज़र में सहेजा गया। जब तक आप बैकएंड चालू नहीं करते, कुछ भी नहीं भेजा जाता।",
+    "On. Requests go to your backend only.": "चालू। अनुरोध सिर्फ़ आपके बैकएंड पर जाते हैं।",
+    "Off. Your address is saved but nothing is sent.": "बंद। आपका पता सहेजा गया है, लेकिन कुछ भी नहीं भेजा जाता।",
+    "Use a base https address, such as https://api.example.com. For local testing, http://localhost works.": "https वाला आधार पता इस्तेमाल करें, जैसे https://api.example.com। स्थानीय परीक्षण के लिए http://localhost काम करता है।",
+    "Add a backend address first.": "पहले बैकएंड पता जोड़ें।",
+    "This browser blocked local storage. The setting was not saved.": "इस ब्राउज़र ने स्थानीय भंडारण रोक दिया। सेटिंग सहेजी नहीं गई।"
+  });
+  add("id", {
+    "Backend": "Backend",
+    "Experimental": "Eksperimental",
+    "Connect your own backend for features that need a server, such as purchase elements. It is off by default.": "Hubungkan backend Anda sendiri untuk fitur yang memerlukan server, seperti elemen pembelian. Fitur ini mati secara default.",
+    "Use my backend": "Gunakan backend saya",
+    "Requests go only to the address you set. WebForge has no server.": "Permintaan hanya dikirim ke alamat yang Anda atur. WebForge tidak memiliki server.",
+    "Backend address": "Alamat backend",
+    "Off. Nothing is sent to a server.": "Mati. Tidak ada yang dikirim ke server.",
+    "Saved in this browser only. Nothing is sent until you turn the backend on.": "Disimpan hanya di browser ini. Tidak ada yang dikirim sampai Anda menyalakan backend.",
+    "On. Requests go to your backend only.": "Nyala. Permintaan hanya dikirim ke backend Anda.",
+    "Off. Your address is saved but nothing is sent.": "Mati. Alamat Anda disimpan tetapi tidak ada yang dikirim.",
+    "Use a base https address, such as https://api.example.com. For local testing, http://localhost works.": "Gunakan alamat dasar https, seperti https://api.example.com. Untuk pengujian lokal, http://localhost berfungsi.",
+    "Add a backend address first.": "Tambahkan alamat backend terlebih dahulu.",
+    "This browser blocked local storage. The setting was not saved.": "Browser ini memblokir penyimpanan lokal. Setelan tidak disimpan."
+  });
+  add("vi", {
+    "Backend": "Backend",
+    "Experimental": "Thử nghiệm",
+    "Connect your own backend for features that need a server, such as purchase elements. It is off by default.": "Kết nối backend của riêng bạn cho các tính năng cần máy chủ, như thành phần mua hàng. Tính năng này tắt theo mặc định.",
+    "Use my backend": "Dùng backend của tôi",
+    "Requests go only to the address you set. WebForge has no server.": "Yêu cầu chỉ gửi đến địa chỉ bạn đặt. WebForge không có máy chủ.",
+    "Backend address": "Địa chỉ backend",
+    "Off. Nothing is sent to a server.": "Tắt. Không có gì được gửi đến máy chủ.",
+    "Saved in this browser only. Nothing is sent until you turn the backend on.": "Chỉ lưu trong trình duyệt này. Không có gì được gửi cho đến khi bạn bật backend.",
+    "On. Requests go to your backend only.": "Bật. Yêu cầu chỉ gửi đến backend của bạn.",
+    "Off. Your address is saved but nothing is sent.": "Tắt. Địa chỉ của bạn đã được lưu nhưng không có gì được gửi.",
+    "Use a base https address, such as https://api.example.com. For local testing, http://localhost works.": "Dùng địa chỉ gốc https, như https://api.example.com. Để thử nghiệm cục bộ, http://localhost hoạt động.",
+    "Add a backend address first.": "Hãy thêm địa chỉ backend trước.",
+    "This browser blocked local storage. The setting was not saved.": "Trình duyệt này đã chặn bộ nhớ cục bộ. Cài đặt không được lưu."
+  });
+  add("th", {
+    "Backend": "Backend",
+    "Experimental": "ทดลอง",
+    "Connect your own backend for features that need a server, such as purchase elements. It is off by default.": "เชื่อมต่อ backend ของคุณเองสำหรับฟีเจอร์ที่ต้องใช้เซิร์ฟเวอร์ เช่น องค์ประกอบการซื้อ ปิดอยู่โดยค่าเริ่มต้น",
+    "Use my backend": "ใช้ backend ของฉัน",
+    "Requests go only to the address you set. WebForge has no server.": "คำขอจะไปยังที่อยู่ที่คุณตั้งค่าเท่านั้น WebForge ไม่มีเซิร์ฟเวอร์",
+    "Backend address": "ที่อยู่ backend",
+    "Off. Nothing is sent to a server.": "ปิด ไม่มีอะไรถูกส่งไปยังเซิร์ฟเวอร์",
+    "Saved in this browser only. Nothing is sent until you turn the backend on.": "บันทึกไว้ในเบราว์เซอร์นี้เท่านั้น ไม่มีอะไรถูกส่งจนกว่าคุณจะเปิด backend",
+    "On. Requests go to your backend only.": "เปิด คำขอจะไปยัง backend ของคุณเท่านั้น",
+    "Off. Your address is saved but nothing is sent.": "ปิด ที่อยู่ของคุณถูกบันทึกไว้แต่ไม่มีอะไรถูกส่ง",
+    "Use a base https address, such as https://api.example.com. For local testing, http://localhost works.": "ใช้ที่อยู่พื้นฐานที่ขึ้นต้นด้วย https เช่น https://api.example.com สำหรับการทดสอบในเครื่อง http://localhost ใช้ได้",
+    "Add a backend address first.": "เพิ่มที่อยู่ backend ก่อน",
+    "This browser blocked local storage. The setting was not saved.": "เบราว์เซอร์นี้บล็อกที่จัดเก็บในตัวเครื่อง ไม่ได้บันทึกการตั้งค่า"
+  });
+  add("zh-CN", {
+    "Backend": "后端",
+    "Experimental": "实验性",
+    "Connect your own backend for features that need a server, such as purchase elements. It is off by default.": "为需要服务器的功能（例如购买组件）连接你自己的后端。默认关闭。",
+    "Use my backend": "使用我的后端",
+    "Requests go only to the address you set. WebForge has no server.": "请求只会发往你设置的地址。WebForge 没有服务器。",
+    "Backend address": "后端地址",
+    "Off. Nothing is sent to a server.": "已关闭。不会向服务器发送任何内容。",
+    "Saved in this browser only. Nothing is sent until you turn the backend on.": "仅保存在此浏览器中。在你开启后端之前，不会发送任何内容。",
+    "On. Requests go to your backend only.": "已开启。请求只会发往你的后端。",
+    "Off. Your address is saved but nothing is sent.": "已关闭。已保存你的地址，但不会发送任何内容。",
+    "Use a base https address, such as https://api.example.com. For local testing, http://localhost works.": "请使用 https 基础地址，例如 https://api.example.com。本地测试可使用 http://localhost。",
+    "Add a backend address first.": "请先添加后端地址。",
+    "This browser blocked local storage. The setting was not saved.": "此浏览器阻止了本地存储。设置未保存。"
+  });
+  add("zh-TW", {
+    "Backend": "後端",
+    "Experimental": "實驗性",
+    "Connect your own backend for features that need a server, such as purchase elements. It is off by default.": "為需要伺服器的功能（例如購買元件）連接你自己的後端。預設關閉。",
+    "Use my backend": "使用我的後端",
+    "Requests go only to the address you set. WebForge has no server.": "請求只會傳送到你設定的位址。WebForge 沒有伺服器。",
+    "Backend address": "後端位址",
+    "Off. Nothing is sent to a server.": "已關閉。不會向伺服器傳送任何內容。",
+    "Saved in this browser only. Nothing is sent until you turn the backend on.": "僅儲存在此瀏覽器中。在你開啟後端之前，不會傳送任何內容。",
+    "On. Requests go to your backend only.": "已開啟。請求只會傳送到你的後端。",
+    "Off. Your address is saved but nothing is sent.": "已關閉。已儲存你的位址，但不會傳送任何內容。",
+    "Use a base https address, such as https://api.example.com. For local testing, http://localhost works.": "請使用 https 基礎位址，例如 https://api.example.com。本機測試可使用 http://localhost。",
+    "Add a backend address first.": "請先新增後端位址。",
+    "This browser blocked local storage. The setting was not saved.": "此瀏覽器封鎖了本機儲存空間。設定未儲存。"
+  });
+  add("ja", {
+    "Backend": "バックエンド",
+    "Experimental": "実験的",
+    "Connect your own backend for features that need a server, such as purchase elements. It is off by default.": "サーバーが必要な機能（購入要素など）のために、自分のバックエンドを接続します。既定ではオフです。",
+    "Use my backend": "自分のバックエンドを使う",
+    "Requests go only to the address you set. WebForge has no server.": "リクエストは設定したアドレスにのみ送られます。WebForge にサーバーはありません。",
+    "Backend address": "バックエンドのアドレス",
+    "Off. Nothing is sent to a server.": "オフ。サーバーには何も送信されません。",
+    "Saved in this browser only. Nothing is sent until you turn the backend on.": "このブラウザにのみ保存されます。バックエンドをオンにするまで、何も送信されません。",
+    "On. Requests go to your backend only.": "オン。リクエストは自分のバックエンドにのみ送られます。",
+    "Off. Your address is saved but nothing is sent.": "オフ。アドレスは保存されていますが、何も送信されません。",
+    "Use a base https address, such as https://api.example.com. For local testing, http://localhost works.": "https のベースアドレスを使用してください。例: https://api.example.com。ローカルテストには http://localhost が使えます。",
+    "Add a backend address first.": "先にバックエンドのアドレスを追加してください。",
+    "This browser blocked local storage. The setting was not saved.": "このブラウザがローカルストレージをブロックしました。設定は保存されませんでした。"
+  });
+  add("ko-KR", {
+    "Backend": "백엔드",
+    "Experimental": "실험적",
+    "Connect your own backend for features that need a server, such as purchase elements. It is off by default.": "서버가 필요한 기능(예: 구매 요소)을 위해 자신의 백엔드를 연결합니다. 기본적으로 꺼져 있습니다.",
+    "Use my backend": "내 백엔드 사용",
+    "Requests go only to the address you set. WebForge has no server.": "요청은 설정한 주소로만 전송됩니다. WebForge에는 서버가 없습니다.",
+    "Backend address": "백엔드 주소",
+    "Off. Nothing is sent to a server.": "꺼짐. 서버로 아무것도 전송되지 않습니다.",
+    "Saved in this browser only. Nothing is sent until you turn the backend on.": "이 브라우저에만 저장됩니다. 백엔드를 켤 때까지 아무것도 전송되지 않습니다.",
+    "On. Requests go to your backend only.": "켜짐. 요청은 내 백엔드로만 전송됩니다.",
+    "Off. Your address is saved but nothing is sent.": "꺼짐. 주소는 저장되었지만 아무것도 전송되지 않습니다.",
+    "Use a base https address, such as https://api.example.com. For local testing, http://localhost works.": "https 기본 주소를 사용하세요(예: https://api.example.com). 로컬 테스트에는 http://localhost가 작동합니다.",
+    "Add a backend address first.": "먼저 백엔드 주소를 추가하세요.",
+    "This browser blocked local storage. The setting was not saved.": "이 브라우저가 로컬 저장소를 차단했습니다. 설정이 저장되지 않았습니다."
+  });
+  add("ko-KP", {
+    "Backend": "백엔드",
+    "Experimental": "실험적",
+    "Connect your own backend for features that need a server, such as purchase elements. It is off by default.": "서버가 필요한 기능(예: 구매 요소)을 위해 자신의 백엔드를 연결합니다. 기본적으로 꺼져 있습니다.",
+    "Use my backend": "내 백엔드 사용",
+    "Requests go only to the address you set. WebForge has no server.": "요청은 설정한 주소로만 전송됩니다. WebForge에는 서버가 없습니다.",
+    "Backend address": "백엔드 주소",
+    "Off. Nothing is sent to a server.": "꺼짐. 서버로 아무것도 전송되지 않습니다.",
+    "Saved in this browser only. Nothing is sent until you turn the backend on.": "이 브라우저에만 저장됩니다. 백엔드를 켤 때까지 아무것도 전송되지 않습니다.",
+    "On. Requests go to your backend only.": "켜짐. 요청은 내 백엔드로만 전송됩니다.",
+    "Off. Your address is saved but nothing is sent.": "꺼짐. 주소는 저장되었지만 아무것도 전송되지 않습니다.",
+    "Use a base https address, such as https://api.example.com. For local testing, http://localhost works.": "https 기본 주소를 사용하세요(예: https://api.example.com). 로컬 테스트에는 http://localhost가 작동합니다.",
+    "Add a backend address first.": "먼저 백엔드 주소를 추가하세요.",
+    "This browser blocked local storage. The setting was not saved.": "이 브라우저가 로컬 저장소를 차단했습니다. 설정이 저장되지 않았습니다."
+  });
   /* Remove scanned runtime examples and unused template keys. */
   (function () {
     var drop = ["Home, 0 blocks", "Home, 1 blocks", "Home, 2 blocks", "{mode}, {n} website.", "{mode}, {n} websites."];

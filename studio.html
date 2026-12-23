@@ -2266,8 +2266,8 @@ html[dir="rtl"] #canvas #hint{direction:rtl}
             <button type="button" class="tg" id="setBackendOn" role="switch" aria-checked="false" aria-label="Use my backend"></button>
           </div>
           <div class="set-field"><label for="setBackendUrl">Backend address</label><input class="fin set-code" id="setBackendUrl" type="url" inputmode="url" placeholder="https://api.example.com" autocomplete="off" spellcheck="false"></div>
-          <p class="set-sub" id="setBackendNote" style="margin-top:-4px">Off. Nothing is sent to a server.</p>
-          <div class="set-note">Saved in this browser only. Nothing leaves this browser until you turn the backend on and use a feature that calls it.</div>
+          <p class="set-sub" id="setBackendNote" style="margin-top:-4px" aria-live="polite">Off. Nothing is sent to a server.</p>
+          <div class="set-note">Saved in this browser only. Nothing is sent until you turn the backend on.</div>
         </section>
       </div>
     </div>
@@ -7061,27 +7061,31 @@ function initSettings(){
   const B=window.WFBackend,backendToggle=$('setBackendOn'),backendUrl=$('setBackendUrl');
   const BAD_ADDR='Use a base https address, such as https://api.example.com. For local testing, http://localhost works.';
   const STORE_ERR='This browser blocked local storage. The setting was not saved.';
+  const saveBackendAddr=(raw,forceOn)=>{
+    const text=String(raw||'').trim();
+    if(!text){
+      const off=B.write({on:false,url:''});
+      if(!off){showBackendNote(tr(STORE_ERR),true);return false}
+      return off;
+    }
+    const url=B.cleanUrl(text);
+    if(!url){showBackendNote(tr(BAD_ADDR),true);return false}
+    const saved=B.write({on:forceOn?true:B.read().on,url});
+    if(!saved){showBackendNote(tr(STORE_ERR),true);return false}
+    return saved;
+  };
   if(B&&backendToggle)backendToggle.addEventListener('click',()=>{
     const cur=B.read();
-    if(cur.on){B.write({on:false});syncBackendUI();return}
-    const raw=backendUrl.value;
-    const url=B.cleanUrl(raw);
-    if(!url){showBackendNote(String(raw||'').trim()?BAD_ADDR:'Add a backend address first.',true);backendUrl.focus();return}
-    const saved=B.write({on:true,url});
-    if(!saved){showBackendNote(STORE_ERR,true);return}
-    backendUrl.value=saved.url;
-    syncBackendUI();
+    if(cur.on){if(!B.write({on:false}))showBackendNote(tr(STORE_ERR),true);return}
+    if(!String(backendUrl.value||'').trim()){showBackendNote(tr('Add a backend address first.'),true);backendUrl.focus();return}
+    const saved=saveBackendAddr(backendUrl.value,true);
+    if(saved)backendUrl.value=saved.url;
+    else setSwitch('setBackendOn',B.read().on);
   });
   if(B&&backendUrl)backendUrl.addEventListener('change',()=>{
-    const raw=backendUrl.value;
-    if(!String(raw||'').trim()){B.write({on:false,url:''});backendUrl.value='';syncBackendUI();return}
-    const url=B.cleanUrl(raw);
-    if(!url){showBackendNote(BAD_ADDR,true);setSwitch('setBackendOn',B.read().on);return}
-    const cur=B.read();
-    const saved=B.write({on:cur.on,url});
-    if(!saved){showBackendNote(STORE_ERR,true);return}
-    backendUrl.value=saved.url;
-    syncBackendUI();
+    const saved=saveBackendAddr(backendUrl.value,false);
+    if(saved)backendUrl.value=saved.url;
+    else{backendUrl.value=B.read().url;setSwitch('setBackendOn',B.read().on)}
   });
   window.addEventListener('storage',ev=>{if(ev.key==='wf.backend.v1')syncBackendUI()});
   window.addEventListener('wf-backend',()=>syncBackendUI());

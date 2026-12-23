@@ -26,7 +26,6 @@
     } else {
       return null;
     }
-    if (!u.hostname) return null;
     return u.href.replace(/\/+$/, '');
   }
 
@@ -106,13 +105,9 @@
   }
 
   window.WFBackend = {
-    key: KEY,
     cleanUrl: cleanUrl,
     read: read,
     write: write,
-    isOn: function () { return read().on; },
-    url: function () { return read().url; },
-    base: function () { var s = read(); return s.on ? s.url : ''; },
     request: request
   };
 })();

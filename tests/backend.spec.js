@@ -77,7 +77,7 @@ test.describe('User-configured backend settings', () => {
 
     await page.locator('#setBackendOn').click();
     await expect(page.locator('#setBackendOn')).toHaveAttribute('aria-checked', 'false');
-    await expect(page.locator('#setBackendNote')).toContainText('base https address');
+    await expect(page.locator('#setBackendNote')).toContainText('Add a backend address first');
     expect(await page.evaluate(() => WFBackend.read())).toEqual({ on: false, url: '' });
 
     await url.fill('http://localhost:8787/api/');
@@ -140,5 +140,89 @@ test.describe('User-configured backend settings', () => {
     expect(res.calls[2].url).toBe('https://api.example.com/api/evil.example/x');
     expect(res.tampered).toEqual({ on: false, url: '' });
     expect(res.broken).toEqual({ on: false, url: '' });
+  });
+
+  test('the timeout aborts a slow request and blocked storage reports a failed save', async ({ page }) => {
+    await openStudio(page);
+    const res = await page.evaluate(async () => {
+      const calls = [];
+      window.fetch = function (input, init) {
+        calls.push(String(input));
+        return new Promise(function (resolve, reject) {
+          if (init && init.signal) init.signal.addEventListener('abort', function () { reject(new DOMException('Aborted', 'AbortError')); });
+        });
+      };
+      WFBackend.write({ on: true, url: 'https://api.example.com' });
+      let timedOut = '';
+      try { await WFBackend.request('/slow', { timeout: 40 }); } catch (e) { timedOut = String((e && e.name) || e); }
+      const orig = Storage.prototype.setItem;
+      Storage.prototype.setItem = function () { throw new Error('blocked'); };
+      const blocked = WFBackend.write({ on: true, url: 'https://other.example.com' });
+      Storage.prototype.setItem = orig;
+      return { calls, timedOut, blocked, state: WFBackend.read() };
+    });
+    expect(res.calls).toEqual(['https://api.example.com/slow']);
+    expect(res.timedOut).toBe('AbortError');
+    expect(res.blocked).toBeNull();
+    expect(res.state).toEqual({ on: true, url: 'https://api.example.com' });
+  });
+
+  test('clearing the address reports blocked local storage and keeps the saved state', async ({ page }) => {
+    await openStudio(page);
+    await page.evaluate(() => {
+      localStorage.setItem('wf.backend.v1', JSON.stringify({ on: true, url: 'https://api.example.com' }));
+      openSettings('backend');
+      window.__origSetItem = Storage.prototype.setItem;
+      Storage.prototype.setItem = function () { throw new Error('blocked'); };
+    });
+    const url = page.locator('#setBackendUrl');
+    await url.fill('');
+    await url.blur();
+    await expect(page.locator('#setBackendNote')).toContainText('blocked local storage');
+    await expect(page.locator('#setBackendOn')).toHaveAttribute('aria-checked', 'true');
+    await expect(url).toHaveValue('https://api.example.com');
+    await page.evaluate(() => { Storage.prototype.setItem = window.__origSetItem; });
+    expect(await page.evaluate(() => WFBackend.read())).toEqual({ on: true, url: 'https://api.example.com' });
+  });
+
+  test('all studio languages translate the backend pane', async ({ page }) => {
+    await openStudio(page);
+    const keys = [
+      'Backend',
+      'Experimental',
+      'Connect your own backend for features that need a server, such as purchase elements. It is off by default.',
+      'Use my backend',
+      'Requests go only to the address you set. WebForge has no server.',
+      'Backend address',
+      'Off. Nothing is sent to a server.',
+      'Saved in this browser only. Nothing is sent until you turn the backend on.',
+      'On. Requests go to your backend only.',
+      'Off. Your address is saved but nothing is sent.',
+      'Use a base https address, such as https://api.example.com. For local testing, http://localhost works.',
+      'Add a backend address first.',
+      'This browser blocked local storage. The setting was not saved.'
+    ];
+    const out = await page.evaluate((list) => {
+      const res = {};
+      for (const l of WFi18n.langs) {
+        WFi18n.setLang(l.code);
+        res[l.code] = list.map((k) => WFi18n.t(k));
+      }
+      WFi18n.setLang('en-GB');
+      return res;
+    }, keys);
+    const longKeys = [2, 4, 7, 8, 9, 10, 11, 12];
+    for (const code of Object.keys(out)) {
+      expect(out[code], code).toHaveLength(keys.length);
+      out[code].forEach((value, i) => {
+        expect(value, code + ' key ' + i).toMatch(/\S/);
+        if (code !== 'en-GB' && code !== 'en-US' && longKeys.includes(i)) expect(value, code + ' key ' + i).not.toBe(keys[i]);
+      });
+    }
+    await page.evaluate(() => { WFi18n.setLang('fr'); openSettings('backend'); });
+    await expect(page.locator('#settingsNav [data-set-tab="backend"]')).toHaveText('Backend');
+    await expect(page.locator('[data-set-pane="backend"] .set-title')).toContainText('Expérimental');
+    await expect(page.locator('#setBackendOn')).toHaveAttribute('aria-label', 'Utiliser mon backend');
+    await page.evaluate(() => WFi18n.setLang('en-GB'));
   });
 });
