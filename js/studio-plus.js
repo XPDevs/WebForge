@@ -1838,7 +1838,16 @@
 
   add('export-html', 'Export', 'Download the site as one HTML file', 'A routed single file with every page inside it.',
     function () {
-      try { downloadFile((safeFileName(state.name) || 'site') + '.html', buildHtml(), 'text/html'); }
+      try {
+        if (typeof window.wfExportSingleHtml === 'function') {
+          window.wfExportSingleHtml().then(function (out) {
+            downloadFile((safeFileName(state.name) || 'site') + '.html', out.html, 'text/html');
+            if (out.note && typeof window.showSaveTip === 'function') window.showSaveTip(out.note);
+          }).catch(function () { toastMsg('The export could not be built'); });
+          return;
+        }
+        downloadFile((safeFileName(state.name) || 'site') + '.html', buildHtml(), 'text/html');
+      }
       catch (e) { toastMsg('The export could not be built'); }
     });
 
@@ -1850,7 +1859,9 @@
         if (typeof exportZipFiles === 'function') {
           var built = exportZipFiles();
           if (!built.length) return toastMsg('Add a page first');
-          download((safeFileName(state.name) || 'site') + '.zip', zipStore(built), 'application/zip');
+          var zipName = (safeFileName(state.name) || 'site') + '.zip';
+          if (typeof window.wfDownloadZip === 'function') window.wfDownloadZip(built, zipName);
+          else download(zipName, zipStore(built), 'application/zip');
           toastMsg('ZIP downloaded with ' + built.length + ' files');
           return;
         }
@@ -1867,7 +1878,12 @@
     });
 
   add('export-json', 'Export', 'Download the project file', 'A complete editable backup of every page, style and setting.',
-    function () { downloadFile(safeFileName(state.name) + '.forge.json', projectJson(), 'application/json'); });
+    function () {
+      downloadFile(safeFileName(state.name) + '.forge.json', projectJson(), 'application/json');
+      if (typeof window.wfChunkedMediaInProject === 'function' && window.wfChunkedMediaInProject().length && typeof window.showSaveTip === 'function') {
+        window.showSaveTip('This project file keeps links to library media. Export a ZIP package to include the video and audio files.');
+      }
+    });
 
   add('export-markdown', 'Export', 'Download the writing as Markdown', 'Turn headings, paragraphs, quotes, links and images into a Markdown document.',
     function () {
@@ -1950,6 +1966,13 @@
   add('export-copy-html', 'Export', 'Copy the site HTML', 'Put the full routed HTML document on the clipboard.',
     function () {
       if (typeof copyText !== 'function') return toastMsg('The clipboard is unavailable');
+      if (typeof window.wfExportSingleHtml === 'function') {
+        window.wfExportSingleHtml().then(function (out) {
+          if (out.note && typeof window.showSaveTip === 'function') window.showSaveTip(out.note);
+          return copyText(out.html);
+        }).then(function (ok) { toastMsg(ok ? 'Site HTML copied' : 'Copy failed'); }).catch(function () { toastMsg('Copy failed'); });
+        return;
+      }
       copyText(buildHtml()).then(function (ok) { toastMsg(ok ? 'Site HTML copied' : 'Copy failed'); });
     });
 

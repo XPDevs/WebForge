@@ -31,7 +31,7 @@ test.describe('Buttons and block content', () => {
         text: getComputedStyle(a).color,
         fill: getComputedStyle(a).backgroundColor,
         inline: a.getAttribute('style'),
-        exportedFill: /<a class="btn" href="#" style="[^"]*background/.test(html),
+        exportedFill: /<a class="btn" href="#" [^>]*style="[^"]*background/.test(html),
         exportedMark: /class="wfx-col"/.test(html)
       };
     });
@@ -60,7 +60,7 @@ test.describe('Buttons and block content', () => {
       const a2 = document.querySelector('.cel-content a.btn');
       const wrap = document.querySelector('.cel-content .wfc > div');
       const html = buildHtml();
-      const tag = html.match(/<a class="btn" href="#" style="([^"]*)"/);
+      const tag = html.match(/<a class="btn" href="#" [^>]*style="([^"]*)"/);
 
       return {
         text,

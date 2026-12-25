@@ -190,7 +190,7 @@ test.describe('Components and the shared library', () => {
     await expect(page.locator('#libGrid .lib-card')).toHaveCount(1);
     await expect(page.locator('#libGrid .lib-card')).toContainText('sound.mp3');
     const stored = await page.evaluate(() => new Promise((resolve) => {
-      const req = indexedDB.open('webforge.studio', 2);
+      const req = indexedDB.open('webforge.studio');
       req.onsuccess = () => {
         const d = req.result;
         const r = d.transaction('assets', 'readonly').objectStore('assets').getAll();

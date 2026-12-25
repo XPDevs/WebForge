@@ -92,28 +92,10 @@
     if (!isFinite(Number(theme.width)) || Number(theme.width) <= 0) theme.width = 1280;
     return theme;
   }
-  function cleanDeviceBucket(b) {
-    if (!b || typeof b !== 'object' || Array.isArray(b)) return null;
-    var out = {}, any = false;
-    if (typeof b.hide === 'boolean' || b.hide === 'true' || b.hide === 'false') { out.hide = b.hide === true || b.hide === 'true'; any = true; }
-    if (b.order !== undefined && b.order !== null && b.order !== '' && isFinite(Number(b.order))) { out.order = Math.round(Number(b.order)); any = true; }
-    ['w', 'gap', 'fs', 'pad', 'mt'].forEach(function (k) {
-      if (b[k] !== undefined && b[k] !== null && b[k] !== '' && isFinite(parseFloat(b[k]))) {
-        var n = parseFloat(b[k]);
-        if (k === 'w') n = Math.max(0, Math.min(100, n));
-        else n = Math.max(0, Math.min(k === 'fs' ? 200 : 2000, n));
-        out[k] = n; any = true;
-      }
-    });
-    if (b.align === 'left' || b.align === 'right' || b.align === 'center') { out.align = b.align; any = true; }
-    if (b.ta === 'left' || b.ta === 'center' || b.ta === 'right' || b.ta === 'justify') { out.ta = b.ta; any = true; }
-    if (typeof b.css === 'string' && b.css.trim()) { out.css = b.css.slice(0, 4000); any = true; }
-    return any ? out : null;
-  }
   function cleanDevices(obj) {
     if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return undefined;
     var out = {}, any = false;
-    var t = cleanDeviceBucket(obj.t || obj.tablet), m = cleanDeviceBucket(obj.m || obj.mobile);
+    var t = SD.cleanDeviceBucket(obj.t || obj.tablet), m = SD.cleanDeviceBucket(obj.m || obj.mobile);
     if (t) { out.t = t; any = true; }
     if (m) { out.m = m; any = true; }
     return any ? out : undefined;

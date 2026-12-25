@@ -865,10 +865,13 @@
       { name: 'redirects.json', text: JSON.stringify({ cleanUrls: true, rewrite: cleanUrlMap() }, null, 2) }
     ];
     try {
-      var html = typeof buildHtml === 'function' ? buildHtml() : '';
+      var html = typeof buildHtml === 'function' ? buildHtml('export') : '';
       if (html) files.push({ name: 'handoff.html', text: html });
     } catch (e) {}
-    if (typeof zipStore === 'function') {
+    if (typeof attachExportMedia === 'function') { try { files = files.concat(attachExportMedia(files)); } catch (e) {} }
+    if (typeof window.wfDownloadZip === 'function' && files.some(function (f) { return f.blobAsset; })) {
+      window.wfDownloadZip(files, 'publishing-kit.zip');
+    } else if (typeof zipStore === 'function') {
       var bytes = zipStore(files);
       downloadDataUrl('publishing-kit.zip', 'data:application/zip;base64,' + btoa(Array.prototype.map.call(new Uint8Array(bytes), function (b) { return String.fromCharCode(b); }).join('')));
     } else {
@@ -1219,7 +1222,18 @@
       '<div class="wfpro-quick-grid handoff"><button type="button" id="wfproKit"><b>Publishing kit</b><span>RSS, sitemap, search index, redirects, headers and handoff notes as a zip.</span></button><button type="button" id="wfproHandoffHtml"><b>Read-only site</b><span>Download the routed site as a single handoff HTML file.</span></button><button type="button" id="wfproHandoffMd"><b>Handoff notes</b><span>A Markdown summary of pages, editing and publishing.</span></button><button type="button" id="wfproOg"><b>Social card</b><span>Generate a 1200 by 630 PNG from the project name.</span></button></div>' +
       '<div class="wfpro-two" style="margin-top:14px"><section class="wfpro-panel-card"><div class="wfpro-card-h"><h2>Starter legal pages</h2></div><p class="tiny" style="line-height:1.7;color:var(--mu)">Create editable starter pages. They are a prompt for the real wording, not legal advice.</p><div class="wfpro-actions"><button type="button" class="btn sm" data-legal="privacy">Privacy</button><button type="button" class="btn sm" data-legal="terms">Terms</button><button type="button" class="btn sm" data-legal="accessibility">Accessibility</button></div></section><section class="wfpro-panel-card"><div class="wfpro-card-h"><h2>Publishing files</h2></div><div class="wfpro-index-list"><button type="button" class="wfpro-file-row" id="wfproRss2"><b>rss.xml</b><span>Feed for the blog</span></button><button type="button" class="wfpro-file-row" id="wfproSitemap"><b>sitemap.xml</b><span>Every page, clean URLs</span></button><button type="button" class="wfpro-file-row" id="wfproRedirects"><b>_redirects</b><span>Clean URL rules for static hosts</span></button><button type="button" class="wfpro-file-row" id="wfproHeaders"><b>_headers</b><span>Security headers</span></button></div></section></div>';
     var kit = main.querySelector('#wfproKit'); if (kit) kit.addEventListener('click', publishKit);
-    var html = main.querySelector('#wfproHandoffHtml'); if (html) html.addEventListener('click', function () { try { downloadText('handoff.html', buildHtml(), 'text/html'); } catch (e) { toastMsg('Build the site first'); } });
+    var html = main.querySelector('#wfproHandoffHtml'); if (html) html.addEventListener('click', function () {
+      try {
+        if (typeof window.wfExportSingleHtml === 'function') {
+          window.wfExportSingleHtml().then(function (out) {
+            downloadText('handoff.html', out.html, 'text/html');
+            if (out.note && typeof window.showSaveTip === 'function') window.showSaveTip(out.note);
+          }).catch(function () { toastMsg('Build the site first'); });
+          return;
+        }
+        downloadText('handoff.html', buildHtml(), 'text/html');
+      } catch (e) { toastMsg('Build the site first'); }
+    });
     var md = main.querySelector('#wfproHandoffMd'); if (md) md.addEventListener('click', function () { downloadText('HANDOFF.md', handoffMarkdown(), 'text/markdown'); });
     var og = main.querySelector('#wfproOg'); if (og) og.addEventListener('click', makeOgImage);
     main.querySelectorAll('[data-legal]').forEach(function (b) { b.addEventListener('click', function () { legalPage(b.getAttribute('data-legal')); }); });

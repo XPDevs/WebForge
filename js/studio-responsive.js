@@ -10,7 +10,7 @@
 
   var VERSION = '1.0.0';
   var BREAKPOINTS = { t: { label: 'Tablet', width: 1024 }, m: { label: 'Mobile', width: 640 } };
-  var FIELDS = ['w', 'order', 'hide', 'fs', 'ta', 'pad', 'gap', 'align'];
+  var SD = window.StudioData || {};
   var installed = false;
   var open = false;
   var panel = null;
@@ -58,13 +58,7 @@
   /* ---------- data ---------- */
 
   function cleanRule(src) {
-    var out = {};
-    if (!src || typeof src !== 'object') return out;
-    FIELDS.forEach(function (k) {
-      if (src[k] !== undefined && src[k] !== null && src[k] !== '') out[k] = src[k];
-    });
-    if (src.css && String(src.css).trim()) out.css = String(src.css);
-    return out;
+    return SD.cleanDeviceBucket ? (SD.cleanDeviceBucket(src) || {}) : {};
   }
 
   /* el.resp is the single store. Projects saved with the newer el.rules
@@ -93,19 +87,11 @@
 
   function hasAny(rule) {
     if (!rule) return false;
-    if (rule.css && String(rule.css).trim()) return true;
-    return FIELDS.some(function (k) {
-      return rule[k] !== undefined && rule[k] !== null && rule[k] !== '' && rule[k] !== false;
-    });
+    return Object.keys(cleanRule(rule)).length > 0;
   }
 
   function countOf(el, dev) {
-    var r = ruleOf(el, dev), n = 0;
-    FIELDS.forEach(function (k) {
-      if (r[k] !== undefined && r[k] !== null && r[k] !== '' && r[k] !== false) n++;
-    });
-    if (r.css && String(r.css).trim()) n++;
-    return n;
+    return Object.keys(ruleOf(el, dev)).length;
   }
 
   function pageCount(dev) {
@@ -120,7 +106,7 @@
   }
 
   function setRule(el, dev, key, value) {
-    if (!el || (dev !== 't' && dev !== 'm') || FIELDS.indexOf(key) < 0) return false;
+    if (!el || (dev !== 't' && dev !== 'm') || (SD.RESP_FIELDS || []).indexOf(key) < 0) return false;
     var current = ruleOf(el, dev);
     ensureBucket(el, dev);
     if (key === 'hide') {
@@ -128,26 +114,11 @@
       if (value) current.hide = true; else delete current.hide;
     } else if (value === '' || value === null || value === undefined) {
       delete current[key];
-    } else if (key === 'w') {
-      current.w = clamp(value, 10, 100);
-    } else if (key === 'order') {
-      current.order = clamp(parseInt(value, 10) || 0, 0, 999);
-    } else if (key === 'fs') {
-      current.fs = clamp(value, 8, 96);
-    } else if (key === 'pad') {
-      current.pad = clamp(value, 0, 120);
-    } else if (key === 'gap') {
-      current.gap = clamp(value, 0, 200);
-    } else if (key === 'ta') {
-      if (value !== 'left' && value !== 'center' && value !== 'right') delete current.ta;
-      else current.ta = value;
-    } else if (key === 'align') {
-      if (value !== 'left' && value !== 'center' && value !== 'right') delete current.align;
-      else current.align = value;
     } else {
       current[key] = value;
+      if (key === 'gap') delete current.mt;
     }
-    el.resp[dev] = current;
+    el.resp[dev] = SD.cleanDeviceBucket(current) || {};
     if (el.rules && typeof el.rules === 'object') {
       delete el.rules[dev];
       if (!Object.keys(el.rules).length) delete el.rules;
@@ -209,18 +180,6 @@
 
   /* ---------- live canvas preview ---------- */
 
-  function fontSelector(el) {
-    var t = el && el.type;
-    if (/^h[1-6]$/.test(t || '')) return t;
-    if (t === 'p') return 'p';
-    if (t === 'lead') return '.lead';
-    if (t === 'quote' || t === 'pullquote') return 'blockquote';
-    if (t === 'display' || t === 'gradientTitle' || t === 'academicTitle') return '.h,.wfc>div[style*="font-size"],.wfc h1';
-    if (t === 'eyebrow' || t === 'overline') return '.eyebrow,.up';
-    if (t === 'smallText' || t === 'caption' || t === 'footnote') return '.tiny,.caption,small';
-    return '.wfc h1,.wfc h2,.wfc h3,.wfc h4,.wfc p,.wfc li,.wfc .lead,.wfc blockquote';
-  }
-
   function renderPreview() {
     var dev = currentVp();
     if (!previewTag) {
@@ -234,13 +193,12 @@
       if (!el || !el.id) return;
       var r = ruleOf(el, dev);
       if (!hasAny(r)) return;
-      var safeId = String(el.id).replace(/"/g, '\\"');
+      var safeId = String(el.id).replace(/\\/g, '\\\\').replace(/"/g, '\\"');
       var base = '#canvas .cel:is([data-id="' + safeId + '"],[data-wf-id="' + safeId + '"])';
-      if (r.w !== undefined && r.w !== '') css.push(base + '{width:' + clamp(r.w, 10, 100) + '%!important}');
-      if (r.gap !== undefined && r.gap !== '') css.push(base + '{margin-top:' + clamp(r.gap, 0, 200) + 'px!important}');
-      if (r.ta) css.push(base + ' .cel-content{text-align:' + r.ta + '!important}');
-      if (r.pad !== undefined && r.pad !== '') css.push(base + ' .cel-content{padding:' + clamp(r.pad, 0, 120) + 'px!important}');
-      if (r.fs) css.push(base + ' .cel-content :is(' + fontSelector(el) + '){font-size:' + clamp(r.fs, 8, 96) + 'px!important}');
+      if (SD && typeof SD.respCssFor === 'function') {
+        var block = SD.respCssFor(el, dev, base, { skipLayout: true });
+        if (block) css.push(block);
+      }
     });
     previewTag.textContent = css.join('\n');
   }
@@ -377,25 +335,32 @@
 
     if (dev === 'd') {
       return '<div class="wfr-sec"><div class="wfr-sec-h"><h3>Selected block</h3><span class="wfr-space"></span><small>Desktop master</small></div>' + head +
-        '<p class="wfr-note">Desktop is the master layout. Switch to Tablet or Mobile above to change width, order, visibility, type size, alignment or padding for that screen only.</p>' +
+        '<p class="wfr-note">Desktop is the master layout. Switch to Tablet or Mobile above, then drag a block to reorder it, drag a side handle to resize it, or use the Style panel to change any style for that screen only.</p>' +
         '<div class="wfr-actions"><button type="button" class="wfr-btn" data-wfr-device="t">Edit tablet</button><button type="button" class="wfr-btn" data-wfr-device="m">Edit mobile</button></div></div>';
     }
 
     var name = BREAKPOINTS[dev].label;
     var overrideCount = countOf(el, dev);
     return '<div class="wfr-sec"><div class="wfr-sec-h"><h3>Selected block</h3><span class="wfr-space"></span><small class="wfr-sel-count">' + overrideCount + ' override' + (overrideCount === 1 ? '' : 's') + '</small></div>' + head +
-      '<p class="wfr-note">Empty fields inherit desktop. These values become media queries in the exported site.</p>' +
+      '<p class="wfr-note">Empty fields inherit desktop. Drag a block on the canvas to reorder it on this screen, or drag its side handles to resize it. Every style in the Style panel can also be set for this screen only.</p>' +
       '<div class="wfr-grid">' +
         field('Width, %', 'w', r.w === undefined ? '' : r.w, { min: 10, max: 100, placeholder: 'Inherit, 100%' }) +
         field('Order', 'order', r.order === undefined ? '' : r.order, { min: 0, max: 999, placeholder: 'Inherit' }) +
-        field('Font size, px', 'fs', r.fs === undefined ? '' : r.fs, { min: 8, max: 96, placeholder: 'Inherit' }) +
-        field('Top margin, px', 'gap', r.gap === undefined ? '' : r.gap, { min: 0, max: 200, placeholder: 'Inherit' }) +
-        field('Padding, px', 'pad', r.pad === undefined ? '' : r.pad, { min: 0, max: 120, placeholder: 'Inherit' }) +
+        field('Font size, px', 'fs', r.fs === undefined ? '' : r.fs, { min: 8, max: 160, placeholder: 'Inherit' }) +
+        field('Top margin, px', 'gap', r.gap !== undefined ? r.gap : (r.mt !== undefined ? r.mt : ''), { min: 0, max: 400, placeholder: 'Inherit' }) +
+        field('Padding, px', 'pad', r.pad === undefined ? '' : r.pad, { min: 0, max: 500, placeholder: 'Inherit' }) +
         '<div class="wfr-field"><label for="wfr-ta">Text align</label><select id="wfr-ta" data-wfr-field="ta">' +
           '<option value=""' + (!r.ta ? ' selected' : '') + '>Inherit desktop</option>' +
           '<option value="left"' + (r.ta === 'left' ? ' selected' : '') + '>Left</option>' +
           '<option value="center"' + (r.ta === 'center' ? ' selected' : '') + '>Centre</option>' +
           '<option value="right"' + (r.ta === 'right' ? ' selected' : '') + '>Right</option></select></div>' +
+        '<div class="wfr-field"><label for="wfr-fw">Font weight</label><select id="wfr-fw" data-wfr-field="fw">' +
+          '<option value=""' + (!r.fw ? ' selected' : '') + '>Inherit desktop</option>' +
+          ['400','500','600','700','800'].map(function(w){return '<option value="'+w+'"'+(String(r.fw)===w?' selected':'')+'>'+w+'</option>'}).join('') +
+          '</select></div>' +
+        field('Text colour', 'col', r.col === undefined ? '' : r.col, { type: 'text', placeholder: 'Inherit desktop' }) +
+        field('Background', 'bg', r.bg === undefined ? '' : r.bg, { type: 'text', placeholder: 'Inherit desktop' }) +
+        field('Corner radius, px', 'br', r.br === undefined ? '' : r.br, { min: 0, max: 500, placeholder: 'Inherit' }) +
         '<div class="wfr-field full"><label for="wfr-hide">Visibility on ' + name.toLowerCase() + '</label>' +
           '<div class="wfr-toggle"><span>Hide this block on ' + name.toLowerCase() + '</span><input id="wfr-hide" data-wfr-field="hide" type="checkbox"' + (r.hide ? ' checked' : '') + '></div></div>' +
       '</div>' +
@@ -520,7 +485,6 @@
     renderPreview();
     doRender();
     scheduleCommit();
-    if (ev.type === 'change') setTimeout(function () { refresh(false); }, 0);
   }
 
   function onClick(ev) {

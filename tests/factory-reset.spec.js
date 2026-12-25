@@ -108,10 +108,10 @@ test.describe('Factory reset', () => {
         if (k && (k.startsWith('webforge.') || k.startsWith('wf.'))) session.push(k);
       }
       const rows = await new Promise((resolve) => {
-        const req = indexedDB.open('webforge.studio', 2);
+        const req = indexedDB.open('webforge.studio');
         req.onsuccess = () => {
           const d = req.result;
-          const names = ['projects', 'assets', 'components', 'settings'];
+          const names = ['projects', 'assets', 'components', 'settings', 'media'];
           const out = {};
           let pending = names.length;
           const done = () => { if (pending === 0) { d.close(); resolve(out); } };
@@ -129,7 +129,7 @@ test.describe('Factory reset', () => {
     });
     expect(after.local).toEqual([]);
     expect(after.session).toEqual([]);
-    expect(after.rows).toEqual({ projects: 0, assets: 0, components: 0, settings: 0 });
+    expect(after.rows).toEqual({ projects: 0, assets: 0, components: 0, settings: 0, media: 0 });
     expect(after.probe).toBe(false);
     expect(after.cart).toBeNull();
 

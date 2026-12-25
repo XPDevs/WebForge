@@ -212,7 +212,7 @@ test.describe('Publishing studio and responsive editor fixes', () => {
       const bad2 = WFResponsive.setRule(el, 't', 'bogus', 1);
       return { css, stored, afterClear, migrated, bad1, bad2 };
     });
-    expect(out.css).toMatch(/^#canvas .*\.cel-content :is\(\.wfc h1,\.wfc h2,/);
+    expect(out.css).toMatch(/^#canvas .*\[data-wf-box\]\{font-size:30px!important\}/);
     expect(out.css).toContain('{font-size:30px!important}');
     expect(out.stored.rules).toBeUndefined();
     expect(out.stored.resp.t.fs).toBe(30);
