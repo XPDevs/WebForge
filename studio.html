@@ -2120,6 +2120,7 @@ html[dir="rtl"] #canvas #hint{direction:rtl}
         <button type="button" data-set-tab="language"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 010 18 15 15 0 010-18z"/></svg>Language</button>
         <button type="button" data-set-tab="export"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M8 11l4 4 4-4M5 19h14"/></svg>Export</button>
         <button type="button" data-set-tab="data"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>Data</button>
+        <button type="button" data-set-tab="backend"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></svg>Backend</button>
       </nav>
       <div class="settings-panes" id="settingsPanes">
         <section class="settings-pane on" data-set-pane="general">
@@ -2257,6 +2258,19 @@ html[dir="rtl"] #canvas #hint{direction:rtl}
           </div>
           <div class="set-note">A reset of the studio settings does not change your website. Export a project file before you clear browser data. A factory reset clears everything and cannot be undone.</div>
         </section>
+        <section class="settings-pane" data-set-pane="backend">
+          <h3 class="set-title">Backend <span class="badge" style="margin-left:6px;vertical-align:middle">Experimental</span></h3>
+          <p class="set-sub">Connect your own backend for features that need a server, such as purchase elements. It is off by default.</p>
+          <div class="set-row">
+            <div class="set-meta"><b>Use my backend</b><small>Requests go only to the address you set. WebForge has no server.</small></div>
+            <button type="button" class="tg" id="setBackendOn" role="switch" aria-checked="false" aria-label="Use my backend"></button>
+          </div>
+          <div class="set-field"><label for="setBackendUrl">Backend address</label><input class="fin set-code" id="setBackendUrl" type="url" inputmode="url" placeholder="https://api.example.com" autocomplete="off" spellcheck="false"></div>
+          <p class="set-sub" id="setBackendNote" style="margin-top:-4px" aria-live="polite">Off. Nothing is sent to a server.</p>
+          <div class="set-note">Saved in this browser only. Nothing is sent until you turn the backend on.</div>
+          <div class="set-note">Purchase checkout sends a POST request to /checkout on this address with the cart items and total as JSON. Reply with JSON that has a url field for the payment page. The backend must allow cross-origin requests (CORS) from your site.<br><code class="set-code">POST /checkout</code> &rarr; <code class="set-code">{"url":"https://pay.example.com/session"}</code></div>
+          <div class="set-note">Previews and exports include this address only when the backend is on and the site has purchase elements.</div>
+        </section>
       </div>
     </div>
     <div class="modal-f">
@@ -2340,6 +2354,7 @@ html[dir="rtl"] #canvas #hint{direction:rtl}
 <script src="js/studio-content.js"></script>
 <script src="js/studio-templates.js"></script>
 <script src="js/studio-i18n.js"></script>
+<script src="js/wf-backend.js"></script>
 <script>
 'use strict';
 const SD = window.StudioData;
@@ -4285,18 +4300,23 @@ function applyCodeOverrides(html){
   }
   return html;
 }
+/* Previews and exports carry the backend address only while the backend is on.
+   The document builder adds it only to pages with purchase elements. */
+function backendForExport(){
+  try{const b=window.WFBackend&&WFBackend.read();return b&&b.on&&b.url?b.url:''}catch(e){return ''}
+}
 function buildHtml(){
   const start=curPage();
   const pages=resolvePages(state.pages);
   return applyCodeOverrides(lazyImages(SD.buildDoc({mode:'site',theme:state.theme,meta:state.meta,pages:pages,page:resolveEl(start),
-    title:start.title||state.name||'Untitled project',desc:start.desc||'',fluid:fluidOn(),localFonts:'embed'})));
+    title:start.title||state.name||'Untitled project',desc:start.desc||'',fluid:fluidOn(),backend:backendForExport(),localFonts:'embed'})));
 }
 function buildPageDoc(page,fontMode){
   const prevSlug=ACTIVE_PREVIEW_SLUG;
   ACTIVE_PREVIEW_SLUG=page.slug;SD.setActiveSlug(page.slug);EXPORT_MODE='file';
   try{
     return applyCodeOverrides(lazyImages(SD.buildDoc({mode:'page',theme:state.theme,meta:state.meta,pages:[resolveEl(page)],page:resolveEl(page),
-      title:page.title||page.name,desc:page.desc||'',fluid:fluidOn(),localFonts:fontMode||'embed'})));
+      title:page.title||page.name,desc:page.desc||'',fluid:fluidOn(),backend:backendForExport(),localFonts:fontMode||'embed'})));
   }finally{ACTIVE_PREVIEW_SLUG=prevSlug;SD.setActiveSlug(prevSlug||'');EXPORT_MODE='hash'}
 }
 let ACTIVE_PREVIEW_SLUG='';
@@ -4308,7 +4328,7 @@ function splitSiteDoc(shareFonts,noRouter){
   const start=curPage();
   const pages=resolvePages(state.pages);
   return applyCodeOverrides(lazyImages(SD.buildDoc({mode:'site',theme:state.theme,meta:state.meta,pages:pages,page:resolveEl(start),
-    title:start.title||state.name||'Untitled project',desc:start.desc||'',fluid:fluidOn(),localFonts:shareFonts?'files':'embed',noRouter:!!noRouter})));
+    title:start.title||state.name||'Untitled project',desc:start.desc||'',fluid:fluidOn(),backend:backendForExport(),localFonts:shareFonts?'files':'embed',noRouter:!!noRouter})));
 }
 function folderPageFiles(){return state.pages.map(p=>({name:pageFileName(p),text:buildPageDoc(p,'files')}))}
 function fontBytes(key){
@@ -4415,7 +4435,7 @@ let rvSlug='';
 function reviewHtml(slug){
   const page=state.pages.find(p=>p.slug===slug)||curPage();
   return applyCodeOverrides(lazyImages(SD.buildDoc({mode:'site',theme:state.theme,meta:state.meta,pages:resolvePages(state.pages),page:resolveEl(page),
-    title:page.title||state.name||'Untitled project',desc:page.desc||'',fluid:fluidOn()})));
+    title:page.title||state.name||'Untitled project',desc:page.desc||'',fluid:fluidOn(),backend:backendForExport()})));
 }
 function reviewPage(slug){
   if(slug)rvSlug=slug;
@@ -4686,6 +4706,7 @@ function initOutput(){
   $('pvDevices').addEventListener('click',ev=>{const b=ev.target.closest('[data-pv]');if(!b)return;pvDev=+b.dataset.pv;qa('#pvDevices button').forEach(x=>x.classList.toggle('on',x===b));fitPreview()});
   $('pvPage').addEventListener('change',e=>{pvSlug=e.target.value;openPreview(pvDev)});
   window.addEventListener('resize',()=>{if($('preview').classList.contains('open'))fitPreview()});
+  window.addEventListener('wf-backend',()=>{if($('preview')&&$('preview').classList.contains('open'))openPreview(pvDev)});
   $('dlHtml').addEventListener('click',()=>{const html=buildHtml();download((exportName()||'site')+'.html',optimiseOn()?optimiseDoc(html):html,'text/html');toast('Website file downloaded')});
   $('dlZip').addEventListener('click',()=>{
     const files=exportZipFiles();
@@ -6936,11 +6957,21 @@ function applyPrefs(){
   if(meta)meta.setAttribute('content',dark?'#131314':'#1a73e8');
   syncSettingsUI();syncSettingsSite();
 }
+function showBackendNote(msg,bad){const n=$('setBackendNote');if(!n)return;n.textContent=msg;n.style.color=bad?'#c02b2b':''}
+function syncBackendUI(keepNote){
+  const B=window.WFBackend;if(!B||!$('setBackendUrl'))return;
+  const cfg=B.read();
+  setSwitch('setBackendOn',cfg.on);
+  const input=$('setBackendUrl');
+  if(input&&document.activeElement!==input)input.value=cfg.url;
+  if(!keepNote)showBackendNote(cfg.on?tr('On. Requests go to your backend only.'):(cfg.url?tr('Off. Your address is saved but nothing is sent.'):tr('Off. Nothing is sent to a server.')),false);
+}
 function syncSettingsUI(){
   if(!$('settingsNav'))return;
   qa('#setThemeGrid [data-set-theme]').forEach(b=>b.classList.toggle('on',b.dataset.setTheme===prefs.uiTheme));
   qa('#setDensity [data-set-density]').forEach(b=>b.classList.toggle('on',b.dataset.setDensity===prefs.density));
   setSwitch('setMotion',prefs.motion);setSwitch('setGrid',prefs.grid);setSwitch('setSnap',prefs.snap);setSwitch('setDots',prefs.dots);setSwitch('setFit',prefs.fit);
+  syncBackendUI();
   const setVal=(id,v)=>{const el=$(id);if(el&&document.activeElement!==el)el.value=v};
   setVal('setProjectName',state.name||'');
   setVal('setExpName',prefs.expName||'');
@@ -7035,6 +7066,37 @@ function initSettings(){
   ['setHeadFont','setBodyFont'].forEach(id=>{const el=$(id);if(!el)return;el.innerHTML=FONTS.map(f=>'<option value="'+esc(f.v)+'">'+esc(f.n)+'</option>').join('')});
   qa('[data-open="m-settings"]').forEach(b=>b.addEventListener('click',()=>{syncSettingsUI();syncSettingsSite()}));
   $('setDone').addEventListener('click',()=>closeModal('m-settings'));
+  const B=window.WFBackend,backendToggle=$('setBackendOn'),backendUrl=$('setBackendUrl');
+  const BAD_ADDR='Use a base https address, such as https://api.example.com. For local testing, http://localhost works.';
+  const STORE_ERR='This browser blocked local storage. The setting was not saved.';
+  const saveBackendAddr=(raw,forceOn)=>{
+    const text=String(raw||'').trim();
+    if(!text){
+      const off=B.write({on:false,url:''});
+      if(!off){showBackendNote(tr(STORE_ERR),true);return false}
+      return off;
+    }
+    const url=B.cleanUrl(text);
+    if(!url){showBackendNote(tr(BAD_ADDR),true);return false}
+    const saved=B.write({on:forceOn?true:B.read().on,url});
+    if(!saved){showBackendNote(tr(STORE_ERR),true);return false}
+    return saved;
+  };
+  if(B&&backendToggle)backendToggle.addEventListener('click',()=>{
+    const cur=B.read();
+    if(cur.on){if(!B.write({on:false}))showBackendNote(tr(STORE_ERR),true);return}
+    if(!String(backendUrl.value||'').trim()){showBackendNote(tr('Add a backend address first.'),true);backendUrl.focus();return}
+    const saved=saveBackendAddr(backendUrl.value,true);
+    if(saved)backendUrl.value=saved.url;
+    else setSwitch('setBackendOn',B.read().on);
+  });
+  if(B&&backendUrl)backendUrl.addEventListener('change',()=>{
+    const saved=saveBackendAddr(backendUrl.value,false);
+    if(saved)backendUrl.value=saved.url;
+    else{backendUrl.value=B.read().url;setSwitch('setBackendOn',B.read().on)}
+  });
+  window.addEventListener('storage',ev=>{if(ev.key==='wf.backend.v1')syncBackendUI()});
+  window.addEventListener('wf-backend',()=>syncBackendUI());
   $('setProjectName').addEventListener('input',e=>{state.name=e.target.value||'Untitled project';syncPage();syncSeo();save()});
   $('setProjectName').addEventListener('change',()=>commit());
   qa('#setThemeGrid [data-set-theme]').forEach(b=>b.addEventListener('click',()=>{prefs.uiTheme=b.dataset.setTheme;savePrefs();applyPrefs();toast('Studio theme set to '+b.dataset.setTheme)}));
@@ -7090,6 +7152,7 @@ function initSettings(){
   if($('optMin'))$('optMin').addEventListener('change',()=>window.wfExportMin($('optMin').checked));
   if($('expName'))$('expName').addEventListener('input',e=>{prefs.expName=e.target.value;savePrefs();syncSettingsUI()});
   try{window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(prefs.uiTheme==='system')applyPrefs()})}catch(e){}
+  if(B)syncBackendUI();
 }
 
 /* Startup */

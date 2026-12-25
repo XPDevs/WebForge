@@ -1008,13 +1008,13 @@
         var pages = localize(L.code);
         var meta = Object.assign({}, state.meta, { lang: L.code });
         if (single) {
-          var html = SD.buildDoc({ mode: 'site', theme: theme, meta: meta, pages: pages, page: pages[0], title: pages[0].title || pages[0].name, desc: pages[0].desc || '', collections: state.collections || [], localFonts: 'embed' });
+          var html = SD.buildDoc({ mode: 'site', theme: theme, meta: meta, pages: pages, page: pages[0], title: pages[0].title || pages[0].name, desc: pages[0].desc || '', backend: (typeof backendForExport === 'function' ? backendForExport() : ''), collections: state.collections || [], localFonts: 'embed' });
           if (reduce) html = optimiseDoc(html);
           files.push({ name: L.code + '/index.html', text: html });
           return;
         }
         pages.forEach(function (pg, i) {
-          var doc = SD.buildDoc({ mode: 'page', theme: theme, meta: meta, pages: [pg], page: pg, title: pg.title || pg.name, desc: pg.desc || '', linkMode: 'file', homeSlug: pages[0].slug, collections: state.collections || [], localFonts: 'embed' });
+          var doc = SD.buildDoc({ mode: 'page', theme: theme, meta: meta, pages: [pg], page: pg, title: pg.title || pg.name, desc: pg.desc || '', linkMode: 'file', homeSlug: pages[0].slug, backend: (typeof backendForExport === 'function' ? backendForExport() : ''), collections: state.collections || [], localFonts: 'embed' });
           if (reduce) doc = optimiseDoc(doc);
           files.push({ name: L.code + '/' + pageFile(pg, i), text: doc });
         });
