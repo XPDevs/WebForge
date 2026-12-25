@@ -30,7 +30,7 @@
     },
     {
       "type": "new",
-      "text": "Public site language. The language chosen in studio settings now applies to the home page, dashboard, template store, guide, code guide, changelog, privacy policy, terms, site map and 404 page. Each page has a small language dropdown in the top area on desktop and mobile and a settings icon. With no saved choice, the browser language picks the default and English browsers get EN-GB."
+      "text": "Public site language. The language chosen in studio settings now applies to the home page, dashboard, template store, guide, code guide, changelog, privacy policy, terms, site map and 404 page. Each page has a small language dropdown in the top area on desktop and mobile. With no saved choice, the browser language picks the default and English browsers get EN-GB."
     },
     {
       "type": "new",
@@ -38,11 +38,7 @@
     },
     {
       "type": "new",
-      "text": "The settings icon on every public page now opens the settings window directly, without leaving the page."
-    },
-    {
-      "type": "new",
-      "text": "The offline cache moves to version 42 for this release"
+      "text": "The offline cache moves to version 43 for this release"
     }
   ],
   "minVersion": "3.0.0"

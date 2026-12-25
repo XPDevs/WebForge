@@ -113,7 +113,7 @@
     if (code === 'en-GB') return Promise.resolve();
     if (DICT[code]) return Promise.resolve();
     if (loading[code]) return loading[code];
-    loading[code] = fetch(base + 'i18n/' + encodeURIComponent(code) + '.json', { cache: 'force-cache' })
+    loading[code] = fetch(base + 'i18n/' + encodeURIComponent(code) + '.json', { cache: 'no-cache' })
       .then(function (res) { if (!res.ok) throw new Error('Language file missing'); return res.json(); })
       .then(function (map) { add(code, map); })
       .catch(function () { delete DICT[code]; })

@@ -335,7 +335,9 @@ body.docs-ready .doc-chapter:not(.is-active) { display: none; }
 .chapter-kicker {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: var(--space-2);
+  row-gap: var(--space-1);
   margin-bottom: var(--space-3);
   font-size: 14px;
   font-weight: 600;
@@ -353,6 +355,7 @@ body.docs-ready .doc-chapter:not(.is-active) { display: none; }
   line-height: 1.1;
   letter-spacing: -.02em;
   font-weight: 700;
+  overflow-wrap: anywhere;
 }
 .chapter-lead {
   max-width: 65ch;
@@ -739,6 +742,7 @@ body.docs-ready .doc-chapter:not(.is-active) { display: none; }
   line-height: 1.1;
   letter-spacing: -.02em;
   font-weight: 700;
+  overflow-wrap: anywhere;
 }
 .legal-doc .chapter-lead { max-width: 65ch; }
 .legal-meta {
@@ -806,6 +810,13 @@ body.docs-ready .doc-chapter:not(.is-active) { display: none; }
   .docs-shell { grid-template-columns: 260px minmax(0, 1fr); }
   .docs-toc { display: none; }
   .docs-main { padding: var(--space-7) var(--space-8) var(--space-9); }
+  .doc-top-in { padding: 0 var(--space-4); gap: var(--space-3); }
+  .doc-brandtag { display: none; }
+  .doc-nav { flex: 0 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+  .doc-nav::-webkit-scrollbar { display: none; }
+  .doc-nav a { padding: var(--space-2) var(--space-3); }
+  .doc-search { width: 220px; min-width: 0; }
+  .doc-cta { padding-left: var(--space-4); padding-right: var(--space-4); }
 }
 
 @media (max-width: 900px) {
@@ -816,7 +827,7 @@ body.docs-ready .doc-chapter:not(.is-active) { display: none; }
   .doc-nav { order: 4; width: 100%; margin-left: 0; gap: 4px; overflow-x: auto; scrollbar-width: none; }
   .doc-nav::-webkit-scrollbar { display: none; }
   .doc-top-space { display: none; }
-  .doc-cta { order: 2; margin-left: auto; }
+  .doc-cta { order: 2; margin-left: auto; max-width: 100%; white-space: normal; }
   .docs-shell { display: block; max-width: none; }
   .docs-side { display: none; }
   .docs-main { padding: var(--space-6) var(--space-4) var(--space-8); }
@@ -842,6 +853,8 @@ body.docs-ready .doc-chapter:not(.is-active) { display: none; }
   .doc-nav a { padding: var(--space-2) var(--space-3); font-size: 14px; }
   .chapter-head h1 { font-size: 2rem; }
   .legal-doc h1 { font-size: 2rem; }
+  .chapter-body code,
+  .chapter-body kbd { white-space: normal; overflow-wrap: anywhere; }
 }
 
 /* ---------- print ---------- */

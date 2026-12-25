@@ -80,4 +80,81 @@ test.describe('Responsive layout', () => {
 
     expect(failures).toEqual([]);
   });
+
+  test('the public headers fit narrow screens with translated labels', async ({ page }) => {
+    const langs = ['de', 'fr', 'pl', 'ru', 'ar'];
+    const cases = [
+      ['/', [280, 320]],
+      ['/dashboard.html', [280]],
+      ['/guide.html', [280, 1024]],
+      ['/code-guide.html', [280, 1024]],
+      ['/changelog.html', [280, 1024]]
+    ];
+    await page.goto('/');
+    for (const lang of langs) {
+      await page.evaluate((code) => localStorage.setItem('webforge.studio.settings.v1', JSON.stringify({ uiLang: code })), lang);
+      for (const [path, widths] of cases) {
+        for (const width of widths) {
+          await page.setViewportSize({ width, height: 900 });
+          await page.goto(path, { waitUntil: 'load' });
+          await page.waitForFunction((code) => window.WFi18n && document.documentElement.lang === code, lang);
+          await page.evaluate(() => WFi18n.ready());
+          await page.evaluate(() => document.fonts.ready);
+          const size = await page.evaluate(() => {
+            const doc = document.documentElement;
+            const header = document.querySelector('.topbar, .doc-top-in');
+            const bad = [];
+            if (header) {
+              for (const el of header.querySelectorAll('*')) {
+                if (el.closest('.wf-lang-menu') || el.closest('.doc-nav')) continue;
+                const rect = el.getBoundingClientRect();
+                if (rect.width > 0 && (rect.left < -0.5 || rect.right > doc.clientWidth + 0.5)) {
+                  bad.push((typeof el.className === 'string' ? el.className : el.tagName) + ' ' + Math.round(rect.left) + '..' + Math.round(rect.right));
+                }
+              }
+              const nav = header.querySelector('.doc-nav');
+              if (nav) {
+                const rect = nav.getBoundingClientRect();
+                if (rect.width > 0 && (rect.left < -0.5 || rect.right > doc.clientWidth + 0.5)) {
+                  bad.push('doc nav ' + Math.round(rect.left) + '..' + Math.round(rect.right));
+                }
+              }
+            }
+            return { over: doc.scrollWidth - doc.clientWidth, width: doc.clientWidth, bad };
+          });
+          const label = `${path} at ${width}px in ${lang}`;
+          expect(size.bad, `${label} header`).toEqual([]);
+          expect(size.width, `${label} width`).toBeLessThanOrEqual(width);
+          if (path === '/' || (path === '/changelog.html' && width === 280)) {
+            expect(size.over, label).toBeLessThanOrEqual(1);
+          }
+        }
+      }
+    }
+  });
+
+  test('the open language menu fits narrow screens in right to left languages', async ({ page }) => {
+    await page.goto('/');
+    for (const lang of ['ar', 'he']) {
+      await page.evaluate((code) => localStorage.setItem('webforge.studio.settings.v1', JSON.stringify({ uiLang: code })), lang);
+      for (const width of [280, 320]) {
+        await page.setViewportSize({ width, height: 740 });
+        await page.goto('/', { waitUntil: 'load' });
+        await page.waitForFunction((code) => window.WFi18n && document.documentElement.lang === code, lang);
+        await page.evaluate(() => WFi18n.ready());
+        await page.evaluate(() => document.fonts.ready);
+        await page.locator('#wfLangBtn').click();
+        await expect(page.locator('#wfLangMenu')).toBeVisible();
+        const box = await page.locator('#wfLangMenu').boundingBox();
+        const label = `language menu at ${width}px in ${lang}`;
+        expect(box, label).toBeTruthy();
+        expect(box.x, label).toBeGreaterThanOrEqual(-0.5);
+        expect(box.x + box.width, label).toBeLessThanOrEqual(width + 0.5);
+        const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+        expect(over, label).toBeLessThanOrEqual(1);
+        await page.keyboard.press('Escape');
+        await expect(page.locator('#wfLangMenu')).toBeHidden();
+      }
+    }
+  });
 });

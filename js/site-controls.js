@@ -1,4 +1,4 @@
-/* Public page header controls: language dropdown and studio settings icon. */
+/* Public page header controls: language dropdown on every page, and the settings icon in the studio phone view. */
 (function () {
   'use strict';
   var LANGS = window.WFi18n ? WFi18n.langs : [];
@@ -6,118 +6,8 @@
   var SVG_GLOBE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 010 18 15 15 0 010-18z"/></svg>';
   var SVG_CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
   var SVG_GEAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>';
-  var SVG_X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>';
-  var settingsModal = null;
-  var settingsOpener = null;
 
   function current() { return window.WFi18n ? WFi18n.getLang() : 'en-GB'; }
-
-  function buildSettingsModal() {
-    if (settingsModal) return settingsModal;
-    var overlay = document.createElement('div');
-    overlay.className = 'wf-settings-overlay';
-    overlay.id = 'wfSettingsModal';
-    overlay.hidden = true;
-    overlay.setAttribute('aria-hidden', 'true');
-    overlay.innerHTML =
-      '<div class="wf-settings-dialog" role="dialog" aria-modal="true" aria-labelledby="wfSettingsTitle" aria-describedby="wfSettingsSub" tabindex="-1">' +
-        '<div class="wf-settings-head">' +
-          '<div class="wf-settings-heading"><h2 id="wfSettingsTitle"></h2><p id="wfSettingsSub"></p></div>' +
-          '<button type="button" class="wf-settings-close" data-wf-settings-close>' + SVG_X + '</button>' +
-        '</div>' +
-        '<div class="wf-settings-body">' +
-          '<h3 class="wf-settings-section" id="wfSettingsSection"></h3>' +
-          '<div class="wf-settings-field">' +
-            '<label for="wfSettingsLang" id="wfSettingsLabel"></label>' +
-            '<select class="wf-settings-select" id="wfSettingsLang" autocomplete="off"></select>' +
-            '<p class="wf-settings-note" id="wfSettingsNote"></p>' +
-          '</div>' +
-        '</div>' +
-        '<div class="wf-settings-foot">' +
-          '<button type="button" class="wf-settings-done" id="wfSettingsDone" data-wf-settings-close></button>' +
-        '</div>' +
-      '</div>';
-    var dialog = overlay.querySelector('.wf-settings-dialog');
-    var select = overlay.querySelector('#wfSettingsLang');
-    LANGS.forEach(function (l) {
-      var opt = document.createElement('option');
-      opt.value = l.code;
-      opt.textContent = l.native;
-      select.appendChild(opt);
-    });
-    select.addEventListener('change', function () {
-      if (window.WFi18n) WFi18n.setLang(select.value);
-      refreshSettingsModal();
-    });
-    Array.prototype.forEach.call(overlay.querySelectorAll('[data-wf-settings-close]'), function (b) {
-      b.addEventListener('click', closeSettingsModal);
-    });
-    overlay.addEventListener('click', function (ev) {
-      if (ev.target === overlay) closeSettingsModal();
-    });
-    overlay.addEventListener('keydown', function (ev) {
-      if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); closeSettingsModal(); return; }
-      if (ev.key !== 'Tab') return;
-      var list = Array.prototype.slice.call(dialog.querySelectorAll('button, a[href], select, [tabindex]:not([tabindex="-1"])')).filter(function (el) { return !el.disabled && el.offsetParent !== null; });
-      if (!list.length) return;
-      var first = list[0], last = list[list.length - 1];
-      if (ev.shiftKey && (document.activeElement === first || document.activeElement === dialog)) { ev.preventDefault(); last.focus(); }
-      else if (!ev.shiftKey && document.activeElement === last) { ev.preventDefault(); first.focus(); }
-    });
-    document.body.appendChild(overlay);
-    settingsModal = {
-      overlay: overlay,
-      dialog: dialog,
-      select: select,
-      title: overlay.querySelector('#wfSettingsTitle'),
-      sub: overlay.querySelector('#wfSettingsSub'),
-      section: overlay.querySelector('#wfSettingsSection'),
-      label: overlay.querySelector('#wfSettingsLabel'),
-      note: overlay.querySelector('#wfSettingsNote'),
-      close: overlay.querySelector('.wf-settings-close'),
-      done: overlay.querySelector('#wfSettingsDone')
-    };
-    return settingsModal;
-  }
-  function refreshSettingsModal() {
-    if (!settingsModal) return;
-    var m = settingsModal;
-    m.title.textContent = T('Studio settings');
-    m.sub.textContent = T('Choose the language for WebForge. It applies to every page and saves in this browser.');
-    m.section.textContent = T('Language');
-    m.label.textContent = T('Studio language');
-    m.note.textContent = T('Changes the language of the WebForge interface. Your website can use a different language.');
-    m.close.setAttribute('aria-label', T('Close settings'));
-    m.close.title = T('Close settings');
-    m.done.textContent = T('Done');
-    var code = current();
-    if (m.select.value !== code) m.select.value = code;
-  }
-  function openSettingsModal(opener) {
-    var m = buildSettingsModal();
-    settingsOpener = opener || document.activeElement;
-    refreshSettingsModal();
-    m.overlay.hidden = false;
-    m.overlay.setAttribute('aria-hidden', 'false');
-    if (settingsOpener && settingsOpener.setAttribute) settingsOpener.setAttribute('aria-expanded', 'true');
-    document.documentElement.classList.add('wf-settings-open');
-    try { m.select.focus(); } catch (e) {}
-  }
-  function closeSettingsModal() {
-    if (!settingsModal || settingsModal.overlay.hidden) return;
-    settingsModal.overlay.hidden = true;
-    settingsModal.overlay.setAttribute('aria-hidden', 'true');
-    document.documentElement.classList.remove('wf-settings-open');
-    if (settingsOpener && settingsOpener.setAttribute) settingsOpener.setAttribute('aria-expanded', 'false');
-    var opener = settingsOpener;
-    settingsOpener = null;
-    if (opener && document.body.contains(opener) && typeof opener.focus === 'function') { try { opener.focus(); } catch (e) {} }
-    else {
-      var g = document.getElementById('wfSettingsLink');
-      if (g && typeof g.focus === 'function') { try { g.focus(); } catch (e) {} }
-    }
-  }
-  window.addEventListener('wf-lang', function () { if (settingsModal) refreshSettingsModal(); });
 
   function mount(host, opts) {
     if (!window.WFi18n || !host) return null;
@@ -126,7 +16,9 @@
     if (existing) return existing;
     var studioMode = opts.studioMode !== undefined ? opts.studioMode : host.id === 'studioTopTools';
     var useIds = opts.ids !== false && !document.getElementById('wfTopTools');
-    var wantGear = opts.gear !== undefined ? !!opts.gear : !studioMode;
+    /* Public pages show only the language dropdown. The studio has its own
+       settings button, and the phone view asks for this extra icon. */
+    var wantGear = studioMode && !!opts.gear;
     var tools = document.createElement('div');
     tools.className = 'wf-top-tools';
     if (useIds) tools.id = 'wfTopTools';
@@ -156,27 +48,15 @@
 
     tools.appendChild(wrap);
     if (wantGear) {
-      var gear;
-      if (studioMode) {
-        gear = document.createElement('button');
-        gear.type = 'button';
-        gear.addEventListener('click', function () {
-          if (typeof window.openSettings === 'function') window.openSettings('language');
-          else {
-            var sb = document.getElementById('settingsBtn');
-            if (sb) sb.click();
-          }
-        });
-      } else {
-        gear = document.createElement('button');
-        gear.type = 'button';
-        gear.setAttribute('aria-haspopup', 'dialog');
-        gear.setAttribute('aria-expanded', 'false');
-        gear.addEventListener('click', function (ev) {
-          ev.preventDefault();
-          openSettingsModal(gear);
-        });
-      }
+      var gear = document.createElement('button');
+      gear.type = 'button';
+      gear.addEventListener('click', function () {
+        if (typeof window.openSettings === 'function') window.openSettings('language');
+        else {
+          var sb = document.getElementById('settingsBtn');
+          if (sb) sb.click();
+        }
+      });
       gear.className = 'wf-settings-link';
       if (useIds) gear.id = 'wfSettingsLink';
       gear.title = 'Studio settings';
@@ -209,8 +89,22 @@
       btn.setAttribute('aria-expanded', 'false');
     }
     function open() {
+      menu.style.position = '';
+      menu.style.top = '';
+      menu.style.left = '';
+      menu.style.right = '';
       menu.hidden = false;
       btn.setAttribute('aria-expanded', 'true');
+      var r = btn.getBoundingClientRect();
+      var m = menu.getBoundingClientRect();
+      var pad = 8;
+      if (m.left < pad || m.right > window.innerWidth - pad) {
+        var left = Math.max(pad, Math.min(r.left, window.innerWidth - m.width - pad));
+        menu.style.position = 'fixed';
+        menu.style.top = Math.round(r.bottom + 6) + 'px';
+        menu.style.left = Math.round(left) + 'px';
+        menu.style.right = 'auto';
+      }
       var sel = menu.querySelector('[aria-selected="true"]') || menu.querySelector('[data-wf-lang]');
       if (sel) { try { sel.focus(); } catch (e) {} }
     }
