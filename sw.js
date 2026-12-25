@@ -31,6 +31,7 @@ const CORE = [
   './js/site-controls.js',
   './css/site-controls.css',
   './js/studio-i18n.js',
+  './js/wf-backend.js',
   './js/studio-more.js',
   './js/studio-tools.js',
   './js/studio-import.js',

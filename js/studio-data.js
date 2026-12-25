@@ -812,7 +812,22 @@ function wrapRenderers(){
 function finalizeBlocks(){wrapForms();wrapRenderers();}
 finalizeBlocks();
 
-function siteRuntime(markup){
+/* Only a base address that the backend module accepts can reach a page.
+   The address goes into the cart code only, so a page with no purchase
+   elements carries no backend details. */
+function cleanBackendUrl(value){
+  var raw=String(value==null?'':value).trim();
+  if(!raw)return '';
+  var B=typeof window!=='undefined'?window.WFBackend:null;
+  if(!B||typeof B.cleanUrl!=='function')return '';
+  try{return B.cleanUrl(raw)||''}catch(e){return ''}
+}
+function siteRuntime(markup,backend){
+  /* A cart count in a navigation bar is not a purchase control. Only a page
+     with an add button or a cart drawer gets the backend address. */
+  const text=String(markup==null?'':markup);
+  const purchase=/data-wf-add(?:[\s=>]|$)|wf-cart-drawer|data-wf-cart-checkout/.test(text);
+  const backendUrl=purchase?cleanBackendUrl(backend):'';
   const src = `<script>
 (function(){
 'use strict';
@@ -879,10 +894,13 @@ $$('[data-wf-qty]').forEach(function(box){
   on($('[data-wf-qty-plus]',box),'click',function(){set(v+1)});
 });
 /* Cart */
+var BACKEND=${JSON.stringify(backendUrl)};
 var CART='wf-cart:'+(location.pathname||'/');
-function cartRead(){try{var a=JSON.parse(localStorage.getItem(CART)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
-function cartSave(a){try{localStorage.setItem(CART,JSON.stringify(a))}catch(e){}}
+var CART_MEM=[];
+function cartRead(){try{var a=JSON.parse(localStorage.getItem(CART)||'[]');return Array.isArray(a)?a:CART_MEM}catch(e){return CART_MEM}}
+function cartSave(a){CART_MEM=a;try{localStorage.setItem(CART,JSON.stringify(a))}catch(e){}}
 function cash(n,cur){return (cur||'$')+(Number(n)||0).toFixed(2)}
+function cartNote(dr,msg){var n=dr.querySelector('.wf-cart-note');if(n)n.textContent=msg}
 function cartRender(){
   var items=cartRead(),count=items.reduce(function(n,i){return n+(Number(i.qty)||0)},0);
   $$('[data-wf-cart-count]').forEach(function(n){n.textContent=count});
@@ -898,12 +916,45 @@ function cartOpen(){
   var drawer=$('.wf-cart-drawer');if(!drawer)return;drawer.classList.add('wf-cart-open');drawer.setAttribute('aria-hidden','false');var c=drawer.querySelector('[data-wf-cart-close]');if(c)c.focus();
 }
 function cartClose(){var drawer=$('.wf-cart-drawer');if(drawer){drawer.classList.remove('wf-cart-open');drawer.setAttribute('aria-hidden','true')}}
+function cartBusy(btn,on){if(on){btn.setAttribute('data-busy','1');btn.setAttribute('aria-busy','true')}else{btn.removeAttribute('data-busy');btn.removeAttribute('aria-busy')}}
+/* When the backend is on, checkout sends the cart to POST /checkout on the
+   user's address. A 2xx JSON reply with a full http or https url opens that
+   payment page. Any other reply leaves the cart open with a message. */
+function cartDone(btn,dr,data){
+  var url=data&&typeof data.url==='string'?data.url:'',safe='';
+  if(url){try{var u=new URL(url);if(u.protocol==='https:'||u.protocol==='http:')safe=u.href}catch(e){}}
+  if(!safe){cartBusy(btn,false);cartNote(dr,'The backend did not return a checkout link.');return}
+  cartBusy(btn,false);window.location.href=safe;
+}
+function cartCheckout(btn,dr){
+  if(btn.getAttribute('data-busy')==='1')return;
+  var items=cartRead();if(!items.length)return;
+  cartBusy(btn,true);cartNote(dr,'Contacting your backend...');
+  var cur=(items[0]&&items[0].cur)||'$';
+  var payload={items:items.map(function(i){return {id:i.id,name:i.name,price:Number(i.price)||0,currency:i.cur||'$',quantity:Number(i.qty)||1,image:i.img||''}}),total:items.reduce(function(n,i){return n+(Number(i.price)||0)*(Number(i.qty)||0)},0),currency:cur};
+  var ctrl=null,timer=0;
+  if(typeof AbortController!=='undefined'){ctrl=new AbortController()}
+  function stop(){if(timer){clearTimeout(timer);timer=0}}
+  function fail(msg){stop();cartBusy(btn,false);cartNote(dr,msg)}
+  if(ctrl)timer=setTimeout(function(){try{ctrl.abort()}catch(e){}},20000);
+  var init={method:'POST',headers:{'Accept':'application/json','Content-Type':'application/json'},body:JSON.stringify(payload)};
+  if(ctrl)init.signal=ctrl.signal;
+  var task;
+  try{task=fetch(BACKEND+'/checkout',init)}catch(err){fail('Could not reach your backend. Check that it is online and allows this site (CORS).');return}
+  task.then(function(res){
+    return res.json().then(function(data){return data},function(){return null}).then(function(data){
+      stop();
+      if(!res.ok){cartBusy(btn,false);cartNote(dr,'The backend could not start checkout. Try again.');return}
+      cartDone(btn,dr,data);
+    });
+  },function(){fail('Could not reach your backend. Check that it is online and allows this site (CORS).')});
+}
 function cartSetup(){
   if(!$('[data-wf-add]')&&!cartRead().length)return;
   if(!$('.wf-cart-fab')){
     var fab=d.createElement('button');fab.type='button';fab.className='wf-cart-fab';fab.setAttribute('aria-label','Open cart');fab.innerHTML='Cart <span data-wf-cart-count>0</span>';d.body.appendChild(fab);on(fab,'click',cartOpen);
-    var dr=d.createElement('aside');dr.className='wf-cart-drawer';dr.setAttribute('aria-label','Shopping cart');dr.setAttribute('aria-hidden','true');dr.innerHTML='<div class="wf-cart-head"><b>Your cart</b><button type="button" class="wf-x" data-wf-cart-close aria-label="Close cart" style="border:1px solid var(--wf-line);background:#fff;border-radius:6px;width:28px;height:28px">&#10005;</button></div><div class="wf-cart-items" data-wf-cart-items></div><div class="wf-cart-foot"><div class="wf-cart-total"><span>Subtotal</span><b data-wf-cart-total>$0.00</b></div><a class="btn wide teal" href="#" data-wf-cart-checkout data-url="">Continue to checkout</a><p class="wf-cart-note">Checkout opens your configured payment link. No card details are collected on this site.</p></div>';d.body.appendChild(dr);
-    on(dr,'click',function(e){if(e.target.closest('[data-wf-cart-close]'))cartClose();var m=e.target.closest('[data-wf-cart-minus]');if(m){var a=cartRead(),i=+m.getAttribute('data-wf-cart-minus');a[i].qty=Math.max(1,(+a[i].qty||1)-1);cartSave(a);cartRender()}var p=e.target.closest('[data-wf-cart-plus]');if(p){var b=cartRead(),j=+p.getAttribute('data-wf-cart-plus');b[j].qty=(+b[j].qty||1)+1;cartSave(b);cartRender()}var x=e.target.closest('[data-wf-cart-remove]');if(x){var c=cartRead();c.splice(+x.getAttribute('data-wf-cart-remove'),1);cartSave(c);cartRender()}var co=e.target.closest('[data-wf-cart-checkout]');if(co){var url=co.getAttribute('data-url');if(url){window.location.href=url}else{e.preventDefault();var note=dr.querySelector('.wf-cart-note');if(note)note.textContent='No checkout URL is configured yet. Add one to the product block in the studio.'}}});
+    var dr=d.createElement('aside');dr.className='wf-cart-drawer';dr.setAttribute('aria-label','Shopping cart');dr.setAttribute('aria-hidden','true');dr.innerHTML='<div class="wf-cart-head"><b>Your cart</b><button type="button" class="wf-x" data-wf-cart-close aria-label="Close cart" style="border:1px solid var(--wf-line);background:#fff;border-radius:6px;width:28px;height:28px">&#10005;</button></div><div class="wf-cart-items" data-wf-cart-items></div><div class="wf-cart-foot"><div class="wf-cart-total"><span>Subtotal</span><b data-wf-cart-total>$0.00</b></div><a class="btn wide teal" href="#" data-wf-cart-checkout data-url="">Continue to checkout</a><p class="wf-cart-note" aria-live="polite">'+(BACKEND?'Checkout sends your cart to your backend. No card details are collected on this site.':'Checkout opens your configured payment link. No card details are collected on this site.')+'</p></div>';d.body.appendChild(dr);
+    on(dr,'click',function(e){if(e.target.closest('[data-wf-cart-close]'))cartClose();var m=e.target.closest('[data-wf-cart-minus]');if(m){var a=cartRead(),i=+m.getAttribute('data-wf-cart-minus');a[i].qty=Math.max(1,(+a[i].qty||1)-1);cartSave(a);cartRender()}var p=e.target.closest('[data-wf-cart-plus]');if(p){var b=cartRead(),j=+p.getAttribute('data-wf-cart-plus');b[j].qty=(+b[j].qty||1)+1;cartSave(b);cartRender()}var x=e.target.closest('[data-wf-cart-remove]');if(x){var c=cartRead();c.splice(+x.getAttribute('data-wf-cart-remove'),1);cartSave(c);cartRender()}var co=e.target.closest('[data-wf-cart-checkout]');if(co){e.preventDefault();if(BACKEND){cartCheckout(co,dr);return}var url=co.getAttribute('data-url');if(url){window.location.href=url}else{cartNote(dr,'No checkout URL is configured yet. Add one to the product block in the studio.')}}});
   }
   on(d,'click',function(e){var b=e.target.closest('[data-wf-add]');if(!b)return;e.preventDefault();var a=cartRead(),id=b.getAttribute('data-wf-id')||b.getAttribute('data-wf-name'),f=a.filter(function(x){return x.id===id})[0];if(f)f.qty=(+f.qty||1)+1;else a.push({id:id,name:b.getAttribute('data-wf-name')||'Item',price:Number(b.getAttribute('data-wf-price'))||0,img:b.getAttribute('data-wf-img')||'',cur:b.getAttribute('data-wf-currency')||'$',qty:1,checkout:b.getAttribute('data-wf-checkout')||''});cartSave(a);cartRender();cartOpen()});
   cartRender();
@@ -2141,6 +2192,7 @@ function scopePageCss(css, slug) {
 }
 function buildDocNow(o) {
   o = o || {};
+  const backend = o.backend;
   const theme = o.theme || freshTheme();
   const meta = o.meta || {};
   const pages = o.pages || [];
@@ -2157,7 +2209,7 @@ function buildDocNow(o) {
   const layout = { fluid: !!o.fluid, width: Number(theme.width) || 1280 };
   if (mode === 'site') {
     const bodyHtml = pages.map((p, i) => pageSection(p, Object.assign({}, layout, { active: i === 0 }))).join('\n');
-    const runtime = siteRuntime(bodyHtml);
+    const runtime = siteRuntime(bodyHtml, backend);
     const ctx = Object.assign(cssContext(bodyHtml + '\n' + runtime + '\n' + bodyScript), { localFonts: o.localFonts || false });
     return `<!DOCTYPE html>
 <html lang="${esc(lang)}">
@@ -2175,7 +2227,7 @@ ${bodyScript}
   }
   if (mode === 'flow') {
     const bodyHtml = pageSection(page, { layout: 'flow', active: true });
-    const ctx = Object.assign(cssContext(bodyHtml + '\n' + siteRuntime(bodyHtml)), { localFonts: o.localFonts || false });
+    const ctx = Object.assign(cssContext(bodyHtml + '\n' + siteRuntime(bodyHtml, backend)), { localFonts: o.localFonts || false });
     return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -2187,7 +2239,7 @@ ${bodyHtml}
 </html>`;
   }
   const bodyHtml = pageSection(page, Object.assign({}, layout, { active: true }));
-  const runtime = siteRuntime(bodyHtml);
+  const runtime = siteRuntime(bodyHtml, backend);
   const ctx = Object.assign(cssContext(bodyHtml + '\n' + runtime + '\n' + bodyScript), { localFonts: o.localFonts || false });
   return `<!DOCTYPE html>
 <html lang="${esc(lang)}">
