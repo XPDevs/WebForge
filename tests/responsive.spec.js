@@ -132,4 +132,29 @@ test.describe('Responsive layout', () => {
       }
     }
   });
+
+  test('the open language menu fits narrow screens in right to left languages', async ({ page }) => {
+    await page.goto('/');
+    for (const lang of ['ar', 'he']) {
+      await page.evaluate((code) => localStorage.setItem('webforge.studio.settings.v1', JSON.stringify({ uiLang: code })), lang);
+      for (const width of [280, 320]) {
+        await page.setViewportSize({ width, height: 740 });
+        await page.goto('/', { waitUntil: 'load' });
+        await page.waitForFunction((code) => window.WFi18n && document.documentElement.lang === code, lang);
+        await page.evaluate(() => WFi18n.ready());
+        await page.evaluate(() => document.fonts.ready);
+        await page.locator('#wfLangBtn').click();
+        await expect(page.locator('#wfLangMenu')).toBeVisible();
+        const box = await page.locator('#wfLangMenu').boundingBox();
+        const label = `language menu at ${width}px in ${lang}`;
+        expect(box, label).toBeTruthy();
+        expect(box.x, label).toBeGreaterThanOrEqual(-0.5);
+        expect(box.x + box.width, label).toBeLessThanOrEqual(width + 0.5);
+        const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+        expect(over, label).toBeLessThanOrEqual(1);
+        await page.keyboard.press('Escape');
+        await expect(page.locator('#wfLangMenu')).toBeHidden();
+      }
+    }
+  });
 });

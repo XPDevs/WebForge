@@ -95,16 +95,20 @@ test.describe('Public page language and code tab sync', () => {
 
   test('mobile shows the language dropdown with no settings icon on public pages', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 740 });
+    for (const path of PAGES) {
+      await page.goto(path, { waitUntil: 'load' });
+      await waitLang(page, 'en-GB');
+      await expect(page.locator('#wfLangBtn'), path).toBeVisible();
+      const box = await page.locator('#wfLangBtn').boundingBox();
+      expect(box, path).toBeTruthy();
+      expect(box.x, path).toBeGreaterThan(0);
+      expect(box.x + box.width, path).toBeLessThanOrEqual(376);
+      await expect(page.locator('#wfSettingsLink'), path).toHaveCount(0);
+      await expect(page.locator('.wf-settings-link'), path).toHaveCount(0);
+      await expect(page.locator('#wfSettingsModal'), path).toHaveCount(0);
+    }
     await page.goto('/guide.html');
     await waitLang(page, 'en-GB');
-    const box = await page.locator('#wfLangBtn').boundingBox();
-    expect(box).toBeTruthy();
-    expect(box.x).toBeGreaterThan(0);
-    expect(box.x + box.width).toBeLessThanOrEqual(376);
-    await expect(page.locator('#wfTopTools .wf-lang-btn')).toBeVisible();
-    await expect(page.locator('#wfSettingsLink')).toHaveCount(0);
-    await expect(page.locator('.wf-settings-link')).toHaveCount(0);
-    await expect(page.locator('#wfSettingsModal')).toHaveCount(0);
     const before = page.url();
     await page.locator('#wfLangBtn').click();
     await expect(page.locator('#wfLangMenu')).toBeVisible();
@@ -124,6 +128,20 @@ test.describe('Public page language and code tab sync', () => {
     await expect(page.locator('#studioTopTools .wf-settings-link')).toHaveCount(0);
     await page.evaluate(() => document.getElementById('settingsBtn').click());
     await expect(page.locator('#m-settings')).toHaveClass(/open/);
+  });
+
+  test('the studio phone view keeps its settings gear and language dropdown', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 740 });
+    await page.goto('/studio.html?new');
+    await page.waitForFunction(READY, null, { timeout: 30000 });
+    await expect(page.locator('#phoneView')).toBeVisible();
+    await expect(page.locator('#phoneTools .wf-lang-btn')).toBeVisible();
+    const gear = page.locator('#phoneTools .wf-settings-link');
+    await expect(gear).toBeVisible();
+    await gear.click();
+    await expect(page.locator('#m-settings')).toHaveClass(/open/);
+    await expect(page.locator('#settingsNav [data-set-tab="language"]')).toHaveClass(/on/);
+    await expect(page.locator('#m-settings [data-set-pane="language"]')).toBeVisible();
   });
 
   test('a failed language download retries when selected again', async ({ page }) => {
