@@ -661,7 +661,9 @@
     });
     byId('pubZip').addEventListener('click', function () {
       var files = exportZipFiles();
-      download((exportName() || 'site') + '.zip', zipStore(files), 'application/zip');
+      var name = (exportName() || 'site') + '.zip';
+      if (typeof window.wfDownloadZip === 'function') window.wfDownloadZip(files, name);
+      else download(name, zipStore(files), 'application/zip');
       toast('ZIP downloaded with ' + files.length + ' files');
     });
   }

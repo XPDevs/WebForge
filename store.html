@@ -178,6 +178,31 @@ img{display:block;max-width:100%}
   .topbar-actions .searchbox{flex:1 1 100%;width:100%}
   .topbar-actions .btn-primary{flex:1 1 100%;width:100%}
 }
+/* my templates */
+.mine{margin:var(--space-5) 0 var(--space-2);padding:var(--space-5);border:1px solid var(--card-border);border-radius:var(--radius-2xl);background:var(--card-bg)}
+.mine-head{display:flex;align-items:center;gap:var(--space-3);flex-wrap:wrap}
+.mine-head h2{margin:0;font-size:1.15rem;font-weight:600;line-height:1.4}
+.mine-head p{margin:2px 0 0;font-size:14px;color:var(--text-muted);line-height:1.6}
+.mine-head .grow{flex:1;min-width:200px}
+.mine-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:var(--space-3);margin-top:var(--space-4)}
+.mine-card{display:flex;align-items:flex-start;gap:var(--space-3);min-width:0;padding:var(--space-3);border:1px solid var(--border);border-radius:var(--radius-xl);background:var(--surface-sunken)}
+.mine-badge{display:grid;place-items:center;width:42px;height:42px;flex:none;border-radius:var(--radius-md);background:var(--info-bg);color:var(--primary);font-size:12px;font-weight:700}
+.mine-body{flex:1;min-width:0}
+.mine-body b{display:block;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mine-body span{display:block;margin-top:2px;font-size:12px;color:var(--text-muted)}
+.mine-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.mine-acts .btn{min-height:30px;padding:4px 12px;font-size:12px}
+.mine-empty{grid-column:1/-1;padding:var(--space-4);border:1px dashed var(--border-strong);border-radius:var(--radius-xl);font-size:14px;color:var(--text-muted);line-height:1.6}
+.mine .msg{margin-top:var(--space-3)}
+.mine-dlg{position:fixed;inset:0;z-index:calc(var(--z-modal) + 1);display:grid;place-items:center;padding:var(--space-5);background:rgba(10,14,25,.45)}
+.mine-dlg[hidden]{display:none}
+.mine-box{width:100%;max-width:420px;padding:var(--space-6);border:1px solid var(--card-border);border-radius:var(--radius-2xl);background:var(--modal-bg);box-shadow:var(--shadow-overlay)}
+.mine-box h3{margin:0 0 8px;font-size:1.25rem;font-weight:700}
+.mine-box p{margin:0 0 12px;font-size:14px;line-height:1.6;color:var(--text-muted)}
+.mine-box input{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--bg);color:var(--text);font-size:1rem}
+.mine-box input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--info-bg)}
+.mine-box .mine-dlg-acts{display:flex;justify-content:flex-end;gap:var(--space-3);margin-top:var(--space-4)}
+.mine-box .btn.danger{background:var(--error);border-color:transparent;color:var(--text-inverse)}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <script src="js/clean-urls.js" defer></script>
@@ -238,6 +263,15 @@ img{display:block;max-width:100%}
     </select>
   </div>
   <div class="chips" id="cats"></div>
+  <section class="mine" id="mineSection" aria-labelledby="mineTitle">
+    <div class="mine-head">
+      <div class="grow"><h2 id="mineTitle">My Templates</h2><p>Save any website as a template, then start new sites from it. Your templates stay on this device.</p></div>
+      <span class="count" id="mineCount"></span>
+      <button class="btn primary" id="newTpl" type="button">New template</button>
+    </div>
+    <div class="mine-grid" id="mineGrid"></div>
+    <div class="msg" id="mineMsg" hidden></div>
+  </section>
   <div class="grid" id="grid"></div>
 
   <section class="how">
@@ -329,12 +363,22 @@ img{display:block;max-width:100%}
   </div>
 </div>
 
+<div class="mine-dlg" id="tplDlg" hidden>
+  <div class="mine-box" role="dialog" aria-modal="true" aria-labelledby="tplDlgTitle">
+    <h3 id="tplDlgTitle">Rename template</h3>
+    <p id="tplDlgMsg"></p>
+    <input id="tplDlgInput" type="text" maxlength="80" autocomplete="off">
+    <div class="mine-dlg-acts"><button class="btn sm" id="tplDlgCancel" type="button">Cancel</button><button class="btn sm primary" id="tplDlgOk" type="button">Save</button></div>
+  </div>
+</div>
+
 <script src="js/studio-data.js"></script>
 <script src="js/studio-content.js"></script>
 <script src="js/studio-templates.js"></script>
+<script src="js/studio-mytemplates.js"></script>
 <script>
 'use strict';
-var SD=window.StudioData, TPL=SD.TPL;
+var SD=window.StudioData, TPL=SD.TPL, BASE=SD.TPL.length, MY=[], mineUrls={};
 var $=function(id){return document.getElementById(id)};
 var qa=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
 var esc=SD.esc, tplTheme=SD.tplTheme, tplPages=SD.tplPages, tplCounts=SD.tplCounts;
@@ -347,7 +391,11 @@ var CARD_W=1280;
 
 function docFor(i,page){
   var key=i+':'+page;
-  if(!docCache[key]) docCache[key]=SD.previewDoc(TPL[i],page);
+  if(!docCache[key]){
+    var html=SD.previewDoc(TPL[i],page);
+    if(/wfasset:/.test(html)) html=html.replace(/wfasset:([A-Za-z0-9_-]+)/g,function(m,id){return mineUrls[id]||''});
+    docCache[key]=html;
+  }
   return docCache[key];
 }
 function filtered(){
@@ -362,7 +410,7 @@ function filtered(){
   if(sort==='name')list.sort(function(a,b){return a.t.name.localeCompare(b.t.name)});
   if(sort==='pages')list.sort(function(a,b){return tplCounts(b.t).pages-tplCounts(a.t).pages||a.t.name.localeCompare(b.t.name)});
   if(sort==='blocks')list.sort(function(a,b){return tplCounts(b.t).els-tplCounts(a.t).els});
-  if(sort==='new')list.sort(function(a,b){return (b.t['new']?1:0)-(a.t['new']?1:0)});
+  if(sort==='new')list.sort(function(a,b){return (Number(b.t.updated)||0)-(Number(a.t.updated)||0)||((b.t['new']?1:0)-(a.t['new']?1:0))});
   return list;
 }
 
@@ -388,7 +436,8 @@ function renderGrid(){
   var list=filtered();
   $('count').textContent=T('{n} of {m} templates',{n:list.length,m:TPL.length});
   if(!list.length){
-    $('grid').innerHTML='<div class="empty"><h3>'+esc(T('Nothing matches that search'))+'</h3><p>'+esc(T('Try a shorter word, another category, or clear the search field.'))+'</p></div>';
+    var mineEmpty=cat==='My Templates'&&!MY.length;
+    $('grid').innerHTML='<div class="empty"><h3>'+esc(T(mineEmpty?'No saved templates yet':'Nothing matches that search'))+'</h3><p>'+esc(T(mineEmpty?'Build a website, then choose Save as template in the studio. Your template appears here with the other store designs.':'Try a shorter word, another category, or clear the search field.'))+'</p></div>';
     return;
   }
   $('grid').innerHTML=list.map(function(o){
@@ -472,6 +521,7 @@ function renderDetailSide(){
     '<h4>'+esc(T('Palette'))+'</h4><div class="pal">'+palette.map(function(x){return '<i style="background:'+x+'"></i>'}).join('')+'</div>'+
     '<h4>'+esc(T('Typography'))+'</h4><p class="lead">'+esc(T('{font} for headings. {body} for text.',{font:th.head.split(',')[0].replace(/'/g,''),body:th.body.split(',')[0].replace(/'/g,'')}))+'</p>'+
     '<div class="dactions"><button class="btn primary" type="button" data-use="'+current+'">'+esc(T('Use this template'))+'</button><button class="btn" type="button" id="dback2">'+esc(T('Keep browsing'))+'</button></div>'+
+    (current>=BASE?'<div class="dactions" style="margin-top:8px"><button class="btn" type="button" id="drename">'+esc(T('Rename template'))+'</button><button class="btn" type="button" id="ddel">'+esc(T('Delete template'))+'</button></div>':'')+
     '<p class="dnote">'+esc(T('Using a template creates a new website in your studio. Your current project is not touched.'))+'</p>';
 }
 function derivedIncludes(t,pages){
@@ -506,8 +556,85 @@ function applyTemplate(i){
   var t=TPL[i];if(!t)return;
   var btns=qa('[data-use]');
   btns.forEach(function(b){b.setAttribute('disabled','disabled')});
-  var go=function(){location.href='studio.html?tpl='+i};
+  var go=function(){location.href=i<BASE?'studio.html?tpl='+i:'studio.html?mytpl='+encodeURIComponent(t.id)};
   setTimeout(go,120);
+}
+
+/* My Templates: saved from the studio and shared with the dashboard. */
+function refreshAll(){
+  TPL=SD.TPL.concat(MY);
+  docCache={};
+  renderFacts();renderCats();renderGrid();renderMine();
+  if(current>=0){
+    if(current>=TPL.length)closeDetail();
+    else{$('dname').textContent=T(TPL[current].name);$('dcat').textContent=T(TPL[current].cat);renderDetailPages();renderDetailSide();renderDetailFrame();}
+  }
+}
+function flashMine(text,bad){
+  var m=$('mineMsg');if(!m)return;
+  m.textContent=T(text);m.className='msg'+(bad?' bad':'');m.hidden=false;
+  clearTimeout(flashMine._t);flashMine._t=setTimeout(function(){m.hidden=true},4000);
+}
+function persistMine(text){
+  if(!window.WFMyTemplates)return;
+  var prev=MY.slice();
+  WFMyTemplates.write(MY).then(function(){refreshAll();if(text)flashMine(text,false);}).catch(function(){
+    MY=prev;refreshAll();flashMine('The browser refused the change. Check storage space and try again.',true);
+  });
+}
+function renderMine(){
+  var grid=$('mineGrid');if(!grid)return;
+  $('mineCount').textContent=MY.length?T(MY.length===1?'{n} template':'{n} templates',{n:MY.length}):'';
+  if(!MY.length){
+    grid.innerHTML='<div class="mine-empty">'+esc(T('No saved templates yet. Build a website as normal, open the Page tab in the studio, then choose Save as template. Or start a new template now.'))+'</div>';
+    return;
+  }
+  grid.innerHTML=MY.map(function(t,mi){
+    var c=tplCounts(t);
+    var label=T(c.pages===1?'{n} page':'{n} pages',{n:c.pages})+' · '+T('{n} blocks',{n:c.els});
+    return '<div class="mine-card" data-mi="'+mi+'">'+
+      '<span class="mine-badge">'+esc(String(t.name||'T').slice(0,2).toUpperCase())+'</span>'+
+      '<div class="mine-body"><b title="'+esc(t.name)+'" data-i18n-skip>'+esc(t.name)+'</b><span>'+esc(label)+'</span>'+
+      '<div class="mine-acts"><button class="btn sm" type="button" data-mact="preview">'+esc(T('Preview'))+'</button>'+
+      '<a class="btn sm primary" href="studio.html?mytpl='+encodeURIComponent(t.id)+'">'+esc(T('Use'))+'</a>'+
+      '<button class="btn sm" type="button" data-mact="rename">'+esc(T('Rename'))+'</button>'+
+      '<button class="btn sm danger" type="button" data-mact="del">'+esc(T('Delete'))+'</button></div></div></div>';
+  }).join('');
+}
+function openTplDlg(opts){
+  tplDlgCb=opts.onOk||null;
+  $('tplDlgTitle').textContent=T(opts.title||'');
+  $('tplDlgMsg').textContent=T(opts.msg||'');
+  $('tplDlgInput').hidden=!opts.input;
+  $('tplDlgInput').value=opts.value||'';
+  $('tplDlgOk').textContent=T(opts.ok||'Save');
+  $('tplDlgOk').className='btn sm '+(opts.danger?'danger':'primary');
+  $('tplDlg').hidden=false;
+  if(opts.input)setTimeout(function(){$('tplDlgInput').focus();$('tplDlgInput').select()},30);
+}
+function closeTplDlg(){$('tplDlg').hidden=true;tplDlgCb=null;}
+function renameTemplate(mi){
+  var t=MY[mi];if(!t)return;
+  openTplDlg({title:T('Rename template'),msg:T('The new name shows in the store and in the dashboard.'),input:true,value:t.name||'',ok:T('Save name'),onOk:function(name){
+    if(!name)return;
+    MY=MY.map(function(x,ix){return ix===mi?Object.assign({},x,{name:name,updated:Date.now()}):x});
+    persistMine(T('Template renamed'));
+  }});
+}
+function deleteTemplate(mi){
+  var t=MY[mi];if(!t)return;
+  openTplDlg({title:T('Delete {name}',{name:t.name||T('this template')}),msg:T('The template is removed from this device. Websites you made from it are not changed.'),ok:T('Delete template'),danger:true,onOk:function(){
+    MY=MY.filter(function(x,ix){return ix!==mi});
+    persistMine(T('Template deleted'));
+  }});
+}
+var tplDlgCb=null;
+function loadMine(){
+  if(!window.WFMyTemplates){renderMine();return}
+  WFMyTemplates.read().then(function(list){
+    MY=list;
+    return WFMyTemplates.mediaMap(MY).then(function(map){mineUrls=map;}).catch(function(){});
+  }).then(function(){refreshAll();}).catch(function(){renderMine();});
 }
 function openFullSize(){
   var t=TPL[current];if(!t)return;
@@ -556,11 +683,32 @@ $('dside').addEventListener('click',function(ev){
   var use=ev.target.closest('[data-use]');
   if(use){applyTemplate(+use.dataset.use);return}
   if(ev.target.closest('#dback2'))closeDetail();
+  if(ev.target.closest('#drename')){renameTemplate(current-BASE);return}
+  if(ev.target.closest('#ddel')){deleteTemplate(current-BASE);return}
 });
 $('newSite').addEventListener('click',function(){location.href='studio.html?new=1'});
+$('newTpl').addEventListener('click',function(){location.href='studio.html?new&template=1'});
+$('mineGrid').addEventListener('click',function(ev){
+  var b=ev.target.closest('[data-mact]');if(!b)return;
+  var card=b.closest('[data-mi]'),mi=card?+card.getAttribute('data-mi'):-1;if(mi<0)return;
+  var act=b.getAttribute('data-mact');
+  if(act==='preview'){openDetail(BASE+mi);return}
+  if(act==='rename'){renameTemplate(mi);return}
+  if(act==='del'){deleteTemplate(mi);return}
+});
+$('tplDlgCancel').addEventListener('click',closeTplDlg);
+$('tplDlgOk').addEventListener('click',function(){
+  var input=$('tplDlgInput');
+  if(!input.hidden&&!input.value.trim()){input.focus();return}
+  var cb=tplDlgCb,val=input.value.trim();
+  closeTplDlg();
+  if(cb)cb(val);
+});
+$('tplDlgInput').addEventListener('keydown',function(ev){if(ev.key==='Enter'){ev.preventDefault();$('tplDlgOk').click()}});
+$('tplDlg').addEventListener('mousedown',function(ev){if(ev.target===$('tplDlg'))closeTplDlg()});
 window.addEventListener('resize',function(){if(current>=0)renderDetailFrame()});
 document.addEventListener('keydown',function(e){
-  if(e.key==='Escape'){if(current>=0)closeDetail();return}
+  if(e.key==='Escape'){if(!$('tplDlg').hidden){closeTplDlg();return}if(current>=0)closeDetail();return}
   if(e.key==='/'&&document.activeElement!==$('q')){e.preventDefault();$('q').focus();return}
   if(e.key==='ArrowRight'&&current>=0){detailPage=Math.min(detailPage+1,(tplPages(TPL[current]).length)-1);renderDetailPages();renderDetailFrame()}
   if(e.key==='ArrowLeft'&&current>=0){detailPage=Math.max(0,detailPage-1);renderDetailPages();renderDetailFrame()}
@@ -579,10 +727,11 @@ document.addEventListener('keydown',function(e){
   }catch(e){}
 })();
 window.addEventListener('wf-lang',function(){
-  renderFacts();renderCats();renderGrid();
+  renderFacts();renderCats();renderGrid();renderMine();
   if(current>=0){renderDetailPages();renderDetailSide();}
 });
 renderFacts();renderCats();renderGrid();
+loadMine();
 </script>
 <script>if("serviceWorker" in navigator&&location.protocol!=="file:")navigator.serviceWorker.register("sw.js").catch(function(){});</script>
 <script src="js/site-controls.js"></script>

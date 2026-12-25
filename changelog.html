@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Changelog · WebForge Studio</title>
-<meta name="description" content="Release notes for WebForge Studio: what changed in each version, from 3.7.0 to the current 3.12.0 build.">
+<meta name="description" content="Release notes for WebForge Studio: what changed in each version, from 3.7.0 to the current 3.12.3 build.">
 <link rel="canonical" href="https://xpdevs.github.io/WebForge/changelog">
 <meta property="og:title" content="Changelog · WebForge Studio">
-<meta property="og:description" content="Release notes for WebForge Studio: what changed in each version, from 3.7.0 to the current 3.12.0 build.">
+<meta property="og:description" content="Release notes for WebForge Studio: what changed in each version, from 3.7.0 to the current 3.12.3 build.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://xpdevs.github.io/WebForge/changelog">
 <meta property="og:site_name" content="WebForge Studio">
@@ -18,7 +18,7 @@
 <meta property="og:image:alt" content="The WebForge Studio editor on a light card, beside the words Build a website you own.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Changelog · WebForge Studio">
-<meta name="twitter:description" content="Release notes for WebForge Studio: what changed in each version, from 3.7.0 to the current 3.12.0 build.">
+<meta name="twitter:description" content="Release notes for WebForge Studio: what changed in each version, from 3.7.0 to the current 3.12.3 build.">
 <meta name="twitter:image" content="https://xpdevs.github.io/WebForge/assets/og-image.png">
 <meta name="theme-color" content="#1a73e8">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -73,21 +73,35 @@
   </div>
 
   <article class="legal-doc">
-    <div class="chapter-kicker"><span>Project</span><span class="dot"></span><span>Release notes</span><span class="dot"></span><span class="time">Current build 3.12.0</span></div>
+    <div class="chapter-kicker"><span>Project</span><span class="dot"></span><span>Release notes</span><span class="dot"></span><span class="time">Current build 3.12.3</span></div>
     <h1>Changelog</h1>
     <p class="chapter-lead">Every release of WebForge Studio, newest first. Each entry lists what changed and where to read more. The studio reads the latest entry from the same notes at <code>updates.json</code> when it checks for an update.</p>
 
     <div class="legal-meta">
-      <span>Current version 3.12.0</span>
+      <span>Current version 3.12.3</span>
       <span>Released 25 December 2026</span>
       <span>Free software under the GNU GPL v3</span>
     </div>
 
     <div class="chapter-body">
+      <section class="release-entry" aria-labelledby="v3123">
+        <div class="release-head">
+          <h2 id="v3123">3.12.3</h2>
+          <span class="badge badge-success">Latest</span>
+          <span class="release-date">25 December 2026</span>
+        </div>
+        <p>This release adds My Templates, a history panel and chunked video and audio imports up to 1 GB.</p>
+        <ul>
+          <li><strong>My Templates.</strong> Save any website as a template from the Page tab in the studio. Your templates appear in the My Templates section of the dashboard and the template store, ready to preview, use, rename or delete. Start a brand new template from either page, build it like a normal website, then save it.</li>
+          <li><strong>History panel.</strong> The new History tab in the right panel lists every restore point from this session with a short action name such as Added a heading or Edited text. Select any restore point to open it, with Undo and Redo beside the list.</li>
+          <li><strong>Video and audio up to 1 GB.</strong> Video and audio files up to 1 GB are stored in 8 MB chunks in the browser database instead of one large text string. Import, place, undo, reload and export large video and audio without crashing the browser. ZIP exports write the real media files into a media folder, and single file exports inline media up to 24 MB.</li>
+          <li><strong>Offline cache.</strong> The offline cache moves to version 45 for this release.</li>
+        </ul>
+      </section>
+
       <section class="release-entry" aria-labelledby="v3120">
         <div class="release-head">
           <h2 id="v3120">3.12.0</h2>
-          <span class="badge badge-success">Latest</span>
           <span class="release-date">25 December 2026</span>
         </div>
         <p>This release adds full editing at each screen size, with per-screen styles, dragging to reorder and side handles to resize on the tablet and mobile canvases.</p>

@@ -1,4 +1,4 @@
-# WebForge Studio 3.12.0
+# WebForge Studio 3.12.3
 
 A manual visual website builder that runs entirely in your browser. Compose pages from real blocks, style every layer, and export plain HTML, CSS and JavaScript you can host anywhere.
 
@@ -6,7 +6,7 @@ The public website and the studio chrome use the XPDevs design system, shared in
 
 **No account. No backend. No copy written by AI. Your files, hosted anywhere.**
 
-Version 3.12 adds full editing at each screen size. On the tablet and mobile canvases, drag a block to reorder that screen, drag its side handles to resize it, and change any style in the Inspector for that screen only. Tablet overrides now stop at 640 pixels so they do not leak into the phone layout. Version 3.11 adds a language setting for the WebForge Studio interface, makes the site language follow it by default, carries the chosen language to every public page with a small top dropdown, links Code mode to the visual builder's own files and edits, removes the small toast messages at the bottom of the screen, adds video and audio files to the shared media library and adds a full factory reset. The dashboard library can rename and delete media. The interface supports 27 languages: British English (default), American English, French, Spanish, German, Italian, Portuguese, Dutch, Swedish, Norwegian Bokmål, Danish, Finnish, Polish, Russian, Ukrainian, Turkish, Arabic, Hebrew, Hindi, Indonesian, Vietnamese, Thai, Chinese Simplified, Chinese Traditional, Japanese, Korean (South Korea) and Korean (North Korea). Block names, categories, the Insert panel, Layers, style controls, dialogs, the Check tab, status text and dashboard counts are translated. Choosing a supported site language also switches the interface and element names to that language. Language updates arrive in one frame and skip canvas content and previews. The automated suite passes on Chromium, Firefox and WebKit. Version 3.10 adds a full manual code builder and a deep code guide. Switch the studio to Code mode to write HTML, CSS and JavaScript in virtual files with a live preview on the right. Choose Split, Code, Preview or Full screen, test Desktop, Tablet and Mobile widths, and export one HTML file with CSS and JS inline or a ZIP of every file. The new code guide has 19 chapters and teaches HTML, CSS and JavaScript from the first tag to publishing, with examples for the code builder. Everything from 3.9 stays, including the table builder, the full right click menu and clean, minimal code export. The editor now also keeps responsive image sets, warns about heavy images, shows preview errors in the code builder and offers a compact editing view on a phone.
+Version 3.12.3 adds My Templates, a History panel and chunked video and audio imports up to 1 GB. Save any website as a template from the Page tab, then find it in the dashboard and the template store, where you can preview, use, rename or delete it. Start a new template from either page and build it as a normal website. The History tab in the right panel lists each restore point with a short action name. Video and audio files up to 1 GB now import in 8 MB chunks, so large media no longer crashes the browser, and ZIP exports write the real files into a media folder. Version 3.12 adds full editing at each screen size. On the tablet and mobile canvases, drag a block to reorder that screen, drag its side handles to resize it, and change any style in the Inspector for that screen only. Tablet overrides now stop at 640 pixels so they do not leak into the phone layout. Version 3.11 adds a language setting for the WebForge Studio interface, makes the site language follow it by default, carries the chosen language to every public page with a small top dropdown, links Code mode to the visual builder's own files and edits, removes the small toast messages at the bottom of the screen, adds video and audio files to the shared media library and adds a full factory reset. The dashboard library can rename and delete media. The interface supports 27 languages: British English (default), American English, French, Spanish, German, Italian, Portuguese, Dutch, Swedish, Norwegian Bokmål, Danish, Finnish, Polish, Russian, Ukrainian, Turkish, Arabic, Hebrew, Hindi, Indonesian, Vietnamese, Thai, Chinese Simplified, Chinese Traditional, Japanese, Korean (South Korea) and Korean (North Korea). Block names, categories, the Insert panel, Layers, style controls, dialogs, the Check tab, status text and dashboard counts are translated. Choosing a supported site language also switches the interface and element names to that language. Language updates arrive in one frame and skip canvas content and previews. The automated suite passes on Chromium, Firefox and WebKit. Version 3.10 adds a full manual code builder and a deep code guide. Switch the studio to Code mode to write HTML, CSS and JavaScript in virtual files with a live preview on the right. Choose Split, Code, Preview or Full screen, test Desktop, Tablet and Mobile widths, and export one HTML file with CSS and JS inline or a ZIP of every file. The new code guide has 19 chapters and teaches HTML, CSS and JavaScript from the first tag to publishing, with examples for the code builder. Everything from 3.9 stays, including the table builder, the full right click menu and clean, minimal code export. The editor now also keeps responsive image sets, warns about heavy images, shows preview errors in the code builder and offers a compact editing view on a phone.
 
 ## Contents
 
@@ -27,7 +27,7 @@ Version 3.12 adds full editing at each screen size. On the tablet and mobile can
 
 | Item | Detail |
 | --- | --- |
-| **Version** | 3.12.0 |
+| **Version** | 3.12.3 |
 | **Type** | Static browser app, no backend |
 | **Licence** | GNU General Public License, version 3 |
 | **Templates** | 276 complete sites across 49 categories |
@@ -112,6 +112,7 @@ It works from a folder, a static host or a USB stick. Keep the files together: t
 | `js/studio-fonts.js` | Generated font data for single file exports and the shared fonts folder in ZIP exports, built by `npm run fonts` |
 | `js/studio-content.js` | Extra blocks, templates and colour themes |
 | `js/studio-templates.js` | 180 generated sector templates: 24 sectors by page format, each with its own palette, copy and 1 to 4 pages |
+| `js/studio-mytemplates.js` | My Templates: saves a website as a reusable template and shares it with the studio, dashboard and template store |
 | `js/studio-i18n.js` | Studio interface language engine and full dictionaries for 27 languages, including block names, categories, right to left direction for Arabic and Hebrew, and a batched translation observer |
 | `js/studio-more.js` | Folders, tags, bulk actions, named versions, size report, weight panel with image weight warnings and resize, and publish checklist |
 | `js/studio-tools.js` | Content packs, collections, code editor, motion timeline, SVG and image studios, languages, form endpoints, layout presets and the deployment assistant |
@@ -345,7 +346,7 @@ On load, when the tab becomes visible after six hours, every six hours, when the
 
 ### Publishing a release
 
-1. Change `<meta name="wf-version" content="3.12.0">` in `studio.html`. Update the same value in `index.html` and `dashboard.html` if you want the pages to agree.
+1. Change `<meta name="wf-version" content="3.12.3">` in `studio.html`. Update the same value in `index.html` and `dashboard.html` if you want the pages to agree.
 2. Change `version`, `build`, `released` and `notes` in `updates.json`.
 3. Change `CACHE` in `sw.js` and the cache note in `updates.json`, so returning visitors get the new files.
 
@@ -441,6 +442,14 @@ Everything the studio and this website can do, grouped by area. Every step runs 
 - Multi select: a full style panel for the whole group, copy, cut and paste with the layout kept, align left, centre and right, align top, lock, unlock, duplicate all and delete all. A copied group pastes on any page of any website in the studio.
 - Full tablet and mobile editing for every block: drag to reorder, side handles to resize, and every style field from the Inspector for that screen only. Hide, order, width, space above, alignment and custom CSS stay in the device section and the Responsive panel, with reset. Text and media edits apply to every screen.
 
+### My Templates and history
+
+- **Save as template** in the Page tab saves the current website as a template with every page, block, picture and theme colour. It stays on this device.
+- My Templates appears in the dashboard and in the template store, with Use, Preview, Rename and Delete actions. The store adds a My Templates category next to the built-in designs.
+- **New template** in the dashboard or the store opens a blank studio with a hint to build the website as normal and then save it as a template.
+- **History tab** in the right panel lists each restore point from this session with a short action name, Undo and Redo buttons, and a note that later restore points stay until you make a new edit. The Page tab keeps its shorter History list.
+- Video and audio files up to 1 GB import in 8 MB chunks. Files up to 2 MB stay inline as before. ZIP exports include a `media/` folder with the real files; single file exports inline media up to 24 MB.
+
 ### Pages and navigation
 
 - New page, duplicate, rename, reorder with Up and Down, delete and a page list.
@@ -473,7 +482,7 @@ Everything the studio and this website can do, grouped by area. Every step runs 
 ### Assets and media
 
 - Upload images, SVG, video, audio and web fonts (WOFF, WOFF2, TTF, OTF), held in the browser database.
-- The asset library shows the media type for each file. Video and audio files can be inserted into a new matching block or used to replace the source on a selected video or audio block. Images, SVG and fonts can be up to 25 MB each; video and audio files can be up to 100 MB each.
+- The asset library shows the media type for each file. Video and audio files can be inserted into a new matching block or used to replace the source on a selected video or audio block. Images, SVG and fonts can be up to 25 MB each; video and audio files can be up to 1 GB each. Video and audio files above 2 MB are split into 8 MB chunks in the browser database, so large files do not slow the studio or crash the browser. Smaller video and audio files stay inline as before.
 - Large photos are resized to 1600 pixels and converted to WebP before they enter the library. Each uploaded PNG, JPEG or WebP photo keeps two or three smaller copies for responsive use. Paste an image from the clipboard to add it to the canvas.
 - Shared asset library used by every website in this browser: file size, media type, use count across all websites and components, unused filter and delete.
 - **Save to Assets** on any picture or media block copies its pictures into the library, including template pictures and pasted images.

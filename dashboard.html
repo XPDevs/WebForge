@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="wf-version" content="3.12.0">
+<meta name="wf-version" content="3.12.3">
 <title>Dashboard · WebForge Studio</title>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <meta name="description" content="Your WebForge dashboard. Open a saved website or page straight away, see draft, review and ready work, or start a new site. No account and nothing is uploaded.">
@@ -230,6 +230,18 @@ button{cursor:pointer;background:none;border:0}
       <p class="small-note">Each website and page has a number that stays the same. A direct link looks like <code>studio.html#/project/1/page/2</code>. The studio shows the address for the page you have open, so you can copy it and return later.</p>
     </section>
 
+    <section id="tplSection" aria-labelledby="tplTitle">
+      <div class="list-head">
+        <h2 id="tplTitle">My Templates</h2>
+        <span class="count" id="tplCount"></span>
+        <span class="space"></span>
+        <button type="button" class="btn primary" id="newTpl">New template</button>
+        <a class="btn" href="store.html?cat=My%20Templates">Open in the store</a>
+      </div>
+      <div class="lib-grid" id="tplGrid"></div>
+      <p class="lib-foot" id="tplFoot">Build a website as normal, then choose Save as template in the studio. Your templates appear here and in the store.</p>
+    </section>
+
     <section id="libSection" aria-labelledby="libTitle" hidden>
       <div class="list-head">
         <h2 id="libTitle">Shared asset library</h2>
@@ -311,12 +323,15 @@ button{cursor:pointer;background:none;border:0}
 </div>
 
 <script src="js/studio-routes.js"></script>
+<script src="js/studio-mytemplates.js"></script>
 
 <script>
 (function () {
   'use strict';
   var routes = window.WFRoutes;
   var DB_NAME = 'webforge.studio';
+  var DB_VER = 3;
+  var myTemplates = [];
   var PROJ_KEY = 'webforge.projects.v2';
   var sites = document.getElementById('sites');
   var empty = document.getElementById('empty');
@@ -333,6 +348,7 @@ button{cursor:pointer;background:none;border:0}
   var dlgCancel = document.getElementById('dlgCancel');
   var libGrid = document.getElementById('libGrid');
   var all = [], libAssets = [], libComponents = [], mode = 'local', filter = 'all', term = '', pending = null;
+  function assetKey(a) { return a && a.chunked ? 'wfasset:' + a.id : (a && a.data) || ''; }
 
   function esc(value) {
     return String(value == null ? '' : value).replace(/[&<>"]/g, function (c) {
@@ -364,7 +380,7 @@ button{cursor:pointer;background:none;border:0}
       var settled = false;
       var finish = function (value) { if (!settled) { settled = true; resolve(value); } };
       var req;
-      try { req = indexedDB.open(DB_NAME, 2); }
+      try { req = indexedDB.open(DB_NAME, DB_VER); }
       catch (e) { return finish({ list: legacy(), mode: 'local' }); }
       req.onupgradeneeded = function () {
         var d = req.result;
@@ -372,6 +388,7 @@ button{cursor:pointer;background:none;border:0}
         if (!d.objectStoreNames.contains('settings')) d.createObjectStore('settings', { keyPath: 'key' });
         if (!d.objectStoreNames.contains('components')) d.createObjectStore('components', { keyPath: 'id' });
         if (!d.objectStoreNames.contains('assets')) d.createObjectStore('assets', { keyPath: 'id' });
+        if (!d.objectStoreNames.contains('media')) d.createObjectStore('media', { keyPath: 'id' });
       };
       req.onsuccess = function () {
         var d = req.result;
@@ -417,13 +434,14 @@ button{cursor:pointer;background:none;border:0}
       var settled = false;
       var finish = function (v) { if (!settled) { settled = true; resolve(v); } };
       var req;
-      try { req = indexedDB.open(DB_NAME, 2); } catch (e) { return finish(empty); }
+      try { req = indexedDB.open(DB_NAME, DB_VER); } catch (e) { return finish(empty); }
       req.onupgradeneeded = function () {
         var d = req.result;
         if (!d.objectStoreNames.contains('projects')) d.createObjectStore('projects', { keyPath: 'id' });
         if (!d.objectStoreNames.contains('settings')) d.createObjectStore('settings', { keyPath: 'key' });
         if (!d.objectStoreNames.contains('components')) d.createObjectStore('components', { keyPath: 'id' });
         if (!d.objectStoreNames.contains('assets')) d.createObjectStore('assets', { keyPath: 'id' });
+        if (!d.objectStoreNames.contains('media')) d.createObjectStore('media', { keyPath: 'id' });
       };
       req.onsuccess = function () {
         var d = req.result, out = { assets: [], components: [] }, names = ['assets', 'components'], pending = names.length;
@@ -452,20 +470,25 @@ button{cursor:pointer;background:none;border:0}
         return;
       }
       var req;
-      try { req = indexedDB.open(DB_NAME, 2); } catch (e) { return reject(e); }
+      try { req = indexedDB.open(DB_NAME, DB_VER); } catch (e) { return reject(e); }
       req.onupgradeneeded = function () {
         var d = req.result;
         if (!d.objectStoreNames.contains('projects')) d.createObjectStore('projects', { keyPath: 'id' });
         if (!d.objectStoreNames.contains('settings')) d.createObjectStore('settings', { keyPath: 'key' });
         if (!d.objectStoreNames.contains('components')) d.createObjectStore('components', { keyPath: 'id' });
         if (!d.objectStoreNames.contains('assets')) d.createObjectStore('assets', { keyPath: 'id' });
+        if (!d.objectStoreNames.contains('media')) d.createObjectStore('media', { keyPath: 'id' });
       };
       req.onsuccess = function () {
         var d = req.result;
         try {
-          var tx = d.transaction('assets', 'readwrite');
+          var dropChunks = remove && asset.chunked && d.objectStoreNames.contains('media');
+          var tx = d.transaction(dropChunks ? ['assets', 'media'] : 'assets', 'readwrite');
           var store = tx.objectStore('assets');
-          if (remove) store.delete(asset.id); else store.put(asset);
+          if (remove) {
+            store.delete(asset.id);
+            if (dropChunks) tx.objectStore('media').delete(IDBKeyRange.bound(asset.id + ':', asset.id + ':\uffff'));
+          } else store.put(asset);
           tx.oncomplete = function () { d.close(); resolve(); };
           tx.onerror = tx.onabort = function () { d.close(); reject(tx.error); };
         } catch (e) { d.close(); reject(e); }
@@ -484,13 +507,14 @@ button{cursor:pointer;background:none;border:0}
         return;
       }
       var req;
-      try { req = indexedDB.open(DB_NAME, 2); } catch (e) { return reject(e); }
+      try { req = indexedDB.open(DB_NAME, DB_VER); } catch (e) { return reject(e); }
       req.onupgradeneeded = function () {
         var d = req.result;
         if (!d.objectStoreNames.contains('projects')) d.createObjectStore('projects', { keyPath: 'id' });
         if (!d.objectStoreNames.contains('settings')) d.createObjectStore('settings', { keyPath: 'key' });
         if (!d.objectStoreNames.contains('components')) d.createObjectStore('components', { keyPath: 'id' });
         if (!d.objectStoreNames.contains('assets')) d.createObjectStore('assets', { keyPath: 'id' });
+        if (!d.objectStoreNames.contains('media')) d.createObjectStore('media', { keyPath: 'id' });
       };
       req.onsuccess = function () {
         var d = req.result;
@@ -576,7 +600,7 @@ button{cursor:pointer;background:none;border:0}
     });
   }
 
-  function fmtSize(n) { n = Number(n) || 0; return n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : n >= 1024 ? Math.round(n / 1024) + ' KB' : n + ' B'; }
+  function fmtSize(n) { n = Number(n) || 0; return n >= 1073741824 ? (n / 1073741824).toFixed(2) + ' GB' : n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : n >= 1024 ? Math.round(n / 1024) + ' KB' : n + ' B'; }
   function assetUse() {
     var map = {};
     function add(v, siteId) { if (!v || typeof v !== 'string') return; var u = map[v] || (map[v] = { count: 0, sites: {} }); u.count++; if (siteId) u.sites[siteId] = true; }
@@ -591,6 +615,14 @@ button{cursor:pointer;background:none;border:0}
     all.forEach(function (p) {
       (p.pages || []).forEach(function (pg) { (pg.els || []).forEach(function (e) { addEl(e, p.id); }); });
       if (p.theme && p.theme.bgImage) add(p.theme.bgImage, p.id);
+    });
+    myTemplates.forEach(function (t) {
+      (t.pages || []).forEach(function (pg) {
+        ((pg && pg.els) || []).forEach(function (pair) {
+          var props = pair && pair[1];
+          if (props && typeof props.src === 'string' && props.src.indexOf('wfasset:') === 0) add(props.src, '');
+        });
+      });
     });
     return map;
   }
@@ -608,13 +640,13 @@ button{cursor:pointer;background:none;border:0}
     var grid = libGrid || document.getElementById('libGrid');
     if (!libAssets.length) { section.hidden = true; grid.innerHTML = ''; return; }
     var uses = assetUse(), unused = 0, total = 0;
-    libAssets.forEach(function (a) { total += Number(a.size) || 0; if (!uses[a.data]) unused++; });
+    libAssets.forEach(function (a) { total += Number(a.size) || 0; if (!uses[assetKey(a)]) unused++; });
     document.getElementById('libCount').textContent = T(libAssets.length === 1 ? '{n} asset' : '{n} assets', { n: libAssets.length }) + ' · ' + fmtSize(total);
     document.getElementById('libFoot').textContent = unused ? T(unused === 1 ? '{n} asset is not used on any website yet.' : '{n} assets are not used on any website yet.', { n: unused }) : T('Every asset is used on a website.');
     grid.innerHTML = libAssets.map(function (a) {
       var kind = assetKind(a), isImg = kind === 'image';
-      var use = uses[a.data], sites = use ? Object.keys(use.sites).length : 0;
-      var where = use ? (sites ? T(sites === 1 ? 'Used in {n} website' : 'Used in {n} websites', { n: sites }) : T('Used in a component')) : T('Not used yet');
+      var use = uses[assetKey(a)], sites = use ? Object.keys(use.sites).length : 0;
+      var where = use ? (sites ? T(sites === 1 ? 'Used in {n} website' : 'Used in {n} websites', { n: sites }) : T('Used in a template or component')) : T('Not used yet');
       var ext = (String(a.name || '').match(/\.([a-z0-9]+)$/i) || [])[1];
       var label = kind === 'video' ? T('Video') : kind === 'audio' ? T('Audio') : kind === 'image' ? T('Image') : (ext ? ext.toUpperCase() : T('File'));
       var badge = kind === 'video' ? 'VID' : kind === 'audio' ? 'AUD' : (ext ? ext.toUpperCase() : 'FILE');
@@ -805,6 +837,14 @@ button{cursor:pointer;background:none;border:0}
       return;
     }
     if (act === 'del') {
+      if (a.chunked && assetUse()[assetKey(a)]) {
+        openDialog({
+          title: T('This media is still in use'),
+          msg: T('It is placed on a website or saved in a template. Remove it there before you delete it from the library.'),
+          ok: T('Close'), onOk: function () {}
+        });
+        return;
+      }
       openDialog({
         title: T('Delete {name}', { name: a.name || T('this file') }),
         msg: T('The file is removed from the shared library. Websites that already use it keep their own copy. This cannot be undone.'),
@@ -838,7 +878,77 @@ button{cursor:pointer;background:none;border:0}
   });
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && !dlg.hidden) closeDialog(); });
 
-  window.addEventListener('wf-lang', function () { paint(); renderLibrary(); });
+  /* My Templates: saved from the studio and shared with the template store. */
+  function renderMine() {
+    var grid = document.getElementById('tplGrid');
+    if (!grid) return;
+    var countEl = document.getElementById('tplCount');
+    if (countEl) countEl.textContent = myTemplates.length ? T(myTemplates.length === 1 ? '{n} template' : '{n} templates', { n: myTemplates.length }) : '';
+    grid.innerHTML = myTemplates.map(function (t) {
+      var c = window.WFMyTemplates ? WFMyTemplates.counts(t) : { pages: (t.pages || []).length, blocks: 0 };
+      var label = T(c.pages === 1 ? '{n} page' : '{n} pages', { n: c.pages }) + ' · ' + T(c.blocks === 1 ? '{n} block' : '{n} blocks', { n: c.blocks });
+      return '<div class="lib-card" data-tpl="' + esc(t.id) + '">' +
+        '<span class="lib-thumb">' + esc(String(t.name || 'T').slice(0, 2).toUpperCase()) + '</span>' +
+        '<div class="lib-body"><div class="lib-meta"><b data-i18n-skip title="' + esc(t.name) + '">' + esc(t.name) + '</b><span>' + esc(label) + '</span></div>' +
+        '<div class="lib-actions"><a class="btn primary" href="studio.html?mytpl=' + encodeURIComponent(t.id) + '">' + esc(T('Use')) + '</a>' +
+        '<button type="button" class="btn" data-tplact="rename">' + esc(T('Rename')) + '</button>' +
+        '<button type="button" class="btn lib-del" data-tplact="del">' + esc(T('Delete')) + '</button></div></div></div>';
+    }).join('');
+    var foot = document.getElementById('tplFoot');
+    if (foot) foot.textContent = myTemplates.length ? T('Saved on this device. Use a template to start a new website, then edit it as normal.') : T('Build a website as normal, then choose Save as template in the studio. Your templates appear here and in the store.');
+  }
+  function persistMine(text) {
+    if (!window.WFMyTemplates) return;
+    WFMyTemplates.write(myTemplates).then(function () {
+      renderMine();
+      if (text) showMessage(text, false);
+    }).catch(function () {
+      showMessage('The browser refused the change. Check storage space and try again.', true);
+      WFMyTemplates.read().then(function (list) { myTemplates = list; renderMine(); }).catch(function () {});
+    });
+  }
+  (function () {
+    var newBtn = document.getElementById('newTpl');
+    if (newBtn) newBtn.addEventListener('click', function () { location.href = 'studio.html?new&template=1'; });
+    var grid = document.getElementById('tplGrid');
+    if (!grid) return;
+    grid.addEventListener('click', function (ev) {
+      var btn = ev.target.closest('[data-tplact]');
+      if (!btn) return;
+      var card = btn.closest('[data-tpl]');
+      var t = card && myTemplates.filter(function (x) { return x.id === card.getAttribute('data-tpl'); })[0];
+      if (!t) return;
+      var act = btn.getAttribute('data-tplact');
+      if (act === 'rename') {
+        openDialog({
+          title: T('Rename template'),
+          msg: T('The new name shows in the dashboard and in the store.'),
+          input: true, value: t.name || '', ok: T('Save name'),
+          onOk: function (name) {
+            if (!name) return;
+            myTemplates = myTemplates.map(function (x) { return x.id === t.id ? Object.assign({}, x, { name: name, updated: Date.now() }) : x; });
+            persistMine(T('Template renamed'));
+          }
+        });
+        return;
+      }
+      if (act === 'del') {
+        openDialog({
+          title: T('Delete {name}', { name: t.name || T('this template') }),
+          msg: T('The template is removed from this device. Websites you made from it are not changed.'),
+          ok: T('Delete template'), danger: true,
+          onOk: function () {
+            myTemplates = myTemplates.filter(function (x) { return x.id !== t.id; });
+            persistMine(T('Template deleted'));
+          }
+        });
+      }
+    });
+  })();
+  if (window.WFMyTemplates) {
+    WFMyTemplates.read().then(function (list) { myTemplates = list; renderMine(); renderLibrary(); }).catch(function () { renderMine(); });
+  } else renderMine();
+  window.addEventListener('wf-lang', function () { paint(); renderLibrary(); renderMine(); });
   readProjects().then(function (result) {
     all = result.list;
     mode = result.mode;

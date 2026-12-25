@@ -1384,7 +1384,9 @@
       }
       if (ev.target.closest('#depZip')) {
         var files = deploymentFiles();
-        download((exportName() || 'site') + '.zip', zipStore(files), 'application/zip');
+        var depName = (exportName() || 'site') + '.zip';
+        if (typeof window.wfDownloadZip === 'function') window.wfDownloadZip(files, depName);
+        else download(depName, zipStore(files), 'application/zip');
         notify('ZIP downloaded with ' + files.length + ' files');
       }
     });

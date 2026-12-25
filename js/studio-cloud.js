@@ -369,7 +369,7 @@
     return new Promise(function (resolve, reject) {
       if (!('indexedDB' in window)) return reject(new Error('no_db'));
       var req;
-      try { req = indexedDB.open(DB_NAME, 2); } catch (e) { return reject(e); }
+      try { req = indexedDB.open(DB_NAME, 3); } catch (e) { return reject(e); }
       var settled = false;
       req.onupgradeneeded = function () {
         var db = req.result;
@@ -377,6 +377,7 @@
         if (!db.objectStoreNames.contains('settings')) db.createObjectStore('settings', { keyPath: 'key' });
         if (!db.objectStoreNames.contains('components')) db.createObjectStore('components', { keyPath: 'id' });
         if (!db.objectStoreNames.contains('assets')) db.createObjectStore('assets', { keyPath: 'id' });
+        if (!db.objectStoreNames.contains('media')) db.createObjectStore('media', { keyPath: 'id' });
       };
       req.onsuccess = function () {
         if (settled) { try { req.result.close(); } catch (e) {} return; }

@@ -1,64 +1,24 @@
 {
-  "version": "3.12.0",
-  "build": "2026.12.25.1",
+  "version": "3.12.3",
+  "build": "2026.12.25.2",
   "channel": "stable",
   "released": "2026-12-25",
   "notes": [
     {
       "type": "new",
-      "text": "Full editing at each screen size. Switch to Tablet or Mobile and select a block. The Style tab now edits that screen only: typography, colour, background, spacing, borders, corners, shadow, effects and layout. Desktop stays untouched. Text and media changes still apply to every screen."
+      "text": "My Templates. Save any website as a template from the Page tab in the studio. Your templates appear in the My Templates section of the dashboard and the template store, where you can preview, use, rename or delete them. Start a brand new template from either page, build it like a normal website, then save it as a template."
     },
     {
       "type": "new",
-      "text": "Drag and resize on each screen. Drag a block up or down on the tablet or mobile canvas to reorder it. Drag either side handle to set its width as a percentage. The Left and Right arrow keys resize by one percent, or ten percent with Shift. Up and Down move the block in the order."
-    },
-    {
-      "type": "improved",
-      "text": "Larger responsive panel. The Responsive panel now also edits font weight, text colour, background and corner radius, next to width, order, font size, spacing, padding, alignment, visibility and custom CSS."
-    },
-    {
-      "type": "improved",
-      "text": "Cleaner breakpoints and saving. Tablet overrides apply from 641 to 1024 pixels, so they no longer leak into the phone layout. The canvas and the exported CSS use the same declarations. Device rules keep every style field in saved projects, imports and exports, including switching a style off for one screen."
+      "text": "History panel. The new History tab in the right panel lists every restore point from this session with a short action name, such as Added a heading or Edited text. Select any restore point to open it. Undo and Redo sit beside the list, and later restore points stay until you make a new edit."
     },
     {
       "type": "new",
-      "text": "The offline cache moves to version 44 for this release"
+      "text": "Video and audio up to 1 GB in chunks. Video and audio files up to 1 GB each are split into 8 MB chunks in the browser database instead of one large text string. Import, place, undo, reload and export large video and audio without crashing the browser. ZIP exports write the real media files into a media folder, and single file exports inline media up to 24 MB."
     },
     {
       "type": "new",
-      "text": "Studio language setting. Choose the language of the WebForge Studio interface in Settings, Language or on the welcome screen. British English is the default, American English is the second English option, and 25 other major languages are included: French, Spanish, German, Italian, Portuguese, Dutch, Swedish, Norwegian Bokmål, Danish, Finnish, Polish, Russian, Ukrainian, Turkish, Arabic, Hebrew, Hindi, Indonesian, Vietnamese, Thai, Chinese Simplified, Chinese Traditional, Japanese, Korean (South Korea) and Korean (North Korea). Arabic and Hebrew switch the interface to right to left."
-    },
-    {
-      "type": "new",
-      "text": "Site language follows the studio language by default. A new website starts in the language you set for WebForge. You can still choose a different site language, and changing the studio language later leaves a site language you set yourself alone. The site language sets the html lang value in every export."
-    },
-    {
-      "type": "improved",
-      "text": "Complete interface translation. Block names, categories, the Insert panel, Layers, style controls, dialogs and dashboard counts now change with the selected language. Changing the website language also switches the interface and element names when that language is supported. Language updates are batched into one frame and skip canvas content and previews for smoother editing."
-    },
-    {
-      "type": "improved",
-      "text": "Toast notifications removed. The small messages that appeared at the bottom middle of the screen after actions such as adding an image are gone. The save note under the save icon and the status bar still show the current state."
-    },
-    {
-      "type": "new",
-      "text": "Shared media library. The studio asset library now accepts video and audio files next to images and fonts. Uploaded video and audio can be inserted or replaced on matching video and audio blocks. The dashboard library shows the media type and offers Rename and Delete on every file. Images, SVG and fonts can be up to 25 MB each; video and audio files can be up to 100 MB each."
-    },
-    {
-      "type": "new",
-      "text": "Factory reset. Settings, Data has a Factory reset button with a confirmation dialog. It clears saved websites, saved media such as images, video and audio, components, recent elements, settings and offline caches, then returns to the home page."
-    },
-    {
-      "type": "new",
-      "text": "Public site language. The language chosen in studio settings now applies to the home page, dashboard, template store, guide, code guide, changelog, privacy policy, terms, site map and 404 page. Each page has a small language dropdown in the top area on desktop and mobile. With no saved choice, the browser language picks the default and English browsers get EN-GB."
-    },
-    {
-      "type": "new",
-      "text": "Code tab edits the visual site. Code mode now opens one HTML file per visual page plus styles.css and script.js, keeping multiple files in one project. Page text edits return to the visual blocks, and CSS and script edits apply to visual previews and exports."
-    },
-    {
-      "type": "new",
-      "text": "The offline cache moves to version 43 for this release"
+      "text": "The offline cache moves to version 45 for this release"
     }
   ],
   "minVersion": "3.0.0"

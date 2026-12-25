@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="wf-version" content="3.12.0">
+<meta name="wf-version" content="3.12.3">
 <title>WebForge Studio | Build a website in your browser</title>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <meta name="description" content="WebForge Studio is a visual website builder that runs in your browser. Pick a template or a blank page, edit every block and colour, and export real files you own. No account and nothing is uploaded.">
@@ -449,13 +449,14 @@ a{color:var(--link)}
   var done = false;
   var finish = function (n) { if (!done) { done = true; show(n); } };
   var req;
-  try { req = indexedDB.open(DB_NAME, 2); } catch (e) { return show(legacyCount()); }
+  try { req = indexedDB.open(DB_NAME, 3); } catch (e) { return show(legacyCount()); }
   req.onupgradeneeded = function () {
     var d = req.result;
     if (!d.objectStoreNames.contains('projects')) d.createObjectStore('projects', { keyPath: 'id' });
     if (!d.objectStoreNames.contains('settings')) d.createObjectStore('settings', { keyPath: 'key' });
     if (!d.objectStoreNames.contains('components')) d.createObjectStore('components', { keyPath: 'id' });
     if (!d.objectStoreNames.contains('assets')) d.createObjectStore('assets', { keyPath: 'id' });
+    if (!d.objectStoreNames.contains('media')) d.createObjectStore('media', { keyPath: 'id' });
   };
   req.onsuccess = function () {
     var d = req.result;

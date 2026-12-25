@@ -2458,7 +2458,7 @@ function elFromTemplate(type, props) {
 function templatePages(t) {
   const pages = tplPages(t);
   return pages.map((p, i) => ({
-    id: 'tp' + i, name: p.name || 'Page', slug: p.slug || 'page' + (i + 1), title: p.title || '', desc: p.desc || '',
+    id: 'tp' + i, name: p.name || 'Page', slug: p.slug || 'page' + (i + 1), title: p.title || '', desc: p.desc || '', css: p.css || '', head: p.head || '',
     els: (p.els || []).map(([type, props], j) => Object.assign(elFromTemplate(type, props), { id: 'te' + i + '_' + j }))
   }));
 }
