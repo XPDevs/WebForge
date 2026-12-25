@@ -80,4 +80,56 @@ test.describe('Responsive layout', () => {
 
     expect(failures).toEqual([]);
   });
+
+  test('the public headers fit narrow screens with translated labels', async ({ page }) => {
+    const langs = ['de', 'fr', 'pl', 'ru', 'ar'];
+    const cases = [
+      ['/', [280, 320]],
+      ['/dashboard.html', [280]],
+      ['/guide.html', [280, 1024]],
+      ['/code-guide.html', [280, 1024]],
+      ['/changelog.html', [280, 1024]]
+    ];
+    await page.goto('/');
+    for (const lang of langs) {
+      await page.evaluate((code) => localStorage.setItem('webforge.studio.settings.v1', JSON.stringify({ uiLang: code })), lang);
+      for (const [path, widths] of cases) {
+        for (const width of widths) {
+          await page.setViewportSize({ width, height: 900 });
+          await page.goto(path, { waitUntil: 'load' });
+          await page.waitForFunction((code) => window.WFi18n && document.documentElement.lang === code, lang);
+          await page.evaluate(() => WFi18n.ready());
+          await page.evaluate(() => document.fonts.ready);
+          const size = await page.evaluate(() => {
+            const doc = document.documentElement;
+            const header = document.querySelector('.topbar, .doc-top-in');
+            const bad = [];
+            if (header) {
+              for (const el of header.querySelectorAll('*')) {
+                if (el.closest('.wf-lang-menu') || el.closest('.doc-nav')) continue;
+                const rect = el.getBoundingClientRect();
+                if (rect.width > 0 && (rect.left < -0.5 || rect.right > doc.clientWidth + 0.5)) {
+                  bad.push((typeof el.className === 'string' ? el.className : el.tagName) + ' ' + Math.round(rect.left) + '..' + Math.round(rect.right));
+                }
+              }
+              const nav = header.querySelector('.doc-nav');
+              if (nav) {
+                const rect = nav.getBoundingClientRect();
+                if (rect.width > 0 && (rect.left < -0.5 || rect.right > doc.clientWidth + 0.5)) {
+                  bad.push('doc nav ' + Math.round(rect.left) + '..' + Math.round(rect.right));
+                }
+              }
+            }
+            return { over: doc.scrollWidth - doc.clientWidth, width: doc.clientWidth, bad };
+          });
+          const label = `${path} at ${width}px in ${lang}`;
+          expect(size.bad, `${label} header`).toEqual([]);
+          expect(size.width, `${label} width`).toBeLessThanOrEqual(width);
+          if (path === '/' || (path === '/changelog.html' && width === 280)) {
+            expect(size.over, label).toBeLessThanOrEqual(1);
+          }
+        }
+      }
+    }
+  });
 });

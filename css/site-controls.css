@@ -121,6 +121,10 @@
   height: 15px;
 }
 .doc-top .wf-top-tools { margin-left: 4px; }
+@media (min-width: 769px) and (max-width: 1180px) {
+  .topbar .topbar-links { flex: 0 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+  .topbar .topbar-links::-webkit-scrollbar { display: none; }
+}
 @media (max-width: 900px) {
   .doc-top-in .wf-top-tools { order: 2; margin-left: auto; }
   .doc-top-in .doc-cta { order: 3; margin-left: 0; }
@@ -128,6 +132,9 @@
   .doc-top-in .doc-nav { order: 5; }
 }
 @media (max-width: 768px) {
+  .topbar .topbar-actions { flex: 0 1 auto; min-width: 0; flex-wrap: wrap; justify-content: flex-end; gap: 4px; }
+  .topbar .topbar-actions .btn-primary,
+  .topbar .topbar-actions .btn-secondary { min-width: 0; max-width: 100%; white-space: normal; }
   .topbar .wf-top-tools { gap: 6px; }
   .topbar .wf-lang-btn { height: 32px; padding: 0 8px; }
   .topbar .wf-settings-link { width: 32px; height: 32px; }
@@ -135,6 +142,11 @@
 @media (max-width: 420px) {
   .wf-lang-btn > svg:first-child { display: none; }
   .wf-lang-menu { min-width: 190px; max-width: calc(100vw - 24px); }
+}
+@media (max-width: 360px) {
+  .topbar .btn-primary { padding-left: 10px; padding-right: 10px; }
+  .topbar .wf-top-tools { gap: 4px; }
+  .topbar .wf-lang-btn { padding: 0 6px; }
 }
 #phoneView .ph-tools { display: flex; align-items: center; gap: 6px; flex: none; }
 #phoneView .wf-lang-btn { height: 44px; padding: 0 9px; border-color: var(--line, #e3e6ec); background: var(--sf2, #f7f8fa); color: var(--ink, #101318); font-size: 12px; }

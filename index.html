@@ -99,15 +99,16 @@ a{color:var(--link)}
 
 /* before you start */
 .notes{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:var(--space-8);align-items:start}
+.notes>*{min-width:0}
 .notes-intro h2{margin:0 0 var(--space-3);font-size:2.25rem;line-height:1.2;font-weight:700;letter-spacing:-.01em;color:var(--text);text-wrap:balance}
 .notes-intro > p:not(.eyebrow){margin:0 0 var(--space-6);color:var(--text-muted);line-height:1.7}
 .browsers{padding:var(--space-6);background:var(--card-bg);border:1px solid var(--card-border);border-radius:var(--radius-4xl);box-shadow:var(--shadow-card)}
 .browsers h3{margin:0 0 var(--space-4);font-size:1rem;line-height:1.4;font-weight:600;color:var(--text)}
 .browser-list{display:flex;flex-direction:column;margin:0;padding:0;list-style:none}
-.browser-list li{display:flex;align-items:center;gap:var(--space-3);padding:var(--space-3) 0;border-top:1px solid var(--border);font-size:14px;line-height:1.45}
+.browser-list li{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-3);padding:var(--space-3) 0;border-top:1px solid var(--border);font-size:14px;line-height:1.45}
 .browser-list li:first-child{border-top:0;padding-top:0}
 .browser-list b{flex:1;font-weight:500;color:var(--text)}
-.browser-list .state{color:var(--text-muted)}
+.browser-list .state{color:var(--text-muted);min-width:0}
 .browser-list .dot{width:8px;height:8px;flex:none;border-radius:var(--radius-circle);background:var(--success)}
 .browser-list .dot.warn{background:var(--warning)}
 .browsers .foot{margin:var(--space-4) 0 0;padding-top:var(--space-4);border-top:1px solid var(--border);font-size:12px;line-height:1.5;color:var(--text-muted)}
@@ -166,11 +167,11 @@ a{color:var(--link)}
 }
 @media (max-width:480px){
   .hero-actions{flex-direction:column;align-items:stretch}
-  .hero-actions .btn-primary,.hero-actions .btn-secondary{flex:none}
+  .hero-actions .btn-primary,.hero-actions .btn-secondary{flex:none;max-width:100%;white-space:normal}
   .cta-actions{width:100%}
-  .cta-actions a{flex:1 1 auto}
+  .cta-actions a{flex:1 1 auto;min-width:0;white-space:normal}
   .code-actions{flex-direction:column;align-items:stretch}
-  .code-actions a{flex:none}
+  .code-actions a{flex:none;max-width:100%;white-space:normal}
 }
 </style>
 <link rel="stylesheet" href="css/site-controls.css">
