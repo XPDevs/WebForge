@@ -20,8 +20,9 @@ test.describe('Public page language and code tab sync', () => {
     await expect(page.locator('#wfLangBtn .wf-lang-code')).toHaveText('FR');
     await expect(page.locator('#title')).not.toHaveText('Build a website in your browser.');
     expect(await page.evaluate(() => document.documentElement.lang)).toBe('fr');
-    await expect(page.locator('#wfSettingsLink')).toHaveAttribute('aria-haspopup', 'dialog');
-    expect(await page.locator('#wfSettingsLink').evaluate((el) => el.tagName)).toBe('BUTTON');
+    await expect(page.locator('#wfSettingsLink')).toHaveCount(0);
+    await expect(page.locator('.wf-top-tools .wf-settings-link')).toHaveCount(0);
+    await expect(page.locator('#wfSettingsModal')).toHaveCount(0);
     await fr.close();
 
     const en = await browser.newContext({ locale: 'en-US' });
@@ -50,13 +51,15 @@ test.describe('Public page language and code tab sync', () => {
       expect(await page.evaluate(() => document.documentElement.lang), path).toBe('es');
       const text = await page.locator('h1, #headline').first().textContent();
       expect(text, path).not.toMatch(/Build a website in your browser|Your websites|Changelog|Privacy Policy|Terms of Service|That page is not here/);
+      await expect(page.locator('#wfSettingsLink'), path).toHaveCount(0);
+      await expect(page.locator('.wf-top-tools .wf-settings-link'), path).toHaveCount(0);
+      await expect(page.locator('#wfSettingsModal'), path).toHaveCount(0);
       const before = page.url();
-      await page.locator('#wfSettingsLink').click();
-      await expect(page.locator('#wfSettingsModal'), path).toBeVisible();
-      await expect(page.locator('#wfSettingsLang'), path).toHaveValue('es');
-      expect(page.url(), path).toBe(before);
-      await page.locator('#wfSettingsDone').click();
-      await expect(page.locator('#wfSettingsModal'), path).toBeHidden();
+      await page.locator('#wfLangBtn').click();
+      await expect(page.locator('#wfLangMenu'), path).toBeVisible();
+      await expect(page.locator('#wfLangMenu [data-wf-lang="es"]'), path).toHaveAttribute('aria-selected', 'true');
+      await page.keyboard.press('Escape');
+      await expect(page.locator('#wfLangMenu'), path).toBeHidden();
       expect(page.url(), path).toBe(before);
     }
   });
@@ -73,41 +76,24 @@ test.describe('Public page language and code tab sync', () => {
           lang: document.documentElement.lang,
           dir: document.documentElement.dir,
           title: WFi18n.t('Build a website in your browser.'),
-          modal: {
-            title: WFi18n.t('Studio settings'),
-            section: WFi18n.t('Language'),
-            label: WFi18n.t('Studio language'),
-            sub: WFi18n.t('Choose the language for WebForge. It applies to every page and saves in this browser.'),
-            note: WFi18n.t('Changes the language of the WebForge interface. Your website can use a different language.'),
-            close: WFi18n.t('Close settings'),
-            done: WFi18n.t('Done')
-          }
+          label: WFi18n.t('Language')
         };
       }
       WFi18n.setLang('en-GB', { persist: false });
       return res;
     });
     expect(Object.keys(out).length).toBe(27);
-    const modalSource = {
-      title: 'Studio settings',
-      section: 'Language',
-      label: 'Studio language',
-      sub: 'Choose the language for WebForge. It applies to every page and saves in this browser.',
-      note: 'Changes the language of the WebForge interface. Your website can use a different language.',
-      close: 'Close settings',
-      done: 'Done'
-    };
     for (const code of Object.keys(out)) {
       expect(out[code].lang, code).toBe(code);
       expect(out[code].dir, code).toBe(['ar', 'he'].includes(code) ? 'rtl' : 'ltr');
       if (code !== 'en-GB' && code !== 'en-US') {
         expect(out[code].title, code).not.toBe('Build a website in your browser.');
-        for (const key of Object.keys(modalSource)) expect(out[code].modal[key], code + ' modal ' + key).not.toBe(modalSource[key]);
+        expect(out[code].label, code).not.toBe('Language');
       }
     }
   });
 
-  test('mobile shows the dropdown and the settings icon opens the settings modal in place', async ({ page }) => {
+  test('mobile shows the language dropdown with no settings icon on public pages', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 740 });
     await page.goto('/guide.html');
     await waitLang(page, 'en-GB');
@@ -115,39 +101,29 @@ test.describe('Public page language and code tab sync', () => {
     expect(box).toBeTruthy();
     expect(box.x).toBeGreaterThan(0);
     expect(box.x + box.width).toBeLessThanOrEqual(376);
-    await expect(page.locator('#wfSettingsLink')).toBeVisible();
+    await expect(page.locator('#wfTopTools .wf-lang-btn')).toBeVisible();
+    await expect(page.locator('#wfSettingsLink')).toHaveCount(0);
+    await expect(page.locator('.wf-settings-link')).toHaveCount(0);
+    await expect(page.locator('#wfSettingsModal')).toHaveCount(0);
     const before = page.url();
     await page.locator('#wfLangBtn').click();
     await expect(page.locator('#wfLangMenu')).toBeVisible();
-    await page.locator('#wfSettingsLink').click();
-    await expect(page.locator('#wfSettingsModal')).toBeVisible();
-    await expect(page.locator('#wfLangMenu')).toBeHidden();
-    await expect(page.locator('#wfSettingsModal [role="dialog"]')).toBeVisible();
-    await expect(page.locator('#wfSettingsTitle')).toHaveText('Studio settings');
-    await expect(page.locator('#wfSettingsLang')).toHaveValue('en-GB');
-    await expect(page.locator('#wfSettingsLang option')).toHaveCount(27);
-    expect(page.url()).toBe(before);
-    const modalBox = await page.locator('.wf-settings-dialog').boundingBox();
-    expect(modalBox.x).toBeGreaterThanOrEqual(0);
-    expect(modalBox.x + modalBox.width).toBeLessThanOrEqual(376);
-    for (const target of ['.wf-settings-close', '#wfSettingsDone']) {
-      const box = await page.locator(target).boundingBox();
-      expect(box.width, target).toBeGreaterThanOrEqual(44);
-      expect(box.height, target).toBeGreaterThanOrEqual(44);
-    }
-    await page.locator('#wfSettingsLang').selectOption('fr');
-    await page.waitForFunction(() => document.documentElement.lang === 'fr');
+    await page.locator('[data-wf-lang="fr"]').click();
+    await waitLang(page, 'fr');
     await expect(page.locator('#wfLangBtn .wf-lang-code')).toHaveText('FR');
-    await expect(page.locator('#wfSettingsTitle')).toHaveText('Paramètres du studio');
+    await expect(page.locator('#wfLangMenu')).toBeHidden();
+    expect(await page.evaluate(() => document.documentElement.lang)).toBe('fr');
     expect(page.url()).toBe(before);
-    await page.locator('#wfSettingsDone').click();
-    await expect(page.locator('#wfSettingsModal')).toBeHidden();
-    expect(page.url()).toBe(before);
-    await page.locator('#wfSettingsLink').click();
-    await expect(page.locator('#wfSettingsModal')).toBeVisible();
-    await page.keyboard.press('Escape');
-    await expect(page.locator('#wfSettingsModal')).toBeHidden();
-    await expect(page.locator('#wfSettingsLink')).toBeFocused();
+  });
+
+  test('the studio keeps its settings icon and language dropdown', async ({ page }) => {
+    await page.goto('/studio.html?new');
+    await page.waitForFunction(READY, null, { timeout: 30000 });
+    await expect(page.locator('#studioTopTools .wf-lang-btn')).toBeVisible();
+    await expect(page.locator('#settingsBtn')).toBeVisible();
+    await expect(page.locator('#studioTopTools .wf-settings-link')).toHaveCount(0);
+    await page.evaluate(() => document.getElementById('settingsBtn').click());
+    await expect(page.locator('#m-settings')).toHaveClass(/open/);
   });
 
   test('a failed language download retries when selected again', async ({ page }) => {

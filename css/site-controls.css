@@ -1,4 +1,4 @@
-/* Shared language picker and settings icon on public pages. */
+/* Shared language picker, and the settings icon in the studio phone view. */
 .wf-top-tools {
   display: flex;
   align-items: center;
@@ -137,7 +137,6 @@
   .topbar .topbar-actions .btn-secondary { min-width: 0; max-width: 100%; white-space: normal; }
   .topbar .wf-top-tools { gap: 6px; }
   .topbar .wf-lang-btn { height: 32px; padding: 0 8px; }
-  .topbar .wf-settings-link { width: 32px; height: 32px; }
 }
 @media (max-width: 420px) {
   .wf-lang-btn > svg:first-child { display: none; }
@@ -157,104 +156,3 @@
 }
 html[dir="rtl"] .wf-lang-menu { right: auto; left: 0; }
 html[dir="rtl"] .wf-lang-opt { text-align: right; }
-
-/* Public settings modal opened by the header settings icon. */
-html.wf-settings-open,
-html.wf-settings-open body { overflow: hidden; }
-.wf-settings-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: var(--z-overlay, 10001);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  background: var(--overlay-modal, rgba(0, 0, 0, .4));
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
-  box-sizing: border-box;
-}
-.wf-settings-overlay[hidden] { display: none; }
-.wf-settings-overlay *,
-.wf-settings-overlay *::before,
-.wf-settings-overlay *::after { box-sizing: border-box; }
-.wf-settings-dialog {
-  width: min(460px, 100%);
-  max-height: calc(100vh - 32px);
-  overflow: auto;
-  padding: 24px;
-  background: var(--modal-bg, #fff);
-  color: var(--text, #1f1f1f);
-  border: 1px solid var(--card-border, var(--border, #dee2e6));
-  border-radius: 24px;
-  box-shadow: var(--shadow-overlay, 0 12px 40px rgba(0, 0, 0, .35));
-  font-family: var(--font-sans, inherit);
-  text-align: left;
-}
-.wf-settings-dialog:focus { outline: none; }
-.wf-settings-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
-.wf-settings-heading { min-width: 0; }
-.wf-settings-head h2 { margin: 0 0 6px; font-size: 20px; font-weight: 700; line-height: 1.25; letter-spacing: -.01em; color: var(--text, #1f1f1f); }
-.wf-settings-head p { margin: 0; font-size: 13px; line-height: 1.5; color: var(--text-muted, #5f6368); }
-.wf-settings-close {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  padding: 0;
-  flex: none;
-  border: 1px solid var(--border, #dee2e6);
-  border-radius: 50%;
-  background: var(--bg, #fff);
-  color: var(--text, #1f1f1f);
-  cursor: pointer;
-  transition: background .2s ease, border-color .2s ease;
-}
-.wf-settings-close:hover { background: var(--active-item, #e2e7ed); border-color: var(--border-strong, #c4c7c5); }
-.wf-settings-close svg { width: 14px; height: 14px; }
-.wf-settings-body { margin-top: 20px; }
-.wf-settings-section { margin: 0 0 10px; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text-muted, #5f6368); }
-.wf-settings-field label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 600; color: var(--text, #1f1f1f); }
-.wf-settings-select {
-  display: block;
-  width: 100%;
-  height: 42px;
-  padding: 0 12px;
-  border: 1px solid var(--border-strong, #c4c7c5);
-  border-radius: 10px;
-  background: var(--bg, #fff);
-  color: var(--text, #1f1f1f);
-  font: inherit;
-  font-size: 14px;
-  cursor: pointer;
-}
-.wf-settings-select:focus-visible { outline: 2px solid var(--primary, #1a73e8); outline-offset: 1px; }
-.wf-settings-note { margin: 8px 0 0; font-size: 12px; line-height: 1.5; color: var(--text-muted, #5f6368); }
-.wf-settings-foot { display: flex; align-items: center; justify-content: flex-end; gap: 12px; flex-wrap: wrap; margin-top: 22px; }
-.wf-settings-done {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 38px;
-  padding: 0 20px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--primary, #1a73e8);
-  color: var(--text-inverse, #fff);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-}
-.wf-settings-done:hover { filter: brightness(.95); }
-.wf-settings-done:focus-visible,
-.wf-settings-close:focus-visible { outline: 2px solid var(--primary, #1a73e8); outline-offset: 2px; }
-@media (max-width: 480px) {
-  .wf-settings-overlay { padding: 12px; }
-  .wf-settings-dialog { padding: 20px; border-radius: 20px; }
-  .wf-settings-select { height: 44px; font-size: 16px; }
-  .wf-settings-close { width: 44px; height: 44px; }
-  .wf-settings-done { height: 44px; min-width: 44px; }
-}
-html[dir="rtl"] .wf-settings-dialog { text-align: right; }
