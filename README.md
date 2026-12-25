@@ -1,4 +1,4 @@
-# WebForge Studio 3.11.0
+# WebForge Studio 3.12.0
 
 A manual visual website builder that runs entirely in your browser. Compose pages from real blocks, style every layer, and export plain HTML, CSS and JavaScript you can host anywhere.
 
@@ -6,7 +6,7 @@ The public website and the studio chrome use the XPDevs design system, shared in
 
 **No account. No backend. No copy written by AI. Your files, hosted anywhere.**
 
-Version 3.11 adds a language setting for the WebForge Studio interface, makes the site language follow it by default, carries the chosen language to every public page with a small top dropdown, links Code mode to the visual builder's own files and edits, removes the small toast messages at the bottom of the screen, adds video and audio files to the shared media library and adds a full factory reset. The dashboard library can rename and delete media. The interface supports 27 languages: British English (default), American English, French, Spanish, German, Italian, Portuguese, Dutch, Swedish, Norwegian Bokmål, Danish, Finnish, Polish, Russian, Ukrainian, Turkish, Arabic, Hebrew, Hindi, Indonesian, Vietnamese, Thai, Chinese Simplified, Chinese Traditional, Japanese, Korean (South Korea) and Korean (North Korea). Block names, categories, the Insert panel, Layers, style controls, dialogs, the Check tab, status text and dashboard counts are translated. Choosing a supported site language also switches the interface and element names to that language. Language updates arrive in one frame and skip canvas content and previews. The automated suite passes on Chromium, Firefox and WebKit. Version 3.10 adds a full manual code builder and a deep code guide. Switch the studio to Code mode to write HTML, CSS and JavaScript in virtual files with a live preview on the right. Choose Split, Code, Preview or Full screen, test Desktop, Tablet and Mobile widths, and export one HTML file with CSS and JS inline or a ZIP of every file. The new code guide has 19 chapters and teaches HTML, CSS and JavaScript from the first tag to publishing, with examples for the code builder. Everything from 3.9 stays, including the table builder, the full right click menu and clean, minimal code export. The editor now also keeps responsive image sets, warns about heavy images, shows preview errors in the code builder and offers a compact editing view on a phone.
+Version 3.12 adds full editing at each screen size. On the tablet and mobile canvases, drag a block to reorder that screen, drag its side handles to resize it, and change any style in the Inspector for that screen only. Tablet overrides now stop at 640 pixels so they do not leak into the phone layout. Version 3.11 adds a language setting for the WebForge Studio interface, makes the site language follow it by default, carries the chosen language to every public page with a small top dropdown, links Code mode to the visual builder's own files and edits, removes the small toast messages at the bottom of the screen, adds video and audio files to the shared media library and adds a full factory reset. The dashboard library can rename and delete media. The interface supports 27 languages: British English (default), American English, French, Spanish, German, Italian, Portuguese, Dutch, Swedish, Norwegian Bokmål, Danish, Finnish, Polish, Russian, Ukrainian, Turkish, Arabic, Hebrew, Hindi, Indonesian, Vietnamese, Thai, Chinese Simplified, Chinese Traditional, Japanese, Korean (South Korea) and Korean (North Korea). Block names, categories, the Insert panel, Layers, style controls, dialogs, the Check tab, status text and dashboard counts are translated. Choosing a supported site language also switches the interface and element names to that language. Language updates arrive in one frame and skip canvas content and previews. The automated suite passes on Chromium, Firefox and WebKit. Version 3.10 adds a full manual code builder and a deep code guide. Switch the studio to Code mode to write HTML, CSS and JavaScript in virtual files with a live preview on the right. Choose Split, Code, Preview or Full screen, test Desktop, Tablet and Mobile widths, and export one HTML file with CSS and JS inline or a ZIP of every file. The new code guide has 19 chapters and teaches HTML, CSS and JavaScript from the first tag to publishing, with examples for the code builder. Everything from 3.9 stays, including the table builder, the full right click menu and clean, minimal code export. The editor now also keeps responsive image sets, warns about heavy images, shows preview errors in the code builder and offers a compact editing view on a phone.
 
 ## Contents
 
@@ -27,7 +27,7 @@ Version 3.11 adds a language setting for the WebForge Studio interface, makes th
 
 | Item | Detail |
 | --- | --- |
-| **Version** | 3.11.0 |
+| **Version** | 3.12.0 |
 | **Type** | Static browser app, no backend |
 | **Licence** | GNU General Public License, version 3 |
 | **Templates** | 276 complete sites across 49 categories |
@@ -198,7 +198,7 @@ Every template is data, not a screenshot. The store previews and the studio canv
 
 ### Responsive rules
 
-Desktop stays the master layout. Select a block, switch to tablet or mobile, and change its font size, spacing, width, alignment or visibility. Rules are stored on the block and exported inside the page's media queries, so the live preview and the published site use the same values.
+Desktop stays the master layout. Switch to tablet or mobile, select a block, and edit it for that screen only. Drag a block on the canvas to reorder it, drag either side handle to resize its width, and use the Style tab to change typography, colour, background, spacing, borders, effects, layout or custom CSS. Text and media changes apply to every screen. Width, order, visibility, font weight, colour, background, padding and corner radius are also in the Responsive panel. Tablet rules apply from 641 to 1024 pixels and mobile rules apply at 640 pixels and below, so a tablet change never leaks into the phone layout. Rules are stored on the block and exported inside the page's media queries, so the canvas and the published site use the same values. Saved projects, imports and exports keep every style field.
 
 ### Studio actions
 
@@ -271,7 +271,7 @@ The export dialog has a size report and a preview of the files it will write. Ke
 - Only the font files the pages need, stored once in `fonts/`. A page with no text has no font files and no font request.
 - Optional `vercel.json`, `netlify.toml`, `_redirects`, `_headers` and `.nojekyll` when **Include hosting files** is on. The Deployment assistant can add the files for one host, including `CNAME` for a custom domain.
 - No runtime script when the site has no interactive blocks.
-- Tablet rules at 1024 pixels and below, and mobile rules at 640 pixels and below.
+- Tablet rules from 641 to 1024 pixels, and mobile rules at 640 pixels and below.
 - Page CSS and any imported head tags or scripts you chose to keep.
 - `robots.txt`, `sitemap.xml` and a README with the site settings.
 - Your editable project file, so the work can be reopened later.
@@ -345,7 +345,7 @@ On load, when the tab becomes visible after six hours, every six hours, when the
 
 ### Publishing a release
 
-1. Change `<meta name="wf-version" content="3.11.0">` in `studio.html`. Update the same value in `index.html` and `dashboard.html` if you want the pages to agree.
+1. Change `<meta name="wf-version" content="3.12.0">` in `studio.html`. Update the same value in `index.html` and `dashboard.html` if you want the pages to agree.
 2. Change `version`, `build`, `released` and `notes` in `updates.json`.
 3. Change `CACHE` in `sw.js` and the cache note in `updates.json`, so returning visitors get the new files.
 
@@ -439,7 +439,7 @@ Everything the studio and this website can do, grouped by area. Every step runs 
 - Effects: transform, filter, transition, backdrop blur, clip path, blend mode, entrance animation and cursor.
 - Copy style, paste style, reset style, centre on canvas, duplicate and delete.
 - Multi select: a full style panel for the whole group, copy, cut and paste with the layout kept, align left, centre and right, align top, lock, unlock, duplicate all and delete all. A copied group pastes on any page of any website in the studio.
-- Tablet and mobile overrides for every block: hide, order, width, space above, alignment and custom CSS, with reset.
+- Full tablet and mobile editing for every block: drag to reorder, side handles to resize, and every style field from the Inspector for that screen only. Hide, order, width, space above, alignment and custom CSS stay in the device section and the Responsive panel, with reset. Text and media edits apply to every screen.
 
 ### Pages and navigation
 
@@ -544,7 +544,7 @@ Ten local tools in one dialog. Nothing is uploaded.
 - Options: include the project file, include a README, single file site, fill the browser window, separate CSS and JS files, and clean, minimal code (on by default).
 - Clean, minimal code removes comments, empty attributes and extra spaces from exported pages and styles, and each block carries only one id attribute. Fonts are stored once in a `fonts/` folder and shared by every page in a ZIP or separate files export; the single website file keeps its fonts inside the file. Turn it off for the older, unminified output.
 - Per format preview and copy, with the page count, element count and total size.
-- The ZIP includes one HTML file per page, tablet rules below 1024 pixels, mobile rules below 640 pixels, page CSS, robots.txt, sitemap.xml, a README and the used font files once in `fonts/`.
+- The ZIP includes one HTML file per page, tablet rules from 641 to 1024 pixels, mobile rules at 640 pixels and below, page CSS, robots.txt, sitemap.xml, a README and the used font files once in `fonts/`.
 - The routed website file switches pages with hash addresses and works from a folder or a static host.
 
 ### Versions, history and recovery

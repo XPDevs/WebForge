@@ -240,7 +240,7 @@
             <div class="feature-card"><b>Static output</b><span>The result is a folder of files that works on any static host, a USB stick or a local folder.</span></div>
             <div class="feature-card"><b>Code when you want it</b><span>Switch to Code mode to write HTML, CSS and JavaScript by hand with a live preview. The <a href="code-guide">Code guide</a> teaches all three languages in depth.</span></div>
           </div>
-          <div class="callout note"><span class="mark">i</span><div><b>This guide is for the current 3.11.0 build.</b> Labels may move slightly between releases. The concepts, the block model and the export contract are stable.</div></div>
+          <div class="callout note"><span class="mark">i</span><div><b>This guide is for the current 3.12.0 build.</b> Labels may move slightly between releases. The concepts, the block model and the export contract are stable.</div></div>
 
           <h2 id="what-you-own">What you own</h2>
           <p>You own the exported files, the editable project file and the content you wrote. The studio does not claim a licence over your work and does not need to stay installed for the site to keep working.</p>
@@ -404,7 +404,7 @@
             <li><strong>Typography</strong>: font, size, weight, line height, letter spacing, alignment.</li>
             <li><strong>Appearance</strong>: colour, background, border, radius, shadow, opacity.</li>
             <li><strong>Layout</strong>: position, width, height, fit mode, content scale, stacking order.</li>
-            <li><strong>Responsive</strong>: tablet and mobile overrides where the build supports them.</li>
+            <li><strong>Responsive</strong>: tablet and mobile editing for any style, plus drag to reorder, resize handles and the device controls.</li>
           </ul>
           <p>Nothing in the Inspector is permanent. Every change is undoable, and every visible control maps to exported CSS.</p>
 
@@ -537,16 +537,17 @@
           <p>Use the Desktop, Tablet and Mobile buttons in the stage bar to see each canvas. The width field is for previewing an exact viewport; it does not change the exported breakpoint.</p>
 
           <h2 id="overrides">Element overrides</h2>
-          <p>Automatic stacking is a good default, but some blocks need a deliberate mobile composition. The responsive controls let you change a selected block for tablet or mobile without touching the desktop design.</p>
+          <p>Automatic stacking is a good default, but some blocks need a deliberate mobile composition. Switch to Tablet or Mobile, select a block, and edit it for that screen without touching the desktop design.</p>
           <ul>
-            <li><strong>Width</strong>: make a block full width or a percentage of the page.</li>
-            <li><strong>Order</strong>: move a call to action above supporting proof, or put an image after the text.</li>
+            <li><strong>Every style</strong>: typography, colour, background, spacing, borders, corners, shadow, effects and layout from the Inspector apply to that screen only. Desktop stays untouched.</li>
+            <li><strong>Drag to reorder</strong>: drag a block up or down on the tablet or mobile canvas, or use the Up and Down arrow keys.</li>
+            <li><strong>Resize</strong>: drag either side handle to set the width as a percentage of the page. The Left and Right arrow keys change width by one percent, or ten percent with Shift.</li>
+            <li><strong>Order</strong>: move a call to action above supporting proof, or put an image after the text. The Order field and the arrow buttons on the block do the same job.</li>
             <li><strong>Visibility</strong>: hide a decorative block on a small screen.</li>
-            <li><strong>Type scale</strong>: adjust the font size without changing the desktop size.</li>
-            <li><strong>Alignment and spacing</strong>: correct a layout that stacks awkwardly.</li>
-            <li><strong>Padding</strong>: give a card breathing room on a narrow screen.</li>
+            <li><strong>Alignment and spacing</strong>: correct a layout that stacks awkwardly with width, space above, padding and custom CSS.</li>
+            <li><strong>Text and media stay shared</strong>: editing the words, link, image or alt text changes every screen. Only style and layout changes are kept for one screen.</li>
           </ul>
-          <p>Overrides are stored on the element and emitted as media queries in the export. Set the desktop design first, then correct the tablet, then the phone. Working in that order avoids fighting two layouts at once.</p>
+          <p>Overrides are stored on the element and emitted as media queries in the export. Tablet rules apply from 641 to 1024 pixels. Mobile rules apply at 640 pixels and below, so a tablet change never leaks into the phone layout. Set the desktop design first, then correct the tablet, then the phone. Working in that order avoids fighting two layouts at once.</p>
           <div class="callout tip"><span class="mark">+</span><div><b>Test the content, not the canvas.</b> A block can look fine at 390px on a desktop monitor and still be awkward on a real phone. Check the longest heading, the largest image and the smallest button.</div></div>
 
           <h2 id="mobile-stacking">Mobile stacking</h2>
@@ -1095,7 +1096,7 @@
     <div class="toc-empty" id="tocEmpty">Choose a chapter to see its sections.</div>
     <div class="toc-foot">
       <a href="studio">Open WebForge Studio</a><br>
-      Current build: documentation for 3.11.0.
+      Current build: documentation for 3.12.0.
     </div>
   </aside>
 </div>

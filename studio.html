@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="wf-version" content="3.11.0">
+<meta name="wf-version" content="3.12.0">
 <title>WebForge Studio — the editor</title>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <meta name="description" content="A local-first visual website builder. Start from a blank page or 276 templates, import an existing HTML site, add responsive rules, then export clean HTML and CSS you can host anywhere. No account, tracking or AI.">
@@ -522,11 +522,17 @@ body.wf-resizing,body.wf-resizing *{cursor:var(--wf-rs-cursor,nwse-resize)!impor
 /* device canvas */
 #canvas.dev-t,#canvas.dev-m{padding:14px;overflow:visible}
 #canvas.dev-t{background:#fff}
-.cel.flow{position:relative !important;left:auto !important;top:auto !important;height:auto !important;width:100%}
+.cel.flow{position:relative !important;left:auto !important;top:auto !important;height:auto !important;width:100%;cursor:grab}
+.cel.flow.locked{cursor:default}
+.cel.flow.dragging{opacity:.62}
 .cel.flow .rh{display:none}
+.cel.flow.sel.primary .rh.fh{display:block}
 .cel.flow .ring{inset:-3px}
 #canvas.dev-m .el-tools,#canvas.dev-t .el-tools{left:0;right:auto;top:-19px}
 .dev-note{position:absolute;left:50%;transform:translateX(-50%);bottom:-26px;font-family:var(--mo);font-size:9px;color:var(--li);white-space:nowrap;pointer-events:none}
+.dev-banner{margin:0 0 8px;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--acs);display:flex;flex-direction:column;gap:3px;line-height:1.5}
+.dev-banner b{font-size:11px;color:var(--text);font-weight:700}
+.dev-banner span{font-size:10.5px;color:var(--text-muted)}
 
 .comp-bar{display:flex;align-items:center;gap:5px;padding:8px 10px;border-bottom:1px solid var(--line)}
 .comp-bar b{flex:1;min-width:0;font-size:9px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--li);white-space:nowrap}
@@ -2070,7 +2076,7 @@ html[dir="rtl"] #canvas #hint{direction:rtl}
           <p>There is no hosting, form handling or database. Forms are visual only until you connect them yourself. Export gives you the files, so you stay in control.</p>
         </div>
       </div>
-      <div class="about-ver"><span>Version 3.11.0, local-first studio</span><span>Made for the open web</span></div>
+      <div class="about-ver"><span>Version 3.12.0, local-first studio</span><span>Made for the open web</span></div>
     </div>
     <div class="modal-f">
       <button class="btn" data-open="m-shortcuts">Keyboard shortcuts</button>
@@ -2445,7 +2451,7 @@ Object.defineProperty(state,'els',{
   get(){const p=state.pages.find(x=>x.id===state.pageId)||state.pages[0];return p?p.els:[]},
   set(v){const p=state.pages.find(x=>x.id===state.pageId)||state.pages[0];if(p)p.els=v}
 });
-let hist=[],histMeta=[],hidx=-1,idc=1,clipboard=null,saveTimer=null,savePending=false,drag=null,resize=null,guideTimer=null,resizeFrame=0,renderFrame=0;
+let hist=[],histMeta=[],hidx=-1,idc=1,clipboard=null,saveTimer=null,savePending=false,drag=null,resize=null,flowDrag=null,flowResize=null,guideTimer=null,resizeFrame=0,renderFrame=0;
 const CLIP_KEY='webforge.clipboard.v1';
 function readClipboard(){
   try{
@@ -2614,21 +2620,11 @@ async function saveNow(){
   const btn=$('saveBtn');
   if(ok&&btn){btn.classList.add('saved');setTimeout(()=>btn.classList.remove('saved'),1100)}
 }
-function cleanRespBucket(b){
-  if(!b||typeof b!=='object'||Array.isArray(b))return null;
-  const out={};
-  if(b.hide!==undefined)out.hide=!!b.hide;
-  if(b.order!==undefined&&b.order!==''){const n=parseInt(b.order,10);if(isFinite(n))out.order=n}
-  if(b.w!==undefined&&b.w!==''){const n=numOf(b.w,NaN);if(isFinite(n))out.w=clamp(n,10,100)}
-  if(b.gap!==undefined&&b.gap!==''){const n=numOf(b.gap,NaN);if(isFinite(n))out.gap=clamp(n,0,400)}
-  if(typeof b.align==='string'&&['left','center','right'].includes(b.align))out.align=b.align;
-  if(typeof b.css==='string'&&b.css.trim())out.css=b.css.slice(0,4000);
-  return Object.keys(out).length?out:null;
-}
+/* Device buckets use the shared field list, cleaner and CSS sanitiser in StudioData. */
 function cleanResp(r){
   if(!r||typeof r!=='object'||Array.isArray(r))return null;
   const out={};
-  ['t','m'].forEach(k=>{const b=cleanRespBucket(r[k]);if(b)out[k]=b});
+  ['t','m'].forEach(k=>{const b=SD.cleanDeviceBucket(r[k]);if(b)out[k]=b});
   return Object.keys(out).length?out:null;
 }
 const safeFont=v=>String(v==null?'':v).replace(/[<>{};&\r\n]/g,'').slice(0,200);
@@ -2971,7 +2967,29 @@ function elHeight(e){const n=parseFloat(e.h);return isFinite(n)?n:(e._h||120)}
 function stackBottom(){return state.els.reduce((m,e)=>Math.max(m,(e.y||0)+elHeight(e)),0)}
 
 function devMode(){return state.vp==='t'||state.vp==='m'}
-function devOf(el){return (el.resp&&devMode())?el.resp[state.vp]:null}
+function devRule(el,dev){return SD.respRule(el,dev||state.vp)}
+function devBucket(el,dev){
+  if(!el.resp||typeof el.resp!=='object')el.resp={};
+  if(el.rules&&typeof el.rules==='object'){
+    const alt=dev==='t'?'tablet':'mobile';
+    const source=el.rules[dev]||el.rules[alt];
+    if(source&&typeof source==='object')el.resp[dev]=Object.assign({},source,el.resp[dev]||{});
+    delete el.rules[dev];delete el.rules[alt];
+    if(!Object.keys(el.rules).length)delete el.rules;
+  }
+  if(!el.resp[dev]||typeof el.resp[dev]!=='object')el.resp[dev]={};
+  return el.resp[dev];
+}
+function pruneDevBucket(el,dev){
+  if(el.resp&&el.resp[dev]&&typeof el.resp[dev]==='object'&&!Object.keys(el.resp[dev]).length)delete el.resp[dev];
+  if(el.resp&&typeof el.resp==='object'&&!Object.keys(el.resp).length)delete el.resp;
+}
+function clearDev(el,dev){
+  if(el.resp&&typeof el.resp==='object')delete el.resp[dev];
+  if(el.rules&&typeof el.rules==='object'){delete el.rules[dev];delete el.rules[dev==='t'?'tablet':'mobile'];if(!Object.keys(el.rules).length)delete el.rules;}
+  pruneDevBucket(el,dev);
+}
+function devOf(el){return devMode()?devRule(el,state.vp):null}
 function devOrder(el,i){const r=devOf(el);return r&&r.order!==undefined&&r.order!==''?+r.order:i}
 function elVisibleHere(el){const r=devOf(el);return el.visible!==false&&!(r&&r.hide)}
 /* A slider fires many events in a second. One paint per frame keeps the canvas
@@ -3019,11 +3037,12 @@ function render(){
     const el=resolveEl(rawEl);
     const d=devOf(el);
     const wrap=document.createElement('div');
-    wrap.className='cel'+(selSet.includes(el.id)?' sel':'')+(el.id===state.sel?' primary':'')+(selSet.length>1?' multi':'')+(el.locked?' locked':'')+(flow?' flow':'');
+    wrap.className='cel'+(selSet.includes(el.id)?' sel':'')+(el.id===state.sel?' primary':'')+(selSet.length>1?' multi':'')+(el.locked?' locked':'')+(flow?' flow':'')+(flow&&flowDrag&&flowDrag.id===el.id?' dragging':'');
     wrap.dataset.id=el.id;
     if(flow){
       const w=d&&d.w?clamp(+d.w,10,100):100;
-      wrap.style.cssText='width:'+w+'%;'+(w<100?'align-self:'+(d&&d.align==='left'?'flex-start':d&&d.align==='right'?'flex-end':'center')+';':'')+(d&&d.gap?'margin-top:'+(+d.gap)+'px;':'');
+      const dm=d?(d.gap!==undefined&&d.gap!==null&&d.gap!==''?d.gap:(d.mt!==undefined&&d.mt!==null&&d.mt!==''?d.mt:null)):null;
+      wrap.style.cssText='width:'+w+'%;'+(w<100?'align-self:'+(d&&d.align==='left'?'flex-start':d&&d.align==='right'?'flex-end':'center')+';':'')+(dm!==null&&isFinite(+dm)?'margin-top:'+clamp(+dm,0,400)+'px;':'');
     }else{
       wrap.style.cssText=`left:${el.x||0}px;top:${el.y||0}px;width:${el.w||320}px;${typeof el.h==='number'?'height:'+el.h+'px;':''}z-index:${el.zidx||1};`;
     }
@@ -3062,10 +3081,16 @@ function render(){
         h.addEventListener('mousedown',ev=>startResize(ev,el.id,dir));
         wrap.appendChild(h);
       });
+    }else{
+      ['ml','mr'].forEach(dir=>{
+        const h=document.createElement('div');h.className='rh fh '+dir;
+        h.addEventListener('mousedown',ev=>startFlowResize(ev,el.id,dir));
+        wrap.appendChild(h);
+      });
     }
     wrap.addEventListener('mousedown',ev=>{
       if(ev.target.closest('.rh')||ev.target.closest('.el-tools'))return;
-      if(flow){select(el.id);return}
+      if(flow){ev.preventDefault();select(el.id);if(!el.locked)startFlowDrag(ev,el.id);return}
       if(el.locked){select(el.id,ev.shiftKey);return;}
       ev.preventDefault();
       if(ev.shiftKey){select(el.id,true);return}
@@ -3086,7 +3111,7 @@ function render(){
 
   if(flow){
     const note=document.createElement('div');note.className='dev-note';
-    note.textContent=(state.vp==='m'?'Mobile, 390 pixels.':'Tablet, 834 pixels.')+' Blocks stack in order. Use the style panel to change this screen only.';
+    note.textContent=(state.vp==='m'?'Mobile, 390 pixels.':'Tablet, 834 pixels.')+' Drag a block to reorder, drag a side handle to resize, or use the Style panel to change this screen only.';
     cv.appendChild(note);
   }
   const bottom=flow?(host.scrollHeight+40):stackBottom();
@@ -3195,6 +3220,91 @@ function endMarquee(){
   render();renderLayers();syncStyle();$('alignTools').classList.remove('hide');
 }
 
+/* Tablet and mobile canvases stack blocks in order. Dragging a block up or down
+   changes its order for that screen only, and the side handles set its width. */
+function flowOrder(){
+  return state.els.map((e,i)=>({e,i})).sort((a,b)=>devOrder(a.e,a.i)-devOrder(b.e,b.i)).map(x=>x.e);
+}
+function startFlowDrag(ev,id){
+  const el=state.els.find(e=>e.id===id);if(!el||el.locked)return;
+  flowDrag={id,x0:ev.clientX,y0:ev.clientY,moved:false,changed:false,raf:0,ev:null};
+  document.body.style.cursor='grabbing';
+}
+function applyFlowDrag(ev){
+  if(!flowDrag)return;
+  if(!flowDrag.moved&&Math.abs(ev.clientX-flowDrag.x0)<5&&Math.abs(ev.clientY-flowDrag.y0)<5)return;
+  flowDrag.moved=true;
+  const nodes=Array.from(document.querySelectorAll('#canvas .cel.flow')).filter(n=>n.dataset.id!==flowDrag.id);
+  let prevId=null;
+  for(const n of nodes){
+    const r=n.getBoundingClientRect();
+    if(r.top+r.height/2<ev.clientY)prevId=n.dataset.id;
+  }
+  const order=flowOrder();
+  const dragged=order.find(e=>e.id===flowDrag.id);if(!dragged)return;
+  const rest=order.filter(e=>e.id!==flowDrag.id);
+  let at=0;
+  if(prevId){const i=rest.findIndex(e=>e.id===prevId);if(i>=0)at=i+1}
+  rest.splice(at,0,dragged);
+  const before=order.map(e=>e.id).join('|'),after=rest.map(e=>e.id).join('|');
+  if(before===after)return;
+  const dev=state.vp;
+  rest.forEach((e,idx)=>{
+    const nat=state.els.indexOf(e);
+    const r=devBucket(e,dev);
+    if(idx===nat)delete r.order;else r.order=idx;
+    pruneDevBucket(e,dev);
+  });
+  flowDrag.changed=true;
+  render();
+}
+function startFlowResize(ev,id,dir){
+  ev.preventDefault();ev.stopPropagation();
+  const el=state.els.find(e=>e.id===id);if(!el||el.locked)return;
+  const node=ev.currentTarget&&ev.currentTarget.closest?ev.currentTarget.closest('.cel'):null;
+  const host=node&&node.parentElement?node.parentElement:null;
+  const hostW=host?host.getBoundingClientRect().width:0;
+  if(!hostW)return;
+  const r0=devRule(el,state.vp);
+  const startW=r0.w!==undefined&&r0.w!==null&&r0.w!==''?clamp(parseFloat(r0.w)||100,10,100):100;
+  let badge=null;
+  if(node){
+    node.classList.add('resizing');
+    badge=document.createElement('div');badge.className='size-badge';badge.textContent=Math.round(startW)+'%';
+    node.appendChild(badge);
+  }
+  flowResize={id,dir,x0:ev.clientX,hostW,w0:startW,node,badge,moved:false,raf:0,ev:null,
+    hadW:Object.prototype.hasOwnProperty.call(r0,'w'),origW:r0.w,
+    hadAlign:Object.prototype.hasOwnProperty.call(r0,'align'),origAlign:r0.align};
+  document.body.classList.add('wf-resizing');
+  document.body.style.setProperty('--wf-rs-cursor','ew-resize');
+}
+function applyFlowResize(ev){
+  if(!flowResize)return;
+  const el=state.els.find(e=>e.id===flowResize.id);if(!el)return;
+  const dx=ev.clientX-flowResize.x0;
+  const pct=flowResize.w0+(flowResize.dir.includes('r')?1:-1)*dx/flowResize.hostW*100;
+  let nw=clamp(pct,10,100);
+  nw=Math.abs(nw-100)<0.4?100:Math.round(nw*10)/10;
+  const r=devBucket(el,state.vp);
+  if(Math.abs(nw-flowResize.w0)<0.05){
+    if(flowResize.hadW)r.w=flowResize.origW;else delete r.w;
+    if(flowResize.hadAlign)r.align=flowResize.origAlign;else delete r.align;
+  }else{
+    r.w=nw;
+    if(nw>=100){delete r.align}
+    else if(!r.align){r.align=flowResize.dir.includes('r')?'left':'right'}
+  }
+  pruneDevBucket(el,state.vp);
+  if(flowResize.node&&flowResize.node.isConnected){
+    const width=r.w===undefined?100:r.w;
+    flowResize.node.style.width=width+'%';
+    flowResize.node.style.alignSelf=width<100?(r.align==='left'?'flex-start':r.align==='right'?'flex-end':'center'):'';
+    if(flowResize.badge)flowResize.badge.textContent=Math.round(width)+'%';
+  }
+  if(Math.abs(nw-flowResize.w0)>=0.05||flowResize.moved)flowResize.moved=true;
+  else flowResize.moved=false;
+}
 function startDrag(ev,id){
   if(devMode())return;
   const cv=$('canvas'), r=cv.getBoundingClientRect(), el=state.els.find(e=>e.id===id);
@@ -3308,6 +3418,16 @@ function applyResize(ev){
   syncPositionFields();
 }
 function onMove(ev){
+  if(flowDrag){
+    flowDrag.ev={clientX:ev.clientX,clientY:ev.clientY};
+    if(!flowDrag.raf)flowDrag.raf=requestAnimationFrame(()=>{flowDrag.raf=0;if(flowDrag&&flowDrag.ev)applyFlowDrag(flowDrag.ev)});
+    return;
+  }
+  if(flowResize){
+    flowResize.ev={clientX:ev.clientX};
+    if(!flowResize.raf)flowResize.raf=requestAnimationFrame(()=>{flowResize.raf=0;if(flowResize&&flowResize.ev)applyFlowResize(flowResize.ev)});
+    return;
+  }
   if(marquee){updateMarquee(ev);return}
   if(drag){
     const cv=$('canvas'),r=cv.getBoundingClientRect(),el=state.els.find(e=>e.id===drag.id);if(!el)return;
@@ -3378,6 +3498,22 @@ function onMove(ev){
   }
 }
 function onUp(){
+  if(flowDrag){
+    if(flowDrag.raf){cancelAnimationFrame(flowDrag.raf);flowDrag.raf=0}
+    if(flowDrag.ev)applyFlowDrag(flowDrag.ev);
+    const changed=flowDrag.changed;flowDrag=null;document.body.style.cursor='';
+    render();syncStyle();if(changed)commit();else updStatus();
+    return;
+  }
+  if(flowResize){
+    if(flowResize.raf){cancelAnimationFrame(flowResize.raf);flowResize.raf=0}
+    if(flowResize.ev)applyFlowResize(flowResize.ev);
+    if(flowResize.node)flowResize.node.classList.remove('resizing');
+    const changed=flowResize.moved;flowResize=null;
+    document.body.classList.remove('wf-resizing');document.body.style.removeProperty('--wf-rs-cursor');
+    render();syncStyle();if(changed)commit();else updStatus();
+    return;
+  }
   if(resizeFrame){cancelAnimationFrame(resizeFrame);resizeFrame=0}
   if(marquee){endMarquee();return}
   if(drag||resize){
@@ -3545,7 +3681,7 @@ function clearSel(){
 }
 function centerSel(){
   const els=selectedEls();if(!els.length)return;
-  if(devMode())return toast('Switch to desktop to move blocks on the canvas');
+  if(devMode()){applyRespRaw('align','center');return}
   els.forEach(el=>{el.x=Math.max(0,Math.round((canvasW()-(el.w||320))/2))});
   render();commit();syncPositionFields();
 }
@@ -3676,11 +3812,33 @@ const SECTIONS=[
 let styleClip=null;
 const STYLE_KEYS=['ff','fs','fw','col','forceCol','gr','bg','nobg','pad','br','bd','bs','mxw','lh','ls','ta','op','tf','fi','tr','bm','an','ov','fsi','tdu','tds','css','m','pt','pr','pb','pl','minh','maxh','miw','dis','gap','ai','jc','fdir','gcols','pos','top','right','bottom','left','bt','bright','bb','bleft','brc','obf','obp','asp','cur','tsh','bf','cp','tt','ws','wb','cols','lst','ppe','usel','fit','scPct'];
 function elementStyleSet(el){const o={};STYLE_KEYS.forEach(k=>{if(el[k]!==undefined&&el[k]!=='')o[k]=el[k]});return o}
-function copyElementStyle(){const el=selected()||selectedEls()[0];if(!el)return toast('Select a block first');styleClip=elementStyleSet(el);toast('Style copied')}
+function copyElementStyle(){
+  const el=selected()||selectedEls()[0];if(!el)return toast('Select a block first');
+  if(devMode()){
+    const view=Object.assign({},resolveEl(el),devViewProps(el));
+    const set={};STYLE_KEYS.forEach(k=>{if(view[k]!==undefined&&view[k]!=='')set[k]=view[k]});
+    styleClip=set;
+  }else styleClip=elementStyleSet(el);
+  toast('Style copied');
+}
 function pasteElementStyle(){
   const els=selectedEls();if(!els.length)return toast('Select a block first');
   if(!styleClip)return toast('Copy a style first');
   const clip=JSON.parse(JSON.stringify(styleClip));
+  if(devMode()){
+    els.forEach(el=>{
+      const r=devBucket(el,state.vp);
+      STYLE_KEYS.forEach(k=>{
+        if(k==='fit'||k==='scPct'||k==='forceCol')return;
+        const key=k==='gap'?'cgap':k;
+        if(clip[k]===undefined)delete r[key];else r[key]=clip[k];
+      });
+      pruneDevBucket(el,state.vp);
+    });
+    render();syncStyle();commit();
+    toast(els.length===1?'Style pasted for this screen':'Style pasted on '+els.length+' blocks for this screen');
+    return;
+  }
   const masters=new Map();
   els.forEach(el=>{
     const m=el.comp?compById(el.comp):null;
@@ -3694,6 +3852,16 @@ function pasteElementStyle(){
 }
 function resetElementStyle(){
   const els=selectedEls();if(!els.length)return;
+  if(devMode()){
+    els.forEach(el=>{
+      const r=devBucket(el,state.vp);
+      SD.RESP_STYLE_KEYS.forEach(k=>delete r[k]);delete r.css;
+      pruneDevBucket(el,state.vp);
+    });
+    render();syncStyle();commit();
+    toast(els.length===1?'Screen style reset':'Screen style reset on '+els.length+' blocks');
+    return;
+  }
   const masters=new Map();
   els.forEach(el=>{
     const m=el.comp?compById(el.comp):null;
@@ -3746,6 +3914,18 @@ function fieldHTML(f,el){
   if(f.ty==='tog')return `<div class="toggler"><span>${f.l}</span><button type="button" class="tg ${v?'on':''}" data-k="${f.k}" data-ty="tog" aria-label="${f.l}"></button></div>`;
   return '';
 }
+function devViewProps(el){
+  const out={};
+  if(!devMode())return out;
+  const r=devRule(el,state.vp);
+  Object.keys(r).forEach(k=>{
+    if(k==='css'){out.css=String(r[k]||'');return;}
+    if(k==='hide'||k==='order'||k==='w'||k==='align'||k==='gap'||k==='mt')return;
+    if(k==='cgap'){out.gap=r[k];return}
+    if(SD.RESP_STYLE_KEYS.includes(k))out[k]=r[k];
+  });
+  return out;
+}
 function syncStyle(){
   const el=selected(), body=$('styleBody'), empty=$('styleEmpty');
   if(!el){  empty.style.display='block';body.innerHTML='';$('alignTools').classList.add('hide');return}
@@ -3754,6 +3934,9 @@ function syncStyle(){
   empty.style.display='none';
   $('alignTools').classList.remove('hide');
   const view=resolveEl(el);
+  const shown=devMode()?Object.assign({},view,devViewProps(el)):view;
+  const sections=devMode()?SECTIONS.filter(s=>!['Position and size','Element sizing','Layer'].includes(s.t)):SECTIONS;
+  const devBanner=devMode()?`<div class="dev-banner" data-i18n-skip><b>${esc(tr('{name} version',{name:tr(state.vp==='t'?'Tablet':'Mobile')}))}</b><span>${esc(tr('Style changes here apply to this screen only. Text and media changes apply to every screen. Drag a block to reorder, and drag a side handle to resize.'))}</span></div>`:'';
   const label=multi?tr('{n} blocks selected',{n:many.length}):(el.name||(el.comp&&(compById(el.comp)||{}).name)||tr(REG[el.type]?.lb||el.type));
   const multiNote=multi?`<div style="padding:10px 12px;border-bottom:1px solid var(--line);background:var(--acs)">
     <div class="stroke-note"><b>${esc(tr('{n} blocks selected.',{n:many.length}))}</b> ${esc(tr('Every change on this panel applies to all of them. The fields show the first block. Shift click adds or removes a block.'))}</div>
@@ -3782,7 +3965,8 @@ function syncStyle(){
   </div>
   ${multiNote}
   ${compNote}
-  ${SECTIONS.map((s,i)=>`<div class="sec ${s.open?'':'closed'}"><button class="sec-h" type="button">${s.t}<svg class="caret" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="sec-b">${s.f.filter(f=>!f.media||NOBG_TYPES.includes(el.type)).map(f=>fieldHTML(f,view)).join('')}</div></div>`).join('')}
+  ${devBanner}
+  ${sections.map((s,i)=>`<div class="sec ${s.open?'':'closed'}"><button class="sec-h" type="button">${s.t}<svg class="caret" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="sec-b">${s.f.filter(f=>!f.media||NOBG_TYPES.includes(el.type)).map(f=>fieldHTML(f,shown)).join('')}</div></div>`).join('')}
   ${devicePanelHTML(el)}
   <div style="padding:12px;display:flex;flex-direction:column;gap:6px">
     <button class="btn" type="button" data-act="center">Centre on canvas</button>
@@ -3791,11 +3975,15 @@ function syncStyle(){
     <button class="btn" type="button" data-act="del">${multi?'Delete all':'Delete element'}</button>
   </div>`;
 }
+function deviceCount(el,dev){
+  const r=devRule(el,dev);
+  return Object.keys(r).filter(k=>{const v=r[k];return v!==undefined&&v!==null&&v!==''&&!(k==='hide'&&v!==true)}).length;
+}
 function devicePanelHTML(el){
-  const dev=state.vp,r=(el.resp&&el.resp[dev])||{};
+  const dev=state.vp,r=devRule(el,dev);
   if(dev==='d')return `<div class="sec" data-i18n-skip><button class="sec-h" type="button">${esc(tr('Device versions'))}<svg class="caret" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="sec-b">
     <div class="stroke-note">${esc(tr('Desktop is the master layout. Switch to Tablet or Mobile in the stage bar above the canvas to hide, reorder, resize or restyle this block for that screen. Each screen keeps its own overrides and receives them as media queries in the export.'))}</div>
-    <div class="meta-box" style="margin-top:7px">${['t','m'].map(k=>{const o=(el.resp&&el.resp[k])||{};const n=Object.keys(o).filter(x=>o[x]!=='' && o[x]!==undefined && o[x]!==false).length;return '<div class="row between"><b>'+esc(tr(k==='t'?'Tablet':'Mobile'))+'</b><span>'+esc(n?tr('{n} overrides',{n}):tr('Inherits desktop'))+'</span></div>'}).join('')}</div>
+    <div class="meta-box" style="margin-top:7px">${['t','m'].map(k=>{const n=deviceCount(el,k);return '<div class="row between"><b>'+esc(tr(k==='t'?'Tablet':'Mobile'))+'</b><span>'+esc(n?tr('{n} overrides',{n}):tr('Inherits desktop'))+'</span></div>'}).join('')}</div>
   </div></div>`;
   const name=tr(dev==='t'?'Tablet':'Mobile');
   return `<div class="sec" data-i18n-skip><button class="sec-h" type="button">${esc(tr('{name} version',{name}))}<svg class="caret" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="sec-b">
@@ -3811,12 +3999,14 @@ function applyRespRaw(k,val,node){
   const els=selectedEls();if(!els.length||!devMode())return;
   let out=null;
   els.forEach(el=>{
-    el.resp=el.resp||{};const r=el.resp[state.vp]=el.resp[state.vp]||{};
-    if(k==='hide')r.hide=!!val;
+    const r=devBucket(el,state.vp);
+    if(k==='hide'){if(val)r.hide=true;else delete r.hide}
     else if(k==='order'){if(val===''||val===null)delete r.order;else r.order=parseInt(val)||0}
-    else if(k==='w'||k==='gap'){if(val===''||val===null)delete r[k];else r[k]=clamp(parseInt(val)||0,0,k==='w'?100:400)}
+    else if(k==='w'||k==='gap'){if(val===''||val===null)delete r[k];else{r[k]=clamp(parseInt(val)||0,k==='w'?10:0,k==='w'?100:400);if(k==='gap')delete r.mt;}}
     else if(k==='align'){if(!val)delete r.align;else r.align=val}
+    else if(k==='css'){const c=SD.respSafeCss(val);if(c)r.css=c;else delete r.css;}
     else r[k]=val;
+    pruneDevBucket(el,state.vp);
     out=r;
   });
   render();
@@ -3828,6 +4018,39 @@ function applyProp(k,val,node,defer){
   const LOCAL=['x','y','w','h','zidx','visible','locked','name'];
   const multi=els.length>1;
   const pageW=Number(state.theme.width)||1280;
+  /* On tablet and mobile, a style edit is stored as an override for that
+     screen. Content edits (text, link, image) still apply to every screen. */
+  if(devMode()&&(SD.RESP_STYLE_KEYS.includes(k)||k==='css'||k==='gap')){
+    const key=k==='gap'?'cgap':k;
+    els.forEach(el=>{
+      const r=devBucket(el,state.vp);
+      if(val===''||val===null||val===undefined){delete r[key]}
+      else if(['fsi','tdu','tds','nobg'].includes(key)){r[key]=val===true||val==='true'}
+      else if(key==='op'){r[key]=clamp(numOf(val,100),0,100)}
+      else if(key==='fs'){r[key]=clamp(numOf(val,16),8,160)}
+      else if(key==='css'){
+        const c=SD.respSafeCss(val);
+        if(c)r[key]=c;else delete r[key];
+      }
+      else if(key==='br'){
+        if(/^-?\d+(?:\.\d+)?$/.test(String(val).trim()))r[key]=clamp(numOf(val,0),0,500);
+        else r[key]=String(val).replace(/[<>{};\r\n]/g,'').slice(0,80);
+      }
+      else r[key]=typeof val==='string'?val.trim():String(val);
+      pruneDevBucket(el,state.vp);
+    });
+    if(defer)scheduleRender();else render();
+    if(node&&node.dataset.ty!=='tog'&&node.type!=='color'){
+      qa(`[data-k="${k}"]`).forEach(n=>{if(n!==node&&n.tagName==='INPUT')n.value=val});
+    }
+    if(k==='fs'||k==='op'||k==='br'){
+      const out=document.querySelector(`[data-out="${k}"]`);
+      if(out)out.textContent=val+(k==='op'?'%':'px');
+      qa(`[data-k="${k}"]`).forEach(n=>{if(n!==node&&n.type==='range')n.value=val});
+    }
+    clearTimeout(applyProp._t);applyProp._t=setTimeout(()=>{commit();},700);
+    return;
+  }
   els.forEach(el=>{
     if(el.comp&&!LOCAL.includes(k)){
       const m=compById(el.comp);
@@ -3916,7 +4139,7 @@ function initInspector(){
     const act=ev.target.closest('[data-act]');
     if(act){
       const a=act.dataset.act;
-      if(a==='resetdev'){if(devMode()){const els=selectedEls();els.forEach(el=>{delete (el.resp||{})[state.vp]});render();syncStyle();commit();toast(els.length>1?'Screen versions reset':'Screen version reset')}return}
+      if(a==='resetdev'){if(devMode()){const els=selectedEls();els.forEach(el=>clearDev(el,state.vp));render();syncStyle();commit();toast(els.length>1?'Screen versions reset':'Screen version reset')}return}
       if(a==='center')centerSel();
       if(a==='dup')dupSel(state.sel);
       if(a==='del'){if(selIds().length>1)delSelection();else delEl(state.sel)}
@@ -4511,7 +4734,7 @@ function siteReadme(){
   if(state.meta.org)lines.push('  Organisation '+state.meta.org);
   if(state.meta.version)lines.push('  Version '+state.meta.version);
   if(state.meta.date)lines.push('  Date '+state.meta.date);
-  lines.push('','Responsive versions','  Tablet rules apply below 1024 pixels.','  Mobile rules apply below 640 pixels.','  Switch the canvas to Tablet or Mobile in the studio to adjust one screen only.');
+  lines.push('','Responsive versions','  Tablet rules apply from 641 to 1024 pixels.','  Mobile rules apply at 640 pixels and below.','  Switch the canvas to Tablet or Mobile in the studio to edit one screen only: change any style, drag a block to reorder this screen, or drag its side handles to resize it.', '  Text and media edits apply to every screen.');
   lines.push('','Host files','  Host files are optional. Turn on Include hosting files in the Export dialog to add vercel.json, netlify.toml, _redirects, _headers and .nojekyll, or use the Deployment assistant to add the files one host needs.');
   lines.push('','How to use','  Open index.html in a browser to view the site locally.','  Upload the folder to any static file host to make it public.','  There is no build step, no database and no server code.','  Every page is a plain HTML file. Styles and scripts are inline unless you choose separate files at export.','  Uploaded photos live in the images folder at up to four widths. Each page uses srcset so a phone picks a small copy.');
   if(optimiseOn())lines.push('  Used font files live in the fonts folder and every page links to them.');
@@ -6911,6 +7134,19 @@ function initKeys(){
       e.preventDefault();
       const els=selectedEls().filter(el=>!el.locked);if(!els.length)return;
       const step=e.shiftKey?10:1;
+      if(devMode()){
+        if(e.key==='ArrowUp'||e.key==='ArrowDown'){moveDev(state.sel,e.key==='ArrowUp'?-1:1);return}
+        els.forEach(el=>{
+          const r=devBucket(el,state.vp);
+          const w=r.w!==undefined&&r.w!==null&&r.w!==''?clamp(parseFloat(r.w)||100,10,100):100;
+          const nw=clamp(w+(e.key==='ArrowRight'?step:-step),10,100);
+          if(nw>=100){delete r.w;delete r.align}else r.w=nw;
+          pruneDevBucket(el,state.vp);
+        });
+        render();syncStyle();
+        clearTimeout(initKeys._t);initKeys._t=setTimeout(()=>commit(),500);
+        return;
+      }
       const pageW=Number(state.theme.width)||1280;
       els.forEach(el=>{
         const maxX=Math.max(0,pageW-(el.w||320));

@@ -1,9 +1,29 @@
 {
-  "version": "3.11.0",
-  "build": "2026.12.22.1",
+  "version": "3.12.0",
+  "build": "2026.12.25.1",
   "channel": "stable",
-  "released": "2026-12-22",
+  "released": "2026-12-25",
   "notes": [
+    {
+      "type": "new",
+      "text": "Full editing at each screen size. Switch to Tablet or Mobile and select a block. The Style tab now edits that screen only: typography, colour, background, spacing, borders, corners, shadow, effects and layout. Desktop stays untouched. Text and media changes still apply to every screen."
+    },
+    {
+      "type": "new",
+      "text": "Drag and resize on each screen. Drag a block up or down on the tablet or mobile canvas to reorder it. Drag either side handle to set its width as a percentage. The Left and Right arrow keys resize by one percent, or ten percent with Shift. Up and Down move the block in the order."
+    },
+    {
+      "type": "improved",
+      "text": "Larger responsive panel. The Responsive panel now also edits font weight, text colour, background and corner radius, next to width, order, font size, spacing, padding, alignment, visibility and custom CSS."
+    },
+    {
+      "type": "improved",
+      "text": "Cleaner breakpoints and saving. Tablet overrides apply from 641 to 1024 pixels, so they no longer leak into the phone layout. The canvas and the exported CSS use the same declarations. Device rules keep every style field in saved projects, imports and exports, including switching a style off for one screen."
+    },
+    {
+      "type": "new",
+      "text": "The offline cache moves to version 44 for this release"
+    },
     {
       "type": "new",
       "text": "Studio language setting. Choose the language of the WebForge Studio interface in Settings, Language or on the welcome screen. British English is the default, American English is the second English option, and 25 other major languages are included: French, Spanish, German, Italian, Portuguese, Dutch, Swedish, Norwegian Bokmål, Danish, Finnish, Polish, Russian, Ukrainian, Turkish, Arabic, Hebrew, Hindi, Indonesian, Vietnamese, Thai, Chinese Simplified, Chinese Traditional, Japanese, Korean (South Korea) and Korean (North Korea). Arabic and Hebrew switch the interface to right to left."

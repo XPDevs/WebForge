@@ -134,7 +134,7 @@ function btnCS(e){
   if(e.bleft)s.push('border-left:'+bdval(e.bleft));
   return s.join(';').replace(/"/g,'&quot;');
 }
-const boxStyle=e=>{const s=fillBox(e)+cs(e);return s?` style="${s}"`:''};
+const boxStyle=e=>{const s=fillBox(e)+cs(e);return ` data-wf-box${s?` style="${s}"`:''}`};
 const S=(e,cls,inner)=>`<div class="wfc"><section class="${cls||''}"${boxStyle(e)}>${inner}</section></div>`;
 const D=(e,cls,inner)=>`<div class="wfc"><div class="${cls||''}"${boxStyle(e)}>${inner}</div></div>`;
 const T=(e,tag,inner)=>`<div class="wfc"><${tag}${boxStyle(e)}>${inner}</${tag}></div>`;
@@ -170,7 +170,7 @@ function richText(e,fallback){
   return (e&&e.rich)?richHtml(e.rich):esc((e&&e.text)!=null?e.text:(fallback||''));
 }
 function richHeading(e,tag,fallback,cls){
-  return `<div class="wfc"><${tag}${cls?' class="'+cls+'"':''} style="${cs(e)}">${richText(e,fallback)}</${tag}></div>`;
+  return `<div class="wfc"><${tag}${cls?' class="'+cls+'"':''} data-wf-box style="${cs(e)}">${richText(e,fallback)}</${tag}></div>`;
 }
 
 /* ---------- Blocks ---------- */
@@ -192,7 +192,7 @@ REG.divider={cat:'Layout',tag:'hr',ic:'HR',lb:'Divider',d:{w:900,h:20},html:e=>D
 REG.dividerText={cat:'Layout',tag:'div',ic:'HRT',lb:'Divider with label',d:{w:600,h:'auto',text:'or continue with'},html:e=>D(e,'divider-text',e.text||'or continue with')};
 
 /* Imported markup and local collections */
-REG.rawHtml={cat:'Layout',tag:'div',ic:'RAW',lb:'Imported HTML',d:{w:1100,h:'auto',text:'<p style="font-size:15px;line-height:1.7">Imported markup appears here. Edit it with the code editor or replace it with blocks.</p>',html:''},html:e=>`<div class="wfc" style="${cs(e)}"><div class="wf-raw">${e.html||e.text||''}</div></div>`};
+REG.rawHtml={cat:'Layout',tag:'div',ic:'RAW',lb:'Imported HTML',d:{w:1100,h:'auto',text:'<p style="font-size:15px;line-height:1.7">Imported markup appears here. Edit it with the code editor or replace it with blocks.</p>',html:''},html:e=>`<div class="wfc" data-wf-box style="${cs(e)}"><div class="wf-raw">${e.html||e.text||''}</div></div>`};
 REG.collectionList={cat:'Data',tag:'div',ic:'CMS',lb:'Collection list',d:{w:900,h:'auto',cms:'',layout:'cards',limit:6},html:e=>{
   const all=(COLLECTIONS||state.collections||[]);
   const c=e.cms?all.filter(x=>x&&x.slug===e.cms)[0]:all[0];
@@ -269,9 +269,9 @@ REG.videoCard={cat:'Media',tag:'div',ic:'VCD',lb:'Video card',d:{w:420,h:'auto',
 REG.imageText={cat:'Media',tag:'div',ic:'IMG',lb:'Image and text',d:{w:880,h:'auto',text:'Designed to be read\nA short paragraph that sits beside an image and explains the idea in plain words.',src:'https://picsum.photos/seed/side17/900/700'},html:e=>{const l=lines(e, 'Designed to be read\nA short paragraph.');return D(e,'split',`<div class="media"><img src="${e.src||'https://picsum.photos/seed/side17/900/700'}" alt=""></div><div class="pad" style="display:flex;flex-direction:column;justify-content:center"><h3 style="font-size:24px;margin-bottom:8px">${l[0]}</h3><p class="muted fs14">${l[1]||''}</p></div>`)}};
 
 /* Interactive */
-REG.button={cat:'Interactive',tag:'button',ic:'BTN',lb:'Button',d:{w:180,h:'auto',text:'Get started',href:'#'},html:e=>D(e,'',`<a class="btn" href="${e.href||'#'}" style="${btnCS(e)}">${e.text||'Get started'}</a>`)};
-REG.buttonGhost={cat:'Interactive',tag:'button',ic:'BTG',lb:'Ghost button',d:{w:180,h:'auto',text:'Read the docs',href:'#'},html:e=>D(e,'',`<a class="btn ghost" href="${e.href||'#'}" style="${btnCS(e)}">${e.text||'Read the docs'}</a>`)};
-REG.buttonGroup={cat:'Interactive',tag:'div',ic:'BTG',lb:'Button pair',d:{w:400,h:'auto',text:'Start free|Talk to sales'},html:e=>{const p=split(e,'Start free|Talk to sales');return D(e,'row wrap gap8',`<a class="btn" href="#" style="${btnCS(e)}">${p[0].trim()}</a><a class="btn ghost" href="#" style="${btnCS(e)}">${(p[1]||'Learn more').trim()}</a>`)}};
+REG.button={cat:'Interactive',tag:'button',ic:'BTN',lb:'Button',d:{w:180,h:'auto',text:'Get started',href:'#'},html:e=>D(e,'',`<a class="btn" href="${e.href||'#'}" data-wf-btn style="${btnCS(e)}">${e.text||'Get started'}</a>`)};
+REG.buttonGhost={cat:'Interactive',tag:'button',ic:'BTG',lb:'Ghost button',d:{w:180,h:'auto',text:'Read the docs',href:'#'},html:e=>D(e,'',`<a class="btn ghost" href="${e.href||'#'}" data-wf-btn style="${btnCS(e)}">${e.text||'Read the docs'}</a>`)};
+REG.buttonGroup={cat:'Interactive',tag:'div',ic:'BTG',lb:'Button pair',d:{w:400,h:'auto',text:'Start free|Talk to sales'},html:e=>{const p=split(e,'Start free|Talk to sales');return D(e,'row wrap gap8',`<a class="btn" href="#" data-wf-btn style="${btnCS(e)}">${p[0].trim()}</a><a class="btn ghost" href="#" data-wf-btn style="${btnCS(e)}">${(p[1]||'Learn more').trim()}</a>`)}};
 REG.link={cat:'Interactive',tag:'a',ic:'LNK',lb:'Text link',d:{w:260,h:'auto',text:'View the changelog',href:'#'},html:e=>D(e,'',`<a href="${e.href||'#'}" style="font-weight:600;font-size:14px">${e.text||'View the changelog'}</a>`)};
 REG.linkArrow={cat:'Interactive',tag:'a',ic:'ARR',lb:'Arrow link',d:{w:260,h:'auto',text:'Explore the platform',href:'#'},html:e=>D(e,'',`<a href="${e.href||'#'}" style="font-weight:600;font-size:14px;text-decoration:none;display:inline-flex;gap:7px;align-items:center">${e.text||'Explore the platform'}<span style="font-size:15px">&rarr;</span></a>`)};
 REG.accordion={cat:'Interactive',tag:'details',ic:'ACC',lb:'Accordion',d:{w:560,h:'auto',text:'How does billing work\nYou are billed monthly and can cancel at any time.'},html:e=>{const l=lines(e, 'How does billing work\nYou are billed monthly and can cancel at any time.');return D(e,'',`<details class="acc" open><summary>${l[0]}</summary><p>${l.slice(1).join(' ')}</p></details>`)}};
@@ -698,25 +698,25 @@ function wfNav(e,dark,center,minimal){
   const brand=(p[0]||'Forge').trim();
   const links=p.slice(1).filter(Boolean).map(t=>'<a href="#">'+esc(t.trim())+'</a>').join('');
   const tail=minimal?'<a href="#" class="btn ghost sm">Cart <span class="wf-cart-count" data-wf-cart-count>0</span></a>':center?'<a href="#" class="btn ghost sm">Enquire</a>':'<a href="#" class="btn sm" style="color:#fff;background:var(--wf-ac);border-color:var(--wf-ac)">Start free</a>';
-  return `<div class="wfc"><nav class="wf-nav${dark?' wf-nav-dark':''}" data-wf-nav data-wf-sticky="${e.sticky===false?'0':'1'}" style="${cs(e)}"><a class="wf-brand" href="#top">${esc(brand)}</a><button type="button" class="wf-nav-toggle" aria-expanded="false" aria-controls="wfnav-${esc(e.id||'nav')}" aria-label="Open navigation"><span></span><span></span><span></span></button><div class="wf-nav-links" id="wfnav-${esc(e.id||'nav')}">${links}${tail}</div></nav></div>`;
+  return `<div class="wfc"><nav class="wf-nav${dark?' wf-nav-dark':''}" data-wf-nav data-wf-sticky="${e.sticky===false?'0':'1'}" data-wf-box style="${cs(e)}"><a class="wf-brand" href="#top">${esc(brand)}</a><button type="button" class="wf-nav-toggle" aria-expanded="false" aria-controls="wfnav-${esc(e.id||'nav')}" aria-label="Open navigation"><span></span><span></span><span></span></button><div class="wf-nav-links" id="wfnav-${esc(e.id||'nav')}">${links}${tail}</div></nav></div>`;
 }
 function wfTabs(e,vertical){
   const labels=split(e,'Overview|Features|Pricing');
   const uid='wftabs-'+(String(e.id||'tabs').replace(/[^A-Za-z0-9_-]/g,'')||'tabs');
   const tabs=labels.map((t,i)=>`<button type="button" role="tab" id="${uid}-t${i}" aria-controls="${uid}-p${i}" aria-selected="${i===0?'true':'false'}" tabindex="${i===0?'0':'-1'}">${esc(t.trim())}</button>`).join('');
   const panels=labels.map((t,i)=>`<div class="wf-tab-panel" role="tabpanel" id="${uid}-p${i}" aria-labelledby="${uid}-t${i}"${i===0?'':' hidden'}><h3 style="font-size:20px;margin-bottom:7px">${esc(t.trim())}</h3><p class="muted fs13" style="line-height:1.7">${esc(e.tabText||'Write the content for this tab here. Keep it short, useful and specific.')}</p></div>`).join('');
-  return `<div class="wfc"><div class="wf-tabs${vertical?' wf-tabs-v':''}" data-wf-tabs style="${cs(e)}"><div class="wf-tablist" role="tablist" aria-label="Tabs">${tabs}</div><div class="wf-tabpanels">${panels}</div></div></div>`;
+  return `<div class="wfc"><div class="wf-tabs${vertical?' wf-tabs-v':''}" data-wf-tabs data-wf-box style="${cs(e)}"><div class="wf-tablist" role="tablist" aria-label="Tabs">${tabs}</div><div class="wf-tabpanels">${panels}</div></div></div>`;
 }
 function wfCarousel(e){
   const labels=split(e,'Slide one|Slide two|Slide three');
   const images=(e.images||'').split('|').filter(Boolean);
   const slides=labels.map((t,i)=>{const src=images[i]||e.src||'https://picsum.photos/seed/wfcarousel/1200/700';return `<figure class="wf-slide${i===0?' wf-on':''}"${i===0?'':' hidden'}><img src="${esc(src)}" alt="" loading="${i===0?'eager':'lazy'}"><figcaption><h3>${esc(t.trim())}</h3><p>${esc(e.caption||'A short supporting line for this slide.')}</p></figcaption></figure>`}).join('');
   const dots=labels.map((t,i)=>`<button type="button" aria-label="Go to slide ${i+1}" aria-current="${i===0?'true':'false'}"></button>`).join('');
-  return `<div class="wfc"><div class="wf-carousel" data-wf-carousel style="${cs(e)}"><div class="wf-slides">${slides}</div><button type="button" class="wf-prev" aria-label="Previous slide">&#8249;</button><button type="button" class="wf-next" aria-label="Next slide">&#8250;</button><div class="wf-dots">${dots}</div></div></div>`;
+  return `<div class="wfc"><div class="wf-carousel" data-wf-carousel data-wf-box style="${cs(e)}"><div class="wf-slides">${slides}</div><button type="button" class="wf-prev" aria-label="Previous slide">&#8249;</button><button type="button" class="wf-next" aria-label="Next slide">&#8250;</button><div class="wf-dots">${dots}</div></div></div>`;
 }
 function wfCountdown(e){
   const units=[['days','Days'],['hours','Hours'],['minutes','Minutes'],['seconds','Seconds']];
-  return `<div class="wfc"><div class="wf-count" data-wf-countdown data-deadline="${esc(e.deadline||'')}" style="${cs(e)}"><p class="up muted mb12">${esc(e.text||'Launch window closes soon')}</p><div class="wf-count-grid" aria-live="polite">${units.map(u=>`<div class="wf-count-unit"><b data-wf-unit="${u[0]}">00</b><span>${u[1]}</span></div>`).join('')}</div></div></div>`;
+  return `<div class="wfc"><div class="wf-count" data-wf-countdown data-deadline="${esc(e.deadline||'')}" data-wf-box style="${cs(e)}"><p class="up muted mb12">${esc(e.text||'Launch window closes soon')}</p><div class="wf-count-grid" aria-live="polite">${units.map(u=>`<div class="wf-count-unit"><b data-wf-unit="${u[0]}">00</b><span>${u[1]}</span></div>`).join('')}</div></div></div>`;
 }
 function wfProductCard(e){
   const l=lines(e, 'Canvas Tote\nWashed cotton, 38 by 42 centimetres.');
@@ -744,15 +744,15 @@ REG.h3=Object.assign({},REG.h3,{html:e=>richHeading(e,'h3','Subsection title')})
 REG.h4=Object.assign({},REG.h4,{html:e=>richHeading(e,'h4','Group heading')});
 REG.h5=Object.assign({},REG.h5,{html:e=>richHeading(e,'h5','Small heading')});
 REG.h6=Object.assign({},REG.h6,{html:e=>richHeading(e,'h6','Tiny heading')});
-REG.p=Object.assign({},REG.p,{html:e=>`<div class="wfc"><p style="${cs(e)}">${richText(e,'Write a short paragraph here.')}</p></div>`});
-REG.lead=Object.assign({},REG.lead,{html:e=>`<div class="wfc"><p class="lead" style="${cs(e)}">${richText(e,'A slightly larger paragraph for introductions and summaries.')}</p></div>`});
-REG.smallText=Object.assign({},REG.smallText,{html:e=>`<div class="wfc"><p class="tiny" style="${cs(e)}">${richText(e,'Fine print, captions and legal notes.')}</p></div>`});
+REG.p=Object.assign({},REG.p,{html:e=>`<div class="wfc"><p data-wf-box style="${cs(e)}">${richText(e,'Write a short paragraph here.')}</p></div>`});
+REG.lead=Object.assign({},REG.lead,{html:e=>`<div class="wfc"><p class="lead" data-wf-box style="${cs(e)}">${richText(e,'A slightly larger paragraph for introductions and summaries.')}</p></div>`});
+REG.smallText=Object.assign({},REG.smallText,{html:e=>`<div class="wfc"><p class="tiny" data-wf-box style="${cs(e)}">${richText(e,'Fine print, captions and legal notes.')}</p></div>`});
 REG.quote=Object.assign({},REG.quote,{html:e=>D(e,'quote',richText(e,'The details are not the details. They make the design.'))});
 REG.pullquote=Object.assign({},REG.pullquote,{html:e=>D(e,'',`<p style="font-family:var(--wf-head);font-size:30px;line-height:1.35;letter-spacing:-.02em;margin-bottom:10px">${richText(e,'Good design is obvious. Great design is transparent.')}</p><div class="up muted">Editorial note</div>`)});
 REG.display=Object.assign({},REG.display,{html:e=>D(e,'',`<span class="h" style="font-size:${parseFloat(e.fs)||64}px;line-height:1.02;letter-spacing:-.04em;display:block">${richText(e,'Design with clarity')}</span>`)});
 REG.eyebrow=Object.assign({},REG.eyebrow,{html:e=>D(e,'eyebrow',richText(e,'Product overview'))});
 REG.overline=Object.assign({},REG.overline,{html:e=>D(e,'up muted',richText(e,'Chapter one'))});
-REG.caption=Object.assign({},REG.caption,{html:e=>`<div class="wfc"><p class="tiny" style="${cs(e)}">${richText(e,'Figure 1, conversion by channel.')}</p></div>`});
+REG.caption=Object.assign({},REG.caption,{html:e=>`<div class="wfc"><p class="tiny" data-wf-box style="${cs(e)}">${richText(e,'Figure 1, conversion by channel.')}</p></div>`});
 REG.footnote=Object.assign({},REG.footnote,{html:e=>D(e,'note','<span class="ni">1</span><span>'+richText(e,'All figures are monthly averages for the last quarter.')+'</span>')});
 
 /* Navigation, tabs, carousel, countdown, products, forms and galleries. */
@@ -782,7 +782,7 @@ REG.gallery3=Object.assign({},REG.gallery3,{html:e=>D(e,'',`<div class="g3">${[0
 REG.gallery4=Object.assign({},REG.gallery4,{html:e=>D(e,'',`<div class="g2">${[0,1,2,3].map(i=>`<a class="media wf-shot" href="https://picsum.photos/seed/grid${i+7}/1600/1000" data-wf-lightbox onclick="return false" style="aspect-ratio:16/10"><img src="https://picsum.photos/seed/grid${i+7}/800/500" alt="" loading="lazy"></a>`).join('')}</div>`)});
 REG.backTop=Object.assign({},REG.backTop,{html:e=>D(e,'','<a href="#top" data-wf-top class="btn ghost sm">'+esc(e.text||'Back to top')+'</a>')});
 REG.filterBar=Object.assign({},REG.filterBar,{html:e=>D(e,'',`<div class="row between wrap gap8"><div class="wf-filter" data-wf-filter-group>${split(e,'All|Active|Paused|Archived').map((t,i)=>`<button type="button" data-wf-filter="${i===0?'all':esc(t.trim().toLowerCase())}" class="${i===0?'wf-on':''}">${esc(t.trim())}</button>`).join('')}</div><div class="row gap6"><input class="wf-filter-search" data-wf-filter-search placeholder="Search" aria-label="Search items"><select class="input" data-wf-sort style="height:32px;width:105px;padding:0 6px;font-size:11px" aria-label="Sort items"><option value="">Sort</option><option value="price">Price</option><option value="name">Name</option></select></div></div>`)});
-REG.siteSearch={cat:'Components',tag:'div',ic:'SRH',lb:'Site search',d:{w:560,h:'auto',placeholder:'Search this site'},html:e=>`<div class="wfc"><div class="wf-search" data-wf-search style="${cs(e)}"><input type="search" data-wf-search-input placeholder="${esc(e.ph||e.placeholder||'Search this site')}" aria-label="Search this site" autocomplete="off"><span class="wf-search-icon" aria-hidden="true">&#9906;</span><div class="wf-search-results" data-wf-search-results aria-live="polite" hidden></div></div></div>`};
+REG.siteSearch={cat:'Components',tag:'div',ic:'SRH',lb:'Site search',d:{w:560,h:'auto',placeholder:'Search this site'},html:e=>`<div class="wfc"><div class="wf-search" data-wf-search data-wf-box style="${cs(e)}"><input type="search" data-wf-search-input placeholder="${esc(e.ph||e.placeholder||'Search this site')}" aria-label="Search this site" autocomplete="off"><span class="wf-search-icon" aria-hidden="true">&#9906;</span><div class="wf-search-results" data-wf-search-results aria-live="polite" hidden></div></div></div>`};
 REG.quantity=Object.assign({},REG.quantity,{html:e=>D(e,'','<div class="wf-qty" data-wf-qty><button type="button" data-wf-qty-minus aria-label="Decrease quantity">&#8722;</button><span class="wf-qty-num" data-wf-qty-num>'+esc(e.text||'1')+'</span><button type="button" data-wf-qty-plus aria-label="Increase quantity">+</button></div>')});
 
 /* A form wrapper lets the runtime validate locally, while the existing
@@ -1640,23 +1640,158 @@ const RESPONSIVE_CSS = `@media (max-width:1024px){${compactTablet('.wf-page')}}
 @media (max-width:640px){${compactMobile('.wf-page')}}`;
 function canvasDeviceCSS() { return compactTablet('#canvas.dev-t') + compactMobile('#canvas.dev-m'); }
 
-/* ---------- Device overrides ---------- */
-function overrideDecls(r) {
-  let s = '';
-  if (!r) return s;
-  if (r.hide) s += 'display:none!important;';
-  if (r.order !== undefined && r.order !== '') s += `order:${parseInt(r.order, 10) || 0}!important;`;
-  if (r.w) s += `width:${clamp(parseInt(r.w, 10) || 100, 10, 100)}%!important;`;
-  if (r.align === 'left') s += 'align-self:flex-start!important;';
-  else if (r.align === 'right') s += 'align-self:flex-end!important;';
-  else if (r.align === 'center') s += 'align-self:center!important;';
-  if (r.gap !== undefined && r.gap !== '') s += `margin-top:${parseInt(r.gap, 10) || 0}px!important;`;
-  if (r.fs) s += `font-size:${clamp(parseInt(r.fs, 10) || 16, 8, 120)}px!important;`;
-  if (r.ta) s += `text-align:${/^(left|center|right|justify)$/.test(r.ta) ? r.ta : 'left'}!important;`;
-  if (r.pad !== undefined && r.pad !== '') s += `padding:${parseInt(r.pad, 10) || 0}px!important;`;
-  if (r.mt !== undefined && r.mt !== '') s += `margin-top:${parseInt(r.mt, 10) || 0}px!important;`;
-  if (r.css) s += splitCssDecls(String(r.css)).map(x => /!\s*important\s*$/i.test(x) ? x : x + '!important').join(';') + ';';
-  return s;
+/* ---------- Device overrides ----------
+   A tablet or mobile rule can hold any style field from the Inspector plus
+   the layout fields below. The same declaration builder feeds the canvas
+   preview and the exported media queries, so both always agree. */
+const RESP_LAYOUT_KEYS = ['hide', 'order', 'w', 'gap', 'mt', 'align', 'css'];
+const RESP_STYLE_KEYS = ['ff', 'fs', 'fw', 'col', 'bg', 'gr', 'nobg', 'pad', 'pt', 'pr', 'pb', 'pl', 'm', 'br', 'brc', 'bd', 'bt', 'bright', 'bb', 'bleft', 'bs', 'mxw', 'miw', 'minh', 'maxh', 'lh', 'ls', 'ta', 'op', 'tf', 'fi', 'tr', 'bm', 'an', 'ov', 'fsi', 'tdu', 'tds', 'tsh', 'bf', 'cp', 'tt', 'ws', 'wb', 'cols', 'lst', 'ppe', 'usel', 'dis', 'cgap', 'ai', 'jc', 'fdir', 'gcols', 'pos', 'top', 'right', 'bottom', 'left', 'obf', 'obp', 'asp', 'cur'];
+const RESP_TYPO_PROPS = { 'font-family': 1, 'font-size': 1, 'font-weight': 1, color: 1, 'line-height': 1, 'letter-spacing': 1, 'text-align': 1, 'text-shadow': 1, 'font-style': 1, 'text-decoration-line': 1, 'text-transform': 1, 'white-space': 1, 'word-break': 1 };
+const RESP_SKIN_PROPS = { background: 1, color: 1, border: 1, 'border-top': 1, 'border-right': 1, 'border-bottom': 1, 'border-left': 1, 'border-radius': 1, 'box-shadow': 1, padding: 1, 'padding-top': 1, 'padding-right': 1, 'padding-bottom': 1, 'padding-left': 1 };
+const RESP_FIELDS = RESP_LAYOUT_KEYS.concat(RESP_STYLE_KEYS);
+const RESP_NUM_RULES = { order: [0, 9999, true], w: [10, 100], gap: [0, 400], mt: [0, 400], fs: [8, 160], op: [0, 100] };
+const RESP_BOOL_KEYS = ['nobg', 'fsi', 'tdu', 'tds'];
+const RESP_ENUM_KEYS = { align: ['left', 'center', 'right'], ta: ['left', 'center', 'right', 'justify'] };
+const RESP_STR_KEYS = ['ff', 'fw', 'col', 'bg', 'gr', 'pt', 'pr', 'pb', 'pl', 'm', 'brc', 'bd', 'bt', 'bright', 'bb', 'bleft', 'bs', 'mxw', 'miw', 'minh', 'maxh', 'lh', 'ls', 'tf', 'fi', 'tr', 'bm', 'an', 'ov', 'tsh', 'bf', 'cp', 'tt', 'ws', 'wb', 'cols', 'lst', 'ppe', 'usel', 'dis', 'cgap', 'ai', 'jc', 'fdir', 'gcols', 'pos', 'top', 'right', 'bottom', 'left', 'obf', 'obp', 'asp', 'cur'];
+function respRule(el, dev) {
+  if (!el || (dev !== 't' && dev !== 'm')) return {};
+  const rules = el.rules && typeof el.rules === 'object' ? el.rules : {};
+  const newer = rules[dev] || rules[dev === 't' ? 'tablet' : 'mobile'];
+  const older = el.resp && el.resp[dev] && typeof el.resp[dev] === 'object' ? el.resp[dev] : null;
+  return Object.assign({}, newer && typeof newer === 'object' ? newer : {}, older || {});
+}
+function respPx(v) {
+  const s = String(v == null ? '' : v).trim();
+  return /^-?\d+(?:\.\d+)?$/.test(s) ? s + 'px' : len(v);
+}
+function respStylePairs(r, el) {
+  const out = [];
+  if (!r) return out;
+  const has = k => r[k] !== undefined && r[k] !== null && r[k] !== '';
+  const add = (p, v) => { if (v !== undefined && v !== null && v !== '') out.push([p, String(v)]); };
+  const truthy = v => v === true || v === 'true' || v === 1 || v === '1';
+  if (has('ff')) add('font-family', r.ff);
+  if (has('fs')) add('font-size', respPx(r.fs));
+  if (has('fw')) add('font-weight', r.fw);
+  if (has('col')) add('color', r.col);
+  if (truthy(r.nobg)) add('background', 'transparent');
+  else if (has('gr')) add('background', r.gr);
+  else if (has('bg')) add('background', r.bg);
+  else if (r.nobg === false || r.nobg === 'false') { const b = (el && (el.gr || el.bg)) || ''; if (b) add('background', b); }
+  if (has('pad')) add('padding', len(r.pad));
+  if (has('pt')) add('padding-top', len(r.pt));
+  if (has('pr')) add('padding-right', len(r.pr));
+  if (has('pb')) add('padding-bottom', len(r.pb));
+  if (has('pl')) add('padding-left', len(r.pl));
+  if (has('m')) add('margin', len(r.m));
+  if (has('br')) add('border-radius', respPx(r.br));
+  if (has('brc')) add('border-radius', len(r.brc));
+  if (has('bd')) add('border', bdval(r.bd));
+  if (has('bt')) add('border-top', bdval(r.bt));
+  if (has('bright')) add('border-right', bdval(r.bright));
+  if (has('bb')) add('border-bottom', bdval(r.bb));
+  if (has('bleft')) add('border-left', bdval(r.bleft));
+  if (has('bs')) add('box-shadow', r.bs);
+  if (has('mxw')) add('max-width', len(r.mxw));
+  if (has('miw')) add('min-width', len(r.miw));
+  if (has('minh')) add('min-height', len(r.minh));
+  if (has('maxh')) add('max-height', len(r.maxh));
+  if (has('lh')) add('line-height', r.lh);
+  if (has('ls')) add('letter-spacing', len(r.ls));
+  if (has('ta')) add('text-align', r.ta);
+  if (has('op')) { const n = Number(r.op); add('opacity', isFinite(n) ? String(clamp(n, 0, 100) / 100) : r.op); }
+  if (has('tf')) add('transform', r.tf);
+  if (has('fi')) add('filter', r.fi);
+  if (has('tr')) add('transition', r.tr);
+  if (has('bm')) add('mix-blend-mode', r.bm);
+  if (has('an')) add('animation', r.an);
+  if (has('ov')) add('overflow', r.ov);
+  if (has('fsi')) add('font-style', truthy(r.fsi) ? 'italic' : 'normal');
+  if (has('tdu') || has('tds')) {
+    const list = [];
+    if (truthy(r.tdu)) list.push('underline');
+    if (truthy(r.tds)) list.push('line-through');
+    add('text-decoration-line', list.length ? list.join(' ') : 'none');
+  }
+  if (has('tsh')) add('text-shadow', r.tsh);
+  if (has('bf')) { add('-webkit-backdrop-filter', r.bf); add('backdrop-filter', r.bf); }
+  if (has('cp')) add('clip-path', r.cp);
+  if (has('tt')) add('text-transform', r.tt);
+  if (has('ws')) add('white-space', r.ws);
+  if (has('wb')) add('word-break', r.wb);
+  if (has('cols')) add('columns', r.cols);
+  if (has('lst')) add('list-style', r.lst);
+  if (has('ppe')) add('pointer-events', r.ppe);
+  if (has('usel')) add('user-select', r.usel);
+  if (has('dis')) add('display', r.dis);
+  if (has('cgap')) add('gap', len(r.cgap));
+  if (has('ai')) add('align-items', r.ai);
+  if (has('jc')) add('justify-content', r.jc);
+  if (has('fdir')) add('flex-direction', r.fdir);
+  if (has('gcols')) add('grid-template-columns', r.gcols);
+  if (has('obf')) add('object-fit', r.obf);
+  if (has('obp')) add('object-position', r.obp);
+  if (has('asp')) add('aspect-ratio', r.asp);
+  if (has('pos')) add('position', r.pos);
+  if (has('top')) add('top', len(r.top));
+  if (has('right')) add('right', len(r.right));
+  if (has('bottom')) add('bottom', len(r.bottom));
+  if (has('left')) add('left', len(r.left));
+  if (has('cur')) add('cursor', r.cur);
+  return out;
+}
+/* Device custom CSS is declarations only. Strip anything that could close the
+   style element or break out of the rule, and keep the same limits everywhere. */
+function respSafeCss(v){
+  let s = String(v==null?'':v);
+  s = s.replace(/<\s*(script|style)\b[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi,'').replace(/<\/?\s*(?:script|style)\b[^>]*>/gi,'').replace(/<!--[\s\S]*?-->/g,'');
+  return s.replace(/[{}]/g,';').replace(/[<>]/g,'').slice(0,4000).trim();
+}
+function respCleanText(v, max) {
+  return String(v == null ? '' : v).replace(/[<>{};\r\n]/g, '').trim().slice(0, max || 200);
+}
+/* One cleaner for the studio, the importer and the responsive panel. It drops
+   unknown keys, clamps numbers and strips unsafe characters from text and CSS. */
+function cleanDeviceBucket(b) {
+  if (!b || typeof b !== 'object' || Array.isArray(b)) return null;
+  const out = {};
+  if (b.hide === true || b.hide === 'true') out.hide = true;
+  Object.keys(RESP_NUM_RULES).forEach(k => {
+    const v = b[k];
+    if (v === undefined || v === null || v === '' || (typeof v !== 'number' && typeof v !== 'string')) return;
+    const n = parseFloat(v);
+    if (!isFinite(n)) return;
+    const rule = RESP_NUM_RULES[k];
+    out[k] = clamp(rule[2] ? Math.round(n) : n, rule[0], rule[1]);
+  });
+  Object.keys(RESP_ENUM_KEYS).forEach(k => {
+    if (RESP_ENUM_KEYS[k].indexOf(b[k]) >= 0) out[k] = b[k];
+  });
+  RESP_BOOL_KEYS.forEach(k => {
+    if (b[k] === true || b[k] === 'true' || b[k] === false || b[k] === 'false') out[k] = b[k] === true || b[k] === 'true';
+  });
+  ['br', 'pad'].forEach(k => {
+    const v = b[k];
+    if (v === undefined || v === null || v === '' || (typeof v !== 'number' && typeof v !== 'string')) return;
+    if (/^-?\d+(?:\.\d+)?$/.test(String(v).trim())) {
+      const n = parseFloat(v);
+      if (isFinite(n)) out[k] = clamp(n, 0, 500);
+    } else {
+      const s = respCleanText(v, 80);
+      if (s) out[k] = s;
+    }
+  });
+  RESP_STR_KEYS.forEach(k => {
+    const v = b[k];
+    if (v === undefined || v === null || v === '' || (typeof v !== 'string' && typeof v !== 'number')) return;
+    const s = respCleanText(v, 200);
+    if (s) out[k] = s;
+  });
+  if (typeof b.css === 'string') {
+    const c = respSafeCss(b.css);
+    if (c) out.css = c;
+  }
+  return Object.keys(out).length ? out : null;
 }
 /* Split declarations on top level semicolons only, so url(data:...;base64,...)
    and quoted values stay in one piece. */
@@ -1672,22 +1807,76 @@ function splitCssDecls(css){
   out.push(css.slice(start));
   return out.map(x=>x.trim()).filter(Boolean);
 }
+function respImportant(pairs) { return pairs.map(x => x[0] + ':' + x[1] + '!important').join(';'); }
+function respCssFor(el, dev, wrapSel, opts) {
+  if (!el || !wrapSel) return '';
+  const r = respRule(el, dev);
+  const blocks = [];
+  const lay = [];
+  if (r.hide === true || r.hide === 'true') lay.push(['display', 'none']);
+  if (r.order !== undefined && r.order !== null && r.order !== '' && isFinite(parseInt(r.order, 10))) lay.push(['order', String(parseInt(r.order, 10))]);
+  if (r.w !== undefined && r.w !== null && r.w !== '') { const n = parseFloat(r.w); if (isFinite(n)) lay.push(['width', clamp(n, 10, 100) + '%']); }
+  if (r.align === 'left' || r.align === 'center' || r.align === 'right') lay.push(['align-self', r.align === 'left' ? 'flex-start' : r.align === 'right' ? 'flex-end' : 'center']);
+  const mt = r.gap !== undefined && r.gap !== null && r.gap !== '' ? r.gap : (r.mt !== undefined && r.mt !== null && r.mt !== '' ? r.mt : null);
+  if (mt !== null) { const n = parseInt(mt, 10); if (isFinite(n)) lay.push(['margin-top', clamp(n, 0, 400) + 'px']); }
+  const safeCss = respSafeCss(r.css);
+  const cssDecls = safeCss ? splitCssDecls(safeCss).filter(x => x.indexOf(':') > 0).map(x => /!\s*important\s*$/i.test(x) ? x : x + '!important') : [];
+  /* The canvas keeps width, order, alignment and spacing on the wrapper itself,
+     so its preview only needs custom declarations there. */
+  const skipLayout = !!(opts && opts.skipLayout);
+  const layCss = skipLayout ? '' : respImportant(lay);
+  if (layCss || cssDecls.length) blocks.push(wrapSel + '{' + (layCss ? layCss + (cssDecls.length ? ';' : '') : '') + cssDecls.join(';') + '}');
+  const pairs = respStylePairs(r, el);
+  if (!pairs.length) return blocks.join('\n');
+  const typo = pairs.filter(x => RESP_TYPO_PROPS[x[0]]);
+  if (BTN_TYPES[el.type]) {
+    const nonSkin = pairs.filter(x => !RESP_SKIN_PROPS[x[0]]);
+    if (nonSkin.length) blocks.push(wrapSel + ' [data-wf-box]{' + respImportant(nonSkin) + '}');
+    blocks.push(wrapSel + ' [data-wf-btn]{' + respImportant(pairs) + '}');
+  } else {
+    /* Image fit and position belong on the image itself, not only the wrapper. */
+    const imgPairs = pairs.filter(x => x[0] === 'object-fit' || x[0] === 'object-position');
+    const boxPairs = pairs.filter(x => x[0] !== 'object-fit' && x[0] !== 'object-position');
+    if (boxPairs.length) blocks.push(wrapSel + ' [data-wf-box]{' + respImportant(boxPairs) + '}');
+    if (imgPairs.length) blocks.push(wrapSel + ' img{' + respImportant(imgPairs) + '}');
+  }
+  if (typo.length) {
+    const textSel = wrapSel + ' :is(h1,h2,h3,h4,h5,h6,p,li,blockquote,figcaption,td,th,label,legend,span,a,button,.lead,.eyebrow,.tiny,.h,.kpi,.btn)';
+    blocks.push(textSel + '{' + respImportant(typo) + '}');
+  }
+  return blocks.join('\n');
+}
 function deviceRules(pages) {
   let t = '', m = '';
-  (pages || []).forEach(p => (p.els || []).forEach(el => {
-    if (!el || !el.id) return;
-    /* `resp` is the editor's established model; `rules` is the public
-       breakpoint contract used by the responsive panel and imports. */
-    const rules = el.rules || {};
-    const resp = {
-      t: Object.assign({}, rules.t || rules.tablet || {}, (el.resp && el.resp.t) || {}),
-      m: Object.assign({}, rules.m || rules.mobile || {}, (el.resp && el.resp.m) || {})
+  (pages || []).forEach(p => {
+    const list = (p.els || []).filter(el => el && el.id);
+    const selOf = el => {
+      const id = String(el.id).replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+      return '.wf-page .page > [data-wf-id="' + id + '"]';
     };
-    const a = overrideDecls(resp.t), b = overrideDecls(resp.m);
-    if (a) t += `[data-wf-id="${el.id}"]{${a}}`;
-    if (b) m += `[data-wf-id="${el.id}"]{${b}}`;
-  }));
-  return (t ? `@media (max-width:1024px){${t}}` : '') + (m ? `@media (max-width:640px){${m}}` : '');
+    ['t', 'm'].forEach(dev => {
+      const ordered = el => {
+        const r = respRule(el, dev);
+        return r.order !== undefined && r.order !== null && r.order !== '' && isFinite(parseInt(r.order, 10));
+      };
+      /* CSS order defaults to 0. When any block on this screen has an order,
+         every other block needs its natural index so the export matches the canvas. */
+      const anyOrder = list.some(ordered);
+      let css = '';
+      list.forEach((el, i) => {
+        const sel = selOf(el);
+        const rule = respCssFor(el, dev, sel);
+        if (rule) css += rule + '\n';
+        if (anyOrder && !ordered(el)) css += sel + '{order:' + i + '!important}\n';
+      });
+      if (!css) return;
+      if (dev === 't') t += css; else m += css;
+    });
+  });
+  /* Tablet overrides stop at 640px so they do not leak into the phone layout.
+     The canvas treats each screen's overrides as independent, and the export
+     uses the same rule. Automatic compact styles still cascade as before. */
+  return (t ? `@media (min-width:641px) and (max-width:1024px){${t}}` : '') + (m ? `@media (max-width:640px){${m}}` : '');
 }
 
 /* ---------- Export trimming ----------
@@ -2411,7 +2600,7 @@ if (typeof document !== 'undefined' && document.head) {
 window.StudioData = {
   REG, TPL, TPL_THEMES, SHADOWS, tokenVars, freshTheme, tplTheme, tplPages, tplCounts, templatePages, elFromTemplate,
   cs, S, D, T, esc, split, mix, hexToRgb, normalizeHex, clamp, elHeight, fitImages, isDemoMedia, swapMedia, blockHtml,
-  BLOCK_CSS, RUNTIME_CSS, RESPONSIVE_CSS, ANIM_CSS, FONT_LINK, canvasDeviceCSS, deviceRules, richHtml,
+  BLOCK_CSS, RUNTIME_CSS, RESPONSIVE_CSS, ANIM_CSS, FONT_LINK, canvasDeviceCSS, deviceRules, respRule, respCssFor, respSafeCss, cleanDeviceBucket, RESP_FIELDS, RESP_STYLE_KEYS, richHtml,
   fontFiles, buildDoc, previewDoc, pageSection, elMarkup, siteRuntime, finalizeBlocks, lines, pairsOf,
   bind: function (o) {
     if (o.state) state = o.state;
