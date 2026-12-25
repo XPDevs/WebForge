@@ -121,9 +121,6 @@ It works from a folder, a static host or a USB stick. Keep the files together: t
 | `js/studio-responsive.js` | Desktop, tablet and mobile overrides with live preview and exported media rules |
 | `js/studio-update.js` | Version and service worker update detection |
 | `js/studio-backup.js` | Folder backups, backup restore, storage protection and undo history that survives a reload |
-| `js/wf-cloud.js` | Opt-in cloud backup to the user's own OneDrive or Google Drive, with Microsoft or Google sign-in, backup and restore |
-| `js/wf-cloud-config.js` | Public OAuth client IDs for Google Drive and Microsoft OneDrive, scopes and the WebForge folder name |
-| `cloud-callback.html` | Popup callback page for Microsoft sign-in with OAuth and PKCE |
 | `js/studio-codeconsole.js` | Code builder error console for preview errors and failed requests, plus the Format button |
 | `js/studio-phone.js` | Compact phone editing view for adding blocks, text, links and image edits, page switching, save, preview and publishing on small screens |
 | `css/fonts.css` | Local Inter, Bricolage Grotesque and JetBrains Mono font faces |
@@ -140,8 +137,6 @@ Host configuration files live in `export/`, not the project root. Copy the files
 | --- | --- |
 | `updates.json` | Latest published version, build and release notes |
 | `sw.js` | Offline cache, clean path mapping, legal pages and skip waiting support |
-| `cloud-callback.html` | Sign-in popup callback page for Microsoft OneDrive. Add its address to the Microsoft app registration. |
-| `CLOUD.md` | How to set up the Google Drive and Microsoft OneDrive client IDs for cloud backup |
 | `export/_redirects` | Clean URL rules for Netlify and Cloudflare Pages, including changelog, privacy, terms and sitemap |
 | `export/_headers` | Security and cache defaults for hosts that read it |
 | `export/netlify.toml` | Netlify build, redirect and header configuration |
@@ -565,7 +560,6 @@ Ten local tools in one dialog. Nothing is uploaded.
 - Component and asset writes retry three times. If the database still fails, the studio stops retrying and shows one warning that asks you to export the project.
 - Storage in IndexedDB with a local storage fallback, a saved size meter and storage warnings.
 - Folder backups: choose a folder once and the studio writes a full library copy there while work changes. Restore a backup file to merge its websites and assets back.
-- Opt-in cloud backup (experimental): Settings, Cloud backup signs in with Microsoft OneDrive or Google Drive and writes dated JSON backups to a WebForge folder in the user's own drive. It is off by default and loads no sign-in code until you turn it on. Back up now writes a copy at once; Restore latest adds the newest backup after a confirmation. See CLOUD.md for the client setup.
 - A storage protection request, so the browser keeps the library when disk space gets low.
 
 ### Updates and offline use

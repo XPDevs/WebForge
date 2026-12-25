@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Privacy Policy · WebForge Studio</title>
-<meta name="description" content="How WebForge Studio handles data: no account, no analytics, and your websites stored in your own browser. The optional cloud backup is off by default.">
+<meta name="description" content="How WebForge Studio handles data: no account, no analytics, no uploads, and your websites stored in your own browser.">
 <link rel="canonical" href="https://xpdevs.github.io/WebForge/privacy">
 <meta property="og:title" content="Privacy Policy · WebForge Studio">
-<meta property="og:description" content="How WebForge Studio handles data: no account, no analytics, and your websites stored in your own browser. The optional cloud backup is off by default.">
+<meta property="og:description" content="How WebForge Studio handles data: no account, no analytics, no uploads, and your websites stored in your own browser.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://xpdevs.github.io/WebForge/privacy">
 <meta property="og:site_name" content="WebForge Studio">
@@ -18,7 +18,7 @@
 <meta property="og:image:alt" content="The WebForge Studio editor on a light card, beside the words Build a website you own.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Privacy Policy · WebForge Studio">
-<meta name="twitter:description" content="How WebForge Studio handles data: no account, no analytics, and your websites stored in your own browser. The optional cloud backup is off by default.">
+<meta name="twitter:description" content="How WebForge Studio handles data: no account, no analytics, no uploads, and your websites stored in your own browser.">
 <meta name="twitter:image" content="https://xpdevs.github.io/WebForge/assets/og-image.png">
 <meta name="theme-color" content="#1a73e8">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -63,7 +63,7 @@
   </div>
 
   <article class="legal-doc">
-    <div class="chapter-kicker"><span>Legal</span><span class="dot"></span><span>Privacy</span><span class="dot"></span><span class="time">Last updated 23 December 2026</span></div>
+    <div class="chapter-kicker"><span>Legal</span><span class="dot"></span><span>Privacy</span><span class="dot"></span><span class="time">Last updated 18 December 2026</span></div>
     <h1>Privacy Policy</h1>
     <p class="chapter-lead">WebForge Studio is built to keep your work on your own machine. This policy explains what the studio stores in your browser, what it never sends anywhere, and the small number of third party requests a normal page load can make.</p>
 
@@ -76,11 +76,10 @@
     <div class="chapter-body">
       <h2 id="short-version">The short version</h2>
       <ul>
-        <li>There is no WebForge account, sign in or user profile. The optional cloud backup signs in with Microsoft or Google to your own drive.</li>
+        <li>There is no WebForge account, sign in or user profile.</li>
         <li>There is no analytics, advertising, session recording or tracking pixel.</li>
-        <li>Your websites stay in this browser unless you export them or turn on the optional cloud backup.</li>
+        <li>Your websites stay in this browser unless you export them.</li>
         <li>There is no WebForge application server that receives your projects.</li>
-        <li>The optional cloud backup is off by default. When you turn it on, the copy goes to your own OneDrive or Google Drive, not to WebForge.</li>
       </ul>
       <p>WebForge is a static website and an editor that runs in the browser. It has no backend database, so the usual reasons a design tool collects data do not apply here.</p>
 
@@ -92,17 +91,6 @@
         <li><strong>Offline application files.</strong> If you allow the service worker, Cache Storage keeps the studio files on your device so it can open without a connection.</li>
       </ul>
       <p>That data stays on your device until you delete a website from the dashboard, clear this site's data in your browser, or uninstall the app. Clearing site data is permanent unless you exported a project file or ZIP first. Export is the backup.</p>
-
-      <h2 id="cloud-backup">Optional cloud backup (experimental)</h2>
-      <p>The studio has an optional cloud backup. It is off until you turn it on in Settings, Cloud backup. When you turn it on:</p>
-      <ul>
-        <li>The studio signs in with Microsoft or Google, whichever you choose, and uses one folder in your own OneDrive or Google Drive called <strong>WebForge</strong>.</li>
-        <li>On Google Drive the app can only see files it created. On OneDrive the permission allows read and write to your drive; the app only creates and uses the WebForge folder.</li>
-        <li>The studio writes dated JSON backup files with your websites, media and components into that folder. The files are not encrypted, so your provider can read them like the rest of your drive.</li>
-        <li>Microsoft or Google processes that data under its own privacy policy. WebForge keeps no copy and has no server.</li>
-        <li>The sign-in token, and a Microsoft refresh token, stay in this browser tab. They are removed when the tab closes or when you turn cloud backup off.</li>
-      </ul>
-      <p>If you turn cloud backup off, no more files are sent. The files already in your drive stay there until you delete them.</p>
 
       <h2 id="not-collected">What we do not collect</h2>
       <ul>
@@ -120,13 +108,12 @@
         <li><strong>Sample media in templates.</strong> Some templates and blocks carry sample pictures from picsum.photos and i.pravatar.cc, and the embed block starts with a YouTube example. Those services receive a request when the store, the canvas or an exported page shows the sample. Replace the sample with your own media before you publish.</li>
         <li><strong>Links you follow.</strong> XPDevs, GitHub and any other link you choose open on their own sites under their own privacy policies.</li>
         <li><strong>Content you add.</strong> An image, script or embed you paste into a project can load from the address you supplied when the canvas or an exported page is viewed.</li>
-        <li><strong>Cloud backup sign-in and drive.</strong> Only if you turn on cloud backup and sign in. The studio loads the provider's sign-in code and talks to the OneDrive or Google Drive API. It does not load either one on a normal page load.</li>
         <li><strong>Forms and checkout.</strong> A form only posts to the endpoint you configure. A checkout you build only opens the payment link you provide. WebForge does not receive those submissions or payments.</li>
         <li><strong>The hosting provider.</strong> Whoever serves this website may keep standard access logs such as IP address, user agent and requested file. That is the host's processing, not a WebForge analytics system.</li>
       </ul>
 
       <h2 id="cookies">Cookies and local storage</h2>
-      <p>WebForge does not set advertising or analytics cookies. Browser storage is used only to run the studio: IndexedDB or local storage for projects and settings, and Cache Storage for offline files. If you choose a backup folder, the browser writes backup files to that folder; that folder backup is never uploaded. Cloud backup is separate and sends files only when you turn it on. Because that storage is functional rather than tracking, there is no tracking consent banner. Blocking site storage prevents projects from being saved.</p>
+      <p>WebForge does not set advertising or analytics cookies. Browser storage is used only to run the studio: IndexedDB or local storage for projects and settings, and Cache Storage for offline files. If you choose a backup folder, the browser writes backup files to that folder; they are never uploaded. Because that storage is functional rather than tracking, there is no tracking consent banner. Blocking site storage prevents projects from being saved.</p>
 
       <h2 id="choices">Your choices</h2>
       <ul>
@@ -134,7 +121,6 @@
         <li>Export a project file or ZIP before clearing anything you want to keep.</li>
         <li>Use a private window if you do not want the session saved on that device.</li>
         <li>Use Settings, Data to keep a folder backup and ask the browser to keep the library.</li>
-        <li>Use Settings, Cloud backup to save copies to your own OneDrive or Google Drive, or leave it off.</li>
       </ul>
 
       <h2 id="children">Children</h2>
