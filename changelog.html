@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Changelog · WebForge Studio</title>
-<meta name="description" content="Release notes for WebForge Studio: what changed in each version, from 3.7.0 to the current 3.12.3 build.">
+<meta name="description" content="Release notes for WebForge Studio: what changed in each version, from 3.7.0 to the current 3.12.4 build.">
 <link rel="canonical" href="https://xpdevs.github.io/WebForge/changelog">
 <meta property="og:title" content="Changelog · WebForge Studio">
-<meta property="og:description" content="Release notes for WebForge Studio: what changed in each version, from 3.7.0 to the current 3.12.3 build.">
+<meta property="og:description" content="Release notes for WebForge Studio: what changed in each version, from 3.7.0 to the current 3.12.4 build.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://xpdevs.github.io/WebForge/changelog">
 <meta property="og:site_name" content="WebForge Studio">
@@ -18,7 +18,7 @@
 <meta property="og:image:alt" content="The WebForge Studio editor on a light card, beside the words Build a website you own.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Changelog · WebForge Studio">
-<meta name="twitter:description" content="Release notes for WebForge Studio: what changed in each version, from 3.7.0 to the current 3.12.3 build.">
+<meta name="twitter:description" content="Release notes for WebForge Studio: what changed in each version, from 3.7.0 to the current 3.12.4 build.">
 <meta name="twitter:image" content="https://xpdevs.github.io/WebForge/assets/og-image.png">
 <meta name="theme-color" content="#1a73e8">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -73,21 +73,37 @@
   </div>
 
   <article class="legal-doc">
-    <div class="chapter-kicker"><span>Project</span><span class="dot"></span><span>Release notes</span><span class="dot"></span><span class="time">Current build 3.12.3</span></div>
+    <div class="chapter-kicker"><span>Project</span><span class="dot"></span><span>Release notes</span><span class="dot"></span><span class="time">Current build 3.12.4</span></div>
     <h1>Changelog</h1>
     <p class="chapter-lead">Every release of WebForge Studio, newest first. Each entry lists what changed and where to read more. The studio reads the latest entry from the same notes at <code>updates.json</code> when it checks for an update.</p>
 
     <div class="legal-meta">
-      <span>Current version 3.12.3</span>
+      <span>Current version 3.12.4</span>
       <span>Released 25 December 2026</span>
       <span>Free software under the GNU GPL v3</span>
     </div>
 
     <div class="chapter-body">
+      <section class="release-entry" aria-labelledby="v3124">
+        <div class="release-head">
+          <h2 id="v3124">3.12.4</h2>
+          <span class="badge badge-success">Latest</span>
+          <span class="release-date">25 December 2026</span>
+        </div>
+        <p>This stability and speed release fixes video and audio playback, checks media formats on import, adds in-browser conversion and tidies a few visual details.</p>
+        <ul>
+          <li><strong>Video and audio playback.</strong> Media blocks no longer carry a strict format attribute that could block a file the browser can play. Video and audio now play in the Preview and Review panels, and the playback controls work once you select the block on the canvas. A clip pauses when you close the preview or switch to Code mode.</li>
+          <li><strong>Format check on import.</strong> Every video and audio file is tested for real playback before it enters the library. Unsupported files such as AVI and WMA are not added. A dialog names the file, lists the supported video formats (MP4, WebM and M4V) or audio formats (MP3, WAV, OGG, M4A, FLAC and WebM), and offers Choose another file.</li>
+          <li><strong>Convert in the browser.</strong> Playable files outside the recommended list, such as MOV, MKV and Opus, offer a conversion. Video converts to WebM or MP4 and audio converts to WebM, OGG, M4A or WAV, whichever the browser supports. Progress is shown, the converted file is checked before import, and errors stay in the dialog without crashing the studio. Conversion streams small Blobs and the studio JavaScript heap stays under 20 MB.</li>
+          <li><strong>Lighter and faster.</strong> Format checks read metadata only, conversion streams small Blobs, and the studio pauses canvas media when Preview, Review or Code mode opens. Saved templates in the template store appear at once while links for large media load in the background.</li>
+          <li><strong>Visual touch ups.</strong> The Preview and Review bar labels have a stronger contrast and a larger size, the home page shows the correct version, and the asset library explains which formats play.</li>
+          <li><strong>Offline cache.</strong> The offline cache moves to version 46 for this release.</li>
+        </ul>
+      </section>
+
       <section class="release-entry" aria-labelledby="v3123">
         <div class="release-head">
           <h2 id="v3123">3.12.3</h2>
-          <span class="badge badge-success">Latest</span>
           <span class="release-date">25 December 2026</span>
         </div>
         <p>This release adds My Templates, a history panel and chunked video and audio imports up to 1 GB.</p>

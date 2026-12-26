@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="wf-version" content="3.12.3">
+<meta name="wf-version" content="3.12.4">
 <title>WebForge Studio — the editor</title>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <meta name="description" content="A local-first visual website builder. Start from a blank page or 276 templates, import an existing HTML site, add responsive rules, then export clean HTML and CSS you can host anywhere. No account, tracking or AI.">
@@ -587,7 +587,7 @@ body.wf-resizing,body.wf-resizing *{cursor:var(--wf-rs-cursor,nwse-resize)!impor
 .pv-top .pv-seg{display:flex;background:#0f1217;border:1px solid #2a313c;border-radius:7px;padding:2px}
 .pv-top .pv-seg button{height:26px;padding:0 10px;border-radius:5px;font-size:11px;font-weight:600;color:#9aa5b5}
 .pv-top .pv-seg button.on{background:#2c3442;color:#fff}
-.pv-top .pv-label{font-family:var(--mo);font-size:9px;color:#7d8899;letter-spacing:.04em}
+.pv-top .pv-label{font-family:var(--mo);font-size:10px;color:#aeb9c9;letter-spacing:.04em}
 .pv-top select{height:28px;background:#0f1217;border:1px solid #2a313c;border-radius:6px;color:#dfe5ee;font-size:11px;padding:0 7px}
 .pv-top .btn{background:#222935;border-color:#333c4a;color:#e7ebf2;height:28px;font-size:11px}
 .pv-top .btn:hover{background:#2c3442}
@@ -644,6 +644,13 @@ body.wf-resizing,body.wf-resizing *{cursor:var(--wf-rs-cursor,nwse-resize)!impor
 #right .panel-tabs .ptab{font-size:10px}
 #right .panel-tabs{gap:1px;padding:7px 6px}
 #m-confirm{z-index:10050}
+#wfMediaDialog{z-index:10060}
+#wfMediaDialog .mfmt{display:flex;flex-wrap:wrap;gap:6px;margin:7px 0 10px}
+#wfMediaDialog .mfmt span{font-family:var(--mo);font-size:10px;font-weight:700;letter-spacing:.05em;background:var(--sf2);border:1px solid var(--line);border-radius:5px;padding:4px 8px;color:var(--ink2)}
+#wfMediaDialog .mfmt-note{font-size:11px;color:var(--mu);line-height:1.55;margin:8px 0 0}
+#wfMediaDialog .mprog{height:8px;background:var(--sf2);border:1px solid var(--line);border-radius:99px;overflow:hidden;margin:4px 0 8px}
+#wfMediaDialog .mprog i{display:block;height:100%;width:0;background:var(--ac);border-radius:99px;transition:width .15s linear}
+#wfMediaDialog .mprog-txt{font-family:var(--mo);font-size:10.5px;color:var(--ink2)}
 /* studio tools */
 .tool-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .tool-grid.two{grid-template-columns:1fr 1fr}
@@ -1794,11 +1801,11 @@ html[dir="rtl"] #canvas #hint{direction:rtl}
           <button class="btn sm" id="assetUploadBtn">Upload files</button>
           <button class="btn sm" id="assetUnusedBtn">Show unused</button>
         </div>
-        <input type="file" id="assetInput" accept="image/*,video/*,audio/*,.svg,.woff,.woff2,.ttf,.otf" multiple style="display:none">
+        <input type="file" id="assetInput" accept="image/*,video/*,audio/*,.svg,.woff,.woff2,.ttf,.otf,.mp4,.m4v,.webm,.mov,.qt,.mkv,.avi,.wmv,.flv,.3gp,.mpg,.mpeg,.ts,.ogv,.mp3,.wav,.ogg,.oga,.m4a,.flac,.aac,.wma,.aiff,.aif,.opus,.weba" multiple style="display:none">
         <div class="meta-box" id="libSummary" style="margin:8px 0">No assets yet.</div>
         <div class="meta-box" id="assetProgress" role="status" aria-live="polite" hidden style="margin:0 0 8px"></div>
         <div class="lib-grid" id="libList"></div>
-        <div class="theme-note">Assets are read in this browser and kept in its database. Upload images, video, audio and fonts. Insert or replace pictures, video and audio on matching blocks, check size and usage, and remove what you do not need. The export carries the file data itself. Images, SVG and fonts can be up to 25 MB each. Video and audio files can be up to 1 GB each. Files above 2 MB are saved in 8 MB chunks, so large media does not slow the studio or the browser.</div>
+        <div class="theme-note">Assets are read in this browser and kept in its database. Upload images, video, audio and fonts. Insert or replace pictures, video and audio on matching blocks, check size and usage, and remove what you do not need. The export carries the file data itself. Images, SVG and fonts can be up to 25 MB each. Video and audio files can be up to 1 GB each. Files above 2 MB are saved in 8 MB chunks, so large media does not slow the studio or the browser. Video plays in MP4, WebM and M4V. Audio plays in MP3, WAV, OGG, M4A, FLAC and WebM. Other formats are checked on import: files that do not play are not added, and playable files outside the list offer a conversion when the browser can do it.</div>
       </div>
       <div class="page-sec">
         <h4>Media on this page</h4>
@@ -2357,7 +2364,7 @@ html[dir="rtl"] #canvas #hint{direction:rtl}
     <button class="btn" id="pvPrint">Print</button>
     <button class="btn pv-close" id="pvClose">Close preview</button>
   </div>
-  <div class="pv-stage" id="pvStage"><div class="pv-device" id="pvDevice"><div class="pv-chrome"><i></i><i></i><i></i><span class="pv-url" id="pvUrl">yoursite.example</span></div><div class="pv-bezel"><iframe id="pvFrame" title="Live site preview" sandbox="allow-scripts allow-forms"></iframe></div></div></div>
+  <div class="pv-stage" id="pvStage"><div class="pv-device" id="pvDevice"><div class="pv-chrome"><i></i><i></i><i></i><span class="pv-url" id="pvUrl">yoursite.example</span></div><div class="pv-bezel"><iframe id="pvFrame" title="Live site preview" sandbox="allow-scripts allow-forms allow-same-origin"></iframe></div></div></div>
 </div>
 
 <div id="review" aria-hidden="true">
@@ -2371,7 +2378,7 @@ html[dir="rtl"] #canvas #hint{direction:rtl}
     <button class="btn sm" type="button" id="rvOpen">Open in a tab</button>
     <button class="btn sm" type="button" id="rvClose">Close</button>
   </div>
-  <iframe id="rvFrame" title="Site review" sandbox="allow-scripts allow-forms"></iframe>
+  <iframe id="rvFrame" title="Site review" sandbox="allow-scripts allow-forms allow-same-origin"></iframe>
 </div>
 
 <div id="ctxMenu" class="ctx-menu" role="menu" aria-label="Block menu" hidden></div>
@@ -2381,6 +2388,7 @@ html[dir="rtl"] #canvas #hint{direction:rtl}
 <script src="js/studio-content.js"></script>
 <script src="js/studio-templates.js"></script>
 <script src="js/studio-mytemplates.js"></script>
+<script src="js/studio-media.js"></script>
 <script src="js/studio-i18n.js"></script>
 <script src="js/wf-backend.js"></script>
 <script>
@@ -3134,14 +3142,17 @@ function render(){
 
     const content=document.createElement('div');
     content.className='cel-content';
+    /* A selected video or audio block takes pointer events so its own playback
+       controls work. Other blocks let the canvas drag the block as before. */
+    const interactive=(el.type==='video'||el.type==='audio')&&selSet.includes(el.id)&&!el.locked;
     const scPct=(el.fit!=='reflow'&&el.scPct)?clamp(+el.scPct,35,300):100;
     const sc=scPct/100;
     /* Browsers do not scale percentage-sized boxes with zoom, so the inner box gets
        an explicit pixel width and is then zoomed back out to the frame. */
     if(sc!==1&&!flow){
-      content.style.cssText='width:'+((el.w||320)/sc)+'px;height:'+(typeof el.h==='number'?(el.h/sc)+'px':'auto')+';overflow:hidden;pointer-events:none;zoom:'+sc;
+      content.style.cssText='width:'+((el.w||320)/sc)+'px;height:'+(typeof el.h==='number'?(el.h/sc)+'px':'auto')+';overflow:hidden;pointer-events:none;zoom:'+sc+(interactive?';pointer-events:auto':'');
     }else{
-      content.style.cssText='width:100%;height:100%;overflow:hidden;pointer-events:none;'+(sc!==1?'zoom:'+sc:'');
+      content.style.cssText='width:100%;height:100%;overflow:hidden;pointer-events:none;'+(sc!==1?'zoom:'+sc:'')+(interactive?';pointer-events:auto':'');
     }
     if(el.forceCol&&el.col){content.style.color=el.col;content.classList.add('wf-col')}
     content.dataset.fit=el.fit||'stretch';
@@ -3165,6 +3176,7 @@ function render(){
     }
     wrap.addEventListener('mousedown',ev=>{
       if(ev.target.closest('.rh')||ev.target.closest('.el-tools'))return;
+      if(ev.target.closest('video,audio'))return;
       if(flow){ev.preventDefault();select(el.id);if(!el.locked)startFlowDrag(ev,el.id);return}
       if(el.locked){select(el.id,ev.shiftKey);return;}
       ev.preventDefault();
@@ -4819,9 +4831,15 @@ function toast(){}
 
 /* Preview and export actions */
 let pvDev=1280,pvSlug='';
+/* Stop any video or audio playing on the canvas before a preview or the code
+   view opens, so the same clip is never decoded twice at once. */
+function pauseCanvasMedia(){
+  try{qa('#canvas video, #canvas audio').forEach(m=>{try{if(!m.paused)m.pause()}catch(e){}})}catch(e){}
+}
 async function openPreview(dev){
   if(dev)pvDev=dev;
   if(!state.pages.length)return toast('Add a page first');
+  pauseCanvasMedia();
   const sel=$('pvPage');
   sel.innerHTML=state.pages.map(p=>`<option value="${esc(p.slug)}">${esc(p.name)}</option>`).join('');
   if(!state.pages.some(p=>p.slug===pvSlug))pvSlug=curPage().slug;
@@ -4871,6 +4889,7 @@ async function reviewPage(slug){
 }
 function openReview(){
   if(!state.pages.length)return toast('Add a page first');
+  pauseCanvasMedia();
   if(!state.pages.some(p=>p.slug===rvSlug))rvSlug=curPage().slug;
   $('rvTitle').textContent=state.name||'Review';
   $('rvPage').innerHTML=state.pages.map(p=>`<option value="${esc(p.slug)}">${esc(p.name)}</option>`).join('');
@@ -5124,9 +5143,13 @@ function prepareExport(){
   refreshExportPreview();
   refreshSplitPreview();
 }
+function closePreview(){
+  try{const f=$('pvFrame');if(f){try{f.contentDocument.querySelectorAll('video,audio').forEach(m=>{try{m.pause()}catch(e){}})}catch(e){}f.srcdoc=''}}catch(e){}
+  $('preview').classList.remove('open');
+}
 function initOutput(){
   $('previewBtn').addEventListener('click',()=>openPreview(state.vp==='m'?390:state.vp==='t'?834:1280));
-  $('pvClose').addEventListener('click',()=>$('preview').classList.remove('open'));
+  $('pvClose').addEventListener('click',closePreview);
   $('pvPrint').addEventListener('click',()=>{try{$('pvFrame').contentWindow.focus();$('pvFrame').contentWindow.print()}catch(e){toast('Printing is blocked in this browser')}});
   $('pvOpenTab').addEventListener('click',previewTab);
   $('pvRefresh').addEventListener('click',()=>openPreview(pvDev));
@@ -5546,6 +5569,7 @@ const ASSET_MAX_BYTES=25*1024*1024,MEDIA_MAX_BYTES=1024*1024*1024,MEDIA_INLINE_M
    photo also keeps up to three smaller copies, so an export can offer real
    responsive image sets. Video, audio, fonts and other files are kept as they are. */
 function mediaTypeOf(file){
+  if(window.WFMedia&&WFMedia.typeOf){const via=WFMedia.typeOf(file);if(via)return via}
   const raw=String((file&&file.type)||'').toLowerCase();
   const m=String((file&&file.name)||'').toLowerCase().match(/\.([a-z0-9]+)$/);const k=m?m[1]:'';
   const guessed=({png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',gif:'image/gif',svg:'image/svg+xml',avif:'image/avif',bmp:'image/bmp',mp4:'video/mp4',webm:'video/webm',mov:'video/quicktime',m4v:'video/mp4',ogv:'video/ogg',mp3:'audio/mpeg',wav:'audio/wav',ogg:'audio/ogg',m4a:'audio/mp4',flac:'audio/flac',aac:'audio/aac'}[k])||'';
@@ -5817,8 +5841,9 @@ function extOf(name){const m=String(name||'').match(/\.([a-z0-9]+)$/i);return m?
 function assetKindOf(a){
   const t=String((a&&a.type)||'').toLowerCase(),n=String((a&&a.name)||'').toLowerCase();
   if(/^image\//.test(t)||/\.(svg|png|jpe?g|gif|webp|avif|bmp)$/.test(n))return 'image';
-  if(/^video\//.test(t)||/\.(mp4|webm|mov|m4v|ogv)$/.test(n))return 'video';
-  if(/^audio\//.test(t)||/\.(mp3|wav|ogg|m4a|flac|aac)$/.test(n))return 'audio';
+  if(window.WFMedia&&WFMedia.kindOf){const mk=WFMedia.kindOf(a);if(mk)return mk}
+  if(/^video\//.test(t)||/\.(mp4|webm|mov|m4v|ogv|mkv|avi|wmv|flv|3gp|mpg|mpeg|ts)$/.test(n))return 'video';
+  if(/^audio\//.test(t)||/\.(mp3|wav|ogg|m4a|flac|aac|wma|opus|aiff|aif|amr|weba|mka)$/.test(n))return 'audio';
   return 'file';
 }
 function renderLibrary(){
@@ -5879,6 +5904,36 @@ function insertAsset(id,replaceOnly){
   addEl('img',{src:a.data,alt:baseName,nobg:true});
   save();
 }
+/* Store one picture, font or media file in the shared library. Video and audio
+   files over 2 MB are split into 8 MB blobs. Returns added, dupe or skipped. */
+async function importLibraryFile(f,setProg){
+  if(f.size>assetLimitOf(f))return 'skipped';
+  const kind=assetKindOf({name:f.name,type:mediaTypeOf(f)});
+  if((kind==='video'||kind==='audio')&&f.size>MEDIA_INLINE_MAX){
+    const id='a'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+    const type=mediaTypeOf(f);
+    if(assetsCache.some(a=>a.chunked&&a.name===f.name&&Number(a.size)===f.size&&(a.type||'')===type))return 'dupe';
+    try{
+      if(setProg)setProg('Importing '+f.name+', 0%');
+      const chunks=await saveMediaChunks(id,f,p=>{if(setProg)setProg('Importing '+f.name+', '+Math.round(p*100)+'%')});
+      persistAsset({id,name:f.name,type,size:f.size,hash:'m_'+f.size+'_'+id,chunked:true,chunks,chunkSize:MEDIA_CHUNK_BYTES,w:0,h:0,variants:null,created:Date.now()});
+      await ensureMediaUrl(id);
+      return 'added';
+    }catch(err){
+      try{await deleteMediaChunks(id)}catch(e2){}
+      return 'skipped';
+    }
+  }
+  try{
+    const opt=await optimiseImage(f);
+    if(!opt)return 'skipped';
+    const data=opt.data;
+    const hash=hashStr(data);
+    if(assetsCache.some(a=>a.hash===hash))return 'dupe';
+    persistAsset({id:'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:opt.name,type:opt.type||mediaTypeOf(f),size:opt.size,data,hash,w:opt.w||0,h:opt.h||0,variants:opt.variants||null,created:Date.now()});
+    return 'added';
+  }catch(err){return 'skipped'}
+}
 function initLibrary(){
   renderLibrary();
   $('assetUploadBtn').addEventListener('click',()=>$('assetInput').click());
@@ -5886,43 +5941,43 @@ function initLibrary(){
     const files=[...e.target.files||[]];
     e.target.value='';
     if(!files.length)return;
-    let added=0,dupes=0,skipped=0;
+    let added=0,dupes=0,skipped=0,counted=0,pickedAnother=false,closedDialog=false;
     const prog=$('assetProgress');
     const setProg=text=>{if(!prog)return;prog.hidden=!text;prog.textContent=text||''};
+    const tally=r=>{if(r==='added')added++;else if(r==='dupe')dupes++;else skipped++};
     for(const f of files){
-      if(f.size>assetLimitOf(f)){skipped++;continue}
+      if(f.size>assetLimitOf(f)){skipped++;counted++;continue}
       const kind=assetKindOf({name:f.name,type:mediaTypeOf(f)});
-      if((kind==='video'||kind==='audio')&&f.size>MEDIA_INLINE_MAX){
-        const id='a'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
-        const type=mediaTypeOf(f);
-        if(assetsCache.some(a=>a.chunked&&a.name===f.name&&Number(a.size)===f.size&&(a.type||'')===type)){dupes++;continue}
-        try{
-          setProg('Importing '+f.name+', 0%');
-          const chunks=await saveMediaChunks(id,f,p=>setProg('Importing '+f.name+', '+Math.round(p*100)+'%'));
-          persistAsset({id,name:f.name,type,size:f.size,hash:'m_'+f.size+'_'+id,chunked:true,chunks,chunkSize:MEDIA_CHUNK_BYTES,w:0,h:0,variants:null,created:Date.now()});
-          await ensureMediaUrl(id);
-          added++;
-        }catch(err){
-          try{await deleteMediaChunks(id)}catch(e2){}
-          skipped++;
+      if((kind==='video'||kind==='audio')&&window.WFMedia){
+        setProg('Checking '+f.name+'...');
+        let info=null;
+        try{info=await WFMedia.check(f,kind)}catch(err){info=null}
+        if(info&&!info.recommended){
+          const convertFn=info.ok&&WFMedia.canConvert(kind)?p=>WFMedia.convert(f,kind,{onProgress:p}):null;
+          let choice=null;
+          try{choice=await WFMedia.promptImport(f,info,convertFn)}catch(err){choice=null}
+          if(choice&&choice.action==='choose'){pickedAnother=true;break}
+          if(choice&&choice.action==='import'){tally(await importLibraryFile(f,setProg));counted++;continue}
+          if(choice&&choice.action==='converted'&&choice.file){tally(await importLibraryFile(choice.file,setProg));counted++;continue}
+          skipped++;counted++;closedDialog=true;break;
         }
-        continue;
       }
-      try{
-        const opt=await optimiseImage(f);
-        if(!opt){skipped++;continue}
-        const data=opt.data;
-        const hash=hashStr(data);
-        if(assetsCache.some(a=>a.hash===hash)){dupes++;continue}
-        persistAsset({id:'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:opt.name,type:opt.type||mediaTypeOf(f),size:opt.size,data,hash,w:opt.w||0,h:opt.h||0,variants:opt.variants||null,created:Date.now()});
-        added++;
-      }catch(err){skipped++}
+      tally(await importLibraryFile(f,setProg));
+      counted++;
     }
     renderLibrary();
-    setProg(added?added+' added'+(dupes?', '+dupes+' already here':'')+(skipped?', '+skipped+' skipped':''):(dupes?'Those files are already in the library':(skipped?'Some files were skipped. Video and audio can be up to 1 GB each, other files 25 MB.':'Those files could not be read')));
-    setTimeout(()=>setProg(''),5000);
-    toast(added?added+' added'+(dupes?', '+dupes+' already here':'')+(skipped?', '+skipped+' skipped':''):(dupes?'Those files are already in the library':'Those files could not be read'));
+    let summary='';
+    if(added)summary=added+' added'+(dupes?', '+dupes+' already here':'')+(skipped?', '+skipped+' skipped':'');
+    else if(dupes)summary='Those files are already in the library';
+    else if(pickedAnother)summary=counted?'Choose a supported file to upload':'Choose another file to upload';
+    else if(closedDialog)summary='No files were added';
+    else if(skipped)summary='Some files were skipped. Video and audio can be up to 1 GB each, other files 25 MB.';
+    else summary='Those files could not be read';
+    setProg(summary);
+    setTimeout(()=>{if(prog&&prog.textContent===summary)setProg('')},5000);
+    toast(added?summary:(dupes?'Those files are already in the library':'Those files could not be read'));
     if(added)commit();
+    if(pickedAnother)$('assetInput').click();
   });
   $('assetUnusedBtn').addEventListener('click',()=>{libUnused=!libUnused;renderLibrary()});
   $('libList').addEventListener('click',e=>{
@@ -7205,7 +7260,7 @@ function setWorkMode(mode,opts){
   opts=opts||{};
   const on=mode==='code';
   let applied=false;
-  if(on){cbEnsureCode();cbSyncFromVisual();}
+  if(on){pauseCanvasMedia();cbEnsureCode();cbSyncFromVisual();}
   else if(workMode==='code'){applied=cbApplyCodeToVisual();}
   workMode=on?'code':'visual';
   if(on)cbEnsureCode();
@@ -7455,7 +7510,7 @@ function initKeys(){
     if(meta&&e.key.toLowerCase()==='s'){e.preventDefault();if(e.shiftKey)$('dlZip').click();else saveNow();return}
     if(e.key==='Escape'){
       if($('palette').classList.contains('open')){closePalette();return}
-      if($('preview').classList.contains('open')){$('preview').classList.remove('open');return}
+      if($('preview').classList.contains('open')){closePreview();return}
       const open=qa('.overlay.open');if(open.length){open[open.length-1].classList.remove('open');return}
       if(qa('.pop.open').length){closeMenus();return}
       if(document.body.classList.contains('drawer-open')){closePanels();return}

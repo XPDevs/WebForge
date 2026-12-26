@@ -1,4 +1,5 @@
 const fs = require('fs');
+const path = require('path');
 const { test, expect } = require('@playwright/test');
 
 const READY = () => window.__wfReady === true;
@@ -7,10 +8,33 @@ const V_PATH = '/tmp/wf-chunk-video.mp4';
 const A_PATH = '/tmp/wf-chunk-audio.mp3';
 const V_SIZE = 26 * 1024 * 1024;
 const A_SIZE = 9 * 1024 * 1024;
+const FIX = path.join(__dirname, 'fixtures');
+const CLIP = fs.readFileSync(path.join(FIX, 'clip.mp4'));
+const FRAME = fs.readFileSync(path.join(FIX, 'sound.mp3'));
+
+/* Grow the faststart MP4 fixture by extending its mdat box, so the header and
+   metadata stay valid and the browser still opens the file. */
+function bigMp4(size) {
+  const buf = Buffer.alloc(size, 0);
+  CLIP.copy(buf, 0);
+  let o = 0;
+  while (o + 8 <= CLIP.length) {
+    const s = CLIP.readUInt32BE(o);
+    const t = CLIP.toString('latin1', o + 4, o + 8);
+    if (t === 'mdat') { buf.writeUInt32BE(size - o, o); break; }
+    if (s < 8) break;
+    o += s;
+  }
+  return buf;
+}
+/* Repeat the valid MP3 frames to reach a larger file size. */
+function bigMp3(size) {
+  return Buffer.concat(Array(Math.ceil(size / FRAME.length)).fill(FRAME)).subarray(0, size);
+}
 
 test.beforeAll(() => {
-  if (!fs.existsSync(V_PATH) || fs.statSync(V_PATH).size !== V_SIZE) fs.writeFileSync(V_PATH, Buffer.alloc(V_SIZE, 7));
-  if (!fs.existsSync(A_PATH) || fs.statSync(A_PATH).size !== A_SIZE) fs.writeFileSync(A_PATH, Buffer.alloc(A_SIZE, 9));
+  fs.writeFileSync(V_PATH, bigMp4(V_SIZE));
+  fs.writeFileSync(A_PATH, bigMp3(A_SIZE));
 });
 
 test.describe('Large video and audio in chunks', () => {
@@ -167,8 +191,8 @@ test.describe('Large video and audio in chunks', () => {
 
     await page.locator('.ptab[data-rpane="assets"]').click();
     await page.locator('#assetInput').setInputFiles([
-      { name: 'small.mp3', mimeType: 'audio/mpeg', buffer: Buffer.alloc(1024 * 1024, 3) },
-      { name: 'medium.mp3', mimeType: 'audio/mpeg', buffer: Buffer.alloc(3 * 1024 * 1024, 4) }
+      { name: 'small.mp3', mimeType: 'audio/mpeg', buffer: bigMp3(1024 * 1024) },
+      { name: 'medium.mp3', mimeType: 'audio/mpeg', buffer: bigMp3(3 * 1024 * 1024) }
     ]);
     await page.waitForFunction(() => assetsCache.length === 2, null, { timeout: 60000 });
     const list = await page.evaluate(() => assetsCache.map((a) => ({
@@ -197,7 +221,7 @@ test.describe('Large video and audio in chunks', () => {
 
     await page.locator('.ptab[data-rpane="assets"]').click();
     await page.locator('#assetInput').setInputFiles([
-      { name: 'second-page.mp4', mimeType: 'video/mp4', buffer: Buffer.alloc(3 * 1024 * 1024, 5) }
+      { name: 'second-page.mp4', mimeType: 'video/mp4', buffer: bigMp4(3 * 1024 * 1024) }
     ]);
     await page.waitForFunction(() => assetsCache.length === 1 && assetsCache[0].chunked, null, { timeout: 60000 });
     const vidId = await page.evaluate(() => assetsCache[0].id);
