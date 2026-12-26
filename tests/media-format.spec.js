@@ -328,6 +328,43 @@ test.describe('Media format check and conversion', () => {
     expect(errors).toEqual([]);
   });
 
+  test('Preview and Review recover when the first blob URL in the frame fails to load', async ({ page }) => {
+    test.setTimeout(90000);
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.addInitScript(() => {
+      if (window === window.top) return;
+      const real = URL.createObjectURL.bind(URL);
+      window.__wfBlobCalls = 0;
+      URL.createObjectURL = (obj) => {
+        window.__wfBlobCalls++;
+        return window.__wfBlobCalls === 1 ? 'blob:null/unloaded-media' : real(obj);
+      };
+    });
+    await openStudio(page);
+    await page.locator('#assetInput').setInputFiles(CHUNK_PATH);
+    await page.waitForFunction(() => assetsCache.length === 1 && assetsCache[0].chunked, null, { timeout: 60000 });
+    const id = await page.evaluate(() => assetsCache[0].id);
+    await page.locator(`#libList [data-ains="${id}"]`).click();
+    await page.waitForFunction(() => Object.keys(mediaUrls).length === 1, null, { timeout: 30000 });
+
+    await page.locator('#previewBtn').click();
+    await expect(page.locator('#preview')).toHaveClass(/open/);
+    const pvFrame = page.frameLocator('#pvFrame');
+    await expect.poll(async () => pvFrame.locator('audio').evaluate((a) => (a && a.readyState >= 1 && !a.error ? 1 : 0)).catch(() => 0), { timeout: 15000 }).toBe(1);
+    expect(await pvFrame.locator('audio').evaluate(() => window.__wfBlobCalls)).toBeGreaterThanOrEqual(2);
+    await page.locator('#pvClose').click();
+    await expect(page.locator('#preview')).not.toHaveClass(/open/);
+
+    await page.evaluate(() => openReview());
+    await expect(page.locator('#review')).toHaveClass(/open/);
+    const rvFrame = page.frameLocator('#rvFrame');
+    await expect.poll(async () => rvFrame.locator('audio').evaluate((a) => (a && a.readyState >= 1 && !a.error ? 1 : 0)).catch(() => 0), { timeout: 15000 }).toBe(1);
+    expect(await rvFrame.locator('audio').evaluate(() => window.__wfBlobCalls)).toBeGreaterThanOrEqual(2);
+    await page.evaluate(() => closeReview());
+    expect(errors).toEqual([]);
+  });
+
   test('a failed conversion stays in the dialog, leaves the studio usable and adds nothing', async ({ page, browserName }) => {
     test.skip(browserName === 'webkit', 'WebKit has no video converter to fail');
     test.setTimeout(60000);

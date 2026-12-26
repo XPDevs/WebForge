@@ -5710,10 +5710,10 @@ function withMediaSrc(el,mode){
 }
 /* Preview and Review run site scripts in a sandbox that cannot reach the
    studio. Chunked video and audio cannot use the parent's blob URLs there, so
-   the frame asks for the bytes. Small files arrive as a data URL, which always
-   loads in a sandbox, and larger files arrive as parts for a blob URL inside
-   the frame. The frame asks again if nothing arrives or the player stays
-   unready, so a lost message or a stalled load recovers on its own. */
+   the frame asks for the bytes and makes its own blob URL inside the sandbox.
+   Headless WebKit can fail the first blob load without an error, so the frame
+   reloads it, builds a fresh blob URL, falls back to a data URL for small
+   files, and asks again when nothing arrives or the player stays unready. */
 function sandboxMediaDoc(html){
   let bridge=false;
   Object.keys(mediaUrls).forEach(id=>{
@@ -5728,29 +5728,32 @@ function sandboxMediaDoc(html){
   if(!bridge)return html;
   const script='<script>(function(){'+
     'var els=[].slice.call(document.querySelectorAll("[data-wfmedia]"));if(!els.length)return;'+
-    'var watch={};var MAX_ROUNDS=5;'+
+    'var watch={};var MAX_ROUNDS=4;'+
     'function host(el){return el.tagName==="SOURCE"?el.parentNode:el;}'+
     'function isReady(id){for(var i=0;i<els.length;i++){if(els[i].getAttribute("data-wfmedia")===id){var m=host(els[i]);if(m&&m.readyState>=1&&!m.error)return true;}}return false;}'+
-    'function apply(el,src){try{el.setAttribute("src",src);var m=host(el);if(m&&m.load)m.load();}catch(e){}}'+
+    'function apply(el,src){var m=host(el);try{if(!m)return;if(el.tagName==="SOURCE")m.setAttribute("src",src);else el.setAttribute("src",src);if(m.load)m.load();}catch(e){}}'+
     'function setAll(id,src){els.forEach(function(el){if(el.getAttribute("data-wfmedia")===id)apply(el,src);});}'+
-    'function ask(id){var w=watch[id];if(!w||w.done||w.asks>=6)return;w.asks++;parent.postMessage({wf:"wfmedia-get",id:id},"*");}'+
-    'function finish(id){var w=watch[id];if(!w||w.done)return;w.done=true;w.buf=null;if(w.reader){try{w.reader.abort();}catch(e){}w.reader=null;}}'+
-    'function useData(id){var w=watch[id];if(!w||w.done||!w.buf||w.usedData||w.buf.size>8388608)return;w.usedData=true;w.mode="reading";var fr=new FileReader();w.reader=fr;'+
-    'fr.onload=function(){w.reader=null;if(w.done||typeof fr.result!=="string")return;w.mode="data";w.at=Date.now();setAll(id,fr.result);};'+
-    'fr.onerror=function(){w.reader=null;if(w.done)return;w.mode="blob";w.at=Date.now();};'+
-    'try{fr.readAsDataURL(w.buf);}catch(e){w.reader=null;w.mode="blob";w.at=Date.now();}}'+
+    'function ask(id){var w=watch[id];if(!w||w.done||w.asks>=8)return;w.asks++;parent.postMessage({wf:"wfmedia-get",id:id},"*");}'+
+    'function finish(id){var w=watch[id];if(!w||w.done)return;w.done=true;if(w.reader){try{w.reader.abort();}catch(e){}w.reader=null;}w.buf=null;}'+
+    'function drop(w){if(w.reader){try{w.reader.abort();}catch(e){}w.reader=null;}if(w.url){try{URL.revokeObjectURL(w.url);}catch(e){}w.url="";}w.buf=null;}'+
+    'function again(id){var w=watch[id];if(!w||w.done)return;drop(w);w.stage=0;w.at=Date.now();ask(id);}'+
+    'function useData(id){var w=watch[id];if(!w||w.done||!w.buf||w.buf.size>8388608){again(id);return;}w.stage=4;w.at=Date.now();var fr=new FileReader();w.reader=fr;'+
+    'fr.onload=function(){w.reader=null;if(w.done||typeof fr.result!=="string")return;setAll(id,fr.result);};'+
+    'fr.onerror=function(){w.reader=null;if(!w.done)again(id);};'+
+    'try{fr.readAsDataURL(w.buf);}catch(e){w.reader=null;again(id);}}'+
     'function receive(d){var id=d.id,w=watch[id];if(!w||w.done)return;if(isReady(id)){finish(id);return;}w.rounds=(w.rounds||0)+1;if(w.rounds>MAX_ROUNDS){finish(id);return;}'+
-    'if(w.reader){try{w.reader.abort();}catch(e){}w.reader=null;}w.asks=0;w.usedData=false;w.buf=null;w.at=Date.now();'+
-    'try{if(typeof d.dataUrl==="string"){w.mode="data";setAll(id,d.dataUrl);return;}var buf=new Blob(d.parts,{type:d.type||""});w.buf=buf;w.mode="blob";setAll(id,URL.createObjectURL(buf));}catch(e){w.mode="";}}'+
-    'window.addEventListener("message",function(ev){var d=ev.data;if(!d||d.wf!=="wfmedia-data"||!d.id||!watch[d.id])return;if(typeof d.dataUrl==="string"||(d.parts&&d.parts.length))receive(d);});'+
-    'els.forEach(function(el){var id=el.getAttribute("data-wfmedia");if(id&&!watch[id])watch[id]={asks:0,rounds:0,at:Date.now(),mode:"",buf:null,usedData:false,done:false};});'+
+    'drop(w);w.asks=0;w.at=Date.now();try{w.buf=new Blob(d.parts,{type:d.type||""});w.url=URL.createObjectURL(w.buf);w.stage=1;setAll(id,w.url);}catch(e){w.stage=0;}}'+
+    'window.addEventListener("message",function(ev){var d=ev.data;if(!d||d.wf!=="wfmedia-data"||!d.id||!watch[d.id])return;if(d.parts&&d.parts.length)receive(d);});'+
+    'els.forEach(function(el){var id=el.getAttribute("data-wfmedia");if(id&&!watch[id])watch[id]={asks:0,rounds:0,at:Date.now(),stage:0,buf:null,url:"",reader:null,done:false};});'+
     'Object.keys(watch).forEach(ask);'+
     'var timer=setInterval(function(){var live=0;Object.keys(watch).forEach(function(id){var w=watch[id];if(w.done)return;live++;if(isReady(id)){finish(id);return;}var ms=Date.now()-w.at;'+
-    'if(!w.mode){if(ms>800){w.at=Date.now();ask(id);if(w.asks>=6)finish(id);}return;}'+
-    'if(w.mode==="reading")return;'+
-    'if(w.mode==="data"){if(ms>4000){w.mode="";w.at=Date.now();ask(id);}return;}'+
-    'if(ms>2000){if(!w.usedData&&w.buf&&w.buf.size<=8388608){useData(id);}else{w.mode="";w.at=Date.now();w.usedData=false;w.buf=null;ask(id);}}'+
-    '});if(!live)clearInterval(timer);},250);'+
+    'if(w.stage===0){if(ms>600){w.at=Date.now();ask(id);if(w.asks>=8)finish(id);}return;}'+
+    'if(w.stage===4)return;'+
+    'if(w.stage===1&&ms>1400){w.stage=2;w.at=Date.now();setAll(id,w.url);return;}'+
+    'if(w.stage===2&&ms>1400){w.stage=3;w.at=Date.now();try{if(w.url)URL.revokeObjectURL(w.url);w.url=URL.createObjectURL(w.buf);setAll(id,w.url);}catch(e){again(id);}return;}'+
+    'if(w.stage===3&&ms>1600){if(w.buf&&w.buf.size<=8388608)useData(id);else again(id);return;}'+
+    'if(w.stage===4&&ms>6000)again(id);'+
+    '});if(!live)clearInterval(timer);},200);'+
     '})();<\/script>';
   return /<\/body>/i.test(html)?html.replace(/<\/body>/i,script+'</body>'):html+script;
 }
@@ -5773,15 +5776,6 @@ window.addEventListener('message',async function(ev){
       return p;
     }).filter(Boolean);
     if(!parts.length)return;
-    /* Small files go as a data URL. WebKit can stall a blob URL inside a
-       sandboxed frame and never fire an error, so keep it out of that path. */
-    if(Number(a.size)<=8*1024*1024){
-      const blob=new Blob(parts,{type:a.type||'application/octet-stream'});
-      const data=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result||''));r.onerror=()=>rej(r.error);r.readAsDataURL(blob)});
-      if(data.indexOf('data:')!==0)return;
-      src.postMessage({wf:'wfmedia-data',id:id,type:a.type||'',dataUrl:data},'*');
-      return;
-    }
     const move=parts.filter(p=>p instanceof ArrayBuffer);
     src.postMessage({wf:'wfmedia-data',id:id,type:a.type||'',parts:parts},'*',move);
   }catch(e){}
