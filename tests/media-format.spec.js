@@ -52,6 +52,8 @@ test.describe('Media format check and conversion', () => {
     expect(errors).toEqual([]);
   });
 
+  /* broken.avi and broken.wma hold bytes that no browser can decode. A real
+     AVI or WMA file plays in WebKit on Linux, so it takes the playable path. */
   test('an unsupported file is refused, the dialog lists the supported formats and can open the file picker', async ({ page }) => {
     test.setTimeout(60000);
     const errors = [];
