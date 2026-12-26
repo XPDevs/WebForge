@@ -3,6 +3,22 @@ const { test, expect } = require('@playwright/test');
 const READY = () => window.__wfReady === true;
 const STUDIO = () => typeof state !== 'undefined' && state.pages.length >= 1;
 
+/* WebKit reports a same-origin request that a navigation cancels as a
+   "due to access control checks" page error, even when the page catches the
+   rejection (WebKit bug 329152, Playwright issue #43120). The studio catches
+   its update check and service worker registration, so ignore only those two
+   paths in WebKit. */
+const CANCELLED_APP_REQUEST = /^\/(?:[^ ]*\/)?(?:updates\.json|sw\.js)(?:\?[^ ]*)? due to access control checks\.$/;
+
+function watchErrors(page, browserName) {
+  const errors = [];
+  page.on('pageerror', (e) => {
+    if (browserName === 'webkit' && CANCELLED_APP_REQUEST.test(e.message)) return;
+    errors.push(e.message);
+  });
+  return errors;
+}
+
 async function openStudioNew(page) {
   await page.goto('/studio.html?new');
   await page.waitForFunction(READY, null, { timeout: 30000 });
@@ -19,10 +35,9 @@ async function saveTemplateFromStudio(page, name) {
 }
 
 test.describe('My Templates', () => {
-  test('saves a website as a template and shows it in the dashboard and the store', async ({ page }) => {
+  test('saves a website as a template and shows it in the dashboard and the store', async ({ page, browserName }) => {
     test.setTimeout(120000);
-    const errors = [];
-    page.on('pageerror', (e) => errors.push(e.message));
+    const errors = watchErrors(page, browserName);
 
     await openStudioNew(page);
     await page.locator('#projName').fill('Launch Site');
@@ -79,10 +94,9 @@ test.describe('My Templates', () => {
     expect(errors).toEqual([]);
   });
 
-  test('New template opens a blank studio, and the dashboard can rename and delete a template', async ({ page }) => {
+  test('New template opens a blank studio, and the dashboard can rename and delete a template', async ({ page, browserName }) => {
     test.setTimeout(120000);
-    const errors = [];
-    page.on('pageerror', (e) => errors.push(e.message));
+    const errors = watchErrors(page, browserName);
 
     await page.goto('/store.html');
     await expect(page.locator('#mineGrid')).toBeVisible();
@@ -130,10 +144,9 @@ test.describe('My Templates', () => {
     expect(errors).toEqual([]);
   });
 
-  test('the store can rename and delete a saved template, and previews its content', async ({ page }) => {
+  test('the store can rename and delete a saved template, and previews its content', async ({ page, browserName }) => {
     test.setTimeout(120000);
-    const errors = [];
-    page.on('pageerror', (e) => errors.push(e.message));
+    const errors = watchErrors(page, browserName);
 
     await openStudioNew(page);
     await page.evaluate(() => {
