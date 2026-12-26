@@ -1,4 +1,5 @@
 const fs = require('fs');
+const path = require('path');
 const { test, expect } = require('@playwright/test');
 
 const READY = () => window.__wfReady === true;
@@ -7,10 +8,11 @@ const V_PATH = '/tmp/wf-chunk-video.mp4';
 const A_PATH = '/tmp/wf-chunk-audio.mp3';
 const V_SIZE = 26 * 1024 * 1024;
 const A_SIZE = 9 * 1024 * 1024;
+const { bigMp4, bigMp3 } = require('./media-fixtures');
 
 test.beforeAll(() => {
-  if (!fs.existsSync(V_PATH) || fs.statSync(V_PATH).size !== V_SIZE) fs.writeFileSync(V_PATH, Buffer.alloc(V_SIZE, 7));
-  if (!fs.existsSync(A_PATH) || fs.statSync(A_PATH).size !== A_SIZE) fs.writeFileSync(A_PATH, Buffer.alloc(A_SIZE, 9));
+  fs.writeFileSync(V_PATH, bigMp4(V_SIZE));
+  fs.writeFileSync(A_PATH, bigMp3(A_SIZE));
 });
 
 test.describe('Large video and audio in chunks', () => {
@@ -167,8 +169,8 @@ test.describe('Large video and audio in chunks', () => {
 
     await page.locator('.ptab[data-rpane="assets"]').click();
     await page.locator('#assetInput').setInputFiles([
-      { name: 'small.mp3', mimeType: 'audio/mpeg', buffer: Buffer.alloc(1024 * 1024, 3) },
-      { name: 'medium.mp3', mimeType: 'audio/mpeg', buffer: Buffer.alloc(3 * 1024 * 1024, 4) }
+      { name: 'small.mp3', mimeType: 'audio/mpeg', buffer: bigMp3(1024 * 1024) },
+      { name: 'medium.mp3', mimeType: 'audio/mpeg', buffer: bigMp3(3 * 1024 * 1024) }
     ]);
     await page.waitForFunction(() => assetsCache.length === 2, null, { timeout: 60000 });
     const list = await page.evaluate(() => assetsCache.map((a) => ({
@@ -197,7 +199,7 @@ test.describe('Large video and audio in chunks', () => {
 
     await page.locator('.ptab[data-rpane="assets"]').click();
     await page.locator('#assetInput').setInputFiles([
-      { name: 'second-page.mp4', mimeType: 'video/mp4', buffer: Buffer.alloc(3 * 1024 * 1024, 5) }
+      { name: 'second-page.mp4', mimeType: 'video/mp4', buffer: bigMp4(3 * 1024 * 1024) }
     ]);
     await page.waitForFunction(() => assetsCache.length === 1 && assetsCache[0].chunked, null, { timeout: 60000 });
     const vidId = await page.evaluate(() => assetsCache[0].id);
@@ -220,22 +222,26 @@ test.describe('Large video and audio in chunks', () => {
     await page.waitForFunction(READY, null, { timeout: 30000 });
     await page.waitForFunction(() => typeof state !== 'undefined' && state.pages.length === 2, null, { timeout: 30000 });
 
-    const res = await page.evaluate(async () => {
+    const res = await page.evaluate(async (id) => {
       await reviewPage('second');
       const live = reviewHtml('second');
       const frame = document.getElementById('rvFrame').srcdoc;
+      const sandbox = document.getElementById('rvFrame').getAttribute('sandbox') || '';
       const out = await window.wfExportSingleHtml();
       return {
-        live, frame,
+        live, frame, sandbox,
+        marker: frame.includes('data-wfmedia="' + id + '"') && frame.includes('wfmedia-get'),
         hasRef: out.html.includes('wfasset:'),
         hasBlob: out.html.includes('blob:'),
         htmlLen: out.html.length
       };
-    });
+    }, vidId);
     expect(res.live).toContain('blob:');
     expect(res.live).not.toContain('mov_bbb');
-    expect(res.frame).toContain('blob:');
+    expect(res.marker).toBe(true);
+    expect(res.frame).not.toContain('blob:');
     expect(res.frame).not.toContain('mov_bbb');
+    expect(res.sandbox).not.toContain('allow-same-origin');
     expect(res.hasRef).toBe(false);
     expect(res.hasBlob).toBe(false);
     expect(res.htmlLen).toBeGreaterThan(3 * 1024 * 1024);

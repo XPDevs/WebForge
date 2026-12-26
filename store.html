@@ -633,8 +633,16 @@ function loadMine(){
   if(!window.WFMyTemplates){renderMine();return}
   WFMyTemplates.read().then(function(list){
     MY=list;
-    return WFMyTemplates.mediaMap(MY).then(function(map){mineUrls=map;}).catch(function(){});
-  }).then(function(){refreshAll();}).catch(function(){renderMine();});
+    /* Show saved templates straight away. Blob links for large media load
+       after the cards are on screen, so the section never waits on them. */
+    refreshAll();
+    return WFMyTemplates.mediaMap(MY).then(function(map){
+      mineUrls=map;
+      Object.keys(docCache).forEach(function(k){if(+k.split(':')[0]>=BASE)delete docCache[k]});
+      if(filtered().some(function(o){return o.i>=BASE}))renderGrid();
+      if(current>=BASE)renderDetailFrame();
+    }).catch(function(){});
+  }).catch(function(){renderMine();});
 }
 function openFullSize(){
   var t=TPL[current];if(!t)return;

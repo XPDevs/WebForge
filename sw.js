@@ -1,10 +1,10 @@
-/* WebForge Studio service worker, v45.
+/* WebForge Studio service worker, v46.
    Offline-first for the studio files, network-first for pages and updates.json.
    Clean navigation paths (/index, /dashboard, /studio, /store, /guide, /code-guide,
    /changelog, /privacy, /terms, /sitemap) resolve to the real .html files so the address bar
    never has to show the extension. */
 
-const CACHE = 'webforge-v45';
+const CACHE = 'webforge-v46';
 const CORE = [
   './index.html',
   './dashboard.html',
@@ -28,6 +28,7 @@ const CORE = [
   './js/studio-content.js',
   './js/studio-templates.js',
   './js/studio-mytemplates.js',
+  './js/studio-media.js',
   './js/site-i18n.js',
   './js/site-controls.js',
   './css/site-controls.css',
