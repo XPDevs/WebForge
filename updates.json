@@ -14,7 +14,7 @@
     },
     {
       "type": "new",
-      "text": "Convert in the browser. Conversion records the file to WebM or MP4 for video, and WebM, OGG, M4A or WAV for audio, whichever the browser supports. It shows progress, checks the result and imports it. It streams small Blobs, so the studio JavaScript heap stays under 20 MB, and a failed conversion keeps the dialog open without a crash."
+      "text": "Convert in the browser. Conversion records the file to WebM or MP4 for video, and WebM, OGG, M4A or WAV for audio, whichever the browser supports. It shows progress, checks the result and imports it. It streams small Blobs, so the studio JavaScript heap stays under 20 MB in the Chromium test; a failed conversion keeps the dialog open without a crash. Where the browser cannot convert that kind of file, such as video on WebKit, the dialog says so and offers another file or Import anyway. A running conversion has a Cancel button and Escape also stops it."
     },
     {
       "type": "fix",

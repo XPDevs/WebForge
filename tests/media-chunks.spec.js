@@ -8,29 +8,7 @@ const V_PATH = '/tmp/wf-chunk-video.mp4';
 const A_PATH = '/tmp/wf-chunk-audio.mp3';
 const V_SIZE = 26 * 1024 * 1024;
 const A_SIZE = 9 * 1024 * 1024;
-const FIX = path.join(__dirname, 'fixtures');
-const CLIP = fs.readFileSync(path.join(FIX, 'clip.mp4'));
-const FRAME = fs.readFileSync(path.join(FIX, 'sound.mp3'));
-
-/* Grow the faststart MP4 fixture by extending its mdat box, so the header and
-   metadata stay valid and the browser still opens the file. */
-function bigMp4(size) {
-  const buf = Buffer.alloc(size, 0);
-  CLIP.copy(buf, 0);
-  let o = 0;
-  while (o + 8 <= CLIP.length) {
-    const s = CLIP.readUInt32BE(o);
-    const t = CLIP.toString('latin1', o + 4, o + 8);
-    if (t === 'mdat') { buf.writeUInt32BE(size - o, o); break; }
-    if (s < 8) break;
-    o += s;
-  }
-  return buf;
-}
-/* Repeat the valid MP3 frames to reach a larger file size. */
-function bigMp3(size) {
-  return Buffer.concat(Array(Math.ceil(size / FRAME.length)).fill(FRAME)).subarray(0, size);
-}
+const { bigMp4, bigMp3 } = require('./media-fixtures');
 
 test.beforeAll(() => {
   fs.writeFileSync(V_PATH, bigMp4(V_SIZE));
@@ -244,22 +222,26 @@ test.describe('Large video and audio in chunks', () => {
     await page.waitForFunction(READY, null, { timeout: 30000 });
     await page.waitForFunction(() => typeof state !== 'undefined' && state.pages.length === 2, null, { timeout: 30000 });
 
-    const res = await page.evaluate(async () => {
+    const res = await page.evaluate(async (id) => {
       await reviewPage('second');
       const live = reviewHtml('second');
       const frame = document.getElementById('rvFrame').srcdoc;
+      const sandbox = document.getElementById('rvFrame').getAttribute('sandbox') || '';
       const out = await window.wfExportSingleHtml();
       return {
-        live, frame,
+        live, frame, sandbox,
+        marker: frame.includes('data-wfmedia="' + id + '"') && frame.includes('wfmedia-get'),
         hasRef: out.html.includes('wfasset:'),
         hasBlob: out.html.includes('blob:'),
         htmlLen: out.html.length
       };
-    });
+    }, vidId);
     expect(res.live).toContain('blob:');
     expect(res.live).not.toContain('mov_bbb');
-    expect(res.frame).toContain('blob:');
+    expect(res.marker).toBe(true);
+    expect(res.frame).not.toContain('blob:');
     expect(res.frame).not.toContain('mov_bbb');
+    expect(res.sandbox).not.toContain('allow-same-origin');
     expect(res.hasRef).toBe(false);
     expect(res.hasBlob).toBe(false);
     expect(res.htmlLen).toBeGreaterThan(3 * 1024 * 1024);

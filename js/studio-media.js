@@ -186,7 +186,15 @@
     return c ? c.label : '';
   }
 
-  function recordWithRecorder(file, kind, candidate, onProgress) {
+  function abortError() {
+    var err = new Error('The conversion was cancelled.');
+    err.name = 'AbortError';
+    return err;
+  }
+  /* A recording runs for as long as the clip lasts. The timer is only a guard
+     against a stuck player, so even a long file gets time to finish. */
+  var MAX_RECORD_MS = 4 * 60 * 60 * 1000;
+  function recordWithRecorder(file, kind, candidate, onProgress, signal) {
     return new Promise(function (resolve, reject) {
       var tag = kind === 'audio' ? 'audio' : 'video';
       var el = document.createElement(tag);
@@ -203,11 +211,28 @@
       function clearTimers() {
         clearTimeout(timer); clearTimeout(metaTimer); clearTimeout(stopWait); clearInterval(tick);
       }
+      function removeAbort() {
+        if (signal) { try { signal.removeEventListener('abort', onAbort); } catch (e) {} }
+      }
+      function stopRecording() {
+        try { if (rec) { rec.ondataavailable = rec.onerror = rec.onstop = null; if (rec.state !== 'inactive') rec.stop(); } } catch (e) {}
+      }
+      function onAbort() {
+        if (done) return;
+        done = true;
+        removeAbort();
+        clearTimers();
+        stopRecording();
+        stopStream();
+        dropElement();
+        reject(abortError());
+      }
       function fail(message) {
         if (done) return;
         done = true;
+        removeAbort();
         clearTimers();
-        try { if (rec) { rec.ondataavailable = rec.onerror = rec.onstop = null; if (rec.state !== 'inactive') rec.stop(); } } catch (e) {}
+        stopRecording();
         stopStream();
         dropElement();
         reject(new Error(message));
@@ -215,6 +240,7 @@
       function finish() {
         if (done) return;
         done = true;
+        removeAbort();
         clearTimers();
         stopStream();
         dropElement();
@@ -271,7 +297,8 @@
         };
         rec.onstop = finish;
         el.onended = onEnded;
-        timer = setTimeout(function () { fail('Conversion took too long and was stopped.'); }, Math.max(60000, Math.min(1800000, dur * 1000 + 120000)));
+        var limit = dur ? Math.max(60000, Math.min(MAX_RECORD_MS, dur * 1000 + 120000)) : MAX_RECORD_MS;
+        timer = setTimeout(function () { fail('Conversion took too long and was stopped.'); }, limit);
         tick = setInterval(function () {
           if (done || el.paused) return;
           var t = el.currentTime || 0;
@@ -291,6 +318,10 @@
       el.style.cssText = 'position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0;pointer-events:none';
       el.addEventListener('loadedmetadata', onMeta);
       el.addEventListener('error', onError);
+      if (signal) {
+        if (signal.aborted) { onAbort(); return; }
+        try { signal.addEventListener('abort', onAbort); } catch (e) {}
+      }
       try {
         url = URL.createObjectURL(file);
         el.src = url;
@@ -302,11 +333,12 @@
 
   /* WAV fallback for browsers without MediaRecorder. It decodes short clips
      with Web Audio and writes 16 bit PCM in small chunks. */
-  function recordWav(file, onProgress) {
+  function recordWav(file, onProgress, signal) {
     return new Promise(function (resolve, reject) {
       var AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) { reject(new Error('This browser cannot convert audio files.')); return; }
       if (file.size > WAV_MAX_FILE) { reject(new Error('This browser can only convert short audio clips. Import MP3, WAV or another supported format instead.')); return; }
+      if (signal && signal.aborted) { reject(abortError()); return; }
       var ctx = null, done = false;
       function closeCtx() {
         try { if (ctx && ctx.state !== 'closed') { var p = ctx.close(); if (p && p.catch) p.catch(function () {}); } } catch (e) {}
@@ -329,6 +361,7 @@
           if (p && p.catch) p.catch(rej);
         });
       }).then(function (audio) {
+        if (signal && signal.aborted) { closeCtx(); throw abortError(); }
         decoded = audio;
         var totalCh = audio.numberOfChannels || 1;
         var ch = Math.min(2, totalCh);
@@ -346,6 +379,7 @@
         var parts = [head];
         var STEP = 16384;
         for (var s = 0; s < n; s += STEP) {
+          if (signal && signal.aborted) { decoded = null; closeCtx(); done = true; reject(abortError()); return; }
           var cnt = Math.min(n, s + STEP) - s;
           var out = new Int16Array(cnt * ch);
           for (var c = 0; c < ch; c++) {
@@ -370,7 +404,8 @@
         closeCtx();
         if (done) return;
         done = true;
-        var msg = err && /short audio clips/.test(err.message || '') ? err.message : 'This browser could not convert this audio file.';
+        var msg = err && err.name === 'AbortError' ? 'The conversion was cancelled.'
+          : err && /short audio clips/.test(err.message || '') ? err.message : 'This browser could not convert this audio file.';
         reject(new Error(msg));
       });
     });
@@ -392,7 +427,7 @@
         ? 'This browser cannot convert video files. Import MP4 or WebM instead.'
         : 'This browser cannot convert audio files. Import MP3, WAV or another supported format instead.'));
     }
-    var job = candidate.mime === WAV_OUT.mime ? recordWav(file, opts.onProgress) : recordWithRecorder(file, kind, candidate, opts.onProgress);
+    var job = candidate.mime === WAV_OUT.mime ? recordWav(file, opts.onProgress, opts.signal) : recordWithRecorder(file, kind, candidate, opts.onProgress, opts.signal);
     return job.then(function (out) {
       return verify(out, kind).then(function (ok) {
         if (!ok) throw new Error('The converted file could not be read.');
@@ -422,6 +457,7 @@
     var phase = info.ok ? 'risky' : 'unsupported';
     var previous = document.activeElement;
     var settled = false;
+    var controller = null;
     var setProgress = function () {};
 
     return new Promise(function (resolve) {
@@ -429,6 +465,7 @@
       overlay.id = 'wfMediaDialog';
       overlay.setAttribute('role', 'presentation');
       var modal = node('div', 'modal sm');
+      modal.tabIndex = -1;
       modal.setAttribute('role', 'dialog');
       modal.setAttribute('aria-modal', 'true');
       modal.setAttribute('aria-labelledby', 'wfMediaTitle');
@@ -458,25 +495,47 @@
         if (settled) return;
         settled = true;
         document.removeEventListener('keydown', onKey, true);
+        document.removeEventListener('keyup', onKey, true);
         try { overlay.remove(); } catch (e) {}
         try { if (previous && previous.focus && document.contains(previous)) previous.focus(); } catch (e) {}
         resolve(result);
       }
+      /* The dialog owns the keyboard while it is open. Other keys must not
+         reach studio shortcuts such as Delete or the command palette. */
       function onKey(ev) {
-        if (ev.key === 'Escape') {
-          ev.preventDefault();
-          ev.stopPropagation();
-          if (phase !== 'converting') finish({ action: 'close' });
-          return;
+        if (ev.type === 'keydown') {
+          if (ev.key === 'Escape') {
+            ev.preventDefault();
+            ev.stopPropagation();
+            ev.stopImmediatePropagation();
+            if (phase === 'converting') cancelConvert();
+            else finish({ action: 'close' });
+            return;
+          }
+          if (ev.key === 'Tab') {
+            ev.preventDefault();
+            ev.stopPropagation();
+            ev.stopImmediatePropagation();
+            moveFocus(ev.shiftKey, modal);
+            return;
+          }
         }
-        if (ev.key === 'Tab') trapFocus(ev, modal);
+        ev.stopPropagation();
+        ev.stopImmediatePropagation();
       }
-      function trapFocus(ev, root) {
+      function moveFocus(back, root) {
         var list = Array.prototype.filter.call(root.querySelectorAll('button:not([disabled])'), function (n) { return n.offsetParent !== null; });
-        if (!list.length) return;
-        var first = list[0], last = list[list.length - 1];
-        if (ev.shiftKey && document.activeElement === first) { ev.preventDefault(); last.focus(); }
-        else if (!ev.shiftKey && document.activeElement === last) { ev.preventDefault(); first.focus(); }
+        if (!list.length) { try { root.focus(); } catch (e) {} return; }
+        var active = document.activeElement;
+        var ix = list.indexOf(active);
+        var next = back ? (ix <= 0 ? list.length - 1 : ix - 1) : (ix < 0 || ix === list.length - 1 ? 0 : ix + 1);
+        try { list[next].focus(); } catch (e) {}
+      }
+      function cancelConvert() {
+        if (phase !== 'converting') return;
+        if (controller) { try { controller.abort(); } catch (e) {} }
+        setProgress = function () {};
+        finish({ action: 'close' });
       }
       function button(text, cls, fn) {
         var b = node('button', 'btn' + (cls ? ' ' + cls : ''), text);
@@ -547,19 +606,19 @@
         var wait = button('Converting…', '', function () {});
         wait.disabled = true;
         foot.appendChild(wait);
-        xBtn.disabled = true;
-        xBtn.setAttribute('aria-disabled', 'true');
+        var cancel = button('Cancel', '', cancelConvert);
+        foot.appendChild(cancel);
         setProgress = function (p) {
           var pct = Math.max(0, Math.min(100, Math.round((Number(p) || 0) * 100)));
           bar.style.width = pct + '%';
           txt.textContent = pct + '%';
         };
+        try { cancel.focus(); } catch (e) {}
       }
       function renderError(text) {
         phase = 'error';
+        controller = null;
         modal.removeAttribute('aria-busy');
-        xBtn.disabled = false;
-        xBtn.removeAttribute('aria-disabled');
         title.textContent = 'The file could not be converted';
         msg.textContent = text || 'The browser stopped while it was converting this file.';
         body.textContent = '';
@@ -575,21 +634,30 @@
       function runConvert() {
         if (!canConvert || phase === 'converting') return;
         renderConverting();
+        controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
         var job;
-        try { job = convertFn(function (p) { setProgress(p); }); } catch (err) { job = Promise.reject(err); }
+        try {
+          job = convertFn(function (p) { if (!settled && phase === 'converting') setProgress(p); }, controller ? { signal: controller.signal } : null);
+        } catch (err) { job = Promise.reject(err); }
         Promise.resolve(job).then(function (out) {
+          if (settled) return;
           if (!out) throw new Error('The converted file could not be read.');
           finish({ action: 'converted', file: out });
         }).catch(function (err) {
+          if (settled) return;
           renderError(err && err.message ? err.message : '');
         });
       }
 
-      xBtn.addEventListener('click', function () { if (phase !== 'converting') finish({ action: 'close' }); });
+      xBtn.addEventListener('click', function () {
+        if (phase === 'converting') { cancelConvert(); return; }
+        finish({ action: 'close' });
+      });
       overlay.addEventListener('mousedown', function (ev) {
         if (ev.target === overlay && phase !== 'converting') finish({ action: 'close' });
       });
       document.addEventListener('keydown', onKey, true);
+      document.addEventListener('keyup', onKey, true);
       document.body.appendChild(overlay);
       if (phase === 'unsupported') renderUnsupported();
       else renderRisky();

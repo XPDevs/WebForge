@@ -275,30 +275,33 @@ test.describe('Media format check and conversion', () => {
     expect(canvasState.src).toBe('blob:');
     expect(canvasState.hasType).toBe(false);
 
+    await page.evaluate(() => {
+      state.meta.script = "try{parent.document.title='Escaped by site script';parent.document.documentElement.setAttribute('data-wf-escape','1');}catch(e){}";
+    });
     await page.locator('#previewBtn').click();
     await expect(page.locator('#preview')).toHaveClass(/open/);
-    await expect(page.locator('#pvFrame')).toHaveAttribute('sandbox', /allow-same-origin/);
-    await page.waitForFunction(() => {
-      try {
-        const doc = document.getElementById('pvFrame').contentDocument;
-        const a = doc && doc.querySelector('audio');
-        return !!(a && a.readyState >= 1 && !a.error);
-      } catch (e) { return false; }
-    }, null, { timeout: 15000 });
-    const pv = await page.evaluate(() => {
-      const doc = document.getElementById('pvFrame').contentDocument;
-      const a = doc.querySelector('audio');
+    await expect(page.locator('#pvFrame')).toHaveAttribute('sandbox', /allow-scripts/);
+    await expect(page.locator('#pvFrame')).not.toHaveAttribute('sandbox', /allow-same-origin/);
+    expect(await page.evaluate(() => document.getElementById('pvFrame').getAttribute('srcdoc') || '')).toContain('Escaped by site script');
+    const pvSafe = await page.evaluate(() => ({ escape: document.documentElement.hasAttribute('data-wf-escape'), title: document.title }));
+    expect(pvSafe.escape).toBe(false);
+    expect(pvSafe.title).not.toContain('Escaped by site script');
+    const pvFrame = page.frameLocator('#pvFrame');
+    await expect.poll(async () => pvFrame.locator('audio').evaluate((a) => (a && a.readyState >= 1 && !a.error ? 1 : 0)).catch(() => 0), { timeout: 15000 }).toBe(1);
+    const pv = await pvFrame.locator('audio').evaluate((a) => {
       const source = a.querySelector('source');
-      const label = document.getElementById('pvMeta');
-      const cs = getComputedStyle(label);
-      return { ready: a.readyState, error: a.error ? a.error.code : 0, src: a.currentSrc.slice(0, 5), hasType: source ? source.hasAttribute('type') : false, color: cs.color, size: cs.fontSize };
+      return { ready: a.readyState, error: a.error ? a.error.code : 0, src: a.currentSrc.slice(0, 5), hasType: source ? source.hasAttribute('type') : false };
+    });
+    const pvLabel = await page.evaluate(() => {
+      const cs = getComputedStyle(document.getElementById('pvMeta'));
+      return { color: cs.color, size: cs.fontSize };
     });
     expect(pv.error).toBe(0);
     expect(pv.ready).toBeGreaterThanOrEqual(1);
-    expect(pv.src).toBe('blob:');
+    expect(['blob:', 'data:']).toContain(pv.src);
     expect(pv.hasType).toBe(false);
-    expect(pv.color).toBe('rgb(174, 185, 201)');
-    expect(pv.size).toBe('10px');
+    expect(pvLabel.color).toBe('rgb(174, 185, 201)');
+    expect(pvLabel.size).toBe('10px');
 
     await page.locator('#pvClose').click();
     await expect(page.locator('#preview')).not.toHaveClass(/open/);
@@ -307,20 +310,18 @@ test.describe('Media format check and conversion', () => {
 
     await page.evaluate(() => openReview());
     await expect(page.locator('#review')).toHaveClass(/open/);
-    await expect(page.locator('#rvFrame')).toHaveAttribute('sandbox', /allow-same-origin/);
-    await page.waitForFunction(() => {
-      try {
-        const doc = document.getElementById('rvFrame').contentDocument;
-        const a = doc && doc.querySelector('audio');
-        return !!(a && a.readyState >= 1 && !a.error);
-      } catch (e) { return false; }
-    }, null, { timeout: 15000 });
-    const rv = await page.evaluate(() => {
-      const a = document.getElementById('rvFrame').contentDocument.querySelector('audio');
-      return { ready: a.readyState, error: a.error ? a.error.code : 0, src: a.currentSrc.slice(0, 5) };
-    });
+    await expect(page.locator('#rvFrame')).toHaveAttribute('sandbox', /allow-scripts/);
+    await expect(page.locator('#rvFrame')).not.toHaveAttribute('sandbox', /allow-same-origin/);
+    const rvFrame = page.frameLocator('#rvFrame');
+    await expect.poll(async () => rvFrame.locator('audio').evaluate((a) => (a && a.readyState >= 1 && !a.error ? 1 : 0)).catch(() => 0), { timeout: 15000 }).toBe(1);
+    const rv = await rvFrame.locator('audio').evaluate((a) => ({ ready: a.readyState, error: a.error ? a.error.code : 0, src: a.currentSrc.slice(0, 5) }));
     expect(rv.error).toBe(0);
-    expect(rv.src).toBe('blob:');
+    expect(rv.ready).toBeGreaterThanOrEqual(1);
+    expect(['blob:', 'data:']).toContain(rv.src);
+    expect(await page.evaluate(() => document.getElementById('rvFrame').getAttribute('srcdoc') || '')).toContain('Escaped by site script');
+    const rvSafe = await page.evaluate(() => ({ escape: document.documentElement.hasAttribute('data-wf-escape'), title: document.title }));
+    expect(rvSafe.escape).toBe(false);
+    expect(rvSafe.title).not.toContain('Escaped by site script');
     await page.evaluate(() => closeReview());
     expect(errors).toEqual([]);
   });
@@ -349,7 +350,82 @@ test.describe('Media format check and conversion', () => {
     expect(errors).toEqual([]);
   });
 
-  test('the studio JavaScript heap stays under 20 MB through a conversion', async ({ page, browserName }) => {
+  test('the format dialog keeps studio shortcuts out and focus inside', async ({ page }) => {
+    test.setTimeout(60000);
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await openStudio(page);
+    const before = await page.evaluate(() => state.els.length);
+    const dlg = page.locator('#wfMediaDialog');
+
+    await page.locator('#assetInput').setInputFiles(fixture('broken.avi'));
+    await expect(dlg).toBeVisible();
+    await expect(dlg.locator('.modal-f').getByRole('button', { name: 'Choose another file' })).toBeFocused();
+    await page.keyboard.press('Delete');
+    expect(await page.evaluate(() => state.els.length)).toBe(before);
+    await page.keyboard.press('Control+k');
+    await expect(page.locator('#palette')).not.toHaveClass(/open/);
+    await page.keyboard.press('Tab');
+    await expect(dlg.locator('.modal-f').getByRole('button', { name: 'Close' })).toBeFocused();
+    await page.keyboard.press('Tab');
+    expect(await page.evaluate(() => !!(document.activeElement && document.activeElement.closest('#wfMediaDialog')))).toBe(true);
+    await page.keyboard.press('Escape');
+    await expect(dlg).toHaveCount(0);
+    await expect(page.locator('#assetProgress')).toContainText('No files were added');
+    await expect(page.locator('#assetInput')).toHaveCount(1);
+    expect(errors).toEqual([]);
+  });
+
+  test('a running conversion can be cancelled and imports nothing', async ({ page, browserName }) => {
+    test.skip(browserName === 'webkit', 'WebKit has no video recorder; the dialog offers no video conversion');
+    test.setTimeout(60000);
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await openStudio(page);
+    const before = await page.evaluate(() => state.els.length);
+    const dlg = page.locator('#wfMediaDialog');
+    await page.evaluate(() => {
+      window.__wfPending = 0;
+      WFMedia.convert = (f, k, opts) => new Promise((resolve, reject) => {
+        window.__wfPending++;
+        const signal = opts && opts.signal;
+        if (signal) signal.addEventListener('abort', () => {
+          window.__wfPending--;
+          const e = new Error('The conversion was cancelled.');
+          e.name = 'AbortError';
+          reject(e);
+        });
+      });
+    });
+
+    await page.locator('#assetInput').setInputFiles(fixture('clip.mov'));
+    await expect(dlg).toBeVisible();
+    await dlg.getByRole('button', { name: /^Convert to / }).click();
+    await expect(dlg.locator('#wfMediaTitle')).toHaveText('Converting clip.mov');
+    await expect(dlg.getByRole('button', { name: 'Cancel' })).toBeFocused();
+    await expect(dlg.locator('.mprog-txt')).toHaveText('0%');
+    await page.keyboard.press('Tab');
+    expect(await page.evaluate(() => !!(document.activeElement && document.activeElement.closest('#wfMediaDialog')))).toBe(true);
+    await page.keyboard.press('Delete');
+    expect(await page.evaluate(() => state.els.length)).toBe(before);
+    await page.keyboard.press('Escape');
+    await expect(dlg).toHaveCount(0);
+    expect(await page.evaluate(() => window.__wfPending)).toBe(0);
+    expect(await page.evaluate(() => assetsCache.length)).toBe(0);
+    await expect(page.locator('#assetProgress')).toContainText('No files were added');
+
+    await page.locator('#assetInput').setInputFiles(fixture('clip.mov'));
+    await expect(dlg).toBeVisible();
+    await dlg.getByRole('button', { name: /^Convert to / }).click();
+    await dlg.getByRole('button', { name: 'Cancel' }).click();
+    await expect(dlg).toHaveCount(0);
+    expect(await page.evaluate(() => window.__wfPending)).toBe(0);
+    expect(await page.evaluate(() => assetsCache.length)).toBe(0);
+    await expect(page.locator('#assetInput')).toHaveCount(1);
+    expect(errors).toEqual([]);
+  });
+
+  test('the studio JavaScript heap stays under 20 MB through audio and video conversions', async ({ page, browserName }) => {
     test.skip(browserName !== 'chromium', 'Heap measurement uses the Chromium DevTools protocol');
     test.setTimeout(90000);
     const errors = [];
@@ -371,6 +447,15 @@ test.describe('Media format check and conversion', () => {
     const after = await heapUsed(client);
     expect(after).toBeGreaterThan(0);
     expect(after).toBeLessThan(20 * 1024 * 1024);
+
+    await page.locator('#assetInput').setInputFiles(fixture('clip.mov'));
+    await expect(dlg).toBeVisible();
+    await dlg.getByRole('button', { name: /^Convert to / }).click();
+    await expect(dlg).toHaveCount(0, { timeout: 40000 });
+    await page.waitForFunction(() => assetsCache.length === 2, null, { timeout: 30000 });
+    const afterVideo = await heapUsed(client);
+    expect(afterVideo).toBeGreaterThan(0);
+    expect(afterVideo).toBeLessThan(20 * 1024 * 1024);
     expect(errors).toEqual([]);
   });
 });

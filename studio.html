@@ -2104,7 +2104,7 @@ html[dir="rtl"] #canvas #hint{direction:rtl}
           <p>There is no hosting, form handling or database. Forms are visual only until you connect them yourself. Export gives you the files, so you stay in control.</p>
         </div>
       </div>
-      <div class="about-ver"><span>Version 3.12.3, local-first studio</span><span>Made for the open web</span></div>
+      <div class="about-ver"><span>Version 3.12.4, local-first studio</span><span>Made for the open web</span></div>
     </div>
     <div class="modal-f">
       <button class="btn" data-open="m-shortcuts">Keyboard shortcuts</button>
@@ -2364,7 +2364,7 @@ html[dir="rtl"] #canvas #hint{direction:rtl}
     <button class="btn" id="pvPrint">Print</button>
     <button class="btn pv-close" id="pvClose">Close preview</button>
   </div>
-  <div class="pv-stage" id="pvStage"><div class="pv-device" id="pvDevice"><div class="pv-chrome"><i></i><i></i><i></i><span class="pv-url" id="pvUrl">yoursite.example</span></div><div class="pv-bezel"><iframe id="pvFrame" title="Live site preview" sandbox="allow-scripts allow-forms allow-same-origin"></iframe></div></div></div>
+  <div class="pv-stage" id="pvStage"><div class="pv-device" id="pvDevice"><div class="pv-chrome"><i></i><i></i><i></i><span class="pv-url" id="pvUrl">yoursite.example</span></div><div class="pv-bezel"><iframe id="pvFrame" title="Live site preview" sandbox="allow-scripts allow-forms"></iframe></div></div></div>
 </div>
 
 <div id="review" aria-hidden="true">
@@ -2378,7 +2378,7 @@ html[dir="rtl"] #canvas #hint{direction:rtl}
     <button class="btn sm" type="button" id="rvOpen">Open in a tab</button>
     <button class="btn sm" type="button" id="rvClose">Close</button>
   </div>
-  <iframe id="rvFrame" title="Site review" sandbox="allow-scripts allow-forms allow-same-origin"></iframe>
+  <iframe id="rvFrame" title="Site review" sandbox="allow-scripts allow-forms"></iframe>
 </div>
 
 <div id="ctxMenu" class="ctx-menu" role="menu" aria-label="Block menu" hidden></div>
@@ -4846,7 +4846,7 @@ async function openPreview(dev){
   sel.value=pvSlug;
   await hydrateMediaFor(state.pages);
   const html=buildHtml();
-  $('pvFrame').srcdoc=html;
+  $('pvFrame').srcdoc=sandboxMediaDoc(html);
   const blocks=state.pages.reduce((n,p)=>n+p.els.length,0);
   $('pvMeta').textContent=state.pages.length+' page'+(state.pages.length===1?'':'s')+', '+blocks+' blocks, '+Math.max(1,Math.round(html.length/1024))+' KB';
   $('preview').classList.add('open');
@@ -4881,7 +4881,7 @@ async function reviewPage(slug){
   const sel=$('rvPage');
   if(sel&&state.pages.some(p=>p.slug===rvSlug))sel.value=rvSlug;
   await hydrateMediaFor(state.pages);
-  $('rvFrame').srcdoc=reviewHtml(rvSlug);
+  $('rvFrame').srcdoc=sandboxMediaDoc(reviewHtml(rvSlug));
   const i=state.pages.findIndex(p=>p.slug===rvSlug);
   if($('rvPrev'))$('rvPrev').disabled=i<=0;
   if($('rvNext'))$('rvNext').disabled=i<0||i>=state.pages.length-1;
@@ -4898,7 +4898,7 @@ function openReview(){
 }
 function closeReview(){
   $('review').classList.remove('open');$('review').setAttribute('aria-hidden','true');
-  $('rvFrame').srcdoc='';
+  try{$('rvFrame').srcdoc=''}catch(e){}
 }
 (function(){
   const close=$('rvClose');if(close)close.addEventListener('click',closeReview);
@@ -5144,7 +5144,7 @@ function prepareExport(){
   refreshSplitPreview();
 }
 function closePreview(){
-  try{const f=$('pvFrame');if(f){try{f.contentDocument.querySelectorAll('video,audio').forEach(m=>{try{m.pause()}catch(e){}})}catch(e){}f.srcdoc=''}}catch(e){}
+  try{const f=$('pvFrame');if(f)f.srcdoc=''}catch(e){}
   $('preview').classList.remove('open');
 }
 function initOutput(){
@@ -5678,6 +5678,55 @@ function withMediaSrc(el,mode){
   const src=id?(mediaUrls[id]||(mediaChunked(id)?'data:,':'')):'';
   return Object.assign({},el,{src});
 }
+/* Preview and Review run site scripts in a sandbox that cannot reach the
+   studio. Chunked video and audio cannot use the parent's blob URLs there, so
+   the frame asks for the bytes and makes its own blob URL inside the sandbox. */
+function sandboxMediaDoc(html){
+  let bridge=false;
+  Object.keys(mediaUrls).forEach(id=>{
+    const url=mediaUrls[id];
+    if(!url||url.indexOf('blob:')!==0||html.indexOf(url)<0)return;
+    const tag='data-wfmedia="'+esc(id)+'"';
+    let next=html.split('src="'+url+'"').join(tag).split("src='"+url+"'").join(tag);
+    if(next!==html)bridge=true;
+    if(next.indexOf(url)>=0)next=next.split(url).join('data:,');
+    html=next;
+  });
+  if(!bridge)return html;
+  const script='<script>(function(){'+
+    'var els=[].slice.call(document.querySelectorAll("[data-wfmedia]"));if(!els.length)return;'+
+    'var ids=[];els.forEach(function(el){var id=el.getAttribute("data-wfmedia");if(id&&ids.indexOf(id)<0){ids.push(id);parent.postMessage({wf:"wfmedia-get",id:id},"*");}});'+
+    'window.addEventListener("message",function(ev){var d=ev.data;if(!d||d.wf!=="wfmedia-data"||!d.id||!d.parts||!d.parts.length)return;'+
+    'var blob,url;try{blob=new Blob(d.parts,{type:d.type||""});url=URL.createObjectURL(blob);}catch(e){return;}'+
+    'function play(m){var fixed=false;function fallback(){if(fixed||m.readyState>=1)return;fixed=true;if(blob.size>8388608)return;var fr=new FileReader();fr.onload=function(){try{m.setAttribute("src",fr.result);if(m.load)m.load();}catch(e){}};fr.readAsDataURL(blob);}'+
+    'm.addEventListener("error",fallback);setTimeout(fallback,1500);try{m.setAttribute("src",url);if(m.load)m.load();}catch(e){}}'+
+    'els.forEach(function(el){if(el.getAttribute("data-wfmedia")!==d.id)return;var m=el.tagName==="SOURCE"?el.parentNode:el;if(m)play(m);});'+
+    '});})();<\/script>';
+  return /<\/body>/i.test(html)?html.replace(/<\/body>/i,script+'</body>'):html+script;
+}
+window.addEventListener('message',async function(ev){
+  const d=ev.data;
+  if(!d||d.wf!=='wfmedia-get'||typeof d.id!=='string'||!/^[A-Za-z0-9_-]{1,80}$/.test(d.id))return;
+  const src=ev.source;
+  if(!src)return;
+  const open=[$('pvFrame'),$('rvFrame')].some(f=>{try{return !!(f&&f.contentWindow===src)}catch(e){return false}});
+  if(!open)return;
+  const id=d.id;
+  if(chunkedMediaInProject().indexOf(id)<0)return;
+  const a=mediaChunked(id);
+  if(!a)return;
+  try{
+    const rows=await dbRange('media',mediaChunkRange(id));
+    const parts=chunkParts(rows).map(p=>{
+      if(p instanceof Blob)return p;
+      if(p&&p.buffer instanceof ArrayBuffer)return p.byteOffset===0&&p.byteLength===p.buffer.byteLength?p.buffer:p.buffer.slice(p.byteOffset,p.byteOffset+p.byteLength);
+      return p;
+    }).filter(Boolean);
+    if(!parts.length)return;
+    const move=parts.filter(p=>p instanceof ArrayBuffer);
+    src.postMessage({wf:'wfmedia-data',id:id,type:a.type||'',parts:parts},'*',move);
+  }catch(e){}
+});
 async function optimiseImage(file){
   try{
     if(!/^image\//.test(file.type)||/svg|gif|avif/i.test(file.type)){
@@ -5953,7 +6002,7 @@ function initLibrary(){
         let info=null;
         try{info=await WFMedia.check(f,kind)}catch(err){info=null}
         if(info&&!info.recommended){
-          const convertFn=info.ok&&WFMedia.canConvert(kind)?p=>WFMedia.convert(f,kind,{onProgress:p}):null;
+          const convertFn=info.ok&&WFMedia.canConvert(kind)?(p,opts)=>WFMedia.convert(f,kind,Object.assign({},opts,{onProgress:p})):null;
           let choice=null;
           try{choice=await WFMedia.promptImport(f,info,convertFn)}catch(err){choice=null}
           if(choice&&choice.action==='choose'){pickedAnother=true;break}
@@ -5968,14 +6017,14 @@ function initLibrary(){
     renderLibrary();
     let summary='';
     if(added)summary=added+' added'+(dupes?', '+dupes+' already here':'')+(skipped?', '+skipped+' skipped':'');
-    else if(dupes)summary='Those files are already in the library';
     else if(pickedAnother)summary=counted?'Choose a supported file to upload':'Choose another file to upload';
-    else if(closedDialog)summary='No files were added';
+    else if(closedDialog)summary=dupes?'No files were added. '+dupes+(dupes===1?' file was':' files were')+' already in the library':'No files were added';
+    else if(dupes)summary='Those files are already in the library';
     else if(skipped)summary='Some files were skipped. Video and audio can be up to 1 GB each, other files 25 MB.';
     else summary='Those files could not be read';
     setProg(summary);
     setTimeout(()=>{if(prog&&prog.textContent===summary)setProg('')},5000);
-    toast(added?summary:(dupes?'Those files are already in the library':'Those files could not be read'));
+    toast(added?summary:(pickedAnother||closedDialog)?summary:(dupes?'Those files are already in the library':'Those files could not be read'));
     if(added)commit();
     if(pickedAnother)$('assetInput').click();
   });
