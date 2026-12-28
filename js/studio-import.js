@@ -13,6 +13,7 @@
   var SD = window.StudioData;
   if (!SD) return;
   var REG = SD.REG, esc = SD.esc;
+  function T(text, vars) { return window.WFi18n ? window.WFi18n.t(text, vars) : String(text == null ? '' : text); }
 
   var idSeq = 1;
   var BLOCK = { DIV: 1, SECTION: 1, ARTICLE: 1, HEADER: 1, FOOTER: 1, MAIN: 1, ASIDE: 1, NAV: 1, UL: 1, OL: 1, FORM: 1, TABLE: 1, FIGURE: 1, DL: 1, DETAILS: 1, VIDEO: 1, AUDIO: 1, IFRAME: 1, SVG: 1, CANVAS: 1, PICTURE: 1, H1: 1, H2: 1, H3: 1, H4: 1, H5: 1, H6: 1, P: 1, BLOCKQUOTE: 1, PRE: 1, ADDRESS: 1, TIME: 1, IMG: 1, A: 1, BUTTON: 1, HR: 1 };
@@ -812,7 +813,7 @@
       dragDepth = 0; document.body.classList.remove('wf-dragging');
       var files = Array.prototype.slice.call(e.dataTransfer.files);
       var html = files.filter(function (f) { return /\.html?$/i.test(f.name); });
-      var json = files.filter(function (f) { return /\.json$/i.test(f.name); });
+      var json = files.filter(function (f) { return /\.(json|zip)$/i.test(f.name); });
       if (json.length) openImportSheet('project', json[0]);
       else if (html.length) openImportSheet('html', html);
     });
@@ -825,6 +826,30 @@
       r.onerror = function () { reject(r.error || new Error('read failed')); };
       r.readAsText(file);
     });
+  }
+  function looksLikeZip(file) {
+    return new Promise(function (resolve) {
+      if (/\.zip$/i.test(file.name || '')) { resolve(true); return; }
+      try {
+        var head = file.slice(0, 4);
+        if (!head.arrayBuffer) { resolve(false); return; }
+        head.arrayBuffer().then(function (buf) {
+          var u = new Uint8Array(buf);
+          resolve(u.length >= 4 && u[0] === 0x50 && u[1] === 0x4b && (u[2] === 3 || u[2] === 5 || u[2] === 7) && (u[3] === 4 || u[3] === 6 || u[3] === 8));
+        }).catch(function () { resolve(false); });
+      } catch (e) { resolve(false); }
+    });
+  }
+  function zipEntryText(entry) {
+    if (window.WFZipRead && typeof WFZipRead.text === 'function') return WFZipRead.text(entry);
+    try { return new TextDecoder('utf-8').decode(entry && entry.data || new Uint8Array(0)); } catch (e) { return ''; }
+  }
+  function pickProjectEntry(entries) {
+    var list = entries || [], i, e;
+    for (i = 0; i < list.length; i++) { e = list[i]; if (e && /\.forge\.json$/i.test(e.name || '')) return e; }
+    for (i = 0; i < list.length; i++) { e = list[i]; if (e && /(^|\/)webforge-backup\.json$/i.test(e.name || '')) return e; }
+    for (i = 0; i < list.length; i++) { e = list[i]; if (e && /\.json$/i.test(e.name || '') && !/(^|\/)(package|package-lock)\.json$/i.test(e.name || '')) return e; }
+    return null;
   }
 
   var sheetSeq = 0;
@@ -844,12 +869,12 @@
       '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="' + id + 'Title">' +
         '<div class="modal-h"><div><h2 id="' + id + 'Title">' + (isProject ? 'Import a project file' : 'Import an HTML website') + '</h2>' +
         '<p>' + (isProject
-          ? 'Bring back a saved WebForge project, an exported backup or a project file from an older build. Every page, block, style and token is checked before it is loaded.'
+          ? 'Bring back a saved WebForge project, an exported backup ZIP or a project file from an older build. Every page, block, style and token is checked before it is loaded.'
           : 'Every heading, paragraph, image, button, list, form and section in the file becomes its own editable block on the canvas, in the order it appears.') + '</p></div>' +
         '<button class="icon-btn close" type="button" data-imp-close aria-label="Close"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>' +
         '<div class="modal-b">' +
-          '<div class="imp-drop" id="' + id + 'Drop" tabindex="0" role="button"><b>' + (isProject ? 'Drop a .json project here' : 'Drop HTML files here') + '</b><span>' + (isProject ? 'or click to choose a file' : 'or click to choose one or more pages') + '</span><div class="imp-file" id="' + id + 'File"></div></div>' +
-          '<input type="file" id="' + id + 'Input" ' + (isProject ? 'accept=".json,application/json"' : 'accept=".html,.htm,text/html" multiple') + ' hidden>' +
+          '<div class="imp-drop" id="' + id + 'Drop" tabindex="0" role="button"><b>' + (isProject ? 'Drop a .json or .zip project here' : 'Drop HTML files here') + '</b><span>' + (isProject ? 'or click to choose a file' : 'or click to choose one or more pages') + '</span><div class="imp-file" id="' + id + 'File"></div></div>' +
+          '<input type="file" id="' + id + 'Input" ' + (isProject ? 'accept=".json,.zip,application/json,application/zip"' : 'accept=".html,.htm,text/html" multiple') + ' hidden>' +
           '<div class="field" style="margin-top:12px"><label>Or paste the ' + (isProject ? 'project JSON' : 'HTML') + '</label><textarea class="fin" id="' + id + 'Text" rows="5" placeholder="' + (isProject ? 'Paste the contents of a .json project file' : 'Paste a whole page, including the doctype, or just the body markup') + '"></textarea></div>' +
           (isProject
             ? '<div class="imp-mode" id="' + id + 'Mode"><button type="button" class="on" data-mode="new">Add as a new website</button><button type="button" data-mode="replace">Replace this website</button></div>'
@@ -980,12 +1005,11 @@
       updateSummary();
     }
 
-    function addFiles(fileList) {
-      var files = Array.prototype.slice.call(fileList || []);
-      if (!files.length) return;
+    function readTextFiles(files) {
       Promise.all(files.map(function (f) {
         return readFile(f).then(function (text) { return { name: f.name.replace(/\.(html?|json)$/i, ''), text: text }; });
       })).then(function (rows) {
+        if (closed) return;
         state.files = rows;
         if (fileLabel) fileLabel.textContent = files.map(function (f) { return f.name + ' (' + Math.max(1, Math.round(f.size / 1024)) + ' KB)'; }).join(', ');
         if (isProject) {
@@ -996,6 +1020,93 @@
           previewHtml();
         }
       }).catch(function () { toast('That file could not be read'); });
+    }
+    function readZipProject(file) {
+      if (!window.WFZipRead || !window.WFProgress) {
+        showWarnings(['ZIP import is not ready in this build. Update the studio and try again.']);
+        return;
+      }
+      var abort = null;
+      try { abort = new AbortController(); } catch (e) {}
+      var prog = WFProgress.open({
+        title: T('Reading ZIP'),
+        label: T('Reading {name}', { name: file.name }),
+        onCancel: function () { if (abort) { try { abort.abort(); } catch (e) {} } }
+      });
+      if (fileLabel) fileLabel.textContent = file.name + ' (' + Math.max(1, Math.round(file.size / 1024)) + ' KB)';
+      state.preview = null;
+      state.files = [];
+      if (go) go.disabled = true;
+      if (sum) sum.textContent = T('Reading {name}...', { name: file.name });
+      Promise.resolve().then(function () {
+        return WFZipRead.read(file, {
+          signal: abort ? abort.signal : undefined,
+          onProgress: function (p) {
+            if (prog.aborted) return;
+            var pct = Math.max(0, Math.min(100, Math.round((Number(p) || 0) * 100)));
+            prog.update(p, T('Reading {name}, {pct}%', { name: file.name, pct: pct }));
+          }
+        });
+      }).then(function (entries) {
+        prog.close();
+        if (closed) return;
+        var entry = pickProjectEntry(entries);
+        if (!entry) {
+          state.preview = null;
+          updateSummary();
+          showWarnings(['That ZIP does not hold a WebForge project file.']);
+          return;
+        }
+        var text = zipEntryText(entry);
+        var parsed = null;
+        try { parsed = JSON.parse(text); } catch (e) { parsed = null; }
+        if (parsed && Array.isArray(parsed.projects)) {
+          if (parsed.projects.length === 1) text = JSON.stringify(parsed.projects[0]);
+          else if (parsed.projects.length > 1) {
+            state.preview = null;
+            updateSummary();
+            showWarnings(['This backup holds several websites. Restore it from Studio settings, Data to add them all.']);
+            return;
+          } else {
+            state.preview = null;
+            updateSummary();
+            showWarnings(['That backup holds no websites.']);
+            return;
+          }
+        }
+        if (!parsed) {
+          state.preview = null;
+          updateSummary();
+          showWarnings(['That ZIP does not hold a valid project file.']);
+          return;
+        }
+        textArea.value = text;
+        previewProject();
+      }).catch(function (err) {
+        prog.close();
+        if (closed) return;
+        state.preview = null;
+        updateSummary();
+        if (err && err.name === 'AbortError') {
+          if (sum) sum.textContent = T('ZIP import cancelled.');
+          showWarnings([]);
+          return;
+        }
+        showWarnings([err && err.message ? err.message : 'That ZIP could not be read.']);
+      });
+    }
+    function addFiles(fileList) {
+      var files = Array.prototype.slice.call(fileList || []);
+      if (!files.length) return;
+      if (isProject) {
+        looksLikeZip(files[0]).then(function (zip) {
+          if (closed) return;
+          if (zip) readZipProject(files[0]);
+          else readTextFiles(files);
+        }).catch(function () { if (!closed) readTextFiles(files); });
+        return;
+      }
+      readTextFiles(files);
     }
 
     drop.addEventListener('click', function () { input.click(); });

@@ -138,6 +138,34 @@ button{cursor:pointer;background:none;border:0}
 .lib-foot{margin-top:var(--space-3);font-size:14px;color:var(--text-muted)}
 #libSection[hidden]{display:none}
 
+/* continue, backup and trash */
+.qol-continue{display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);flex-wrap:wrap;margin:0 0 var(--space-5);padding:var(--space-5) var(--space-6);background:var(--card-bg);border:1px solid var(--card-border);border-left:4px solid var(--primary);border-radius:var(--radius-6xl);box-shadow:var(--shadow-card)}
+.qol-continue[hidden]{display:none}
+.qol-eyebrow{display:block;margin:0 0 var(--space-1);font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--primary)}
+.qol-continue-name{margin:0;font-size:1.2rem;font-weight:600;line-height:1.4}
+.qol-continue-meta{margin:var(--space-1) 0 0;font-size:14px;color:var(--text-muted)}
+.backup-bar{display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);flex-wrap:wrap;margin:var(--space-4) 0 0;padding:var(--space-4) var(--space-5);border:1px solid var(--border);border-radius:var(--radius-4xl);background:var(--surface-sunken)}
+.backup-bar.remind{background:var(--warning-bg);border-color:var(--warning)}
+.backup-text{min-width:0;flex:1 1 320px}
+.backup-text b{display:block;font-size:14px;font-weight:600;color:var(--text)}
+.backup-bar.remind .backup-text b{color:var(--warning)}
+.backup-text span{display:block;margin-top:2px;font-size:14px;line-height:1.6;color:var(--text-muted)}
+.btn:disabled{opacity:.4;cursor:not-allowed;pointer-events:none}
+.trash-toggle{min-height:42px;border-radius:var(--radius-pill)}
+.trash-toggle.on{background:var(--active-item);border-color:var(--border-strong)}
+.trash-toggle span{font-size:12px;color:var(--text-muted);font-variant-numeric:tabular-nums}
+.trash-section{margin-top:var(--space-7)}
+.trash-section .list-head{margin-top:0;padding-top:0}
+.trash-section .grid{margin-top:var(--space-3)}
+.trash-card{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--space-4);flex-wrap:wrap;padding:var(--space-4) var(--space-5);background:var(--card-bg);border:1px solid var(--card-border);border-radius:var(--radius-4xl);box-shadow:var(--shadow-card)}
+.trash-body{min-width:0;flex:1}
+.trash-body b{display:block;font-size:1.2rem;line-height:1.4;font-weight:600;overflow-wrap:anywhere}
+.trash-body span{display:block;margin-top:var(--space-1);font-size:14px;color:var(--text-muted)}
+.trash-actions{display:flex;gap:var(--space-2);flex-wrap:wrap}
+.trash-actions .btn{padding:8px 16px}
+.trash-actions .lib-del{background:var(--error-bg);border-color:transparent;color:var(--error)}
+.trash-actions .lib-del:hover{background:var(--error-bg);filter:brightness(.95)}
+
 @media (max-width:980px){
   .hero{flex-direction:column;align-items:flex-start}
   .facts{width:100%}
@@ -205,6 +233,16 @@ button{cursor:pointer;background:none;border:0}
       </div>
     </section>
 
+    <section id="continueCard" class="qol-continue" aria-label="Continue where you left off" hidden></section>
+
+    <section id="backupBar" class="backup-bar" aria-labelledby="backupTitle">
+      <div class="backup-text">
+        <b id="backupTitle">Backup</b>
+        <span id="backupNote" role="status" aria-live="polite"></span>
+      </div>
+      <button type="button" class="btn" id="backupAllBtn">Back up all websites</button>
+    </section>
+
     <section aria-labelledby="saved">
       <div class="tools">
         <label class="search">
@@ -217,6 +255,7 @@ button{cursor:pointer;background:none;border:0}
           <button type="button" data-f="review">In review <span>0</span></button>
           <button type="button" data-f="ready">Ready <span>0</span></button>
         </div>
+        <button type="button" class="btn trash-toggle" id="trashToggle" aria-expanded="false" aria-controls="trashSection">Trash <span id="trashCount">0</span></button>
       </div>
       <div class="list-head">
         <h2 id="saved">Saved in this browser</h2>
@@ -227,6 +266,16 @@ button{cursor:pointer;background:none;border:0}
       <div class="grid" id="sites" aria-live="polite"></div>
       <div id="empty" hidden></div>
       <div id="message" class="msg" hidden></div>
+      <section id="trashSection" class="trash-section" aria-labelledby="trashTitle" hidden>
+        <div class="list-head">
+          <h2 id="trashTitle">Trash</h2>
+          <span class="count" id="trashCountLabel"></span>
+          <span class="space"></span>
+          <button type="button" class="btn" id="trashEmptyBtn">Empty trash</button>
+        </div>
+        <div class="grid" id="trashGrid" aria-live="polite"></div>
+        <p class="small-note">Deleted websites stay in Trash until you restore them or empty the trash. Their numbers and pages are kept.</p>
+      </section>
       <p class="small-note">Each website and page has a number that stays the same. A direct link looks like <code>studio.html#/project/1/page/2</code>. The studio shows the address for the page you have open, so you can copy it and return later.</p>
     </section>
 
@@ -324,6 +373,7 @@ button{cursor:pointer;background:none;border:0}
 
 <script src="js/studio-routes.js"></script>
 <script src="js/studio-mytemplates.js"></script>
+<script src="js/dashboard-qol.js"></script>
 
 <script>
 (function () {
@@ -348,6 +398,8 @@ button{cursor:pointer;background:none;border:0}
   var dlgCancel = document.getElementById('dlgCancel');
   var libGrid = document.getElementById('libGrid');
   var all = [], libAssets = [], libComponents = [], mode = 'local', filter = 'all', term = '', pending = null;
+  var TRASH_LS = 'webforge.trash.v1', BACKUP_KEY = 'webforge.backup.last';
+  var trashList = [], trashOpen = false, backupBusy = false;
   function assetKey(a) { return a && a.chunked ? 'wfasset:' + a.id : (a && a.data) || ''; }
 
   function esc(value) {
@@ -537,6 +589,246 @@ button{cursor:pointer;background:none;border:0}
     });
   }
 
+  /* ---------- Trash, backup and continue ---------- */
+  function upgradeStores(d) {
+    if (!d.objectStoreNames.contains('projects')) d.createObjectStore('projects', { keyPath: 'id' });
+    if (!d.objectStoreNames.contains('settings')) d.createObjectStore('settings', { keyPath: 'key' });
+    if (!d.objectStoreNames.contains('components')) d.createObjectStore('components', { keyPath: 'id' });
+    if (!d.objectStoreNames.contains('assets')) d.createObjectStore('assets', { keyPath: 'id' });
+    if (!d.objectStoreNames.contains('media')) d.createObjectStore('media', { keyPath: 'id' });
+  }
+  function openSettingsDb() {
+    return new Promise(function (resolve, reject) {
+      if (!('indexedDB' in window)) return reject(new Error('No database'));
+      var req;
+      try { req = indexedDB.open(DB_NAME, DB_VER); } catch (e) { return reject(e); }
+      req.onupgradeneeded = function () { upgradeStores(req.result); };
+      req.onsuccess = function () { resolve(req.result); };
+      req.onerror = function () { reject(req.error || new Error('Database error')); };
+      req.onblocked = function () { reject(new Error('The database is blocked by another tab.')); };
+    });
+  }
+  function cleanTrash(rows) {
+    if (!Array.isArray(rows)) return [];
+    var seen = {};
+    return rows.filter(function (r) {
+      if (!r || typeof r !== 'object' || !r.project || typeof r.project !== 'object' || !r.project.id) return false;
+      if (seen[r.project.id]) return false;
+      seen[r.project.id] = true;
+      return true;
+    }).map(function (r) {
+      return { id: r.project.id, deletedAt: Number(r.deletedAt) || Date.now(), project: r.project };
+    }).sort(function (a, b) { return b.deletedAt - a.deletedAt; });
+  }
+  function readTrash() {
+    if (mode !== 'indexeddb') {
+      try { return Promise.resolve(cleanTrash(JSON.parse(localStorage.getItem(TRASH_LS) || '[]'))); }
+      catch (e) { return Promise.resolve([]); }
+    }
+    return openSettingsDb().then(function (d) {
+      return new Promise(function (resolve, reject) {
+        try {
+          var r = d.transaction('settings', 'readonly').objectStore('settings').get('trash');
+          r.onsuccess = function () { var v = r.result && r.result.value; try { d.close(); } catch (e) {} resolve(cleanTrash(v)); };
+          r.onerror = function () { try { d.close(); } catch (e) {} reject(r.error || new Error('Database error')); };
+        } catch (e) { try { d.close(); } catch (e2) {} reject(e); }
+      });
+    });
+  }
+  function writeTrash(rows) {
+    var list = cleanTrash(rows);
+    if (mode !== 'indexeddb') {
+      try { localStorage.setItem(TRASH_LS, JSON.stringify(list)); return Promise.resolve(); }
+      catch (e) { return Promise.reject(e); }
+    }
+    return openSettingsDb().then(function (d) {
+      return new Promise(function (resolve, reject) {
+        try {
+          var tx = d.transaction('settings', 'readwrite');
+          tx.objectStore('settings').put({ key: 'trash', value: list });
+          tx.oncomplete = function () { try { d.close(); } catch (e) {} resolve(); };
+          tx.onerror = tx.onabort = function () { try { d.close(); } catch (e) {} reject(tx.error || new Error('Database error')); };
+        } catch (e) { try { d.close(); } catch (e2) {} reject(e); }
+      });
+    });
+  }
+  function renderTrash() {
+    var toggle = document.getElementById('trashToggle');
+    var countEl = document.getElementById('trashCount');
+    var section = document.getElementById('trashSection');
+    var grid = document.getElementById('trashGrid');
+    var emptyBtn = document.getElementById('trashEmptyBtn');
+    var labelEl = document.getElementById('trashCountLabel');
+    if (!toggle || !section || !grid) return;
+    if (countEl) countEl.textContent = trashList.length;
+    toggle.classList.toggle('on', trashOpen);
+    toggle.setAttribute('aria-expanded', trashOpen ? 'true' : 'false');
+    section.hidden = !trashOpen;
+    if (labelEl) labelEl.textContent = trashList.length ? T(trashList.length === 1 ? '{n} website' : '{n} websites', { n: trashList.length }) : '';
+    if (emptyBtn) emptyBtn.disabled = !trashList.length;
+    grid.innerHTML = trashList.map(function (t) {
+      var p = t.project || {};
+      var pages = Array.isArray(p.pages) ? p.pages.length : 0;
+      return '<article class="trash-card" data-tid="' + esc(t.id) + '">' +
+        '<div class="trash-body"><b data-i18n-skip>' + esc(p.name || T('Untitled website')) + '</b>' +
+        '<span>' + esc(T(pages === 1 ? '{n} page' : '{n} pages', { n: pages })) + ' · ' + esc(T('Deleted {when}', { when: whenText(t.deletedAt) })) + '</span></div>' +
+        '<div class="trash-actions">' +
+        '<button type="button" class="btn primary" data-tact="restore">' + esc(T('Restore')) + '</button>' +
+        '<button type="button" class="btn lib-del" data-tact="purge">' + esc(T('Delete forever')) + '</button>' +
+        '</div></article>';
+    }).join('') || '<div class="panel" style="grid-column:1/-1"><h3>' + esc(T('Trash is empty')) + '</h3><p>' + esc(T('Deleted websites appear here so you can restore them.')) + '</p></div>';
+  }
+  function loadTrash() {
+    readTrash().then(function (rows) { trashList = rows; renderTrash(); }).catch(function () { trashList = []; renderTrash(); });
+  }
+  function moveToTrash(p) {
+    var next = [{ id: p.id, deletedAt: Date.now(), project: p }].concat(trashList.filter(function (x) { return x.id !== p.id; }));
+    writeTrash(next).then(function () {
+      trashList = cleanTrash(next);
+      renderTrash();
+      saveList(all.filter(function (x) { return x.id !== p.id; }), T('Website moved to Trash'));
+    }).catch(function () {
+      showMessage(T('The website could not be moved to Trash. Check storage space and try again.'), true);
+    });
+  }
+  function removeTrashRow(id) {
+    var next = trashList.filter(function (x) { return x.id !== id; });
+    return writeTrash(next).then(function () { trashList = next; renderTrash(); });
+  }
+  function restoreTrash(t) {
+    if (all.some(function (x) { return x.id === t.id; })) {
+      removeTrashRow(t.id).then(function () {
+        showMessage(T('The website is already in your list. The Trash entry was removed.'), false);
+      }).catch(function () {
+        showMessage(T('The browser refused the change. Try again.'), true);
+      });
+      return;
+    }
+    var next = [t.project].concat(all);
+    writeAll(next).then(function () {
+      all = next;
+      paint();
+      removeTrashRow(t.id).then(function () {
+        showMessage(T('Website restored from Trash'), false);
+      }).catch(function () {
+        renderTrash();
+        showMessage(T('The website was restored, but the Trash entry could not be removed. Try again.'), true);
+      });
+    }).catch(function () {
+      showMessage(T('The website could not be restored. Check storage space and try again.'), true);
+    });
+  }
+  function purgeTrash(id) {
+    var t = trashList.filter(function (x) { return x.id === id; })[0];
+    if (!t) return;
+    openDialog({
+      title: T('Delete {name} forever', { name: (t.project && t.project.name) || T('this website') }),
+      msg: T('The website and all its pages are removed from Trash for good. This cannot be undone.'),
+      ok: T('Delete forever'), danger: true,
+      onOk: function () {
+        removeTrashRow(id).then(function () {
+          showMessage(T('Website deleted forever'), false);
+        }).catch(function () {
+          showMessage(T('The browser refused the change. Try again.'), true);
+        });
+      }
+    });
+  }
+  function emptyTrash() {
+    if (!trashList.length) return;
+    openDialog({
+      title: T('Empty Trash'),
+      msg: T('Every website in Trash is removed for good. This cannot be undone.'),
+      ok: T('Empty Trash'), danger: true,
+      onOk: function () {
+        writeTrash([]).then(function () {
+          trashList = [];
+          trashOpen = false;
+          renderTrash();
+          showMessage(T('Trash emptied'), false);
+        }).catch(function () {
+          showMessage(T('The browser refused the change. Try again.'), true);
+        });
+      }
+    });
+  }
+
+  /* Backup reminder and one-click ZIP of every website. */
+  function backupTime() {
+    try { return Number(localStorage.getItem(BACKUP_KEY)) || 0; } catch (e) { return 0; }
+  }
+  function renderBackup() {
+    var bar = document.getElementById('backupBar');
+    var note = document.getElementById('backupNote');
+    var btn = document.getElementById('backupAllBtn');
+    if (!bar || !note || !btn) return;
+    var at = backupTime();
+    var week = 7 * 24 * 60 * 60 * 1000;
+    var remind = !at || Date.now() - at > week;
+    bar.classList.toggle('remind', remind);
+    btn.disabled = backupBusy;
+    btn.textContent = T(backupBusy ? 'Building ZIP...' : 'Back up all websites');
+    if (backupBusy) return;
+    if (!at) note.textContent = T('You have not backed up your websites yet. Download one ZIP with every website and keep it somewhere safe.');
+    else if (remind) note.textContent = T('Your last backup was {when}. Download a fresh ZIP to keep your work safe.', { when: whenText(at) });
+    else note.textContent = T('Last backup {when}. Download one ZIP with every website.', { when: whenText(at) });
+  }
+  function backupAll() {
+    if (backupBusy) return;
+    var q = window.WFDashQoL;
+    if (!q) { showMessage(T('The backup tool could not load. Reload the page and try again.'), true); return; }
+    backupBusy = true;
+    renderBackup();
+    var readTemplates = window.WFMyTemplates ? window.WFMyTemplates.read().catch(function () { return myTemplates; }) : Promise.resolve(myTemplates);
+    readTemplates.then(function (tpls) {
+      routes.ensureProjectNums(all);
+      var version = (document.querySelector('meta[name="wf-version"]') || {}).content || '';
+      var built = q.buildBackup({
+        projects: all,
+        components: libComponents,
+        assets: libAssets,
+        myTemplates: Array.isArray(tpls) ? tpls : [],
+        version: version,
+        created: new Date()
+      });
+      return q.zipStore(built.files).then(function (blob) { return { blob: blob, name: built.name }; });
+    }).then(function (out) {
+      q.download(out.blob, out.name);
+      try { localStorage.setItem(BACKUP_KEY, String(Date.now())); } catch (e) {}
+      backupBusy = false;
+      renderBackup();
+      showMessage(T('Backup downloaded with {n} websites.', { n: all.length }), false);
+    }).catch(function () {
+      backupBusy = false;
+      renderBackup();
+      showMessage(T('The backup could not be built. Check free disk space and try again.'), true);
+    });
+  }
+
+  /* Resume where the user left off. The studio writes webforge.lastOpened. */
+  function renderContinue() {
+    var box = document.getElementById('continueCard');
+    if (!box) return;
+    var rec = null;
+    try { rec = JSON.parse(localStorage.getItem('webforge.lastOpened') || 'null'); } catch (e) { rec = null; }
+    if (!rec || typeof rec !== 'object' || !rec.id) { box.hidden = true; box.innerHTML = ''; return; }
+    routes.ensureProjectNums(all);
+    var p = all.filter(function (x) { return x && x.id === rec.id; })[0];
+    var pages = p && Array.isArray(p.pages) ? p.pages : [];
+    var pg = pages.filter(function (x) { return x && rec.pageId && x.id === rec.pageId; })[0] ||
+      pages.filter(function (x) { return x && rec.pageNum && Number(x.num) === Number(rec.pageNum); })[0] ||
+      null;
+    if (!p || !pg) { box.hidden = true; box.innerHTML = ''; return; }
+    routes.ensurePageNums(pages);
+    var href = routes.studioUrl(p.num, pg.num);
+    var when = whenText(Number(rec.at) || Number(p.updated) || Date.now());
+    box.innerHTML = '<div><span class="qol-eyebrow">' + esc(T('Continue where you left off')) + '</span>' +
+      '<p class="qol-continue-name"><b id="continueName" data-i18n-skip>' + esc(p.name || T('Untitled website')) + '</b><span aria-hidden="true"> · </span><span data-i18n-skip>' + esc(pg.name || T('Page')) + '</span></p>' +
+      '<p class="qol-continue-meta">' + esc(T('Last opened {when}', { when: when })) + '</p></div>' +
+      '<a class="btn primary lg" id="continueLink" href="' + esc(href) + '">' + esc(T('Continue')) + '</a>';
+    box.hidden = false;
+  }
+
   function card(p) {
     var pages = Array.isArray(p.pages) ? p.pages.slice() : [];
     routes.ensurePageNums(pages);
@@ -681,6 +973,7 @@ button{cursor:pointer;background:none;border:0}
     count.textContent = !all.length ? '' : (shown.length === all.length ? T(all.length === 1 ? '{n} website' : '{n} websites', { n: all.length }) : T('{shown} of {total} websites', { shown: shown.length, total: all.length }));
     storeNote.textContent = T(mode === 'indexeddb' ? 'IndexedDB in this browser' : 'Local storage in this browser');
     renderLibrary();
+    renderContinue();
 
     if (!all.length) {
       sites.innerHTML = '';
@@ -800,11 +1093,9 @@ button{cursor:pointer;background:none;border:0}
     if (act === 'del') {
       openDialog({
         title: T('Delete {name}', { name: p.name || T('this website') }),
-        msg: T('The website and all its pages are removed from this browser. An exported ZIP or project file stays yours. This cannot be undone.'),
-        ok: T('Delete website'), danger: true,
-        onOk: function () {
-          saveList(all.filter(function (x) { return x.id !== p.id; }), T('Website deleted'));
-        }
+        msg: T('The website and all its pages move to Trash. You can restore it from Trash at any time.'),
+        ok: T('Move to Trash'), danger: true,
+        onOk: function () { moveToTrash(p); }
       });
     }
   });
@@ -945,20 +1236,52 @@ button{cursor:pointer;background:none;border:0}
       }
     });
   })();
+  var trashToggle = document.getElementById('trashToggle');
+  if (trashToggle) trashToggle.addEventListener('click', function () {
+    trashOpen = !trashOpen;
+    renderTrash();
+    if (trashOpen && trashList.length) {
+      var sec = document.getElementById('trashSection');
+      if (sec && sec.scrollIntoView) sec.scrollIntoView({ block: 'nearest' });
+    }
+  });
+  var trashEmptyBtn = document.getElementById('trashEmptyBtn');
+  if (trashEmptyBtn) trashEmptyBtn.addEventListener('click', emptyTrash);
+  var trashGrid = document.getElementById('trashGrid');
+  if (trashGrid) trashGrid.addEventListener('click', function (ev) {
+    var btn = ev.target.closest('[data-tact]');
+    if (!btn) return;
+    var card = btn.closest('.trash-card');
+    var t = card && trashList.filter(function (x) { return x.id === card.getAttribute('data-tid'); })[0];
+    if (!t) return;
+    if (btn.getAttribute('data-tact') === 'restore') restoreTrash(t);
+    else purgeTrash(t.id);
+  });
+  var backupBtn = document.getElementById('backupAllBtn');
+  if (backupBtn) backupBtn.addEventListener('click', backupAll);
+  renderBackup();
+  renderTrash();
+  renderContinue();
+  window.addEventListener('storage', function (ev) {
+    if (ev.key === BACKUP_KEY) renderBackup();
+    else if (ev.key === 'webforge.lastOpened') renderContinue();
+  });
   if (window.WFMyTemplates) {
     WFMyTemplates.read().then(function (list) { myTemplates = list; renderMine(); renderLibrary(); }).catch(function () { renderMine(); });
   } else renderMine();
-  window.addEventListener('wf-lang', function () { paint(); renderLibrary(); renderMine(); });
+  window.addEventListener('wf-lang', function () { paint(); renderLibrary(); renderMine(); renderBackup(); renderTrash(); renderContinue(); });
   readProjects().then(function (result) {
     all = result.list;
     mode = result.mode;
     paint();
+    loadTrash();
     if (mode === 'local' && all.length) {
       showMessage('This browser blocked the studio database, so the list uses local storage. The studio does the same.', false);
     }
   }).catch(function () {
     all = [];
     paint();
+    loadTrash();
     showMessage('The browser could not read the saved websites. Open the studio to check them.', true);
   });
   readLibrary().then(function (lib) {
@@ -969,6 +1292,7 @@ button{cursor:pointer;background:none;border:0}
 })();
 </script>
 
+<script src="js/studio-storage-guard.js"></script>
 <script src="js/site-controls.js"></script>
 </body>
 </html>

@@ -10,7 +10,8 @@ test.describe('Screens across pages and websites', () => {
   });
 
   test('the chosen screen stays when you change page', async ({ page }) => {
-    await page.evaluate(() => {
+    await page.evaluate(async () => {
+      await ensureTemplates();
       const t = TPL.find((x) => x.pages && x.pages.length > 2) || TPL[0];
       newProjectFromTemplate(t);
     });

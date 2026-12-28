@@ -15,6 +15,7 @@
   var originalSave = window.save;
 
   function el(id) { return document.getElementById(id); }
+  function T(text, vars) { return window.WFi18n ? window.WFi18n.t(text, vars) : String(text == null ? '' : text); }
   function note(msg) { var n = el('backupNote'); if (n) n.textContent = msg; }
   function stamp() {
     var d = new Date(), p = function (n) { return String(n).padStart(2, '0'); };
@@ -139,6 +140,18 @@
           persistedSigs = new Map(projects.map(function (p) { return [p.id, projectSig(p)]; }));
         }
       } catch (e) {}
+      /* My Templates travel with a backup; keep the newer copy of each. */
+      if (Array.isArray(data.myTemplates)) {
+        var currentMine = [];
+        try { currentMine = settingsCache && Array.isArray(settingsCache.myTemplates) ? settingsCache.myTemplates.slice() : []; } catch (e) {}
+        var incomingMine = data.myTemplates.filter(function (t) { return t && typeof t === 'object' && t.id; });
+        var mergedMine = mergeById(currentMine, incomingMine, true);
+        try { settingsCache.myTemplates = mergedMine; } catch (e) {}
+        try { saveSetting('myTemplates', mergedMine); } catch (e) {}
+        if (window.WFMyTemplates && typeof window.WFMyTemplates.write === 'function') {
+          try { await window.WFMyTemplates.write(mergedMine); } catch (e) {}
+        }
+      }
       try { clearTimeout(persistTimer); } catch (e) {}
       try { savePending = false; } catch (e) {}
       /* The local draft can hold an older copy of the active website. When it
@@ -155,19 +168,83 @@
     }
   }
 
+  function parseBackupText(text) {
+    var data;
+    try { data = JSON.parse(text); } catch (e) { return null; }
+    if (!data || !Array.isArray(data.projects)) return null;
+    return data;
+  }
+  function confirmRestore(data) {
+    askConfirm({
+      title: 'Restore backup',
+      msg: 'Adds ' + data.projects.length + ' project' + (data.projects.length === 1 ? '' : 's') + ' from this file. Existing websites stay unless the backup has a newer copy. The page reloads after the restore.',
+      ok: 'Restore',
+      onOk: function () { restoreData(data); }
+    });
+  }
+  function looksLikeZipFile(file) {
+    if (/\.zip$/i.test(file.name || '')) return Promise.resolve(true);
+    try {
+      var head = file.slice(0, 4);
+      if (!head.arrayBuffer) return Promise.resolve(false);
+      return head.arrayBuffer().then(function (buf) {
+        var u = new Uint8Array(buf);
+        return u.length >= 4 && u[0] === 0x50 && u[1] === 0x4b && (u[2] === 3 || u[2] === 5 || u[2] === 7) && (u[3] === 4 || u[3] === 6 || u[3] === 8);
+      }).catch(function () { return false; });
+    } catch (e) { return Promise.resolve(false); }
+  }
+  function zipText(entry) {
+    if (window.WFZipRead && typeof window.WFZipRead.text === 'function') return window.WFZipRead.text(entry);
+    try { return new TextDecoder('utf-8').decode(entry && entry.data || new Uint8Array(0)); } catch (e) { return ''; }
+  }
+  function restoreZip(file) {
+    if (!window.WFZipRead || !window.WFProgress) { toast('ZIP restore is not ready in this build. Update the studio and try again.'); return; }
+    var abort = null;
+    try { abort = new AbortController(); } catch (e) {}
+    var prog = window.WFProgress.open({
+      title: T('Reading backup ZIP'),
+      label: T('Reading {name}', { name: file.name || 'backup.zip' }),
+      onCancel: function () { if (abort) { try { abort.abort(); } catch (e) {} } }
+    });
+    window.WFZipRead.read(file, {
+      signal: abort ? abort.signal : undefined,
+      onProgress: function (p) {
+        if (prog.aborted) return;
+        var pct = Math.max(0, Math.min(100, Math.round((Number(p) || 0) * 100)));
+        prog.update(p, T('Reading {name}, {pct}%', { name: file.name || 'backup.zip', pct: pct }));
+      }
+    }).then(function (entries) {
+      prog.close();
+      var rows = entries || [];
+      var entry = window.WFZipRead.find ? window.WFZipRead.find(rows, ['webforge-backup.json']) : null;
+      if (!entry) {
+        rows.some(function (e) {
+          if (!/\.json$/i.test(e.name || '')) return false;
+          var d = parseBackupText(zipText(e));
+          if (d) { entry = e; return true; }
+          return false;
+        });
+      }
+      if (!entry) { toast('That ZIP does not hold a WebForge backup'); return; }
+      var data = parseBackupText(zipText(entry));
+      if (!data) { toast('That ZIP does not hold a WebForge backup'); return; }
+      confirmRestore(data);
+    }).catch(function (err) {
+      prog.close();
+      if (err && err.name === 'AbortError') return;
+      toast(err && /ZIP64|encrypted|cannot open/.test(err.message || '') ? err.message : 'That ZIP could not be read');
+    });
+  }
   function restoreFile(file) {
     if (!file) return;
-    file.text().then(function (text) {
-      var data;
-      try { data = JSON.parse(text); } catch (e) { return toast('That file is not a WebForge backup'); }
-      if (!data || !Array.isArray(data.projects)) return toast('That file is not a WebForge backup');
-      askConfirm({
-        title: 'Restore backup',
-        msg: 'Adds ' + data.projects.length + ' project' + (data.projects.length === 1 ? '' : 's') + ' from this file. Existing websites stay unless the backup has a newer copy. The page reloads after the restore.',
-        ok: 'Restore',
-        onOk: function () { restoreData(data); }
-      });
-    }).catch(function () { toast('The file could not be read'); });
+    looksLikeZipFile(file).then(function (zip) {
+      if (zip) { restoreZip(file); return; }
+      file.text().then(function (text) {
+        var data = parseBackupText(text);
+        if (!data) return toast('That file is not a WebForge backup');
+        confirmRestore(data);
+      }).catch(function () { toast('The file could not be read'); });
+    });
   }
 
   function updatePersistNote() {
@@ -286,6 +363,7 @@
     if (choose) choose.addEventListener('click', chooseFolder);
     if (backup) backup.addEventListener('click', function () { backupNow(true); });
     if (restore) restore.addEventListener('click', function () { if (input) input.click(); });
+    if (input) input.accept = '.json,.zip,application/json,application/zip';
     if (input) input.addEventListener('change', function () {
       restoreFile(input.files && input.files[0]);
       input.value = '';

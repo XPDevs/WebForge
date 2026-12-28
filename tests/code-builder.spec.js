@@ -103,7 +103,9 @@ test.describe('Code builder', () => {
     await page.locator('#cbInput').fill('<!DOCTYPE html><html><head><link rel="stylesheet" href="styles.css"></head><body><h1>Home page</h1><a href="about.html">Go to about</a></body></html>');
     await page.locator('#cbReload').click();
     const frame = page.frameLocator('#cbFrame');
-    await frame.locator('a').click();
+    /* WebKit on Linux can report a zero height box for inline links. Trigger
+       the click on the element so the navigation handler is tested everywhere. */
+    await frame.locator('a').evaluate((el) => el.click());
     await expect(page.locator('#cbPage')).toHaveValue('about.html');
     await expect(frame.locator('h1')).toHaveText('about');
 

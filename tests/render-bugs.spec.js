@@ -5,6 +5,7 @@ const READY = () => window.__wfReady === true;
 async function openStudio(page) {
   await page.goto('/studio.html?new');
   await page.waitForFunction(READY, null, { timeout: 30000 });
+  await page.evaluate(() => ensureTemplates());
   await page.waitForFunction(() => window.StudioData && window.StudioData.REG && window.StudioData.TPL && window.StudioData.TPL.length > 100, null, { timeout: 20000 });
 }
 
