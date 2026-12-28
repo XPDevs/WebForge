@@ -97,7 +97,7 @@ test.describe('Media format check and conversion', () => {
     expect(errors).toEqual([]);
   });
 
-  test('a playable MOV offers a conversion, can be imported as it is, and the converted file plays', async ({ page, browserName }) => {
+  test('a playable MOV offers a conversion, can be imported as it is, and the converted file plays', async ({ page }) => {
     test.setTimeout(90000);
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
@@ -109,7 +109,8 @@ test.describe('Media format check and conversion', () => {
     await expect(dlg.locator('#wfMediaMsg')).toContainText('clip.mov can play in this browser, but MOV files do not play on every device');
     for (const f of ['MP4', 'WebM', 'M4V']) await expect(dlg.locator('.mfmt')).toContainText(f);
 
-    if (browserName === 'webkit') {
+    const can = await page.evaluate(() => WFMedia.canConvert('video'));
+    if (!can) {
       await expect(dlg.locator('#wfMediaTitle')).toHaveText('This video format may not play everywhere');
       await expect(dlg.locator('#wfMediaMsg')).toContainText('This browser cannot convert video files, so import a supported format instead');
       await expect(dlg.getByRole('button', { name: /^Convert/ })).toHaveCount(0);
@@ -123,8 +124,12 @@ test.describe('Media format check and conversion', () => {
     }
 
     await expect(dlg.locator('#wfMediaTitle')).toHaveText('Convert this video?');
-    expect(await page.evaluate(() => WFMedia.outputLabel('video'))).toBe('WebM');
-    await expect(dlg.getByRole('button', { name: 'Convert to WebM' })).toBeVisible();
+    const label = await page.evaluate(() => WFMedia.outputLabel('video'));
+    expect(['WebM', 'MP4']).toContain(label);
+    const out = label === 'MP4'
+      ? { name: 'clip.mp4', type: 'video/mp4' }
+      : { name: 'clip.webm', type: 'video/webm' };
+    await expect(dlg.getByRole('button', { name: 'Convert to ' + label })).toBeVisible();
 
     await dlg.getByRole('button', { name: 'Import anyway' }).click();
     await expect(dlg).toHaveCount(0);
@@ -134,12 +139,12 @@ test.describe('Media format check and conversion', () => {
 
     await page.locator('#assetInput').setInputFiles(fixture('clip.mov'));
     await expect(dlg).toBeVisible();
-    await dlg.getByRole('button', { name: 'Convert to WebM' }).click();
+    await dlg.getByRole('button', { name: 'Convert to ' + label }).click();
     await expect(dlg.locator('#wfMediaTitle')).toContainText('Converting clip.mov');
     await expect(dlg).toHaveCount(0, { timeout: 40000 });
-    await page.waitForFunction(() => assetsCache.some((a) => a.name === 'clip.webm'), null, { timeout: 30000 });
-    const conv = await page.evaluate(async () => {
-      const a = assetsCache.find((x) => x.name === 'clip.webm');
+    await page.waitForFunction((n) => assetsCache.some((a) => a.name === n), out.name, { timeout: 30000 });
+    const conv = await page.evaluate(async (name) => {
+      const a = assetsCache.find((x) => x.name === name);
       const v = document.createElement('video');
       v.preload = 'metadata'; v.muted = true; v.src = a.data;
       document.body.appendChild(v);
@@ -149,11 +154,11 @@ test.describe('Media format check and conversion', () => {
         v.onerror = () => { clearTimeout(t); resolve({ ok: false, code: v.error && v.error.code }); };
       });
       v.remove();
-      return { id: a.id, type: a.type, kind: assetKindOf(a), size: a.size, prefix: (a.data || '').slice(0, 23), played };
-    });
-    expect(conv.type).toBe('video/webm');
+      return { id: a.id, type: a.type, kind: assetKindOf(a), size: a.size, prefix: (a.data || '').slice(0, 32), played };
+    }, out.name);
+    expect(conv.type).toBe(out.type);
     expect(conv.kind).toBe('video');
-    expect(conv.prefix.startsWith('data:video/webm;base64,')).toBe(true);
+    expect(conv.prefix.startsWith('data:' + out.type + ';base64,')).toBe(true);
     expect(conv.size).toBeGreaterThan(1000);
     expect(conv.played.ok).toBe(true);
     expect(conv.played.w).toBeGreaterThan(0);
@@ -162,7 +167,7 @@ test.describe('Media format check and conversion', () => {
     await page.locator(`#libList [data-ains="${conv.id}"]`).click();
     await expect.poll(() => page.evaluate(() => state.els.map((e) => e.type))).toEqual(['video']);
     const placed = await page.evaluate(() => state.els[0].src);
-    expect(placed.startsWith('data:video/webm;base64,')).toBe(true);
+    expect(placed.startsWith('data:' + out.type + ';base64,')).toBe(true);
     expect(errors).toEqual([]);
   });
 
@@ -365,12 +370,12 @@ test.describe('Media format check and conversion', () => {
     expect(errors).toEqual([]);
   });
 
-  test('a failed conversion stays in the dialog, leaves the studio usable and adds nothing', async ({ page, browserName }) => {
-    test.skip(browserName === 'webkit', 'WebKit has no video converter to fail');
+  test('a failed conversion stays in the dialog, leaves the studio usable and adds nothing', async ({ page }) => {
     test.setTimeout(60000);
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await openStudio(page);
+    test.skip(!(await page.evaluate(() => WFMedia.canConvert('video'))), 'This browser has no video converter to fail');
     const dlg = page.locator('#wfMediaDialog');
     await page.locator('#assetInput').setInputFiles(fixture('clip.mov'));
     await expect(dlg).toBeVisible();
@@ -415,12 +420,12 @@ test.describe('Media format check and conversion', () => {
     expect(errors).toEqual([]);
   });
 
-  test('a running conversion can be cancelled and imports nothing', async ({ page, browserName }) => {
-    test.skip(browserName === 'webkit', 'WebKit has no video recorder; the dialog offers no video conversion');
+  test('a running conversion can be cancelled and imports nothing', async ({ page }) => {
     test.setTimeout(60000);
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await openStudio(page);
+    test.skip(!(await page.evaluate(() => WFMedia.canConvert('video'))), 'This browser has no video recorder; the dialog offers no video conversion');
     const before = await page.evaluate(() => state.els.length);
     const dlg = page.locator('#wfMediaDialog');
     await page.evaluate(() => {
@@ -461,6 +466,59 @@ test.describe('Media format check and conversion', () => {
     expect(await page.evaluate(() => window.__wfPending)).toBe(0);
     expect(await page.evaluate(() => assetsCache.length)).toBe(0);
     await expect(page.locator('#assetInput')).toHaveCount(1);
+    expect(errors).toEqual([]);
+  });
+
+  test('a WebKit style browser offers MP4 video conversion and records the canvas stream', async ({ page }) => {
+    test.setTimeout(60000);
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.addInitScript(() => {
+      window.__fakeMRInstalled = !window.MediaRecorder;
+      if (window.MediaRecorder) return;
+      window.__fakeInfo = null;
+      function FakeMediaRecorder(stream, opts) {
+        this.stream = stream;
+        this.mimeType = (opts && opts.mimeType) || 'video/mp4';
+        this.state = 'inactive';
+        this.ondataavailable = null;
+        this.onerror = null;
+        this.onstop = null;
+        window.__fakeInfo = {
+          mime: this.mimeType,
+          tracks: stream && stream.getTracks ? stream.getTracks().map((t) => t.kind) : [],
+          started: false
+        };
+      }
+      FakeMediaRecorder.isTypeSupported = function (mime) { return /^(video|audio)\/mp4/i.test(String(mime)); };
+      FakeMediaRecorder.prototype.start = function () {
+        this.state = 'recording';
+        if (window.__fakeInfo) { window.__fakeInfo.mime = this.mimeType; window.__fakeInfo.started = true; }
+      };
+      FakeMediaRecorder.prototype.stop = function () {
+        if (this.state === 'inactive') return;
+        this.state = 'inactive';
+        if (typeof this.onstop === 'function') this.onstop();
+      };
+      window.MediaRecorder = FakeMediaRecorder;
+    });
+    await openStudio(page);
+    test.skip(!(await page.evaluate(() => window.__fakeMRInstalled)), 'A real MediaRecorder is present');
+    const caps = await page.evaluate(() => ({ can: WFMedia.canConvert('video'), label: WFMedia.outputLabel('video') }));
+    expect(caps).toEqual({ can: true, label: 'MP4' });
+    const dlg = page.locator('#wfMediaDialog');
+    await page.locator('#assetInput').setInputFiles(fixture('clip.mov'));
+    await expect(dlg).toBeVisible();
+    await expect(dlg.locator('#wfMediaTitle')).toHaveText('Convert this video?');
+    await dlg.getByRole('button', { name: 'Convert to MP4' }).click();
+    await expect(dlg.locator('#wfMediaTitle')).toContainText('Converting clip.mov');
+    await page.waitForFunction(() => window.__fakeInfo && window.__fakeInfo.started, null, { timeout: 15000 });
+    const info = await page.evaluate(() => window.__fakeInfo);
+    expect(info.mime).toMatch(/^video\/mp4/);
+    expect(info.tracks).toContain('video');
+    await page.keyboard.press('Escape');
+    await expect(dlg).toHaveCount(0);
+    expect(await page.evaluate(() => assetsCache.length)).toBe(0);
     expect(errors).toEqual([]);
   });
 

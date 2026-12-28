@@ -1717,6 +1717,11 @@ html[dir="rtl"] #canvas #hint{direction:rtl}
           <button class="btn sm" id="pageDown" style="flex:1" title="Move this page later in the menu"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg>Down</button>
         </div>
         <div class="theme-note">Every page shares the site theme, fonts and custom CSS. Each keeps its own title, description and layers.</div>
+        <div id="pagesTrashWrap" hidden style="margin-top:10px">
+          <h4>Deleted pages</h4>
+          <div class="theme-note" style="margin:0 0 6px">Deleted pages stay here until you restore them.</div>
+          <div class="layers-list" id="pagesTrashList" style="padding:0"></div>
+        </div>
       </div>
       <div class="page-sec">
         <h4>For coursework</h4>
@@ -1803,7 +1808,9 @@ html[dir="rtl"] #canvas #hint{direction:rtl}
         </div>
         <input type="file" id="assetInput" accept="image/*,video/*,audio/*,.svg,.woff,.woff2,.ttf,.otf,.mp4,.m4v,.webm,.mov,.qt,.mkv,.avi,.wmv,.flv,.3gp,.mpg,.mpeg,.ts,.ogv,.mp3,.wav,.ogg,.oga,.m4a,.flac,.aac,.wma,.aiff,.aif,.opus,.weba" multiple style="display:none">
         <div class="meta-box" id="libSummary" style="margin:8px 0">No assets yet.</div>
-        <div class="meta-box" id="assetProgress" role="status" aria-live="polite" hidden style="margin:0 0 8px"></div>
+        <div class="meta-box" id="assetProgress" role="status" aria-live="polite" hidden style="margin:0 0 8px">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><span id="assetProgressText"></span><button type="button" class="btn sm" id="assetCancel" hidden style="flex:none">Cancel</button></div>
+        </div>
         <div class="lib-grid" id="libList"></div>
         <div class="theme-note">Assets are read in this browser and kept in its database. Upload images, video, audio and fonts. Insert or replace pictures, video and audio on matching blocks, check size and usage, and remove what you do not need. The export carries the file data itself. Images, SVG and fonts can be up to 25 MB each. Video and audio files can be up to 1 GB each. Files above 2 MB are saved in 8 MB chunks, so large media does not slow the studio or the browser. Video plays in MP4, WebM and M4V. Audio plays in MP3, WAV, OGG, M4A, FLAC and WebM. Other formats are checked on import: files that do not play are not added, and playable files outside the list offer a conversion when the browser can do it.</div>
       </div>
@@ -2386,7 +2393,6 @@ html[dir="rtl"] #canvas #hint{direction:rtl}
 <script src="js/studio-fonts.js"></script>
 <script src="js/studio-data.js"></script>
 <script src="js/studio-content.js"></script>
-<script src="js/studio-templates.js"></script>
 <script src="js/studio-mytemplates.js"></script>
 <script src="js/studio-media.js"></script>
 <script src="js/studio-i18n.js"></script>
@@ -2627,6 +2633,7 @@ function save(now){
     try{if(typeof syncRegistry==='function')syncRegistry();}catch(e){}
     if(!draftOk&&storeMode!=='indexeddb'){
       $('saveState').textContent=tr('Not saved');
+      try{if(window.WFStorageGuard)WFStorageGuard.saveFailed()}catch(e){}
       toast('The browser is out of space. Export a project file to keep your work safe.');
       return false;
     }
@@ -2635,6 +2642,7 @@ function save(now){
     try{ok=await persistNow()}catch(e){ok=false}
     if(!draftOk&&storeMode!=='indexeddb')ok=false;
     $('saveState').textContent=tr(ok?'Saved locally':(dbFailed?'Retrying save':'Not saved'));
+    try{if(window.WFStorageGuard)WFStorageGuard[ok?'clearSaveFailed':'saveFailed']()}catch(e){}
     return ok;
   };
   if(now)return write();
@@ -2844,6 +2852,7 @@ function historyLabel(prevRaw,nextRaw){
   }catch(e){return ''}
 }
 function commit(){
+  try{rememberLastOpened()}catch(e){}
   const snap=snapshot();
   /* An edit that changes nothing must not add a restore point. This keeps the
      history and the saves light when a field is set to its current value. */
@@ -2901,7 +2910,7 @@ function uniqueSlug(base,skipId){
 }
 function switchPage(id,quiet){
   if(!state.pages.some(p=>p.id===id)||id===state.pageId)return;
-  state.pageId=id;state.sel=null;state.multi=[];
+  state.pageId=id;state.sel=null;state.multi=[];rememberLastOpened();
   render();renderLayers();syncStyle();renderPages();syncPage();
   if(!$('pane-assets').hidden)renderAssets();
   if(!$('pane-check').hidden)renderAudit();
@@ -2936,15 +2945,55 @@ function setPageSlug(v){
   state.pages.forEach(pg=>pg.els.forEach(e=>{if(e.href==='#/'+old)e.href='#/'+p.slug}));
   renderPages();syncPage();render();commit();
 }
+function pagesTrashKey(){return 'pagesTrash.'+(activeProjectId||'')}
+function pagesTrashList(){
+  const raw=settingsCache[pagesTrashKey()];
+  return Array.isArray(raw)?raw.filter(x=>x&&x.page&&typeof x.page==='object'):[];
+}
+function setPagesTrash(list){
+  const key=pagesTrashKey();
+  settingsCache[key]=list;
+  saveSetting(key,list);
+}
+function restorePage(k){
+  const list=pagesTrashList(),i=list.findIndex(x=>x.k===k||(x.page&&x.page.id===k));
+  if(i<0)return;
+  const entry=list[i],raw=entry.page;
+  if(!raw||typeof raw!=='object'){list.splice(i,1);setPagesTrash(list);renderPages();return}
+  const page=JSON.parse(JSON.stringify(raw));
+  const ids=new Set(state.pages.map(p=>p.id));
+  if(!page.id||ids.has(page.id))page.id='p'+(pidc++);
+  page.name=String(page.name||'Page');
+  page.slug=uniqueSlug(page.slug||slugify(page.name,'page'),page.id);
+  page.els=Array.isArray(page.els)?page.els:[];
+  const usedEls=new Set();state.pages.forEach(pg=>(pg.els||[]).forEach(e=>usedEls.add(e.id)));
+  page.els.forEach(e=>{if(e&&(!e.id||usedEls.has(e.id)))e.id='e'+(idc++);if(e)usedEls.add(e.id)});
+  const usedNums=new Set(state.pages.map(p=>Number(p.num)||0));
+  if(!page.num||usedNums.has(Number(page.num)))page.num=pageNum++;
+  const at=Math.min(Number.isFinite(+entry.at)?+entry.at:state.pages.length,state.pages.length);
+  state.pages.splice(Math.max(0,at),0,page);
+  state.pageId=page.id;state.sel=null;state.multi=[];
+  list.splice(i,1);setPagesTrash(list);
+  syncPageIds();
+  render();renderLayers();renderPages();syncPage();syncStyle();commit();rememberLastOpened();
+  toast(tr('Page restored'));
+}
+function forgetPage(k){
+  const list=pagesTrashList().filter(x=>x.k!==k&&!(x.page&&x.page.id===k));
+  setPagesTrash(list);renderPages();toast(tr('Page deleted forever'));
+}
 function removePage(id){
   if(state.pages.length<2)return toast('A site needs at least one page');
   const p=state.pages.find(x=>x.id===id);if(!p)return;
-  askConfirm({title:tr('Delete {name}',{name:p.name}),msg:'The page and its layers are removed. Undo remains available in this session.',ok:'Delete page',onOk:()=>{
+  askConfirm({title:tr('Delete {name}',{name:p.name}),msg:tr('The page moves to Trash. You can restore it from Deleted pages.'),ok:tr('Delete page'),onOk:()=>{
     const i=state.pages.findIndex(x=>x.id===id);
+    const trash=pagesTrashList();
+    trash.unshift({k:'d'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),at:i,deletedAt:Date.now(),page:JSON.parse(JSON.stringify(p))});
+    setPagesTrash(trash.slice(0,30));
     state.pages=state.pages.filter(x=>x.id!==id);
     state.pages.forEach(pg=>pg.els.forEach(e=>{if(e.href==='#/'+p.slug)e.href='#/'}));
     if(state.pageId===id){state.pageId=state.pages[Math.max(0,i-1)].id;state.sel=null}
-    render();renderLayers();renderPages();syncPage();commit();toast('Page deleted');
+    render();renderLayers();renderPages();syncPage();commit();rememberLastOpened();toast(tr('Page moved to Trash'));
   }});
 }
 function movePage(dir){
@@ -2966,6 +3015,20 @@ function renderPages(){
   const up=$('pageUp'),down=$('pageDown');
   if(up)up.disabled=pageIdx()<=0;
   if(down)down.disabled=pageIdx()>=state.pages.length-1;
+  const tw=$('pagesTrashWrap'),tl=$('pagesTrashList');
+  if(tw&&tl){
+    const trash=pagesTrashList();
+    tw.hidden=!trash.length;
+    tl.innerHTML=trash.map(e=>{
+      const when=new Date(Number(e.deletedAt)||Date.now()).toLocaleDateString(uiLang(),{day:'numeric',month:'short'});
+      const key=e.k||e.page.id;
+      return `<div class="layer" data-trash-id="${escA(key)}">
+    <span class="lm">${esc(String((e.page.els||[]).length))}</span>
+    <span class="ln" data-i18n-skip>${esc(e.page.name||'Page')}<span class="pslug">${esc(tr('Deleted {date}',{date:when}))}</span></span>
+    <button type="button" class="btn sm" data-restore-page="${escA(key)}" style="flex:none;padding:3px 8px">${esc(tr('Restore'))}</button>
+    <button type="button" class="btn sm" data-forget-page="${escA(key)}" title="${escA(tr('Delete forever'))}" aria-label="${escA(tr('Delete forever'))}" style="flex:none;padding:3px 8px">×</button>
+  </div>`}).join('');
+  }
 }
 function printSite(){
   const f=document.createElement('iframe');
@@ -2990,6 +3053,12 @@ function initPages(){
     const row=e.target.closest('[data-pid]');
     if(row)switchPage(row.dataset.pid);
   });
+  $('pagesTrashList').addEventListener('click',e=>{
+    const rs=e.target.closest('[data-restore-page]');
+    if(rs){restorePage(rs.dataset.restorePage);return}
+    const fg=e.target.closest('[data-forget-page]');
+    if(fg)forgetPage(fg.dataset.forgetPage);
+  });
   $('pgName').addEventListener('input',e=>{curPage().name=e.target.value||'Page';renderPages();save()});
   $('pgName').addEventListener('change',()=>commit());
   if($('pgPageCss')){
@@ -2997,7 +3066,10 @@ function initPages(){
     $('pgPageCss').addEventListener('change',()=>commit());
   }
   $('pgSlug').addEventListener('change',e=>setPageSlug(e.target.value));
-  $('collegeBtn').addEventListener('click',()=>{const t=TPL.find(x=>x.name==='College project');t?loadTemplate(t):toast('Template not found')});
+  $('collegeBtn').addEventListener('click',async()=>{
+    try{await ensureTemplates()}catch(e){}
+    const t=TPL.find(x=>x.name==='College project');t?loadTemplate(t):toast('Template not found');
+  });
   $('pagesPrint').addEventListener('click',printSite);
   $('styleBody').addEventListener('change',e=>{
     const s=e.target.closest('[data-href-page]');if(!s)return;
@@ -4450,39 +4522,62 @@ function insertCard(k,v){
   return `<div class="el-card" role="button" tabindex="0" draggable="true" data-type="${k}" title="${esc(lb)}, ${esc(cat)}"><span class="el-thumb" data-thumb="${k}" aria-hidden="true"></span><span class="lb">${esc(lb)}</span></div>`;
 }
 
+let insertRenderSeq=0;
 function renderInsert(cat,q){
   q=(q||'').toLowerCase().trim();
   syncInsertTheme();
   const wrap=$('elList');
+  const seq=++insertRenderSeq;
   const groups=CATS.map(c=>({c,items:Object.entries(REG).filter(([k,v])=>v.cat===c&&(cat==='All'||cat===c)&&(!q||v.lb.toLowerCase().includes(q)||tr(v.lb).toLowerCase().includes(q)||k.toLowerCase().includes(q)))})).filter(g=>g.items.length);
   const comps=(cat==='All'||cat==='Components')?componentsCache.filter(m=>!q||String(m.name||'').toLowerCase().includes(q)||String((REG[m.el&&m.el.type]||{}).lb||'').toLowerCase().includes(q)):[];
   if(!groups.length&&!comps.length){wrap.innerHTML='<div class="el-empty">'+esc(tr('Nothing matches that search.'))+'<br>'+esc(tr('Try a shorter word, or clear the filter.'))+'</div>';return}
   const compHTML=comps.length?`<div class="el-group"><div class="el-head">${esc(tr('Your components'))}<span>${comps.length}</span></div><div class="el-grid">${comps.map(compCard).join('')}</div></div>`:'';
   const recent=!q&&cat==='All'?recentTypes():[];
   const recentHTML=recent.length?`<div class="el-group"><div class="el-head">${esc(tr('Recent'))}<span>${recent.length}</span></div><div class="el-grid">${recent.map(k=>insertCard(k,REG[k])).join('')}</div></div>`:'';
-  wrap.innerHTML=compHTML+recentHTML+groups.map(g=>`<div class="el-group"><div class="el-head">${esc(tr(g.c))}<span>${g.items.length}</span>${g.c==='Tables'?'<button type="button" class="tb-launch" data-tablebuilder title="'+esc(tr('Open the table builder'))+'">'+esc(tr('Build table'))+'</button>':''}</div><div class="el-grid">${g.items.map(([k,v])=>insertCard(k,v)).join('')}</div></div>`).join('');
+  const groupHTML=g=>`<div class="el-group"><div class="el-head">${esc(tr(g.c))}<span>${g.items.length}</span>${g.c==='Tables'?'<button type="button" class="tb-launch" data-tablebuilder title="'+esc(tr('Open the table builder'))+'">'+esc(tr('Build table'))+'</button>':''}</div><div class="el-grid">${g.items.map(([k,v])=>insertCard(k,v)).join('')}</div></div>`;
+  /* Show the first groups straight away and add the rest just after the first
+     paint, so the studio is usable before all 380-odd cards exist. */
+  const eager=groups.slice(0,10).map(groupHTML).join('');
+  const rest=groups.slice(10).map(groupHTML).join('');
+  wrap.innerHTML=compHTML+recentHTML+eager;
   let dragType=null;
-  qa('.el-card[data-type]').forEach(c=>{
-    c.addEventListener('dragstart',ev=>{dragType=c.dataset.type;ev.dataTransfer.effectAllowed='copy';ev.dataTransfer.setData('text/plain',dragType)});
-    c.addEventListener('click',()=>addEl(c.dataset.type));
-    c.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();addEl(c.dataset.type)}});
-  });
-  qa('.comp-card').forEach(c=>{
-    const id=c.dataset.comp;
-    c.addEventListener('dragstart',ev=>{dragType='comp:'+id;ev.dataTransfer.effectAllowed='copy';ev.dataTransfer.setData('text/plain',dragType)});
-    c.addEventListener('click',ev=>{
-      if(ev.target.closest('[data-compren]'))return renameComponent(id);
-      if(ev.target.closest('[data-compdup]'))return dupComponent(id);
-      if(ev.target.closest('[data-compdel]'))return removeComponent(id);
-      insertComponent(id);
+  const bindCards=root=>{
+    root.querySelectorAll('.el-card[data-type]:not([data-bound])').forEach(c=>{
+      c.dataset.bound='1';
+      c.addEventListener('dragstart',ev=>{dragType=c.dataset.type;ev.dataTransfer.effectAllowed='copy';ev.dataTransfer.setData('text/plain',dragType)});
+      c.addEventListener('click',()=>addEl(c.dataset.type));
+      c.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();addEl(c.dataset.type)}});
     });
-    c.addEventListener('keydown',ev=>{
-      if(ev.target!==c)return;
-      if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();insertComponent(id)}
+    root.querySelectorAll('.comp-card:not([data-bound])').forEach(c=>{
+      c.dataset.bound='1';
+      const id=c.dataset.comp;
+      c.addEventListener('dragstart',ev=>{dragType='comp:'+id;ev.dataTransfer.effectAllowed='copy';ev.dataTransfer.setData('text/plain',dragType)});
+      c.addEventListener('click',ev=>{
+        if(ev.target.closest('[data-compren]'))return renameComponent(id);
+        if(ev.target.closest('[data-compdup]'))return dupComponent(id);
+        if(ev.target.closest('[data-compdel]'))return removeComponent(id);
+        insertComponent(id);
+      });
+      c.addEventListener('keydown',ev=>{
+        if(ev.target!==c)return;
+        if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();insertComponent(id)}
+      });
     });
-  });
-  observeThumbs();
-  wrap.querySelectorAll('[data-tablebuilder]').forEach(b=>b.addEventListener('click',ev=>{ev.stopPropagation();openTableBuilder(null)}));
+    root.querySelectorAll('[data-tablebuilder]:not([data-bound])').forEach(b=>{
+      b.dataset.bound='1';
+      b.addEventListener('click',ev=>{ev.stopPropagation();openTableBuilder(null)});
+    });
+    observeThumbs();
+  };
+  bindCards(wrap);
+  if(rest)setTimeout(()=>{
+    if(seq!==insertRenderSeq)return;
+    const box=document.createElement('div');box.innerHTML=rest;
+    const frag=document.createDocumentFragment();
+    while(box.firstChild)frag.appendChild(box.firstChild);
+    wrap.appendChild(frag);
+    bindCards(wrap);
+  },0);
   const scroll=$('scroll');
   scroll.ondragover=ev=>ev.preventDefault();
   scroll.ondrop=ev=>{
@@ -4764,19 +4859,47 @@ function attachExportMedia(docs){
   });
   return files;
 }
-async function crc32Blob(blob){
-  let c=0xFFFFFFFF;const step=4*1024*1024;
+async function crc32Blob(blob,onBytes,isAborted){
+  let c=0xFFFFFFFF;const step=2*1024*1024;
   for(let pos=0;pos<blob.size;pos+=step){
-    const buf=new Uint8Array(await blob.slice(pos,Math.min(blob.size,pos+step)).arrayBuffer());
+    if(isAborted&&isAborted()){const er=new Error('cancelled');er.name='AbortError';throw er}
+    const end=Math.min(blob.size,pos+step);
+    const buf=new Uint8Array(await blob.slice(pos,end).arrayBuffer());
     for(let i=0;i<buf.length;i++)c=CRC_TABLE[(c^buf[i])&255]^(c>>>8);
+    if(onBytes)onBytes(end);
+    await new Promise(r=>setTimeout(r,0));
   }
   return (c^0xFFFFFFFF)>>>0;
 }
-async function zipBlob(files){
+async function crc32Async(bytes,onBytes,isAborted){
+  let c=0xFFFFFFFF;const step=512*1024;
+  for(let pos=0;pos<bytes.length;pos+=step){
+    if(isAborted&&isAborted()){const er=new Error('cancelled');er.name='AbortError';throw er}
+    const end=Math.min(bytes.length,pos+step);
+    for(let i=pos;i<end;i++)c=CRC_TABLE[(c^bytes[i])&255]^(c>>>8);
+    if(onBytes)onBytes(end);
+    await new Promise(r=>setTimeout(r,0));
+  }
+  return (c^0xFFFFFFFF)>>>0;
+}
+async function zipBlob(files,opts){
+  opts=opts||{};
+  const isAborted=opts.isAborted||null,onProgress=opts.onProgress||null;
   const enc=new TextEncoder(),parts=[],central=[];let offset=0;const now=new Date();
   const dosTime=((now.getHours()&31)<<11)|((now.getMinutes()&63)<<5)|(Math.floor(now.getSeconds()/2)&31);
   const dosDate=((Math.max(1980,now.getFullYear())-1980)<<9)|(((now.getMonth()+1)&15)<<5)|(now.getDate()&31);
+  const tick=()=>new Promise(r=>setTimeout(r,0));
+  let total=0;
+  for(const f of files){if(f.blobAsset){const a=mediaChunked(f.blobAsset);total+=a?(Number(a.size)||0):0}else total+=f.bytes?f.bytes.length:enc.encode(f.text||'').length}
+  total=Math.max(1,total);
+  let done=0,last=0;
+  const report=extra=>{
+    if(!onProgress)return;
+    const p=Math.min(1,(done+(extra||0))/total),nowMs=Date.now();
+    if(p>=1||nowMs-last>60){last=nowMs;onProgress(p)}
+  };
   for(const f of files){
+    if(isAborted&&isAborted()){const er=new Error('cancelled');er.name='AbortError';throw er}
     let data=null,sourceBlob=null,crc=0,size=0;
     if(f.blobAsset){
       const a=mediaChunked(f.blobAsset);
@@ -4786,10 +4909,13 @@ async function zipBlob(files){
       if(!blobs.length)continue;
       sourceBlob=new Blob(blobs,{type:a.type||'application/octet-stream'});
       size=sourceBlob.size;
-      crc=await crc32Blob(sourceBlob);
+      crc=await crc32Blob(sourceBlob,b=>report(b),isAborted);
     }else{
-      data=f.bytes||enc.encode(f.text||'');crc=crc32(data);size=data.length;
+      data=f.bytes||enc.encode(f.text||'');
+      size=data.length;
+      if(onProgress||isAborted)crc=await crc32Async(data,b=>report(b),isAborted);else crc=crc32(data);
     }
+    if(isAborted&&isAborted()){const er=new Error('cancelled');er.name='AbortError';throw er}
     if(offset+size>0xFFFFFFFF)throw new Error('ZIP is larger than 4 GB');
     const name=enc.encode(f.name),head=new Uint8Array(30+name.length),dv=new DataView(head.buffer);
     dv.setUint32(0,0x04034b50,true);dv.setUint16(4,20,true);dv.setUint16(6,0x0800,true);dv.setUint16(8,0,true);
@@ -4797,6 +4923,8 @@ async function zipBlob(files){
     dv.setUint32(18,size,true);dv.setUint32(22,size,true);dv.setUint16(26,name.length,true);dv.setUint16(28,0,true);
     head.set(name,30);parts.push(head);parts.push(sourceBlob||data);
     central.push({name,crc,size,offset});offset+=head.length+size;
+    done+=size;report(0);
+    if(onProgress||isAborted)await tick();
   }
   const cd=[];
   central.forEach(c=>{
@@ -4812,16 +4940,31 @@ async function zipBlob(files){
   ev.setUint32(12,cdSize,true);ev.setUint32(16,offset,true);
   return new Blob(parts.concat(cd,[end]),{type:'application/zip'});
 }
-function downloadZip(files,name){
-  if(!files.some(f=>f.blobAsset)){
-    try{download(name,zipStore(files),'application/zip');return Promise.resolve(true)}catch(e){toast('Download blocked by the browser');return Promise.resolve(false)}
+const ZIP_SYNC_LIMIT=2*1024*1024;
+async function downloadZip(files,name){
+  name=name||'site.zip';
+  const needsAsync=files.some(f=>f.blobAsset)||files.reduce((n,f)=>n+fileSize(f),0)>ZIP_SYNC_LIMIT;
+  if(!needsAsync){
+    try{download(name,zipStore(files),'application/zip');return true}catch(e){toast('Download blocked by the browser');return false}
   }
-  return zipBlob(files).then(blob=>{
+  let prog=null,cancelled=false;
+  if(window.WFProgress){
+    try{prog=WFProgress.open({title:tr('Building ZIP'),label:tr('Building {name}...',{name}),onCancel:()=>{cancelled=true}})}catch(e){prog=null}
+  }
+  const stop=()=>cancelled||!!(prog&&prog.aborted);
+  try{
+    const blob=await zipBlob(files,{isAborted:stop,onProgress:p=>{if(prog&&!prog.aborted){try{prog.update(p,tr('Building ZIP, {pct}%',{pct:Math.round(p*100)}))}catch(e){}}}});
+    if(stop()){if(prog)prog.close();toast(tr('ZIP export cancelled'));return false}
+    if(prog)prog.close();
     const a=document.createElement('a'),url=URL.createObjectURL(blob);
     a.href=url;a.download=name;a.click();
     setTimeout(()=>URL.revokeObjectURL(url),60000);
     return true;
-  }).catch(e=>{showSaveTip('The ZIP could not be built. Check free disk space and try again.');return false});
+  }catch(e){
+    if(prog)prog.close();
+    if((e&&e.name==='AbortError')||stop()){toast(tr('ZIP export cancelled'));return false}
+    showSaveTip('The ZIP could not be built. Check free disk space and try again.');return false;
+  }
 }
 window.wfDownloadZip=downloadZip;
 async function singleHtmlFile(){
@@ -5195,8 +5338,7 @@ function initOutput(){
   });
   $('dlZip').addEventListener('click',async()=>{
     const files=exportZipFiles();
-    await downloadZip(files,(exportName()||'site')+'.zip');
-    toast('ZIP downloaded with '+files.length+' files');
+    if(await downloadZip(files,(exportName()||'site')+'.zip'))toast('ZIP downloaded with '+files.length+' files');
   });
   $('dlJson').addEventListener('click',()=>{
     download((exportName()||'site')+'.forge.json',projectJson(),'application/json');
@@ -5222,8 +5364,7 @@ function initOutput(){
     $('optSplit').checked=true;
     try{
       const files=exportZipFiles();
-      await downloadZip(files,(exportName()||'site')+'.zip');
-      toast('ZIP downloaded with '+files.length+' separate files');
+      if(await downloadZip(files,(exportName()||'site')+'.zip'))toast('ZIP downloaded with '+files.length+' separate files');
     }finally{$('optSplit').checked=was;refreshExportPreview();}
   });
   qa('[data-exp]').forEach(b=>b.addEventListener('click',()=>{
@@ -5629,13 +5770,15 @@ function blobBytes(blob){
 function chunkParts(rows){
   return (rows||[]).map(r=>r&&(r.bytes||r.blob)).filter(Boolean);
 }
-async function saveMediaChunks(id,file,onProgress){
+async function saveMediaChunks(id,file,onProgress,signal){
   const total=Math.max(1,Math.ceil(file.size/MEDIA_CHUNK_BYTES));
   /* A Blob row is the lightest form where the browser supports it. Some
      WebKit builds refuse Blob rows in the database, so store the chunk as
      an ArrayBuffer there. Both forms read back into a Blob for playback. */
   let blobOk=true;
+  const abortErr=()=>{const e=new Error('cancelled');e.name='AbortError';return e};
   for(let i=0;i<total;i++){
+    if(signal&&signal.aborted)throw abortErr();
     const part=file.slice(i*MEDIA_CHUNK_BYTES,Math.min(file.size,(i+1)*MEDIA_CHUNK_BYTES));
     const row={id:id+':'+String(i).padStart(6,'0'),assetId:id,index:i,size:part.size};
     if(blobOk){
@@ -5644,6 +5787,7 @@ async function saveMediaChunks(id,file,onProgress){
     }else{
       await dbPut('media',Object.assign({},row,{bytes:await blobBytes(part)}));
     }
+    if(signal&&signal.aborted)throw abortErr();
     if(onProgress)onProgress((i+1)/total);
   }
   return total;
@@ -6006,9 +6150,19 @@ function insertAsset(id,replaceOnly){
   addEl('img',{src:a.data,alt:baseName,nobg:true});
   save();
 }
+function mergeSignals(a,b){
+  if(!a)return b||null;
+  if(!b||a===b)return a;
+  if(a.aborted)return a;
+  if(b.aborted)return b;
+  const out=new AbortController(),stop=()=>{try{out.abort()}catch(e){}};
+  try{a.addEventListener('abort',stop,{once:true});b.addEventListener('abort',stop,{once:true})}catch(e){}
+  return out.signal;
+}
 /* Store one picture, font or media file in the shared library. Video and audio
-   files over 2 MB are split into 8 MB blobs. Returns added, dupe or skipped. */
-async function importLibraryFile(f,setProg){
+   files over 2 MB are split into 8 MB blobs. Returns added, dupe, skipped or cancelled. */
+async function importLibraryFile(f,setProg,signal){
+  if(signal&&signal.aborted)return 'cancelled';
   if(f.size>assetLimitOf(f))return 'skipped';
   const kind=assetKindOf({name:f.name,type:mediaTypeOf(f)});
   if((kind==='video'||kind==='audio')&&f.size>MEDIA_INLINE_MAX){
@@ -6016,25 +6170,28 @@ async function importLibraryFile(f,setProg){
     const type=mediaTypeOf(f);
     if(assetsCache.some(a=>a.chunked&&a.name===f.name&&Number(a.size)===f.size&&(a.type||'')===type))return 'dupe';
     try{
-      if(setProg)setProg('Importing '+f.name+', 0%');
-      const chunks=await saveMediaChunks(id,f,p=>{if(setProg)setProg('Importing '+f.name+', '+Math.round(p*100)+'%')});
+      if(setProg)setProg(tr('Importing {name}, {pct}%',{name:f.name,pct:0}));
+      const chunks=await saveMediaChunks(id,f,p=>{if(setProg)setProg(tr('Importing {name}, {pct}%',{name:f.name,pct:Math.round(p*100)}))},signal);
+      if(signal&&signal.aborted)throw Object.assign(new Error('cancelled'),{name:'AbortError'});
       persistAsset({id,name:f.name,type,size:f.size,hash:'m_'+f.size+'_'+id,chunked:true,chunks,chunkSize:MEDIA_CHUNK_BYTES,w:0,h:0,variants:null,created:Date.now()});
       await ensureMediaUrl(id);
       return 'added';
     }catch(err){
       try{await deleteMediaChunks(id)}catch(e2){}
+      if((err&&err.name==='AbortError')||(signal&&signal.aborted))return 'cancelled';
       return 'skipped';
     }
   }
   try{
     const opt=await optimiseImage(f);
-    if(!opt)return 'skipped';
+    if(!opt)return (signal&&signal.aborted)?'cancelled':'skipped';
+    if(signal&&signal.aborted)return 'cancelled';
     const data=opt.data;
     const hash=hashStr(data);
     if(assetsCache.some(a=>a.hash===hash))return 'dupe';
     persistAsset({id:'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:opt.name,type:opt.type||mediaTypeOf(f),size:opt.size,data,hash,w:opt.w||0,h:opt.h||0,variants:opt.variants||null,created:Date.now()});
     return 'added';
-  }catch(err){return 'skipped'}
+  }catch(err){return (signal&&signal.aborted)?'cancelled':'skipped'}
 }
 function initLibrary(){
   renderLibrary();
@@ -6043,42 +6200,66 @@ function initLibrary(){
     const files=[...e.target.files||[]];
     e.target.value='';
     if(!files.length)return;
-    let added=0,dupes=0,skipped=0,counted=0,pickedAnother=false,closedDialog=false;
-    const prog=$('assetProgress');
-    const setProg=text=>{if(!prog)return;prog.hidden=!text;prog.textContent=text||''};
-    const tally=r=>{if(r==='added')added++;else if(r==='dupe')dupes++;else skipped++};
+    let added=0,dupes=0,skipped=0,counted=0,pickedAnother=false,closedDialog=false,cancelAsked=false,noSpace='';
+    const prog=$('assetProgress'),progText=$('assetProgressText'),cancelBtn=$('assetCancel');
+    const setProg=text=>{if(!prog)return;prog.hidden=!text;if(progText)progText.textContent=text||''};
+    const tally=r=>{if(r==='added')added++;else if(r==='dupe')dupes++;else if(r==='skipped')skipped++};
+    const ac=new AbortController();
+    if(cancelBtn){cancelBtn.hidden=false;cancelBtn.disabled=false;cancelBtn.onclick=()=>{if(ac.signal.aborted)return;cancelAsked=true;ac.abort();cancelBtn.disabled=true;setProg(tr('Cancelling...'))};}
+    /* Large imports check free space first so a full browser store is caught before work starts. */
+    const runImport=async file=>{
+      if(ac.signal.aborted){cancelAsked=true;return false}
+      if(file.size>512*1024&&window.WFStorageGuard&&typeof WFStorageGuard.checkWrite==='function'){
+        const k=assetKindOf({name:file.name,type:mediaTypeOf(file)});
+        const mult=(k==='video'||k==='audio')&&file.size>MEDIA_INLINE_MAX?1.05:1.4;
+        let room=null;
+        try{room=await WFStorageGuard.checkWrite(Math.ceil(file.size*mult))}catch(err){room=null}
+        if(room&&!room.ok){noSpace=file.name;skipped++;return false}
+      }
+      const r=await importLibraryFile(file,setProg,ac.signal);
+      if(r==='cancelled'||ac.signal.aborted){cancelAsked=true;if(r==='added')added++;return false}
+      tally(r);return true;
+    };
     for(const f of files){
+      if(ac.signal.aborted){cancelAsked=true;break}
       if(f.size>assetLimitOf(f)){skipped++;counted++;continue}
       const kind=assetKindOf({name:f.name,type:mediaTypeOf(f)});
       if((kind==='video'||kind==='audio')&&window.WFMedia){
-        setProg('Checking '+f.name+'...');
+        setProg(tr('Checking {name}...',{name:f.name}));
         let info=null;
         try{info=await WFMedia.check(f,kind)}catch(err){info=null}
+        if(ac.signal.aborted){cancelAsked=true;break}
         if(info&&!info.recommended){
-          const convertFn=info.ok&&WFMedia.canConvert(kind)?(p,opts)=>WFMedia.convert(f,kind,Object.assign({},opts,{onProgress:p})):null;
+          const canConvert=info.ok&&WFMedia.canConvert(kind);
+          const convertFn=canConvert?(p,opts)=>WFMedia.convert(f,kind,Object.assign({},opts||{},{onProgress:p,signal:mergeSignals(opts&&opts.signal,ac.signal)})):null;
           let choice=null;
           try{choice=await WFMedia.promptImport(f,info,convertFn)}catch(err){choice=null}
+          if(ac.signal.aborted){cancelAsked=true;break}
           if(choice&&choice.action==='choose'){pickedAnother=true;break}
-          if(choice&&choice.action==='import'){tally(await importLibraryFile(f,setProg));counted++;continue}
-          if(choice&&choice.action==='converted'&&choice.file){tally(await importLibraryFile(choice.file,setProg));counted++;continue}
+          if(choice&&choice.action==='import'){const ok=await runImport(f);counted++;if(!ok){if(noSpace||cancelAsked)break;continue}continue}
+          if(choice&&choice.action==='converted'&&choice.file){const ok=await runImport(choice.file);counted++;if(!ok){if(noSpace||cancelAsked)break;continue}continue}
           skipped++;counted++;closedDialog=true;break;
         }
       }
-      tally(await importLibraryFile(f,setProg));
+      const ok=await runImport(f);
       counted++;
+      if(!ok&&(noSpace||cancelAsked))break;
     }
+    if(cancelBtn){cancelBtn.hidden=true;cancelBtn.disabled=false;cancelBtn.onclick=null;}
     renderLibrary();
     let summary='';
-    if(added)summary=added+' added'+(dupes?', '+dupes+' already here':'')+(skipped?', '+skipped+' skipped':'');
+    if(noSpace)summary=tr('Not enough browser storage for {name}. Export a backup, then delete files you no longer need.',{name:noSpace});
+    else if(cancelAsked)summary=tr('Import cancelled');
+    else if(added)summary=added+' added'+(dupes?', '+dupes+' already here':'')+(skipped?', '+skipped+' skipped':'');
     else if(pickedAnother)summary=counted?'Choose a supported file to upload':'Choose another file to upload';
     else if(closedDialog)summary=dupes?'No files were added. '+dupes+(dupes===1?' file was':' files were')+' already in the library':'No files were added';
     else if(dupes)summary='Those files are already in the library';
     else if(skipped)summary='Some files were skipped. Video and audio can be up to 1 GB each, other files 25 MB.';
     else summary='Those files could not be read';
     setProg(summary);
-    setTimeout(()=>{if(prog&&prog.textContent===summary)setProg('')},5000);
-    toast(added?summary:(pickedAnother||closedDialog)?summary:(dupes?'Those files are already in the library':'Those files could not be read'));
-    if(added)commit();
+    setTimeout(()=>{if(prog&&progText&&progText.textContent===summary)setProg('')},5000);
+    toast(noSpace||(cancelAsked&&!added)?summary:(added?summary:(pickedAnother||closedDialog)?summary:(dupes?'Those files are already in the library':'Those files could not be read')));
+    if(added){commit();try{if(window.WFStorageGuard&&WFStorageGuard.refresh)WFStorageGuard.refresh()}catch(err){}}
     if(pickedAnother)$('assetInput').click();
   });
   $('assetUnusedBtn').addEventListener('click',()=>{libUnused=!libUnused;renderLibrary()});
@@ -7915,7 +8096,7 @@ function initApp(){
   render();
   $('alignTools').classList.add('hide');
   $('vpWidth').textContent=canvasW();
-  $('tplCount').textContent=TPL.length;
+  syncTplCount();
   if(prefs.fit)fitZoom();else{state.autofit=false;state.zoom=1;render()}
   initStudioChrome();
   let rz=null;
@@ -8172,6 +8353,9 @@ function projectSig(p){
 function persistNow(){
   if(factoryResetting)return Promise.resolve(false);
   clearTimeout(persistTimer);persistTimer=0;
+  /* A direct flush can run before the autosave timer. Run the pending save
+     now so the draft and the list both hold the latest edits. */
+  if(savePending)return save(true);
   /* Saves run one after another, so two writes cannot overlap and leave an
      older copy of a website in the database. */
   persistQueue=persistQueue.then(persistWrite,persistWrite);
@@ -8184,6 +8368,7 @@ async function persistWrite(){
     try{localStorage.setItem(PROJ_KEY,JSON.stringify(projectsCache))}
     catch(e){
       $('saveState').textContent=tr('Not saved');
+      try{if(window.WFStorageGuard)WFStorageGuard.saveFailed()}catch(err){}
       toast('The browser is out of space. Export a project file to keep your work safe.');
       return false;
     }
@@ -8217,9 +8402,10 @@ async function persistWrite(){
     if(!('indexedDB' in window)){
       storeMode='local';persistedSigs=null;
       try{localStorage.setItem(PROJ_KEY,JSON.stringify(projectsCache));return true}
-      catch(err){$('saveState').textContent=tr('Not saved');return false}
+      catch(err){$('saveState').textContent=tr('Not saved');try{if(window.WFStorageGuard)WFStorageGuard.saveFailed()}catch(e2){}toast('The browser is out of space. Export a project file to keep your work safe.');return false}
     }
     $('saveState').textContent=tr('Retrying save');
+    try{if(window.WFStorageGuard)WFStorageGuard.saveFailed()}catch(err){}
     if(!dbFailed){
       dbFailed=true;
       toast('The save did not finish. Your work is kept and the studio will try again on the next change. Export a project file if you need a copy now.');
@@ -8294,6 +8480,15 @@ function rememberActive(){
   saveSetting('active',activeProjectId);
   try{localStorage.setItem(ACTIVE_KEY,activeProjectId)}catch(e){}
 }
+/* The dashboard Continue card reads this small record. */
+function rememberLastOpened(){
+  try{
+    if(!activeProjectId)return;
+    const pg=curPage();
+    const row=projectList().find(p=>p.id===activeProjectId);
+    localStorage.setItem('webforge.lastOpened',JSON.stringify({id:activeProjectId,projectNum:(row&&row.num)||projectNumNow(),pageId:pg?pg.id:'',pageNum:pg?(pg.num||0):0,name:state.name||'',pageName:pg?pg.name:'',at:Date.now()}));
+  }catch(e){}
+}
 function fmtWhen(ts){
   if(!ts)return 'not saved yet';
   const d=Date.now()-ts;
@@ -8332,6 +8527,7 @@ function loadProject(id){
   }catch(e){}
   applyProject(source);
   rememberActive();
+  rememberLastOpened();
   return true;
 }
 function showHome(){
@@ -8370,6 +8566,7 @@ function newBlankProject(){
   applyTheme();$('projName').value=state.name;
   showEditor();syncPage();renderPages();render();renderLayers();syncStyle();commit();save(true);setViewport('d',true);fitZoom();
   try{if(typeof cbProjectChanged==='function')cbProjectChanged()}catch(e){}
+  rememberLastOpened();
   syncStudioUrl();
   qa('.ptab[data-pane="insert"]')[0].click();
   toast('Blank website ready');
@@ -8393,6 +8590,7 @@ function newProjectFromTemplate(t){
   showEditor();syncRegistry();
   syncPage();renderPages();render();renderLayers();syncStyle();updHistButtons();setViewport('d',true);fitZoom();commit();save(true);
   try{if(typeof cbProjectChanged==='function')cbProjectChanged()}catch(e){}
+  rememberLastOpened();
   syncStudioUrl();
   toast(t.name+' added to your websites');
 }
@@ -8462,7 +8660,7 @@ function openHistoryPanel(){
   if(typeof openPanel==='function')openPanel('right');
   renderHistory();
 }
-function templateFromQuery(){
+async function templateFromQuery(){
   const q=new URLSearchParams(location.search);
   const wantNewTpl=q.get('template')==='1';
   if(wantNewTpl)q.delete('template');
@@ -8474,6 +8672,7 @@ function templateFromQuery(){
   }
   if(q.has('tpl')){
     const raw=q.get('tpl');
+    try{await ensureTemplates()}catch(e){}
     const t=TPL[+raw]||TPL.find(x=>x.name===raw);
     try{history.replaceState(null,'',location.pathname)}catch(e){}
     if(t){newProjectFromTemplate(t);return true}
@@ -8676,11 +8875,38 @@ function initWelcome(){
   const close=()=>$('welcome').classList.remove('open');
   $('welBlank').addEventListener('click',()=>{close();save(true)});
   $('welStore').addEventListener('click',()=>{close();openStore()});
-  $('welCollege').addEventListener('click',()=>{close();const t=TPL.find(x=>x.name==='College project')||TPL.find(x=>x.pages&&x.pages.length);if(t)newProjectFromTemplate(t)});
+  $('welCollege').addEventListener('click',async()=>{
+    close();
+    try{await ensureTemplates()}catch(e){}
+    const t=TPL.find(x=>x.name==='College project')||TPL.find(x=>x.pages&&x.pages.length);
+    if(t)newProjectFromTemplate(t);else toast('Template not found');
+  });
   $('welImport').addEventListener('click',()=>{close();importProject()});
   $('welcome').addEventListener('mousedown',e=>{if(e.target===$('welcome')||e.target.classList.contains('wbox'))close()});
 }
 
+
+/* Templates beyond the starter set load on demand, so the studio starts
+   faster and the template list only arrives when it is needed. */
+let wfTplLoading=null;
+function syncTplCount(){
+  const el=$('tplCount');if(!el)return;
+  el.textContent=window.__wfTplLoaded?String(TPL.length):'…';
+}
+function ensureTemplates(){
+  if(window.__wfTplLoaded)return Promise.resolve(TPL);
+  if(wfTplLoading)return wfTplLoading;
+  wfTplLoading=new Promise((resolve,reject)=>{
+    const s=document.createElement('script');
+    s.src='js/studio-templates.js';
+    s.async=true;
+    s.onload=()=>{window.__wfTplLoaded=true;wfTplLoading=null;syncTplCount();resolve(TPL)};
+    s.onerror=()=>{wfTplLoading=null;reject(new Error('The template library could not be loaded'))};
+    (document.head||document.documentElement).appendChild(s);
+  });
+  return wfTplLoading;
+}
+window.ensureTemplates=ensureTemplates;
 
 SD.bind({state,pageHref,curPage});
 let hadDraft=false,bootRoute=true;
@@ -8709,7 +8935,7 @@ let hadDraft=false,bootRoute=true;
   rememberActive();
   initApp();
   syncViewportUi();
-  templateFromQuery();
+  await templateFromQuery();
   applyStudioRoute();
   bootRoute=false;
   if(!activeProjectId||!projectList().some(p=>p.id===activeProjectId))newBlankProject();
@@ -8723,7 +8949,16 @@ let hadDraft=false,bootRoute=true;
   syncStudioUrl();
   window.addEventListener('hashchange',()=>{applyStudioRoute()});
   if(location.hash==='#guide')location.replace(wfUrl('guide'));
-})().then(()=>{window.__wfReady=true;window.dispatchEvent(new Event('wf-ready'))});
+})().then(()=>{
+  window.__wfReady=true;window.dispatchEvent(new Event('wf-ready'));
+  /* Fetch the template library when the editor is idle, so the Templates
+     count and later template pickers are ready without slowing first load. */
+  setTimeout(()=>{
+    if(window.__wfTplLoaded||document.hidden)return;
+    const go=()=>{try{Promise.resolve(ensureTemplates()).catch(()=>{})}catch(e){}};
+    if('requestIdleCallback' in window)requestIdleCallback(go,{timeout:2500});else go();
+  },3000);
+});
 function updateNet(){
   const pill=document.getElementById('netPill');
   if(!pill)return;
@@ -8749,6 +8984,8 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
 </script>
 <script src="js/studio-more.js"></script>
 <script src="js/studio-tools.js"></script>
+<script src="js/studio-progress.js"></script>
+<script src="js/wf-zip-read.js"></script>
 <script src="js/studio-import.js"></script>
 <script src="js/studio-plus.js"></script>
 <script src="js/studio-update.js"></script>
@@ -8757,6 +8994,9 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
 <script src="js/studio-backup.js"></script>
 <script src="js/studio-codeconsole.js"></script>
 <script src="js/studio-phone.js"></script>
+<script src="js/studio-tabs.js"></script>
+<script src="js/studio-viewmemory.js"></script>
+<script src="js/studio-storage-guard.js"></script>
 <script src="js/site-controls.js"></script>
 </body>
 </html>

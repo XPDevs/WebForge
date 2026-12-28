@@ -124,7 +124,8 @@ test.describe('Blocks stay inside the page frame', () => {
   });
 
   test('a template opened from the mobile screen lays out at the desktop width', async ({ page }) => {
-    const out = await page.evaluate(() => {
+    const out = await page.evaluate(async () => {
+      await ensureTemplates();
       setViewport('m', true);
       const t = TPL.find((x) => x.els && !x.pages) || TPL[0];
       newProjectFromTemplate(t);

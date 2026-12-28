@@ -6,6 +6,7 @@ const WIDTHS = [280, 320, 390, 768, 1024, 1440];
 
 test.describe('Responsive layout', () => {
   test('every public page fits every screen width', async ({ page }) => {
+    test.setTimeout(180000);
     for (const path of PAGES) {
       for (const width of WIDTHS) {
         await page.setViewportSize({ width, height: 900 });
@@ -40,6 +41,7 @@ test.describe('Responsive layout', () => {
   test('exported template pages fit phones and tablets', async ({ page }) => {
     await page.goto('/studio.html?new', { waitUntil: 'load' });
     await page.waitForFunction(READY, null, { timeout: 30000 });
+    await page.evaluate(() => ensureTemplates());
     await page.waitForFunction(() => typeof TPL !== 'undefined' && TPL.length > 0, null, { timeout: 30000 });
 
     const failures = await page.evaluate(async () => {

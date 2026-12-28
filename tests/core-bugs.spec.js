@@ -63,7 +63,8 @@ test.describe('Core studio bugs', () => {
 
   test('a single page template in a new project leaves old pages and settings behind', async ({ page }) => {
     await boot(page);
-    const out = await page.evaluate(() => {
+    const out = await page.evaluate(async () => {
+      await ensureTemplates();
       const about = newPage('About', 'about');
       state.pages.push(about); state.pageId = about.id;
       state.meta.css = '/* old site css */'; state.meta.lang = 'fr';
@@ -87,7 +88,8 @@ test.describe('Core studio bugs', () => {
 
   test('loading a multi page template asks first when another page has work', async ({ page }) => {
     await boot(page);
-    const out = await page.evaluate(() => {
+    const out = await page.evaluate(async () => {
+      await ensureTemplates();
       addEl('h2', { text: 'Keep me' });
       const about = newPage('About', 'about');
       state.pages.push(about); state.pageId = about.id;

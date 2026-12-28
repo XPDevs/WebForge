@@ -170,9 +170,38 @@
   function hasAudioContext() {
     return typeof (window.AudioContext || window.webkitAudioContext) !== 'undefined';
   }
+  /* Safari and every iOS browser do not support captureStream on media
+     elements, but they do support canvas capture and Web Audio. MediaRecorder
+     in Safari writes MP4 (H.264/AAC) from 14.1, so MP4 comes first there. */
+  function webkitLike() {
+    var ua = '';
+    try { ua = navigator.userAgent || ''; } catch (e) {}
+    return /AppleWebKit/i.test(ua) && !/(Chrome|Chromium|CriOS|FxiOS|EdgiOS|Edg|OPR|Android)/i.test(ua);
+  }
+  function mediaCaptureOk() {
+    return typeof HTMLMediaElement !== 'undefined' && typeof HTMLMediaElement.prototype.captureStream === 'function';
+  }
+  function canvasCaptureOk() {
+    return typeof HTMLCanvasElement !== 'undefined' && typeof HTMLCanvasElement.prototype.captureStream === 'function';
+  }
+  function outputCandidates(kind) {
+    var list = kind === 'video' ? VIDEO_OUT : AUDIO_OUT;
+    if (!webkitLike()) return list;
+    var first = [], rest = [];
+    for (var i = 0; i < list.length; i++) {
+      if (/mp4/i.test(list[i].base)) first.push(list[i]);
+      else rest.push(list[i]);
+    }
+    return first.concat(rest);
+  }
+  function canCaptureMedia(kind) {
+    if (mediaCaptureOk()) return true;
+    if (kind === 'audio') return hasAudioContext();
+    return canvasCaptureOk();
+  }
   function pickOutput(kind) {
-    if (hasRecorder()) {
-      var list = kind === 'video' ? VIDEO_OUT : AUDIO_OUT;
+    if (hasRecorder() && canCaptureMedia(kind)) {
+      var list = outputCandidates(kind);
       for (var i = 0; i < list.length; i++) {
         try { if (window.MediaRecorder.isTypeSupported(list[i].mime)) return list[i]; } catch (e) {}
       }
@@ -331,6 +360,283 @@
     });
   }
 
+  /* Recorder for browsers that cannot capture a media element directly, such
+     as Safari and every iOS browser. Video frames are drawn onto a canvas and
+     the canvas stream is recorded. Sound goes through Web Audio into a
+     MediaStreamDestination, so it joins the canvas track in one stream.
+     Nothing is played to the speakers: the element source is not connected to
+     the audio output. */
+  function recordWithCanvas(file, kind, candidate, onProgress, signal) {
+    return new Promise(function (resolve, reject) {
+      var isVideo = kind !== 'audio';
+      var tag = isVideo ? 'video' : 'audio';
+      var el = document.createElement(tag);
+      var url = '', rec = null, stream = null, done = false, timer = null, metaTimer = null, tick = null, stopWait = null;
+      var chunks = [], dur = 0, lastTime = 0, stalled = 0, ending = false;
+      var canvas = null, ctx2d = null, canvasStream = null, raf = 0, drawTimer = null;
+      var audioCtx = null, audioSrc = null, audioDest = null;
+      var AC = window.AudioContext || window.webkitAudioContext;
+      /* Start the audio context inside the click that began the conversion,
+         so Safari lets it run. */
+      if (AC) {
+        try {
+          audioCtx = new AC();
+          if (audioCtx.resume) {
+            var startedCtx = audioCtx.resume();
+            if (startedCtx && startedCtx.catch) startedCtx.catch(function () {});
+          }
+        } catch (e) { audioCtx = null; }
+      }
+
+      function stopDraw() {
+        try { if (raf && window.cancelAnimationFrame) window.cancelAnimationFrame(raf); } catch (e) {}
+        raf = 0;
+        if (drawTimer) { clearInterval(drawTimer); drawTimer = null; }
+      }
+      function dropCanvas() {
+        try { if (canvas) { canvas.width = 0; canvas.height = 0; canvas.remove(); } } catch (e) {}
+        canvas = null; ctx2d = null; canvasStream = null;
+      }
+      function closeAudio() {
+        try { if (audioSrc && audioSrc.disconnect) audioSrc.disconnect(); } catch (e) {}
+        try { if (audioDest && audioDest.disconnect) audioDest.disconnect(); } catch (e) {}
+        try {
+          if (audioCtx && audioCtx.state !== 'closed' && audioCtx.close) {
+            var p = audioCtx.close();
+            if (p && p.catch) p.catch(function () {});
+          }
+        } catch (e) {}
+        audioSrc = null; audioDest = null; audioCtx = null;
+      }
+      function stopStream() {
+        try {
+          if (stream && stream.getTracks) stream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} });
+        } catch (e) {}
+        try {
+          if (canvasStream && canvasStream.getTracks) canvasStream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} });
+        } catch (e) {}
+      }
+      function dropElement() {
+        stopDraw();
+        try { if (el) { el.onloadedmetadata = el.onerror = el.onended = null; el.pause(); el.removeAttribute('src'); el.load(); el.remove(); } } catch (e) {}
+        if (url) { try { URL.revokeObjectURL(url); } catch (e) {} url = ''; }
+        dropCanvas();
+        closeAudio();
+      }
+      function clearTimers() {
+        clearTimeout(timer); clearTimeout(metaTimer); clearTimeout(stopWait); clearInterval(tick);
+      }
+      function removeAbort() {
+        if (signal) { try { signal.removeEventListener('abort', onAbort); } catch (e) {} }
+      }
+      function stopRecording() {
+        try { if (rec) { rec.ondataavailable = rec.onerror = rec.onstop = null; if (rec.state !== 'inactive') rec.stop(); } } catch (e) {}
+      }
+      function onAbort() {
+        if (done) return;
+        done = true;
+        removeAbort();
+        clearTimers();
+        stopRecording();
+        stopStream();
+        dropElement();
+        reject(abortError());
+      }
+      function fail(message) {
+        if (done) return;
+        done = true;
+        removeAbort();
+        clearTimers();
+        stopRecording();
+        stopStream();
+        dropElement();
+        reject(new Error(message));
+      }
+      function finish() {
+        if (done) return;
+        done = true;
+        removeAbort();
+        clearTimers();
+        stopStream();
+        dropElement();
+        var parts = chunks;
+        chunks = [];
+        if (!parts.length) { reject(new Error('The browser produced an empty file.')); return; }
+        var blob = new Blob(parts, { type: candidate.base });
+        if (onProgress) { try { onProgress(1); } catch (e) {} }
+        resolve(new File([blob], baseName(file.name) + '.' + candidate.ext, { type: candidate.base }));
+      }
+      function onError() { fail('This file could not be read for conversion.'); }
+      function finishAfterEnd(delay) {
+        if (done || stopWait) return;
+        stopWait = setTimeout(function () {
+          if (done) return;
+          try {
+            if (rec && rec.state !== 'inactive') rec.stop();
+            else finish();
+          } catch (e) { fail('The conversion could not finish.'); }
+        }, delay);
+      }
+      function onEnded() {
+        if (done) return;
+        ending = true;
+        drawFrame();
+        finishAfterEnd(200);
+      }
+      function tracksRemoved(ev) {
+        try { return /Tracks in MediaStream were removed/i.test(String((ev && ev.error && ev.error.message) || '')); } catch (e) { return false; }
+      }
+      function drawFrame() {
+        if (done || !isVideo || !ctx2d || !canvas) return;
+        try {
+          if (el.videoWidth && el.videoHeight && el.readyState >= 2) ctx2d.drawImage(el, 0, 0, canvas.width, canvas.height);
+        } catch (e) {}
+      }
+      function startDraw() {
+        if (!isVideo) return;
+        if (window.requestAnimationFrame) {
+          var loop = function () { if (done) return; drawFrame(); raf = window.requestAnimationFrame(loop); };
+          raf = window.requestAnimationFrame(loop);
+        } else {
+          drawTimer = setInterval(drawFrame, 33);
+        }
+      }
+      function resumeAudio() {
+        try {
+          if (audioCtx && audioCtx.state === 'suspended' && audioCtx.resume) {
+            var p = audioCtx.resume();
+            if (p && p.catch) p.catch(function () {});
+          }
+        } catch (e) {}
+      }
+      function onMeta() {
+        if (done) return;
+        clearTimeout(metaTimer);
+        dur = isFinite(el.duration) && el.duration > 0 ? el.duration : 0;
+        var tracks = [];
+        if (isVideo) {
+          var vw = el.videoWidth || 0, vh = el.videoHeight || 0;
+          if (!vw || !vh) { fail('This file could not be read for conversion.'); return; }
+          var scale = Math.min(1, 1920 / Math.max(vw, vh));
+          var cw = Math.max(2, Math.round(vw * scale / 2) * 2);
+          var ch = Math.max(2, Math.round(vh * scale / 2) * 2);
+          try {
+            canvas = document.createElement('canvas');
+            canvas.width = cw; canvas.height = ch;
+            canvas.style.cssText = 'position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0;pointer-events:none';
+            ctx2d = canvas.getContext('2d');
+            if (!ctx2d) { fail('This browser cannot capture video for conversion.'); return; }
+            document.body.appendChild(canvas);
+            drawFrame();
+            canvasStream = canvas.captureStream(30);
+            if (!canvasStream || !canvasStream.getVideoTracks || !canvasStream.getVideoTracks().length) {
+              fail('This browser cannot capture video for conversion.');
+              return;
+            }
+            tracks = tracks.concat(canvasStream.getVideoTracks());
+          } catch (e) { fail('This browser cannot capture video for conversion.'); return; }
+        }
+        if (audioCtx) {
+          try {
+            audioSrc = audioCtx.createMediaElementSource(el);
+            audioDest = audioCtx.createMediaStreamDestination();
+            audioSrc.connect(audioDest);
+            resumeAudio();
+            var audioTracks = audioDest.stream && audioDest.stream.getAudioTracks ? audioDest.stream.getAudioTracks() : [];
+            tracks = tracks.concat(audioTracks);
+          } catch (e) {
+            /* Sound capture is blocked. Mute the element so the user does not
+               hear it while the picture is recorded without sound. */
+            try { el.muted = true; } catch (e2) {}
+          }
+        }
+        if (!tracks.length) { fail('This browser cannot capture ' + kind + ' for conversion.'); return; }
+        try {
+          stream = new MediaStream(tracks);
+        } catch (e) {
+          stream = isVideo ? (canvasStream || null) : (audioDest && audioDest.stream ? audioDest.stream : null);
+          if (stream && audioDest && audioDest.stream && stream.addTrack) {
+            var more = audioDest.stream.getAudioTracks ? audioDest.stream.getAudioTracks() : [];
+            for (var ti = 0; ti < more.length; ti++) {
+              try {
+                if (!stream.getAudioTracks || stream.getAudioTracks().indexOf(more[ti]) < 0) stream.addTrack(more[ti]);
+              } catch (e2) {}
+            }
+          }
+        }
+        if (!stream) { fail('This browser cannot capture ' + kind + ' for conversion.'); return; }
+        try {
+          var options = { mimeType: candidate.mime };
+          if (kind === 'audio') options.audioBitsPerSecond = 128000;
+          else { options.videoBitsPerSecond = 2500000; options.audioBitsPerSecond = 128000; }
+          rec = new MediaRecorder(stream, options);
+        } catch (e) {
+          try { rec = new MediaRecorder(stream, { mimeType: candidate.mime }); } catch (e2) { fail('This browser cannot convert this file.'); return; }
+        }
+        rec.ondataavailable = function (ev) { if (ev.data && ev.data.size) chunks.push(ev.data); };
+        rec.onerror = function (ev) {
+          if (ending || tracksRemoved(ev)) { ending = true; finishAfterEnd(120); return; }
+          fail('Conversion stopped because the browser could not record this file.');
+        };
+        rec.onstop = finish;
+        el.onended = onEnded;
+        var limit = dur ? Math.max(60000, Math.min(MAX_RECORD_MS, dur * 1000 + 120000)) : MAX_RECORD_MS;
+        timer = setTimeout(function () { fail('Conversion took too long and was stopped.'); }, limit);
+        tick = setInterval(function () {
+          if (done) return;
+          if (el.ended && !ending) { onEnded(); return; }
+          if (el.paused) return;
+          var t = el.currentTime || 0;
+          if (t > lastTime + 0.005) { lastTime = t; stalled = 0; } else { stalled++; }
+          if (stalled > 20) { fail('Conversion stalled. The file may be damaged.'); return; }
+          if (dur && onProgress) { try { onProgress(Math.min(0.99, t / dur)); } catch (e) {} }
+        }, 1000);
+        try { rec.start(500); } catch (e) { fail('This browser could not start the conversion.'); return; }
+        startDraw();
+        function retryMuted() {
+          if (done) return;
+          /* Sound may need a fresh gesture on a phone. Retry muted so the
+             picture still converts; audio is lost only in that case. */
+          if (!isVideo) { fail('The browser blocked playback for conversion.'); return; }
+          try {
+            el.muted = true;
+            var again = el.play();
+            if (!again) { fail('The browser blocked playback for conversion.'); return; }
+            if (again.catch) again.catch(function () { fail('The browser blocked playback for conversion.'); });
+          } catch (e2) { fail('The browser blocked playback for conversion.'); }
+        }
+        var started = null;
+        try { started = el.play(); } catch (e) { started = null; }
+        if (!started) { retryMuted(); return; }
+        if (started.catch) {
+          started.catch(function () {
+            if (done) return;
+            retryMuted();
+          });
+        }
+      }
+
+      el.preload = 'auto';
+      el.playsInline = true;
+      el.setAttribute('playsinline', '');
+      el.muted = false;
+      el.volume = 1;
+      el.style.cssText = 'position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0;pointer-events:none';
+      el.addEventListener('loadedmetadata', onMeta);
+      el.addEventListener('error', onError);
+      if (signal) {
+        if (signal.aborted) { onAbort(); return; }
+        try { signal.addEventListener('abort', onAbort); } catch (e) {}
+      }
+      try {
+        url = URL.createObjectURL(file);
+        el.src = url;
+        document.body.appendChild(el);
+        metaTimer = setTimeout(function () { fail('The file took too long to open for conversion.'); }, 10000);
+      } catch (e) { fail('This file could not be opened for conversion.'); }
+    });
+  }
+
   /* WAV fallback for browsers without MediaRecorder. It decodes short clips
      with Web Audio and writes 16 bit PCM in small chunks. */
   function recordWav(file, onProgress, signal) {
@@ -427,7 +733,11 @@
         ? 'This browser cannot convert video files. Import MP4 or WebM instead.'
         : 'This browser cannot convert audio files. Import MP3, WAV or another supported format instead.'));
     }
-    var job = candidate.mime === WAV_OUT.mime ? recordWav(file, opts.onProgress, opts.signal) : recordWithRecorder(file, kind, candidate, opts.onProgress, opts.signal);
+    var job = candidate.mime === WAV_OUT.mime
+      ? recordWav(file, opts.onProgress, opts.signal)
+      : mediaCaptureOk()
+        ? recordWithRecorder(file, kind, candidate, opts.onProgress, opts.signal)
+        : recordWithCanvas(file, kind, candidate, opts.onProgress, opts.signal);
     return job.then(function (out) {
       return verify(out, kind).then(function (ok) {
         if (!ok) throw new Error('The converted file could not be read.');
