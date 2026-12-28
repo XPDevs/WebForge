@@ -816,6 +816,12 @@
       var json = files.filter(function (f) { return /\.(json|zip)$/i.test(f.name); });
       if (json.length) openImportSheet('project', json[0]);
       else if (html.length) openImportSheet('html', html);
+      else if (window.WFMediaDrop && typeof WFMediaDrop.handles === 'function' && WFMediaDrop.handles(files)) {
+        try {
+          var job = WFMediaDrop.handle(files, e);
+          if (job && job.catch) job.catch(function () {});
+        } catch (err) {}
+      }
     });
   }
 

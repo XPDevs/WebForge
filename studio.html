@@ -262,6 +262,13 @@ body.wf-resizing,body.wf-resizing *{cursor:var(--wf-rs-cursor,nwse-resize)!impor
 .layer .la{width:19px;height:19px;border-radius:3px;display:grid;place-items:center;color:var(--li);flex-shrink:0}
 .layer .la:hover{background:#fff;color:var(--ink)}
 .layer .la.off{color:#c9ced7}
+.layer .lgrip{width:10px;height:18px;display:grid;place-items:center;flex:none;color:var(--li);opacity:.5;cursor:grab}
+.layer:hover .lgrip{opacity:1}
+.layer.dragging{opacity:.45}
+.layer.drop-before{box-shadow:0 -2px 0 var(--ac)}
+.layer.drop-after{box-shadow:0 2px 0 var(--ac)}
+body.wf-row-dragging{cursor:grabbing;user-select:none}
+body.wf-row-dragging .layer{cursor:grabbing;transition:none}
 .page-sec{padding:12px}
 .page-sec h4{font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--li);padding:0 2px 8px;margin-bottom:8px;border-bottom:1px solid var(--line)}
 .swatches{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}
@@ -3001,13 +3008,28 @@ function movePage(dir){
   if(i<0||j<0||j>=state.pages.length)return;
   const list=state.pages;
   const t=list[i];list[i]=list[j];list[j]=t;
-  renderPages();commit();
+  renderPages();render();commit();
+}
+function movePageRow(id,targetId,place){
+  if(id===targetId)return false;
+  const list=state.pages.slice();
+  const from=list.findIndex(p=>p.id===id);
+  if(from<0)return false;
+  const item=list.splice(from,1)[0];
+  let at=list.findIndex(p=>p.id===targetId);
+  if(at<0)return false;
+  if(place==='after')at++;
+  list.splice(at,0,item);
+  if(list.map(p=>p.id).join('|')===state.pages.map(p=>p.id).join('|'))return false;
+  state.pages=list;
+  return true;
 }
 function renderPages(){
   const sel=$('pageSelect');
   if(sel)sel.innerHTML=state.pages.map(p=>`<option value="${escA(p.id)}" ${p.id===state.pageId?'selected':''} data-i18n-skip>${esc(p.name)}</option>`).join('');
   const list=$('pagesList');
   if(list)list.innerHTML=state.pages.map((p,i)=>`<div class="layer ${p.id===state.pageId?'on':''}" data-pid="${escA(p.id)}">
+    <span class="lgrip" aria-hidden="true"><svg width="8" height="12" viewBox="0 0 8 12" fill="currentColor"><circle cx="2" cy="2" r="1"/><circle cx="6" cy="2" r="1"/><circle cx="2" cy="6" r="1"/><circle cx="6" cy="6" r="1"/><circle cx="2" cy="10" r="1"/><circle cx="6" cy="10" r="1"/></svg></span>
     <span class="lm" title="Page number in the studio address">${String(p.num||i+1).padStart(2,'0')}</span>
     <span class="ln" data-i18n-skip>${esc(p.name)}<span class="pslug">#/${esc(p.slug)}</span></span>
     <span class="pact" data-del-page="${escA(p.id)}" title="Delete page"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></span>
@@ -3047,6 +3069,7 @@ function initPages(){
   $('duplicatePage').addEventListener('click',duplicatePage);
   $('pageUp').addEventListener('click',()=>movePage(-1));
   $('pageDown').addEventListener('click',()=>movePage(1));
+  bindRowReorder($('pagesList'),'page');
   $('pagesList').addEventListener('click',e=>{
     const del=e.target.closest('[data-del-page]');
     if(del){removePage(del.dataset.delPage);return}
@@ -3091,7 +3114,7 @@ function setViewport(vp,skipRender){
   state.vp=vp==='t'||vp==='m'?vp:'d';
   syncViewportUi();
   if(skipRender)return;
-  render();fitZoom();if(state.sel)syncStyle();
+  render();fitZoom();if(state.sel)syncStyle();renderLayers();
 }
 window.wfSetViewport=setViewport;
 window.wfSyncViewport=syncViewportUi;
@@ -3414,6 +3437,17 @@ function endMarquee(){
 function flowOrder(){
   return state.els.map((e,i)=>({e,i})).sort((a,b)=>devOrder(a.e,a.i)-devOrder(b.e,b.i)).map(x=>x.e);
 }
+/* Write a top-first order into the active screen's flow rules. Elements that
+   sit at their natural array position need no override. */
+function applyFlowOrder(order){
+  const dev=state.vp;
+  order.forEach((e,idx)=>{
+    const nat=state.els.indexOf(e);
+    const r=devBucket(e,dev);
+    if(idx===nat)delete r.order;else r.order=idx;
+    pruneDevBucket(e,dev);
+  });
+}
 function startFlowDrag(ev,id){
   const el=state.els.find(e=>e.id===id);if(!el||el.locked)return;
   flowDrag={id,x0:ev.clientX,y0:ev.clientY,moved:false,changed:false,raf:0,ev:null};
@@ -3437,13 +3471,7 @@ function applyFlowDrag(ev){
   rest.splice(at,0,dragged);
   const before=order.map(e=>e.id).join('|'),after=rest.map(e=>e.id).join('|');
   if(before===after)return;
-  const dev=state.vp;
-  rest.forEach((e,idx)=>{
-    const nat=state.els.indexOf(e);
-    const r=devBucket(e,dev);
-    if(idx===nat)delete r.order;else r.order=idx;
-    pruneDevBucket(e,dev);
-  });
+  applyFlowOrder(rest);
   flowDrag.changed=true;
   render();
 }
@@ -3691,7 +3719,7 @@ function onUp(){
     if(flowDrag.raf){cancelAnimationFrame(flowDrag.raf);flowDrag.raf=0}
     if(flowDrag.ev)applyFlowDrag(flowDrag.ev);
     const changed=flowDrag.changed;flowDrag=null;document.body.style.cursor='';
-    render();syncStyle();if(changed)commit();else updStatus();
+    render();renderLayers();syncStyle();if(changed)commit();else updStatus();
     return;
   }
   if(flowResize){
@@ -3924,8 +3952,19 @@ function equalSpace(){
 }
 window.wfEqualSpace=equalSpace;
 function orderLayer(dir){
-  const els=selectedEls();if(!els.length)return;
-  els.forEach(el=>{if(dir==='up')el.zidx=(el.zidx||1)+1;else el.zidx=Math.max(0,(el.zidx||1)-1)});
+  const chosen=new Set(selIds());if(!chosen.size)return;
+  const order=layerListOrder(),before=order.map(e=>e.id).join('|');
+  if(dir==='up'){
+    for(let i=1;i<order.length;i++){
+      if(chosen.has(order[i].id)&&!chosen.has(order[i-1].id)){const t=order[i-1];order[i-1]=order[i];order[i]=t}
+    }
+  }else{
+    for(let i=order.length-2;i>=0;i--){
+      if(chosen.has(order[i].id)&&!chosen.has(order[i+1].id)){const t=order[i+1];order[i+1]=order[i];order[i]=t}
+    }
+  }
+  if(order.map(e=>e.id).join('|')===before)return;
+  applyLayerOrder(order);
   render();renderLayers();commit();
 }
 
@@ -4357,12 +4396,39 @@ function initInspector(){
 
 /* Layers */
 function layerName(e){const m=e.comp?compById(e.comp):null;return e.name||(m&&m.name)||tr(REG[e.type]?.lb||e.type)}
+function layerStackOrder(){
+  return state.els.map((e,i)=>({e,i})).sort((a,b)=>(((a.e.zidx||1)-(b.e.zidx||1))||(a.i-b.i))).map(x=>x.e);
+}
+/* The panel follows the active screen: the desktop stacking order, or the
+   tablet/mobile flow order. Moving layers never rewrites the base array order,
+   so a change on one screen leaves the other screens alone. */
+function layerListOrder(){return devMode()?flowOrder():layerStackOrder().reverse()}
+function applyLayerOrder(topFirst){
+  if(devMode()){applyFlowOrder(topFirst);return}
+  const bottomFirst=topFirst.slice().reverse();
+  bottomFirst.forEach((e,i)=>{e.zidx=i+1});
+}
+function moveLayerRow(id,targetId,place){
+  const order=layerListOrder();
+  const from=order.findIndex(e=>e.id===id);
+  if(from<0||id===targetId)return false;
+  const item=order[from];
+  const rest=order.filter(e=>e.id!==id);
+  let at=rest.findIndex(e=>e.id===targetId);
+  if(at<0)return false;
+  if(place==='after')at++;
+  rest.splice(at,0,item);
+  if(rest.map(e=>e.id).join('|')===order.map(e=>e.id).join('|'))return false;
+  applyLayerOrder(rest);
+  return true;
+}
 function renderLayers(){
   const list=$('layerList'), q=($('layerSearch').value||'').toLowerCase().trim();
   if(!state.els.length){list.innerHTML='<div class="el-empty">'+esc(tr('No layers yet. Add an element from the insert panel.'))+'</div>';return}
-  const items=state.els.map((e,i)=>({e,i})).reverse().filter(({e})=>{if(!q)return true;const raw=e.name||((e.comp&&compById(e.comp)||{}).name)||REG[e.type]?.lb||e.type;return raw.toLowerCase().includes(q)||tr(REG[e.type]?.lb||e.type).toLowerCase().includes(q)});
+  const items=layerListOrder().filter(e=>{if(!q)return true;const raw=e.name||((e.comp&&compById(e.comp)||{}).name)||REG[e.type]?.lb||e.type;return raw.toLowerCase().includes(q)||tr(REG[e.type]?.lb||e.type).toLowerCase().includes(q)});
   if(!items.length){list.innerHTML='<div class="el-empty">'+esc(tr('No layers match that filter.'))+'</div>';return}
-  list.innerHTML=items.map(({e,i})=>`<div class="layer ${isSelected(e.id)?'on':''}" data-id="${escA(e.id)}">
+  list.innerHTML=items.map(e=>`<div class="layer ${isSelected(e.id)?'on':''}" data-id="${escA(e.id)}">
+    <span class="lgrip" aria-hidden="true"><svg width="8" height="12" viewBox="0 0 8 12" fill="currentColor"><circle cx="2" cy="2" r="1"/><circle cx="6" cy="2" r="1"/><circle cx="2" cy="6" r="1"/><circle cx="6" cy="6" r="1"/><circle cx="2" cy="10" r="1"/><circle cx="6" cy="10" r="1"/></svg></span>
     <span class="lm">${esc((REG[e.type]?.ic||'EL').slice(0,3))}</span>
     <span class="ln" data-i18n-skip>${esc(layerName(e))}</span>
     <span class="la ${e.visible===false?'off':''}" data-eye="${escA(e.id)}" title="Show or hide layer">${e.visible===false?'<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3l18 18"/><path d="M10 6h.01"/><path d="M6.7 6.7A9.6 9.6 0 002 12s4 7 10 7a9.6 9.6 0 005.3-1.7"/></svg>':'<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>'}</span>
@@ -4382,7 +4448,104 @@ function initLayers(){
   $('layerUp').addEventListener('click',()=>orderLayer('up'));
   $('layerDown').addEventListener('click',()=>orderLayer('down'));
   $('layerLock').addEventListener('click',()=>{if(state.sel)toggleLock(state.sel)});
+  bindRowReorder($('layerList'),'layer');
 }
+
+/* Drag rows in Layers and Pages to reorder them. The Forward and Backward
+   buttons, and the Up and Down buttons, stay for keyboard and touch. */
+let rowDrag=null,rowDragGuard=0,rowDragRaf=0;
+function rowDragSelector(kind){return kind==='layer'?'.layer[data-id]':'.layer[data-pid]'}
+function bindRowReorder(list,kind){
+  if(!list)return;
+  const selector=rowDragSelector(kind);
+  list.addEventListener('mousedown',ev=>{
+    if(ev.button!==0||rowDrag)return;
+    const row=ev.target.closest(selector);
+    if(!row||!list.contains(row))return;
+    if(ev.target.closest('[data-eye],[data-lock],[data-del-page],button,a,input,textarea,select'))return;
+    rowDrag={kind,list,row,id:kind==='layer'?row.dataset.id:row.dataset.pid,x0:ev.clientX,y0:ev.clientY,x:ev.clientX,y:ev.clientY,active:false,target:null,place:null};
+  });
+  list.addEventListener('click',ev=>{
+    if(rowDragGuard&&Date.now()<rowDragGuard){ev.preventDefault();ev.stopPropagation();rowDragGuard=0}
+  },true);
+}
+function rowDragPaint(){
+  if(!rowDrag)return;
+  const rows=[...rowDrag.list.querySelectorAll(rowDragSelector(rowDrag.kind))].filter(r=>r!==rowDrag.row);
+  rows.forEach(r=>r.classList.remove('drop-before','drop-after'));
+  let target=null,place=null;
+  for(const r of rows){
+    const rect=r.getBoundingClientRect();
+    if(rowDrag.y<rect.top+rect.height/2){target=r;place='before';break}
+    target=r;place='after';
+  }
+  rowDrag.target=target;rowDrag.place=place;
+  if(target)target.classList.add(place==='before'?'drop-before':'drop-after');
+}
+/* Scroll the pane when the pointer sits near its top or bottom edge, so long
+   lists can be reordered beyond the rows that fit on screen. */
+function rowDragAutoScroll(){
+  if(!rowDrag)return false;
+  const pane=rowDrag.list.closest('.pane');
+  if(!pane||pane.scrollHeight<=pane.clientHeight)return false;
+  const r=pane.getBoundingClientRect(),edge=28;
+  const dir=rowDrag.y<r.top+edge?-1:rowDrag.y>r.bottom-edge?1:0;
+  if(!dir)return false;
+  const max=Math.max(0,pane.scrollHeight-pane.clientHeight);
+  const before=pane.scrollTop;
+  pane.scrollTop=Math.max(0,Math.min(max,pane.scrollTop+dir*10));
+  return pane.scrollTop!==before;
+}
+function rowDragTick(){
+  rowDragRaf=0;
+  if(!rowDrag||!rowDrag.active)return;
+  if(rowDragAutoScroll())rowDragPaint();
+  rowDragRaf=requestAnimationFrame(rowDragTick);
+}
+function endRowDrag(){
+  if(!rowDrag)return null;
+  if(rowDragRaf){cancelAnimationFrame(rowDragRaf);rowDragRaf=0}
+  const d=rowDrag;rowDrag=null;
+  if(d.row)d.row.classList.remove('dragging');
+  document.body.classList.remove('wf-row-dragging');
+  [...d.list.querySelectorAll('.drop-before,.drop-after')].forEach(r=>r.classList.remove('drop-before','drop-after'));
+  return d;
+}
+document.addEventListener('mousemove',ev=>{
+  if(!rowDrag)return;
+  rowDrag.x=ev.clientX;rowDrag.y=ev.clientY;
+  if(!rowDrag.active){
+    if(Math.abs(ev.clientX-rowDrag.x0)<5&&Math.abs(ev.clientY-rowDrag.y0)<5)return;
+    rowDrag.active=true;
+    rowDrag.row.classList.add('dragging');
+    document.body.classList.add('wf-row-dragging');
+    if(!rowDragRaf)rowDragRaf=requestAnimationFrame(rowDragTick);
+  }
+  ev.preventDefault();
+  rowDragPaint();
+});
+document.addEventListener('mouseup',()=>{
+  const d=endRowDrag();
+  if(!d||!d.active)return;
+  rowDragGuard=Date.now()+150;
+  const targetId=d.target?(d.kind==='layer'?d.target.dataset.id:d.target.dataset.pid):'';
+  if(!targetId||targetId===d.id)return;
+  if(d.kind==='layer'){
+    if(moveLayerRow(d.id,targetId,d.place)){
+      state.sel=d.id;state.multi=[];
+      render();renderLayers();syncStyle();commit();
+    }
+  }else if(movePageRow(d.id,targetId,d.place)){
+    renderPages();render();commit();
+  }
+});
+document.addEventListener('keydown',ev=>{
+  if(ev.key==='Escape'&&rowDrag){
+    ev.preventDefault();ev.stopPropagation();
+    endRowDrag();rowDragGuard=Date.now()+150;
+  }
+},true);
+window.addEventListener('blur',()=>{if(rowDrag)endRowDrag()});
 
 /* Insert panel */
 function buildInsert(){
@@ -6160,39 +6323,176 @@ function mergeSignals(a,b){
   return out.signal;
 }
 /* Store one picture, font or media file in the shared library. Video and audio
-   files over 2 MB are split into 8 MB blobs. Returns added, dupe, skipped or cancelled. */
+   files over 2 MB are split into 8 MB blobs. Returns an object with the status
+   (added, dupe, skipped or cancelled) and the library asset when one is kept. */
 async function importLibraryFile(f,setProg,signal){
-  if(signal&&signal.aborted)return 'cancelled';
-  if(f.size>assetLimitOf(f))return 'skipped';
+  if(signal&&signal.aborted)return {status:'cancelled'};
+  if(f.size>assetLimitOf(f))return {status:'skipped'};
   const kind=assetKindOf({name:f.name,type:mediaTypeOf(f)});
   if((kind==='video'||kind==='audio')&&f.size>MEDIA_INLINE_MAX){
     const id='a'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
     const type=mediaTypeOf(f);
-    if(assetsCache.some(a=>a.chunked&&a.name===f.name&&Number(a.size)===f.size&&(a.type||'')===type))return 'dupe';
+    const existing=assetsCache.find(a=>a.chunked&&a.name===f.name&&Number(a.size)===f.size&&(a.type||'')===type);
+    if(existing)return {status:'dupe',asset:existing};
     try{
       if(setProg)setProg(tr('Importing {name}, {pct}%',{name:f.name,pct:0}));
       const chunks=await saveMediaChunks(id,f,p=>{if(setProg)setProg(tr('Importing {name}, {pct}%',{name:f.name,pct:Math.round(p*100)}))},signal);
       if(signal&&signal.aborted)throw Object.assign(new Error('cancelled'),{name:'AbortError'});
-      persistAsset({id,name:f.name,type,size:f.size,hash:'m_'+f.size+'_'+id,chunked:true,chunks,chunkSize:MEDIA_CHUNK_BYTES,w:0,h:0,variants:null,created:Date.now()});
+      const asset={id,name:f.name,type,size:f.size,hash:'m_'+f.size+'_'+id,chunked:true,chunks,chunkSize:MEDIA_CHUNK_BYTES,w:0,h:0,variants:null,created:Date.now()};
+      persistAsset(asset);
       await ensureMediaUrl(id);
-      return 'added';
+      return {status:'added',asset};
     }catch(err){
       try{await deleteMediaChunks(id)}catch(e2){}
-      if((err&&err.name==='AbortError')||(signal&&signal.aborted))return 'cancelled';
-      return 'skipped';
+      if((err&&err.name==='AbortError')||(signal&&signal.aborted))return {status:'cancelled'};
+      return {status:'skipped'};
     }
   }
   try{
     const opt=await optimiseImage(f);
-    if(!opt)return (signal&&signal.aborted)?'cancelled':'skipped';
-    if(signal&&signal.aborted)return 'cancelled';
+    if(!opt)return {status:(signal&&signal.aborted)?'cancelled':'skipped'};
+    if(signal&&signal.aborted)return {status:'cancelled'};
     const data=opt.data;
     const hash=hashStr(data);
-    if(assetsCache.some(a=>a.hash===hash))return 'dupe';
-    persistAsset({id:'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:opt.name,type:opt.type||mediaTypeOf(f),size:opt.size,data,hash,w:opt.w||0,h:opt.h||0,variants:opt.variants||null,created:Date.now()});
-    return 'added';
-  }catch(err){return (signal&&signal.aborted)?'cancelled':'skipped'}
+    const existing=assetsCache.find(a=>a.hash===hash);
+    if(existing)return {status:'dupe',asset:existing};
+    const asset={id:'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:opt.name,type:opt.type||mediaTypeOf(f),size:opt.size,data,hash,w:opt.w||0,h:opt.h||0,variants:opt.variants||null,created:Date.now()};
+    persistAsset(asset);
+    return {status:'added',asset};
+  }catch(err){return {status:(signal&&signal.aborted)?'cancelled':'skipped'}}
 }
+/* Add a library picture, video or audio block at a point on the canvas. The
+   point is optional: without it the block joins the end of the page. */
+function insertAssetAt(a,pos){
+  if(!a)return;
+  const kind=assetKindOf(a);
+  const baseName=(a.name||'Media').replace(/\.[a-z0-9]+$/i,'').replace(/[-_]+/g,' ')||'Media';
+  const where=pos?{x:pos.x,y:pos.y}:{};
+  if(kind==='video'||kind==='audio'){
+    const src=assetSrc(a);
+    if(kind==='video')addEl('video',Object.assign({},where,{src,videoType:a.type||'video/mp4',alt:baseName}));
+    else addEl('audio',Object.assign({},where,{src,audioType:a.type||'audio/mpeg',text:baseName}));
+    if(a.chunked&&!mediaUrls[a.id])ensureMediaUrl(a.id).then(u=>{if(u){render();syncStyle()}});
+    save();
+    return;
+  }
+  if(kind==='image')addEl('img',Object.assign({},where,{src:a.data,alt:baseName,nobg:true}));
+}
+/* Import one or more files into the library. Uploads and files dropped on the
+   studio share the same checks, progress text, storage guard and conversion
+   dialog. onAsset runs for each file that ends up in the library, including
+   files that were already there. */
+async function importAssetFiles(files,onAsset){
+  let added=0,dupes=0,skipped=0,counted=0,pickedAnother=false,closedDialog=false,cancelAsked=false,noSpace='';
+  const prog=$('assetProgress'),progText=$('assetProgressText'),cancelBtn=$('assetCancel');
+  const setProg=text=>{if(!prog)return;prog.hidden=!text;if(progText)progText.textContent=text||''};
+  const tally=r=>{if(r==='added')added++;else if(r==='dupe')dupes++;else if(r==='skipped')skipped++};
+  const ac=new AbortController();
+  if(cancelBtn){cancelBtn.hidden=false;cancelBtn.disabled=false;cancelBtn.onclick=()=>{if(ac.signal.aborted)return;cancelAsked=true;ac.abort();cancelBtn.disabled=true;setProg(tr('Cancelling...'))};}
+  /* Large imports check free space first so a full browser store is caught before work starts. */
+  const runImport=async file=>{
+    if(ac.signal.aborted){cancelAsked=true;return false}
+    if(file.size>512*1024&&window.WFStorageGuard&&typeof WFStorageGuard.checkWrite==='function'){
+      const k=assetKindOf({name:file.name,type:mediaTypeOf(file)});
+      const mult=(k==='video'||k==='audio')&&file.size>MEDIA_INLINE_MAX?1.05:1.4;
+      let room=null;
+      try{room=await WFStorageGuard.checkWrite(Math.ceil(file.size*mult))}catch(err){room=null}
+      if(room&&!room.ok){noSpace=file.name;skipped++;return false}
+    }
+    const res=await importLibraryFile(file,setProg,ac.signal);
+    const r=res&&res.status;
+    if(r==='cancelled'||ac.signal.aborted){cancelAsked=true;if(r==='added')added++;return false}
+    tally(r);
+    if(onAsset&&(r==='added'||r==='dupe')&&res&&res.asset){
+      try{onAsset(res.asset,r,file)}catch(err){}
+    }
+    return true;
+  };
+  for(const f of files){
+    if(ac.signal.aborted){cancelAsked=true;break}
+    if(f.size>assetLimitOf(f)){skipped++;counted++;continue}
+    const kind=assetKindOf({name:f.name,type:mediaTypeOf(f)});
+    if((kind==='video'||kind==='audio')&&window.WFMedia){
+      setProg(tr('Checking {name}...',{name:f.name}));
+      let info=null;
+      try{info=await WFMedia.check(f,kind)}catch(err){info=null}
+      if(ac.signal.aborted){cancelAsked=true;break}
+      if(info&&!info.recommended){
+        const canConvert=info.ok&&WFMedia.canConvert(kind);
+        const convertFn=canConvert?(p,opts)=>WFMedia.convert(f,kind,Object.assign({},opts||{},{onProgress:p,signal:mergeSignals(opts&&opts.signal,ac.signal)})):null;
+        let choice=null;
+        try{choice=await WFMedia.promptImport(f,info,convertFn)}catch(err){choice=null}
+        if(ac.signal.aborted){cancelAsked=true;break}
+        if(choice&&choice.action==='choose'){pickedAnother=true;break}
+        if(choice&&choice.action==='import'){const ok=await runImport(f);counted++;if(!ok){if(noSpace||cancelAsked)break;continue}continue}
+        if(choice&&choice.action==='converted'&&choice.file){const ok=await runImport(choice.file);counted++;if(!ok){if(noSpace||cancelAsked)break;continue}continue}
+        skipped++;counted++;closedDialog=true;break;
+      }
+    }
+    const ok=await runImport(f);
+    counted++;
+    if(!ok&&(noSpace||cancelAsked))break;
+  }
+  if(cancelBtn){cancelBtn.hidden=true;cancelBtn.disabled=false;cancelBtn.onclick=null;}
+  renderLibrary();
+  let summary='';
+  if(noSpace)summary=tr('Not enough browser storage for {name}. Export a backup, then delete files you no longer need.',{name:noSpace});
+  else if(cancelAsked)summary=tr('Import cancelled');
+  else if(added)summary=added+' added'+(dupes?', '+dupes+' already here':'')+(skipped?', '+skipped+' skipped':'');
+  else if(pickedAnother)summary=counted?'Choose a supported file to upload':'Choose another file to upload';
+  else if(closedDialog)summary=dupes?'No files were added. '+dupes+(dupes===1?' file was':' files were')+' already in the library':'No files were added';
+  else if(dupes)summary='Those files are already in the library';
+  else if(skipped)summary='Some files were skipped. Video and audio can be up to 1 GB each, other files 25 MB.';
+  else summary='Those files could not be read';
+  setProg(summary);
+  setTimeout(()=>{if(prog&&progText&&progText.textContent===summary)setProg('')},5000);
+  toast(noSpace||(cancelAsked&&!added)?summary:(added?summary:(pickedAnother||closedDialog)?summary:(dupes?'Those files are already in the library':'Those files could not be read')));
+  if(added){commit();try{if(window.WFStorageGuard&&WFStorageGuard.refresh)WFStorageGuard.refresh()}catch(err){}}
+  return {pickedAnother};
+}
+function assetDropFile(file){
+  if(!file)return false;
+  const kind=assetKindOf({name:file.name,type:mediaTypeOf(file)});
+  return kind==='image'||kind==='video'||kind==='audio';
+}
+function assetDropPoint(ev){
+  const cv=$('canvas');
+  if(!cv||!ev)return null;
+  const r=cv.getBoundingClientRect();
+  if(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom)return null;
+  const z=state.zoom||1;
+  const x=Math.round(((ev.clientX-r.left)/z-60)/8)*8;
+  const y=Math.round(((ev.clientY-r.top)/z-20)/8)*8;
+  return {x:Math.max(0,x),y:Math.max(0,y)};
+}
+async function handleDroppedMedia(files,ev){
+  const wrap=$('workspace');
+  if(!wrap||wrap.offsetParent===null)return false;
+  const t=ev&&ev.target;
+  if(t&&t.closest&&t.closest('#wfImpSheet,.overlay.open,input,textarea,select,[contenteditable]'))return false;
+  const list=[...files||[]].filter(assetDropFile);
+  if(!list.length)return false;
+  /* Large files show their progress and Cancel button in the Assets pane. */
+  if(list.some(f=>f.size>512*1024)){
+    const tab=qa('.ptab[data-rpane="assets"]')[0];
+    if(tab&&!tab.classList.contains('on'))tab.click();
+    if(window.innerWidth<=1080)openPanel('right');
+  }
+  /* Desktop blocks land where the pointer is. Tablet and mobile pages stack
+     their blocks, so dropped media joins the end of that stack. */
+  const point=devMode()?null:assetDropPoint(ev);
+  let n=0;
+  const res=await importAssetFiles(list,asset=>{
+    insertAssetAt(asset,point?{x:point.x+n*28,y:point.y+n*28}:null);
+    n++;
+  });
+  if(res&&res.pickedAnother){const input=$('assetInput');if(input)input.click()}
+  return true;
+}
+window.WFMediaDrop={
+  handles:function(files){return Array.prototype.some.call(files||[],assetDropFile)},
+  handle:handleDroppedMedia
+};
 function initLibrary(){
   renderLibrary();
   $('assetUploadBtn').addEventListener('click',()=>$('assetInput').click());
@@ -6200,67 +6500,8 @@ function initLibrary(){
     const files=[...e.target.files||[]];
     e.target.value='';
     if(!files.length)return;
-    let added=0,dupes=0,skipped=0,counted=0,pickedAnother=false,closedDialog=false,cancelAsked=false,noSpace='';
-    const prog=$('assetProgress'),progText=$('assetProgressText'),cancelBtn=$('assetCancel');
-    const setProg=text=>{if(!prog)return;prog.hidden=!text;if(progText)progText.textContent=text||''};
-    const tally=r=>{if(r==='added')added++;else if(r==='dupe')dupes++;else if(r==='skipped')skipped++};
-    const ac=new AbortController();
-    if(cancelBtn){cancelBtn.hidden=false;cancelBtn.disabled=false;cancelBtn.onclick=()=>{if(ac.signal.aborted)return;cancelAsked=true;ac.abort();cancelBtn.disabled=true;setProg(tr('Cancelling...'))};}
-    /* Large imports check free space first so a full browser store is caught before work starts. */
-    const runImport=async file=>{
-      if(ac.signal.aborted){cancelAsked=true;return false}
-      if(file.size>512*1024&&window.WFStorageGuard&&typeof WFStorageGuard.checkWrite==='function'){
-        const k=assetKindOf({name:file.name,type:mediaTypeOf(file)});
-        const mult=(k==='video'||k==='audio')&&file.size>MEDIA_INLINE_MAX?1.05:1.4;
-        let room=null;
-        try{room=await WFStorageGuard.checkWrite(Math.ceil(file.size*mult))}catch(err){room=null}
-        if(room&&!room.ok){noSpace=file.name;skipped++;return false}
-      }
-      const r=await importLibraryFile(file,setProg,ac.signal);
-      if(r==='cancelled'||ac.signal.aborted){cancelAsked=true;if(r==='added')added++;return false}
-      tally(r);return true;
-    };
-    for(const f of files){
-      if(ac.signal.aborted){cancelAsked=true;break}
-      if(f.size>assetLimitOf(f)){skipped++;counted++;continue}
-      const kind=assetKindOf({name:f.name,type:mediaTypeOf(f)});
-      if((kind==='video'||kind==='audio')&&window.WFMedia){
-        setProg(tr('Checking {name}...',{name:f.name}));
-        let info=null;
-        try{info=await WFMedia.check(f,kind)}catch(err){info=null}
-        if(ac.signal.aborted){cancelAsked=true;break}
-        if(info&&!info.recommended){
-          const canConvert=info.ok&&WFMedia.canConvert(kind);
-          const convertFn=canConvert?(p,opts)=>WFMedia.convert(f,kind,Object.assign({},opts||{},{onProgress:p,signal:mergeSignals(opts&&opts.signal,ac.signal)})):null;
-          let choice=null;
-          try{choice=await WFMedia.promptImport(f,info,convertFn)}catch(err){choice=null}
-          if(ac.signal.aborted){cancelAsked=true;break}
-          if(choice&&choice.action==='choose'){pickedAnother=true;break}
-          if(choice&&choice.action==='import'){const ok=await runImport(f);counted++;if(!ok){if(noSpace||cancelAsked)break;continue}continue}
-          if(choice&&choice.action==='converted'&&choice.file){const ok=await runImport(choice.file);counted++;if(!ok){if(noSpace||cancelAsked)break;continue}continue}
-          skipped++;counted++;closedDialog=true;break;
-        }
-      }
-      const ok=await runImport(f);
-      counted++;
-      if(!ok&&(noSpace||cancelAsked))break;
-    }
-    if(cancelBtn){cancelBtn.hidden=true;cancelBtn.disabled=false;cancelBtn.onclick=null;}
-    renderLibrary();
-    let summary='';
-    if(noSpace)summary=tr('Not enough browser storage for {name}. Export a backup, then delete files you no longer need.',{name:noSpace});
-    else if(cancelAsked)summary=tr('Import cancelled');
-    else if(added)summary=added+' added'+(dupes?', '+dupes+' already here':'')+(skipped?', '+skipped+' skipped':'');
-    else if(pickedAnother)summary=counted?'Choose a supported file to upload':'Choose another file to upload';
-    else if(closedDialog)summary=dupes?'No files were added. '+dupes+(dupes===1?' file was':' files were')+' already in the library':'No files were added';
-    else if(dupes)summary='Those files are already in the library';
-    else if(skipped)summary='Some files were skipped. Video and audio can be up to 1 GB each, other files 25 MB.';
-    else summary='Those files could not be read';
-    setProg(summary);
-    setTimeout(()=>{if(prog&&progText&&progText.textContent===summary)setProg('')},5000);
-    toast(noSpace||(cancelAsked&&!added)?summary:(added?summary:(pickedAnother||closedDialog)?summary:(dupes?'Those files are already in the library':'Those files could not be read')));
-    if(added){commit();try{if(window.WFStorageGuard&&WFStorageGuard.refresh)WFStorageGuard.refresh()}catch(err){}}
-    if(pickedAnother)$('assetInput').click();
+    const res=await importAssetFiles(files);
+    if(res&&res.pickedAnother)$('assetInput').click();
   });
   $('assetUnusedBtn').addEventListener('click',()=>{libUnused=!libUnused;renderLibrary()});
   $('libList').addEventListener('click',e=>{
