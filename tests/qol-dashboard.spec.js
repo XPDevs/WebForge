@@ -157,7 +157,7 @@ test.describe('Dashboard trash, backup and continue', () => {
 
     const backup = JSON.parse(entries['webforge-backup.json'].toString('utf8'));
     expect(backup.app).toBe('WebForge Studio');
-    expect(backup.version).toBe('3.12.4');
+    expect(backup.version).toBe('3.13.0');
     expect(Number.isNaN(Date.parse(backup.created))).toBe(false);
     expect(Array.isArray(backup.projects)).toBe(true);
     expect(backup.projects.length).toBe(2);
