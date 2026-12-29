@@ -6,7 +6,7 @@ The public website and the studio chrome use the XPDevs design system, shared in
 
 **No account. No backend. No copy written by AI. Your files, hosted anywhere.**
 
-Version 3.12.4 is a stability and speed release. Video and audio files are checked for real playback when you import them: files that do not play are not added, the dialog lists the supported formats and offers another file, and playable formats outside the list can be converted in the browser: video to WebM or MP4, and audio to WebM, OGG, M4A or WAV. Video and audio now play on the canvas, in Preview and in Review, without a strict format attribute blocking them. Conversion streams small blobs and the Chromium test keeps the studio JavaScript heap under 20 MB. Preview and Review labels are easier to read, saved templates in the template store appear at once, and the home page shows the correct version. Version 3.12.3 adds My Templates, a History panel and chunked video and audio imports up to 1 GB. Save any website as a template from the Page tab, then find it in the dashboard and the template store, where you can preview, use, rename or delete it. Start a new template from either page and build it as a normal website. The History tab in the right panel lists each restore point with a short action name. Video and audio files up to 1 GB now import in 8 MB chunks, so large media no longer crashes the browser, and ZIP exports write the real files into a media folder. Version 3.12 adds full editing at each screen size. On the tablet and mobile canvases, drag a block to reorder that screen, drag its side handles to resize it, and change any style in the Inspector for that screen only. Tablet overrides now stop at 640 pixels so they do not leak into the phone layout. Version 3.11 adds a language setting for the WebForge Studio interface, makes the site language follow it by default, carries the chosen language to every public page with a small top dropdown, links Code mode to the visual builder's own files and edits, removes the small toast messages at the bottom of the screen, adds video and audio files to the shared media library and adds a full factory reset. The dashboard library can rename and delete media. The interface supports 27 languages: British English (default), American English, French, Spanish, German, Italian, Portuguese, Dutch, Swedish, Norwegian Bokmål, Danish, Finnish, Polish, Russian, Ukrainian, Turkish, Arabic, Hebrew, Hindi, Indonesian, Vietnamese, Thai, Chinese Simplified, Chinese Traditional, Japanese, Korean (South Korea) and Korean (North Korea). Block names, categories, the Insert panel, Layers, style controls, dialogs, the Check tab, status text and dashboard counts are translated. Choosing a supported site language also switches the interface and element names to that language. Language updates arrive in one frame and skip canvas content and previews. The automated suite passes on Chromium, Firefox and WebKit. Version 3.10 adds a full manual code builder and a deep code guide. Switch the studio to Code mode to write HTML, CSS and JavaScript in virtual files with a live preview on the right. Choose Split, Code, Preview or Full screen, test Desktop, Tablet and Mobile widths, and export one HTML file with CSS and JS inline or a ZIP of every file. The new code guide has 19 chapters and teaches HTML, CSS and JavaScript from the first tag to publishing, with examples for the code builder. Everything from 3.9 stays, including the table builder, the full right click menu and clean, minimal code export. The editor now also keeps responsive image sets, warns about heavy images, shows preview errors in the code builder and offers a compact editing view on a phone.
+Since the 3.12.4 release, the current build adds drag and drop for layers, pages and media files; Trash for websites and deleted pages; one click backups with a reminder and ZIP restore; a Continue card; view memory for each website; and a two tab warning. It also adds storage warnings and save failure alerts, progress and Cancel for large ZIP exports and imports, ZIP project import, Safari video conversion, lazy template loading, and complete interface translations. Version 3.12.4 is a stability and speed release. Video and audio files are checked for real playback when you import them: files that do not play are not added, the dialog lists the supported formats and offers another file, and playable formats outside the list can be converted in the browser: video to WebM or MP4, and audio to WebM, OGG, M4A or WAV. Video and audio now play on the canvas, in Preview and in Review, without a strict format attribute blocking them. Conversion streams small blobs and the Chromium test keeps the studio JavaScript heap under 20 MB. Preview and Review labels are easier to read, saved templates in the template store appear at once, and the home page shows the correct version. Version 3.12.3 adds My Templates, a History panel and chunked video and audio imports up to 1 GB. Save any website as a template from the Page tab, then find it in the dashboard and the template store, where you can preview, use, rename or delete it. Start a new template from either page and build it as a normal website. The History tab in the right panel lists each restore point with a short action name. Video and audio files up to 1 GB now import in 8 MB chunks, so large media no longer crashes the browser, and ZIP exports write the real files into a media folder. Version 3.12 adds full editing at each screen size. On the tablet and mobile canvases, drag a block to reorder that screen, drag its side handles to resize it, and change any style in the Inspector for that screen only. Tablet overrides now stop at 640 pixels so they do not leak into the phone layout. Version 3.11 adds a language setting for the WebForge Studio interface, makes the site language follow it by default, carries the chosen language to every public page with a small top dropdown, links Code mode to the visual builder's own files and edits, removes the small toast messages at the bottom of the screen, adds video and audio files to the shared media library and adds a full factory reset. The dashboard library can rename and delete media. The interface supports 27 languages: British English (default), American English, French, Spanish, German, Italian, Portuguese, Dutch, Swedish, Norwegian Bokmål, Danish, Finnish, Polish, Russian, Ukrainian, Turkish, Arabic, Hebrew, Hindi, Indonesian, Vietnamese, Thai, Chinese Simplified, Chinese Traditional, Japanese, Korean (South Korea) and Korean (North Korea). Block names, categories, the Insert panel, Layers, style controls, dialogs, the Check tab, status text and dashboard counts are translated. Choosing a supported site language also switches the interface and element names to that language. Language updates arrive in one frame and skip canvas content and previews. The automated suite passes on Chromium, Firefox and WebKit. Version 3.10 adds a full manual code builder and a deep code guide. Switch the studio to Code mode to write HTML, CSS and JavaScript in virtual files with a live preview on the right. Choose Split, Code, Preview or Full screen, test Desktop, Tablet and Mobile widths, and export one HTML file with CSS and JS inline or a ZIP of every file. The new code guide has 19 chapters and teaches HTML, CSS and JavaScript from the first tag to publishing, with examples for the code builder. Everything from 3.9 stays, including the table builder, the full right click menu and clean, minimal code export. The editor now also keeps responsive image sets, warns about heavy images, shows preview errors in the code builder and offers a compact editing view on a phone.
 
 ## Contents
 
@@ -36,6 +36,8 @@ Version 3.12.4 is a stability and speed release. Video and audio files are check
 | **Studio actions** | 191 across 12 categories |
 | **Storage** | IndexedDB, with local storage fallback |
 | **Account required** | No |
+| **Deleted work** | Website Trash and Deleted pages, kept in this browser |
+| **Backup** | One click ZIP from the dashboard; restore JSON or ZIP in Settings, Data |
 | **Export formats** | ZIP package, website file, project file and separate files |
 
 ## Screenshots
@@ -44,19 +46,23 @@ These are captures of the running studio in a desktop browser, not mockups. The 
 
 **Landing page**
 
-![The WebForge Studio landing page with the hero and editor preview, three real studio views, the code builder section and browser support](assets/screenshots/dashboard.png)
+![The WebForge Studio landing page at version 3.12.4 with the hero and editor preview, three real studio views, the code builder section and browser support](assets/screenshots/dashboard.png)
 
 **Your websites, saved in the browser**
 
-![The local website library showing three saved websites with page counts, block counts and status tabs](assets/screenshots/library.png)
+![The local website library with the Continue card, the backup reminder, status tabs and Trash above three saved websites with page counts and block counts](assets/screenshots/library.png)
 
 **The editor: canvas, layers and the style inspector**
 
-![The editor with a template on the canvas, layers on the right and style controls on the left](assets/screenshots/editor.png)
+![The editor with a Studio site template on the canvas, the style inspector on the left and layers with drag grips on the right](assets/screenshots/editor.png)
+
+**Drag and drop: reorder a layer**
+
+![The Layers panel during a drag: Gallery of four is dimmed and a blue drop line sits above Team grid](assets/screenshots/drag-and-drop.png)
 
 **Template store**
 
-![The template store with live previews, categories and filters](assets/screenshots/store.png)
+![The template store with category chips, search, sort options, My Templates and live template previews](assets/screenshots/store.png)
 
 **The guide**
 
@@ -68,7 +74,7 @@ These are captures of the running studio in a desktop browser, not mockups. The 
 
 **Responsive rules on a tablet layout**
 
-![The tablet layout with the responsive rules panel open](assets/screenshots/responsive.png)
+![The tablet layout with the responsive layout panel open beside the canvas](assets/screenshots/responsive.png)
 
 ## Quick start
 
@@ -88,8 +94,8 @@ It works from a folder, a static host or a USB stick. Keep the files together: t
 | File | Purpose |
 | --- | --- |
 | `index.html` | Home page for new users: hero with a studio preview, three real studio views, code mode, browser support with a short FAQ, and clean links to every page |
-| `dashboard.html` | Dashboard: every saved website with its status, number and a direct link to each page |
-| `studio.html` | The editor only: canvas, pages, tablet and mobile versions, site check, history and updates |
+| `dashboard.html` | Dashboard: saved websites with search, status filters, a card menu, Trash, the Continue card and a backup bar, plus My Templates and the shared asset library |
+| `studio.html` | The editor only: canvas, pages with drag reorder and Deleted pages, tablet and mobile versions, site check, history and updates |
 | `store.html` | Standalone template store with 276 complete websites, live previews and filters |
 | `guide.html` | Builder documentation designed for desktop, with search, chapter sidebar, page contents and print styles |
 | `code-guide.html` | Deep code guide for HTML, CSS and JavaScript: 19 chapters, code examples and a reference, sharing the guide layout and behaviour |
@@ -108,28 +114,38 @@ It works from a folder, a static host or a USB stick. Keep the files together: t
 | `css/site-footer.css` | Shared four column footer used across the site, styled with XPDevs tokens |
 | `js/guide.js` | Guide search, active section tracking, pager and keyboard shortcuts |
 | `js/clean-urls.js` | Keeps addresses and links clean without `.html` on every page, cleans links added later, and points clean links at the real files when a folder is opened with `file://` |
-| `js/studio-data.js` | Shared block registry (382 blocks), templates, theme tokens and the renderer used by the studio, store and exports |
+| `js/studio-data.js` | Shared block registry (382 blocks), the 96 starter templates, theme tokens and the renderer used by the studio, store and exports |
 | `js/studio-fonts.js` | Generated font data for single file exports and the shared fonts folder in ZIP exports, built by `npm run fonts` |
 | `js/studio-content.js` | Extra blocks, templates and colour themes |
-| `js/studio-templates.js` | 180 generated sector templates: 24 sectors by page format, each with its own palette, copy and 1 to 4 pages |
+| `js/studio-templates.js` | 180 generated sector templates: 24 sectors by page format, each with its own palette, copy and 1 to 4 pages. The studio loads this file on demand |
 | `js/studio-mytemplates.js` | My Templates: saves a website as a reusable template and shares it with the studio, dashboard and template store |
-| `js/studio-media.js` | Media format check, in-browser conversion and the format dialog for video and audio imports |
-| `js/studio-i18n.js` | Studio interface language engine and full dictionaries for 27 languages, including block names, categories, right to left direction for Arabic and Hebrew, and a batched translation observer |
-| `js/studio-more.js` | Folders, tags, bulk actions, named versions, size report, weight panel with image weight warnings and resize, and publish checklist |
+| `js/studio-media.js` | Media format check, in browser conversion and the format dialog for video and audio imports, including canvas capture conversion in Safari and other WebKit browsers |
+| `js/studio-i18n.js` | Studio interface language engine and full dictionaries for 27 languages, including block names, categories, right to left direction for Arabic and Hebrew, and a batched translation observer. New strings for Trash, backups, ZIP progress, save warnings, dialogs and banners are translated too |
+| `js/studio-more.js` | Named versions, the weight panel with image weight warnings and resize, the page weight and export size report, and the publish checklist |
 | `js/studio-tools.js` | Content packs, collections, code editor, motion timeline, SVG and image studios, languages, form endpoints, layout presets and the deployment assistant |
 | `js/studio-plus.js` | 191 local Studio actions across 12 categories, with its own searchable panel and command palette entries |
-| `js/studio-import.js` | Project JSON importer and the HTML importer that turns every element in a page into its own block |
+| `js/studio-import.js` | Project JSON and ZIP importer, the HTML importer that turns every element in a page into its own block, and the file drop router for project, HTML and media files |
 | `js/studio-pro.js` | Publishing studio: blog posts, store settings, form endpoints, site search, audits and a handoff report |
 | `js/studio-responsive.js` | Desktop, tablet and mobile overrides with live preview and exported media rules |
 | `js/studio-update.js` | Version and service worker update detection |
-| `js/studio-backup.js` | Folder backups, backup restore, storage protection and undo history that survives a reload |
+| `js/studio-backup.js` | Folder backups, backup restore from JSON or ZIP with progress and My Templates, storage protection and undo history that survives a reload |
+| `js/studio-progress.js` | Shared progress dialog with Cancel and Escape for large ZIP exports, ZIP imports and backup restore |
+| `js/wf-zip-read.js` | Small ZIP reader for stored and deflated archives, with progress and abort |
+| `js/dashboard-qol.js` | Dashboard backup writer: one ZIP with every website, the shared library, components and My Templates |
+| `js/studio-storage-guard.js` | Storage warnings, a free space check before large imports and a save failure banner |
+| `js/studio-tabs.js` | Two tab warning when the same website is open in another studio tab |
+| `js/studio-viewmemory.js` | Per website memory for zoom, screen, open panels and scroll position |
 | `js/studio-codeconsole.js` | Code builder error console for preview errors and failed requests, plus the Format button |
 | `js/studio-phone.js` | Compact phone editing view for adding blocks, text, links and image edits, page switching, save, preview and publishing on small screens |
+| `js/studio-routes.js` | Stable numbers for every website and page, shared by the dashboard and the studio so direct links always agree |
+| `js/site-i18n.js` | Public site language: follows the studio language setting, picks the browser language on a first visit and loads dictionaries from `js/i18n/` |
+| `js/site-controls.js` | Language dropdown on every public page and the settings icon in the studio phone view |
 | `css/fonts.css` | Local Inter, Bricolage Grotesque and JetBrains Mono font faces |
+| `css/site-controls.css` | Styles for the public language dropdown and the phone view settings icon |
 
 ### Tests
 
-Run `npm install` once, then `npm test` (or `npx playwright test`). The suite starts a local server and runs in Chromium, Firefox and WebKit. Add `--project=chromium`, `--project=firefox` or `--project=webkit` to run one engine. It covers clean addresses and links on every public page, the guide and code guide, the studio language and site language, the code builder and its export, the error console and formatter, responsive image sets, image weight warnings, the phone editing view, lean exports and host files, blocks, tables, responsive controls, imports, Studio tools, Studio actions, the publishing studio, storage and backups, export options and regression tests for past bugs. Set `WF_TEST_PORT=3101` to run on another port. Every pull request runs the suite in Chromium, Firefox and WebKit through the workflow in `.github/workflows/pr-checks.yml`.
+Run `npm install` once, then `npm test` (or `npx playwright test`). The suite starts a local server and runs in Chromium, Firefox and WebKit. Add `--project=chromium`, `--project=firefox` or `--project=webkit` to run one engine. It covers clean addresses and links on every public page, the guide and code guide, the studio language and site language, the code builder and its export, the error console and formatter, responsive image sets, image weight warnings, the phone editing view, lean exports and host files, blocks, tables, responsive controls, imports, drag and drop, Trash and backups, ZIP progress, the two tab warning, view memory and the storage guard, Studio tools, Studio actions, the publishing studio, storage and backups, export options and regression tests for past bugs. Set `WF_TEST_PORT=3101` to run on another port. Every pull request runs the suite in Chromium, Firefox and WebKit through the workflow in `.github/workflows/pr-checks.yml`.
 
 ### Hosting and configuration
 
@@ -154,7 +170,9 @@ Host configuration files live in `export/`, not the project root. Copy the files
 | File | Purpose |
 | --- | --- |
 | `assets/favicon.svg` | Site favicon, logo mark and installable app icon: the blue rounded square with the white WebForge W |
-| `assets/screenshots/` | Desktop captures of the landing page, library, editor, store, guide, publishing and responsive views, plus a taller editor capture |
+| `assets/screenshots/` | Desktop captures of the landing page, library, editor, drag and drop, store, guide, publishing and responsive views, plus a taller editor capture |
+| `assets/home-editor.png`, `assets/home-code.png` | Hero editor view and code builder view used on the landing page |
+| `assets/og-image.png` | 1200 by 630 social share card, updated for version 3.12.4 |
 | `assets/fonts/` | WOFF2 font files served from this site instead of a font service |
 | `assets/apple-touch-icon.png`, `assets/icon-*.png` | Home screen icons for iOS and Android |
 | `tools/host.html` | Standalone preview helper for HTML snippets |
@@ -168,11 +186,17 @@ Host configuration files live in `export/`, not the project root. Copy the files
 
 - **Canvas**: a positioned editing surface for each page. Select, drag, resize and layer blocks directly on the page.
 - **Blocks**: 382 reusable elements, from headings and grids to dashboards, menus, booking forms, tables, charts, galleries, academic sections, product cards, site search, countdowns and carousels.
-- **Layers**: reorder, lock, hide and protect elements without hunting on the canvas.
+- **Layers**: reorder, lock and hide elements without hunting on the canvas. Drag the grip on a layer row to move it, or use Forward and Backward for keyboard and touch.
 - **Inspector**: edit layout, typography, spacing, colour, borders, effects and overrides for each breakpoint.
-- **Pages, theme and assets**: manage page addresses, menus, the brand palette, design tokens and imported images in one place.
+- **Pages, theme and assets**: manage page addresses, menus, the brand palette, design tokens and imported images in one place. Drag a page row to reorder pages, or use Up and Down. Deleted pages stay in Deleted pages until you restore or remove them.
 - **Command palette**: press `Ctrl K` (or `Cmd K`) to search every action instead of opening panels.
 - **Studio settings**: one dialog for general settings, appearance, editor, site theme, language, export defaults and data. Choose light, dark or system, compact density, reduced motion, fonts, radius, width, the WebForge interface language and the site language. Settings, Data has a full factory reset with a confirmation dialog.
+
+### Drag and drop
+
+- **Layers**: drag a layer row by its six dot grip. The row dims while it moves and a blue line shows where it will land. Desktop drags change the stacking order; tablet and mobile drags change the flow order for that screen only. The list scrolls near its top and bottom edges, Escape cancels, and Forward and Backward stay for keyboard and touch.
+- **Pages**: drag a page row in the Pages panel to change the page order. The page you have open stays open, and Up and Down stay for keyboard and touch.
+- **Media files**: drop image, video or audio files from your computer onto the studio. Each file becomes a new block where it lands on the desktop canvas, rounded to the 8 pixel grid. Several files in one drop stagger by 28 pixels. A file dropped outside the canvas, or any drop on tablet or mobile, is added at the end of the page. A drop over 512 KB opens the Assets pane so progress and Cancel stay visible. Dropped video and audio files go through the same format check and conversion dialog as uploads. Project, ZIP and HTML files keep their own import paths.
 
 ### Sizing a block
 
@@ -193,7 +217,7 @@ Content scale can be set from 35% to 300% by hand. The same zoom is written into
 
 Every template is data, not a screenshot. The store previews and the studio canvas both render it through the same block renderer, so what you see is the actual editable website.
 
-- **276 templates** across **49 categories**.
+- **276 templates** across **49 categories**. The 96 starter templates load at once and the 180 generated templates load on demand or after about three seconds idle, so the studio starts faster.
 - **469 finished pages** and **3,334 blocks** in use.
 - **382 blocks** in the registry.
 - Templates are starting points: they become a new project and leave your existing websites alone.
@@ -225,25 +249,30 @@ Everything is local. Checkout hands off to the payment link you configure; the s
 
 #### Project files
 
-Use *Import project* on the dashboard, the *Project file* button in the Page tab, drag a `.json` file onto the studio, or use the palette. The importer accepts:
+Use *Import a project file* in the More menu, *Import file* in the Page tab, *Import a project file* on the start screen, or the command palette. You can also drag a `.json` or `.zip` file onto the studio. The importer accepts:
 
 - a project saved by this studio, including older builds;
 - a project wrapped in `{ "project": ... }` or `{ "site": ... }`;
 - an exported template or a list of `[type, props]` pairs;
-- a single page with an `els` array, or an array of projects (first wins).
+- a single page with an `els` array, or an array of projects (first wins);
+- a `.zip` file with a project or a backup inside.
 
 Every page and block is checked before it loads. Unknown block types become imported HTML instead of vanishing, pages keep their CSS and head tags, duplicate page addresses are made unique, and a short report says what was kept, changed or ignored. Import as a new website to leave the current one alone, or replace the current website and keep an undo point.
 
+A `.zip` is read in the browser, stored and deflate archives alike, and the reading shows progress with Cancel and Escape. Encrypted, ZIP64 and damaged archives are refused with a clear message. The importer picks the first `.forge.json`, then `webforge-backup.json`, then another `.json`. A backup ZIP with one website opens as a preview; a backup with several websites asks you to use Settings, Data, Restore file, which adds them all. Restore file also accepts a `.zip`, shows progress and Cancel, and restores websites, assets, components and My Templates. Restored websites and My Templates keep the newer copy; restored assets and components replace matching local copies.
+
 #### HTML websites
 
-Use *Import an HTML site* on the dashboard, the More menu, or drag `.html` files in. Each file becomes a page. With **One block per element** on (the default), every heading, paragraph, image link, button, list, quote, code block, address, form, table, figure and section becomes its own element on the canvas, in the order it appears.
+Use *Import an HTML website* in the More menu or the command palette, or drag `.html` files onto the studio. Each file becomes a page. With **One block per element** on (the default), every heading, paragraph, image link, button, list, quote, code block, address, form, table, figure and section becomes its own element on the canvas, in the order it appears.
 
 Nested layout wrappers are walked so their children become separate blocks rather than one opaque lump. Internal links between the files of one import are rewritten to the matching page. Page styles are collected into the page CSS field, scoped to the canvas while you edit, then exported as normal CSS. Scripts and trackers stay off unless you explicitly tick **Keep scripts**, and event handlers are stripped in that mode too.
 
 ### Finding your work again
 
-- **Folders and tags**: group websites and filter the dashboard.
-- **Bulk actions**: select several cards to export one ZIP, move them, tag them or delete them together.
+- **Continue card**: the dashboard shows Continue where you left off, with the last website and page you had open and a Continue button.
+- **Backup reminder and one click backup**: the dashboard has a Backup bar. It reminds you when you have never backed up or your last backup is over 7 days old. Back up all websites downloads one ZIP named `webforge-backup-YYYY-MM-DD.zip` with `webforge-backup.json`, `README.txt` and one `websites/NN-name.forge.json` file for each website, plus components, shared assets and My Templates. The bar then shows when the last backup was made.
+- **Website Trash**: Delete website moves a website to Trash instead of removing it. The Trash button shows the count. Restore puts a website back with its number and pages; Delete forever and Empty trash remove it for good.
+- **View memory**: each website reopens with its zoom, screen, open panels, grid and snap toggles and scroll position. A new website starts with the normal defaults.
 - **Named versions**: keep a restorable copy of a website and compare what changed.
 - **Storage report**: see how much room the library uses.
 - **Changelog**: read what shipped in the current build at `changelog`.
@@ -265,7 +294,7 @@ Form blocks validate names, email addresses and required fields before they send
 
 ### Before you publish
 
-The export dialog has a size report and a preview of the files it will write. Keep **Clean, minimal code** on to strip comments and extra whitespace from exported pages. Exported pages carry only the HTML, CSS rules and script features their blocks use, and only the fonts the page shows. The weight panel measures each page as it will download. Host configuration files such as `vercel.json`, `netlify.toml`, `_redirects`, `_headers` and `.nojekyll` are optional: turn on **Include hosting files** in the export dialog to add them at the root of the ZIP, or use the Deployment assistant, which adds the files for the host you pick. The guide's Export and publish chapter has the exact steps.
+The export dialog has a size report and a preview of the files it will write. Keep **Clean, minimal code** on to strip comments and extra whitespace from exported pages. Exported pages carry only the HTML, CSS rules and script features their blocks use, and only the fonts the page shows. The weight panel measures each page as it will download. A ZIP over 2 MB or one that contains chunked media shows a Building ZIP dialog with a percent and a Cancel button; Escape also cancels, stops the export and leaves no download. Smaller ZIPs download at once. Host configuration files such as `vercel.json`, `netlify.toml`, `_redirects`, `_headers` and `.nojekyll` are optional: turn on **Include hosting files** in the export dialog to add them at the root of the ZIP, or use the Deployment assistant, which adds the files for the host you pick. The guide's Export and publish chapter has the exact steps.
 
 ### What the ZIP contains
 
@@ -315,8 +344,11 @@ The same model is written into exported websites: when a site uses its fallback 
 | **What leaves the browser?** | Links you follow, and content or form endpoints you add yourself. The fonts are served from this site. |
 | **What happens to form data?** | It posts only to the endpoint you configure. The studio does not store it. |
 | **What happens to checkout?** | It hands off to the payment link you provide. The studio does not process payments. |
+| **What happens to deleted work?** | Deleting a website moves it to Trash. Deleting a page moves it to Deleted pages in the Pages panel, where up to 30 deleted pages are kept for each website. Restore brings work back. Delete forever removes a website or page permanently, and Empty trash removes every website in Trash. |
+| **What if storage is full?** | The studio and the dashboard warn at 80% of the browser quota or under 25 MB free, and show a stronger warning at 95% or under 5 MB free. A save that does not finish shows a banner. Imports over 512 KB check free space first and stop with a clear message when there is not enough. |
+| **What if the same website is open in two tabs?** | Both tabs show a warning to close one tab, so older work does not overwrite newer work. |
 
-Deleting a website from its card removes it from browser storage right away. Export a project file or ZIP regularly if the work matters.
+Trash and Deleted pages are stored in this browser only. Export a project file, a backup ZIP or a project ZIP regularly if the work matters.
 
 See [Privacy Policy](privacy.html) and [Terms of Service](terms.html) for the full details.
 
@@ -328,6 +360,7 @@ See [Privacy Policy](privacy.html) and [Terms of Service](terms.html) for the fu
 - A page whose content is drawn by JavaScript at runtime cannot be imported as editable blocks until it is exported as rendered HTML.
 - Clean URLs need a host that rewrites requests, or the included fallback router. A plain `file://` folder keeps `.html` links.
 - Static hosting cannot provide real form inboxes, live inventory or real time booking availability without a third party service.
+- Trash and Deleted pages are stored in this browser. A backup ZIP or a project file is the only copy that survives clearing browser data.
 
 ### Browser support
 
@@ -337,7 +370,7 @@ See [Privacy Policy](privacy.html) and [Terms of Service](terms.html) for the fu
 | Firefox | Tested in Firefox | Download a backup file | Browser menu |
 | Safari | Tested in WebKit | Download a backup file | Add to Home Screen |
 
-Every automated test runs in Chromium, Firefox and WebKit. Chromium is the engine inside Chrome and Edge. WebKit is the engine inside Safari. The studio checks for the folder picker and shows the download path when it is missing. Project storage falls back to local storage when IndexedDB is blocked. The interface also keeps `-webkit-` prefixes for backdrop blur and guards the install prompt, so an older browser loses polish, not data.
+Every automated test runs in Chromium, Firefox and WebKit. Chromium is the engine inside Chrome and Edge. WebKit is the engine inside Safari. The studio checks for the folder picker and shows the download path when it is missing. Project storage falls back to local storage when IndexedDB is blocked. The interface also keeps `-webkit-` prefixes for backdrop blur and guards the install prompt, so an older browser loses polish, not data. Video conversion uses the browser's own recorder. Safari and other WebKit browsers without media element capture convert video by drawing frames to a canvas and recording the sound through Web Audio, with MP4 first; if the browser blocks autoplay, the picture still converts without sound.
 
 ## Updates and releases
 
@@ -381,11 +414,14 @@ Everything the studio and this website can do, grouped by area. Every step runs 
 ### Getting started
 
 - Landing page with a hero and studio preview, three close up views of the real studio, a code builder section, browser support beside a short FAQ, and a closing call to action.
-- Start a blank website, open one of 276 templates, load the four page college project, or import a project file.
+- Start a blank website, open one of 276 templates, load the four page college project, or import a project file or ZIP.
 - Install the site as an app and use it offline.
-- Website library with search, folders, tags, status filters (All, Drafts, In review, Ready), sorting (last edited, date created, name, most pages, most blocks), grid or list view and live thumbnails.
-- Bulk actions: export several websites as one ZIP, move them to a folder, add a tag, mark as ready and delete.
-- Duplicate a website and keep the original.
+- Website library with search, status filters (All, Draft, In review, Ready), website numbers, page chips, page and block counts, saved time and status. Cards are ordered by the last change.
+- Card menu: Rename, Duplicate, Mark as ready, Move to review, Move to draft and Delete website. Deleting moves the website to Trash.
+- Trash: a Trash button with a count, a list of deleted websites with the deletion time, Restore, Delete forever and Empty trash. Deleted websites keep their numbers and pages.
+- Continue where you left off: a card with the last website and page opened in the studio and a Continue button. It hides when that website or page is gone.
+- Backup bar with a reminder when there is no backup or the last one is over 7 days old, and Back up all websites downloads one ZIP with every website, the shared asset library, components and My Templates, then shows the last backup time.
+- My Templates section with Use, Rename and Delete, plus the shared asset library with each file, its media type and the number of websites that use it.
 - Welcome screen, About dialog and a confirm dialog that asks for a name when a step needs one.
 
 ### Editor and canvas
@@ -394,6 +430,8 @@ Everything the studio and this website can do, grouped by area. Every step runs 
 - Zoom out, zoom in, actual size and fit to screen.
 - Drag, resize from eight handles, hold Shift to resize proportionally, and edit text in place.
 - Smart guides, layout grid, marquee selection, Shift click multi select, lock, hide and layer order.
+- Drag a layer row in the Layers panel or a page row in the Pages panel to reorder. A grip sits on each row, the dragged row dims, a blue drop line shows where it will land, the list scrolls near its edges and Escape cancels. Desktop layer drags change stacking order; tablet and mobile drags change that screen's flow order. Forward and Backward and Up and Down stay for keyboard and touch.
+- Drop image, video or audio files from your computer onto the studio: each becomes a new block where it lands on the desktop canvas, several files stagger by 28 pixels, and drops outside the canvas or on tablet and mobile are added at the end of the page. Drops over 512 KB open the Assets pane with upload progress and Cancel.
 - Six alignment tools: left edges, centre horizontally, right edges, top edges, centre vertically and bottom edges. A seventh button adds a spacer between the selected blocks so every gap is the same height.
 - Blocks always stay inside the page frame when you drag, resize or align them. Changing the content width fits wide blocks to the new page, and a template lays out at the full desktop width of its own theme.
 - Undo and redo, 80 steps of history, autosave in this browser and a status bar with the selection and history count. Undo history survives a reload for seven days.
@@ -446,15 +484,17 @@ Everything the studio and this website can do, grouped by area. Every step runs 
 ### My Templates and history
 
 - **Save as template** in the Page tab saves the current website as a template with every page, block, picture and theme colour. It stays on this device.
-- My Templates appears in the dashboard and in the template store, with Use, Preview, Rename and Delete actions. The store adds a My Templates category next to the built-in designs.
+- My Templates appears in the dashboard and in the template store. The dashboard offers Use, Rename and Delete; the store adds Preview and a My Templates category next to the standard designs.
 - **New template** in the dashboard or the store opens a blank studio with a hint to build the website as normal and then save it as a template.
 - **History tab** in the right panel lists each restore point from this session with a short action name, Undo and Redo buttons, and a note that later restore points stay until you make a new edit. The Page tab keeps its shorter History list.
+- Backup ZIPs include My Templates. Restore file in Settings, Data accepts JSON or ZIP and shows progress with Cancel. Restored websites and My Templates keep the newer copy; restored assets and components replace matching local copies.
 - Video and audio files up to 1 GB import in 8 MB chunks. Files up to 2 MB stay inline as before. ZIP exports include a `media/` folder with the real files; single file exports inline media up to 24 MB.
-- Every imported video and audio file is tested with a hidden player first. Files the browser cannot play, such as AVI and WMA, are not stored. A playable file outside the recommended list (MP4, WebM and M4V for video; MP3, WAV, OGG, M4A, FLAC and WebM for audio) offers an in-browser conversion. The dialog lists the supported formats and lets you choose another file. Where the browser cannot convert that kind of file, such as video on WebKit, the dialog says so and offers another file or Import anyway. A running conversion can be cancelled with Cancel or Escape. The recommended formats play without a `type` attribute on the source, so a strict format hint cannot block a file the browser can read. Video and audio play on the canvas when the block is selected, and chunked media plays in Preview and Review.
+- Every imported video and audio file is tested with a hidden player first. Files the browser cannot play, such as AVI and WMA, are not stored. A playable file outside the recommended list (MP4, WebM and M4V for video; MP3, WAV, OGG, M4A, FLAC and WebM for audio) offers an in browser conversion. The dialog lists the supported formats and lets you choose another file. Where the browser has no recorder for that kind of file, the dialog says so and offers another file or Import anyway. Safari and other WebKit browsers without media element capture convert video by drawing frames to a canvas and recording the canvas stream, with sound mixed in and MP4 first; if autoplay is blocked, the picture still converts without sound. Short audio clips can fall back to WAV when the browser has no recorder. A running conversion can be cancelled with Cancel or Escape. The recommended formats play without a `type` attribute on the source, so a strict format hint cannot block a file the browser can read. Video and audio play on the canvas when the block is selected, and chunked media plays in Preview and Review.
 
 ### Pages and navigation
 
-- New page, duplicate, rename, reorder with Up and Down, delete and a page list.
+- New page, duplicate, rename, reorder by dragging a page row or with Up and Down, and a page list.
+- Delete moves a page to Deleted pages in the Pages panel, with Restore and Delete forever. Up to 30 deleted pages are kept for each website, links to a deleted page address are reset to `#/`, and the last remaining page cannot be deleted.
 - Page name, address slug, title and description, with a search result preview and a social card preview.
 - Per page language, theme colour, social image, favicon, author, organisation, version, date and notes.
 - Find and replace across text, links, alt text, titles, descriptions and custom code, with match case and replace every result.
@@ -464,9 +504,10 @@ Everything the studio and this website can do, grouped by area. Every step runs 
 
 ### Language
 
-- **Studio language setting**: choose the language of the WebForge Studio interface in Settings, Language or on the welcome screen. Common labels, dialogs, menus, buttons, placeholders and tooltips switch at once, including panels opened later. Some specialist block names and long help text stay in English. The dashboard uses the same language setting.
+- **Studio language setting**: choose the language of the WebForge Studio interface in Settings, Language or on the welcome screen. Labels, dialogs, menus, buttons, placeholders, tooltips, banners and dashboard controls switch at once, including panels opened later. Block names are translated too; a few names that match English words, such as Section, Image and Avatar, stay the same. The dashboard uses the same language setting.
 - **27 interface languages**: British English is the default, American English is the second English option, and 25 other major languages are included: French, Spanish, German, Italian, Portuguese, Dutch, Swedish, Norwegian Bokmål, Danish, Finnish, Polish, Russian, Ukrainian, Turkish, Arabic, Hebrew, Hindi, Indonesian, Vietnamese, Thai, Chinese Simplified, Chinese Traditional, Japanese, Korean (South Korea) and Korean (North Korea).
 - **Direction and language tags**: Arabic and Hebrew switch the interface to right to left. The studio sets the html lang and dir attributes to match.
+- **New strings in every language**: the Trash, backup, ZIP progress, view memory, tab warning and storage guard strings, and the new dashboard controls, are translated in all 27 languages. The block count wording in French, Spanish and Vietnamese is fixed.
 - **Site language follows the studio language by default**: a new website starts in the language chosen for WebForge. A different site language can still be set for a website or a page, and changing the studio language later leaves a site language chosen by hand alone.
 - **Canvas and code stay unchanged**: interface translation never changes the text written on the canvas, in the code builder or in previews.
 - **No toast notifications**: messages that used to appear at the bottom middle of the screen after actions such as adding an image are removed. The save note under the save icon and the status bar still show the current state.
@@ -483,8 +524,9 @@ Everything the studio and this website can do, grouped by area. Every step runs 
 
 ### Assets and media
 
-- Upload images, SVG, video, audio and web fonts (WOFF, WOFF2, TTF, OTF), held in the browser database.
-- The asset library shows the media type for each file. Video and audio files can be inserted into a new matching block or used to replace the source on a selected video or audio block. Images, SVG and fonts can be up to 25 MB each; video and audio files can be up to 1 GB each. Video and audio files above 2 MB are split into 8 MB chunks in the browser database, so large files do not slow the studio or crash the browser. Smaller video and audio files stay inline as before. Each video and audio import is checked for real playback first; unsupported files show a dialog with the supported formats and an offer to convert playable files. Conversion runs in the browser, shows progress and streams small blobs so the studio stays light.
+- Upload images, SVG, video, audio and web fonts (WOFF, WOFF2, TTF, OTF), held in the browser database. Uploads over 512 KB check free browser space first, and long imports show progress with Cancel in the Assets pane.
+- Drop image, video or audio files from your computer onto the studio. Each becomes a new block where it lands on the desktop canvas; drops over 512 KB open the Assets pane. Project, ZIP and HTML files use their own importers.
+- The asset library shows the media type for each file. Video and audio files can be inserted into a new matching block or used to replace the source on a selected video or audio block. Images, SVG and fonts can be up to 25 MB each; video and audio files can be up to 1 GB each. Video and audio files above 2 MB are split into 8 MB chunks in the browser database, so large files do not slow the studio or crash the browser. Smaller video and audio files stay inline as before. Each video and audio import is checked for real playback first; unsupported files show a dialog with the supported formats and an offer to convert playable files. Conversion runs in the browser, shows progress and streams small blobs so the studio stays light. In Safari and other WebKit browsers, video conversion records frames through a canvas and mixes the sound through Web Audio, with MP4 first; if autoplay is blocked, the picture still converts without sound. Short audio clips can fall back to WAV when the browser has no recorder.
 - Large photos are resized to 1600 pixels and converted to WebP before they enter the library. Each uploaded PNG, JPEG or WebP photo keeps two or three smaller copies for responsive use. Paste an image from the clipboard to add it to the canvas.
 - Shared asset library used by every website in this browser: file size, media type, use count across all websites and components, unused filter and delete.
 - **Save to Assets** on any picture or media block copies its pictures into the library, including template pictures and pasted images.
@@ -543,15 +585,19 @@ Ten local tools in one dialog. Nothing is uploaded.
 
 ### Import
 
-- Project file importer from the dashboard, the Page tab, drag and drop and the command palette.
-- Accepts this studio's projects, older builds, a project wrapped in a `project` or `site` key, a template, `[type, props]` pairs, a single page or a list of projects.
+- Project JSON and ZIP importer from the More menu, the Page tab Import file, the start screen, the command palette and drag and drop.
+- Accepts this studio's projects, older builds, a project wrapped in a `project` or `site` key, a template, `[type, props]` pairs, a single page or a list of projects, and a `.zip` with a project or backup inside.
 - Checks every page and block before it loads, keeps unknown block types as imported HTML, keeps page CSS and head tags, makes duplicate addresses unique and reports what changed.
+- ZIP reading shows progress with Cancel and Escape, reads stored and deflate archives, and refuses encrypted, ZIP64 and damaged archives with a clear message. A one website backup ZIP opens as a preview; a backup ZIP with several websites points to Settings, Data, Restore file, which adds them all.
+- Restore file accepts a backup as JSON or ZIP with progress and Cancel. Restored websites and My Templates keep the newer copy; restored assets and components replace matching local copies.
 - HTML importer for one file or a whole site: each file becomes a page, one block per element by default, nested wrappers walked, internal links rewritten, and page styles collected and scoped.
 - Import options: one block per element, keep the page styles, link files as pages, keep scripts, add as a new website or replace this website. A replaced website keeps an undo point.
+- Drop routing: JSON and ZIP files go to the project importer, HTML files go to the HTML importer, and image, video and audio files become blocks on the canvas.
 
 ### Export
 
 - Four formats: ZIP package, website file, project file and separate files (HTML pages with `styles.css` and `script.js` beside them).
+- Large ZIP exports show a Building ZIP dialog with a percent and Cancel, and Escape also cancels. The dialog appears when the ZIP contains chunked media or totals more than 2 MB; smaller ZIPs download at once and a cancelled export leaves no download.
 - Options: include the project file, include a README, single file site, fill the browser window, separate CSS and JS files, and clean, minimal code (on by default).
 - Clean, minimal code removes comments, empty attributes and extra spaces from exported pages and styles, and each block carries only one id attribute. Fonts are stored once in a `fonts/` folder and shared by every page in a ZIP or separate files export; the single website file keeps its fonts inside the file. Turn it off for the older, unminified output.
 - Per format preview and copy, with the page count, element count and total size.
@@ -561,12 +607,18 @@ Ten local tools in one dialog. Nothing is uploaded.
 ### Versions, history and recovery
 
 - Every edit is a restore point in the session history.
+- Website Trash keeps deleted websites with their numbers and pages until you restore them, delete them forever or empty the trash. Deleted pages stay in Deleted pages in the Pages panel, up to 30 for each website, with Restore and Delete forever.
+- The dashboard Continue card reopens the last website and page. The dashboard Backup bar reminds you when there is no backup or the last backup is over 7 days old, and Back up all websites downloads one ZIP with every website, the shared asset library, components and My Templates.
+- Restore file in Settings, Data accepts a backup as JSON or ZIP, reads ZIP files with progress and Cancel, and restores websites, assets, components and My Templates. Restored websites and My Templates keep the newer copy; restored assets and components replace matching local copies.
+- The studio and the dashboard warn when browser storage reaches 80% or under 25 MB free, and warn more strongly at 95% or under 5 MB free. A save that does not finish shows a clear banner in the studio. Uploads and drops over 512 KB check free space first.
+- When the same website is open in two studio tabs, both tabs show a warning to close one tab.
+- Each website reopens with its own zoom, screen, open panels, grid and snap toggles and scroll position.
 - Named versions with a name, save, list, compare, restore and delete, and 12 versions kept.
 - Version comparison shows added and removed pages, block counts, titles, descriptions, theme values and metadata.
 - Project statistics, session activity, storage report and an autosave pause.
 - Project file backup, import and reset this page.
 - Factory reset in Settings, Data: a centered confirmation dialog explains that it clears every saved website, all saved media such as images, video and audio, components, recent elements, settings and offline caches. Confirm with Yes, I am sure to clear everything and return to the home page as a new user.
-- A save writes only the website that changed, and the browser database reconnects by itself after another tab closes it.
+- A save writes only the website that changed, and the browser database reconnects by itself after another tab closes it. A direct save flushes a pending save first, so deep links and dashboard counts read the latest draft.
 - The local draft copy is optional: a project too large for local storage saves straight to the browser database, and a database error retries on the next save instead of falling back for the rest of the session.
 - Component and asset writes retry three times. If the database still fails, the studio stops retrying and shows one warning that asks you to export the project.
 - Storage in IndexedDB with a local storage fallback, a saved size meter and storage warnings.
