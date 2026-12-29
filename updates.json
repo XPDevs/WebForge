@@ -1,32 +1,60 @@
 {
-  "version": "3.12.4",
-  "build": "2026.12.25.3",
+  "version": "3.13.0",
+  "build": "2026.12.29.1",
   "channel": "stable",
-  "released": "2026-12-25",
+  "released": "2026-12-29",
   "notes": [
     {
-      "type": "fix",
-      "text": "Video and audio playback. Media blocks no longer carry a strict format attribute that could block a file the browser can play. Video and audio now play in the Preview and Review panels, and the playback controls work once you select the block on the canvas. A clip stops when you close the preview or switch to Code mode."
+      "type": "new",
+      "text": "Drag and drop. Drag a layer row by its grip to change the stacking order on desktop, or the flow order for one screen on tablet and mobile. Drag a page row to reorder pages. The dragged row dims, a blue drop line shows where it will land, the list scrolls near its edges and Escape cancels. Forward and Backward, and Up and Down for pages, stay for keyboard and touch."
     },
     {
       "type": "new",
-      "text": "Format check on import. Every video and audio file is tested for real playback before it enters the library. Files that do not play, such as AVI and WMA, are not added. A dialog lists the supported video formats (MP4, WebM, M4V) or audio formats (MP3, WAV, OGG, M4A, FLAC, WebM) and asks you to choose another file. Playable files outside the list, such as MOV, MKV and Opus, offer a conversion."
+      "text": "Drop media files on the studio. Image, video or audio files dropped from your computer each become a new block where they land on the desktop canvas, rounded to the 8 pixel grid, and several files stagger by 28 pixels. A drop outside the canvas, or any drop on tablet or mobile, is added at the end of the page. A drop over 512 KB opens the Assets pane so progress and Cancel stay visible, and dropped video and audio files go through the same format check and conversion dialog as uploads."
     },
     {
       "type": "new",
-      "text": "Convert in the browser. Conversion records the file to WebM or MP4 for video, and WebM, OGG, M4A or WAV for audio, whichever the browser supports. It shows progress, checks the result and imports it. It streams small Blobs, so the studio JavaScript heap stays under 20 MB in the Chromium test; a failed conversion keeps the dialog open without a crash. Where the browser cannot convert that kind of file, such as video on WebKit, the dialog says so and offers another file or Import anyway. A running conversion has a Cancel button and Escape also stops it."
-    },
-    {
-      "type": "fix",
-      "text": "Template store speed. Saved templates in the template store now appear at once. Links for large chunked video and audio load in the background, so the My Templates section never waits on them."
+      "text": "Trash for websites and pages. Delete website moves a website to Trash instead of removing it at once. The Trash button shows a count, and Restore returns a website with its number and pages. Delete forever and Empty trash remove websites for good. Deleting a page moves it to Deleted pages in the Pages panel, where up to 30 deleted pages are kept for each website, with Restore and Delete forever."
     },
     {
       "type": "new",
-      "text": "Visual touch ups. Preview and Review bar labels have stronger contrast and a larger size, the home page shows the right version, and the asset library explains which formats play."
+      "text": "Backup reminder and one click backup. The dashboard Backup bar reminds you when you have never backed up or your last backup is over 7 days old. Back up all websites downloads one ZIP with every website, the shared asset library, components and My Templates, then shows the last backup time."
     },
     {
       "type": "new",
-      "text": "The offline cache moves to version 46 for this release"
+      "text": "Restore from JSON or ZIP. Restore file in Settings, Data accepts a backup as JSON or ZIP with progress and Cancel, and restores websites, assets, components and My Templates. Restored websites and My Templates keep the newer copy; restored assets and components replace matching local copies."
+    },
+    {
+      "type": "new",
+      "text": "Continue card. The dashboard shows Continue where you left off, with the last website and page you had open and a Continue button. It hides when that website or page is gone."
+    },
+    {
+      "type": "new",
+      "text": "View memory for each website. Each website reopens with its own zoom, screen, open panels, grid and snap toggles and scroll position. A new website starts with the normal defaults."
+    },
+    {
+      "type": "new",
+      "text": "Two tab warning. When the same website is open in two studio tabs, both tabs warn you to close one tab, so older work does not overwrite newer work."
+    },
+    {
+      "type": "new",
+      "text": "Storage guard and save failure banner. The studio and the dashboard warn at 80% of the browser quota or under 25 MB free, and warn more strongly at 95% or under 5 MB free. Uploads and drops over 512 KB check free space first, and a save that does not finish shows a banner in the studio."
+    },
+    {
+      "type": "new",
+      "text": "Progress, Cancel and ZIP project import. A ZIP export over 2 MB or with chunked media shows a Building ZIP dialog with a percent and Cancel, and Escape also cancels without leaving a download. ZIP reading shows progress with Cancel and Escape, and refuses encrypted, ZIP64 and damaged archives with a clear message. Project import accepts a .zip with a project or backup inside."
+    },
+    {
+      "type": "new",
+      "text": "Safari video conversion. Safari and other WebKit browsers without media element capture convert video by drawing frames to a canvas and recording the canvas stream, with sound mixed through Web Audio and MP4 first. If autoplay is blocked, the picture still converts without sound. Short audio clips can fall back to WAV."
+    },
+    {
+      "type": "new",
+      "text": "Faster start and complete translations. The 180 generated templates load on demand or after about three seconds idle, saved templates in the template store appear at once, and the new Trash, backup, ZIP progress, view memory, tab warning and storage guard strings are translated in all 27 languages."
+    },
+    {
+      "type": "new",
+      "text": "The offline cache moves to version 47 for this release"
     }
   ],
   "minVersion": "3.0.0"

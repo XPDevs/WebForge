@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Changelog · WebForge Studio</title>
-<meta name="description" content="Release notes for WebForge Studio: what changed in each version, from 3.7.0 to the current 3.12.4 build.">
+<meta name="description" content="Release notes for WebForge Studio: what changed in each version, from 3.7.0 to the current 3.13.0 build.">
 <link rel="canonical" href="https://xpdevs.github.io/WebForge/changelog">
 <meta property="og:title" content="Changelog · WebForge Studio">
-<meta property="og:description" content="Release notes for WebForge Studio: what changed in each version, from 3.7.0 to the current 3.12.4 build.">
+<meta property="og:description" content="Release notes for WebForge Studio: what changed in each version, from 3.7.0 to the current 3.13.0 build.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://xpdevs.github.io/WebForge/changelog">
 <meta property="og:site_name" content="WebForge Studio">
@@ -18,7 +18,7 @@
 <meta property="og:image:alt" content="The WebForge Studio editor on a light card, beside the words Build a website you own.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Changelog · WebForge Studio">
-<meta name="twitter:description" content="Release notes for WebForge Studio: what changed in each version, from 3.7.0 to the current 3.12.4 build.">
+<meta name="twitter:description" content="Release notes for WebForge Studio: what changed in each version, from 3.7.0 to the current 3.13.0 build.">
 <meta name="twitter:image" content="https://xpdevs.github.io/WebForge/assets/og-image.png">
 <meta name="theme-color" content="#1a73e8">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -73,21 +73,43 @@
   </div>
 
   <article class="legal-doc">
-    <div class="chapter-kicker"><span>Project</span><span class="dot"></span><span>Release notes</span><span class="dot"></span><span class="time">Current build 3.12.4</span></div>
+    <div class="chapter-kicker"><span>Project</span><span class="dot"></span><span>Release notes</span><span class="dot"></span><span class="time">Current build 3.13.0</span></div>
     <h1>Changelog</h1>
     <p class="chapter-lead">Every release of WebForge Studio, newest first. Each entry lists what changed and where to read more. The studio reads the latest entry from the same notes at <code>updates.json</code> when it checks for an update.</p>
 
     <div class="legal-meta">
-      <span>Current version 3.12.4</span>
-      <span>Released 25 December 2026</span>
+      <span>Current version 3.13.0</span>
+      <span>Released 29 December 2026</span>
       <span>Free software under the GNU GPL v3</span>
     </div>
 
     <div class="chapter-body">
+      <section class="release-entry" aria-labelledby="v3130">
+        <div class="release-head">
+          <h2 id="v3130">3.13.0</h2>
+          <span class="badge badge-success">Latest</span>
+          <span class="release-date">29 December 2026</span>
+        </div>
+        <p>This release adds drag and drop for layers, pages and media files, plus ten quality of life features across the studio and the dashboard.</p>
+        <ul>
+          <li><strong>Drag and drop.</strong> Drag a layer row by its six dot grip to change the stacking order on desktop, or the flow order for one screen on tablet and mobile. Drag a page row in the Pages panel to change the page order. The dragged row dims, a blue drop line shows where it will land, the list scrolls near its top and bottom edges, and Escape cancels. Forward and Backward, and Up and Down for pages, stay for keyboard and touch. Drop image, video or audio files from your computer onto the studio and each file becomes a new block where it lands on the desktop canvas, rounded to the 8 pixel grid. Several files in one drop stagger by 28 pixels. A file dropped outside the canvas, or any drop on tablet or mobile, is added at the end of the page. A drop over 512 KB opens the Assets pane so progress and Cancel stay visible, and dropped video and audio files go through the same format check and conversion dialog as uploads. Project, ZIP and HTML files keep their own import paths.</li>
+          <li><strong>Trash for websites and pages.</strong> Delete website moves a website to Trash instead of removing it at once. The Trash button shows a count, and Restore returns a website with its number and pages. Delete forever and Empty trash remove websites for good. Deleting a page moves it to Deleted pages in the Pages panel, where up to 30 deleted pages are kept for each website, with Restore and Delete forever. Links to a deleted page address reset to the home address, and the last remaining page cannot be deleted.</li>
+          <li><strong>Backup reminder and one click backup.</strong> The dashboard Backup bar reminds you when you have never backed up or your last backup is over 7 days old. Back up all websites downloads one ZIP named <code>webforge-backup-YYYY-MM-DD.zip</code> with every website, the shared asset library, components and My Templates, then shows the last backup time.</li>
+          <li><strong>Restore from JSON or ZIP.</strong> Restore file in Settings, Data now accepts a .zip as well as JSON, shows progress with Cancel, and restores websites, assets, components and My Templates. Restored websites and My Templates keep the newer copy; restored assets and components replace matching local copies.</li>
+          <li><strong>Continue card.</strong> The dashboard shows Continue where you left off, with the last website and page you had open and a Continue button. The card hides when that website or page is gone.</li>
+          <li><strong>View memory for each website.</strong> Each website reopens with its own zoom, screen, open panels, grid and snap toggles and scroll position. A new website starts with the normal defaults.</li>
+          <li><strong>Two tab warning.</strong> When the same website is open in two studio tabs, both tabs warn you to close one tab, so older work does not overwrite newer work.</li>
+          <li><strong>Storage guard and save failure banner.</strong> The studio and the dashboard warn at 80% of the browser quota or under 25 MB free, and warn more strongly at 95% or under 5 MB free. Uploads and drops over 512 KB check free space first and stop with a clear message when there is not enough. A save that does not finish shows a banner in the studio.</li>
+          <li><strong>Progress, Cancel and ZIP project import.</strong> A ZIP export over 2 MB or with chunked media shows a Building ZIP dialog with a percent and Cancel, and Escape also cancels without leaving a download. ZIP reading shows progress with Cancel and Escape, and refuses encrypted, ZIP64 and damaged archives with a clear message. Project import accepts a .zip with a project or backup inside from the More menu, the Page tab, the start screen, the command palette or a drop on the studio, and a one website backup ZIP opens as a preview.</li>
+          <li><strong>Safari video conversion.</strong> Safari and other WebKit browsers without media element capture convert video by drawing frames to a canvas and recording the canvas stream, with sound mixed through Web Audio and MP4 first. If autoplay is blocked, the picture still converts without sound. Short audio clips can fall back to WAV when the browser has no recorder.</li>
+          <li><strong>Faster start and complete translations.</strong> The 180 generated templates load on demand or after about three seconds idle, so the studio starts faster, and saved templates in the template store appear at once. New strings for Trash, backups, ZIP progress, view memory, the tab warning and the storage guard are translated in all 27 languages, including text for dialogs and banners that open later. The block count wording in French, Spanish and Vietnamese is fixed.</li>
+          <li><strong>Offline cache.</strong> The offline cache moves to version 47 for this release.</li>
+        </ul>
+      </section>
+
       <section class="release-entry" aria-labelledby="v3124">
         <div class="release-head">
           <h2 id="v3124">3.12.4</h2>
-          <span class="badge badge-success">Latest</span>
           <span class="release-date">25 December 2026</span>
         </div>
         <p>This stability and speed release fixes video and audio playback, checks media formats on import, adds in-browser conversion and tidies a few visual details.</p>

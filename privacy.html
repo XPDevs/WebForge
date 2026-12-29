@@ -63,7 +63,7 @@
   </div>
 
   <article class="legal-doc">
-    <div class="chapter-kicker"><span>Legal</span><span class="dot"></span><span>Privacy</span><span class="dot"></span><span class="time">Last updated 18 December 2026</span></div>
+    <div class="chapter-kicker"><span>Legal</span><span class="dot"></span><span>Privacy</span><span class="dot"></span><span class="time">Last updated 29 December 2026</span></div>
     <h1>Privacy Policy</h1>
     <p class="chapter-lead">WebForge Studio is built to keep your work on your own machine. This policy explains what the studio stores in your browser, what it never sends anywhere, and the small number of third party requests a normal page load can make.</p>
 
@@ -86,11 +86,11 @@
       <h2 id="stored-in-browser">What is stored in your browser</h2>
       <p>The studio uses your browser's own storage to keep the editor working between visits:</p>
       <ul>
-        <li><strong>Projects and pages.</strong> Websites, pages, blocks, collections and imported assets are saved in IndexedDB. When a browser blocks IndexedDB, the studio falls back to local storage and says so on the dashboard.</li>
-        <li><strong>Preferences and presets.</strong> Theme settings, saved style presets, folders, tags and the last opened website are kept in local storage.</li>
+        <li><strong>Projects and pages.</strong> Websites, pages, blocks, collections and imported assets are saved in IndexedDB. This includes websites in Trash and deleted pages. When a browser blocks IndexedDB, the studio falls back to local storage and says so on the dashboard.</li>
+        <li><strong>Preferences and presets.</strong> Theme settings, saved style presets, layout presets and the last opened website are kept in local storage.</li>
         <li><strong>Offline application files.</strong> If you allow the service worker, Cache Storage keeps the studio files on your device so it can open without a connection.</li>
       </ul>
-      <p>That data stays on your device until you delete a website from the dashboard, clear this site's data in your browser, or uninstall the app. Clearing site data is permanent unless you exported a project file or ZIP first. Export is the backup.</p>
+      <p>That data stays on your device until you remove it. Delete website moves a website to Trash; it does not delete the website at once. The website and its pages stay in Trash until you choose Delete forever or Empty trash. A deleted page stays in Deleted pages for that website until you delete it forever or remove the website. Clearing this site's data in your browser or uninstalling the app removes everything, including Trash and Deleted pages. Clearing site data is permanent unless you exported a project file or ZIP first. Export is the backup.</p>
 
       <h2 id="not-collected">What we do not collect</h2>
       <ul>
@@ -117,7 +117,8 @@
 
       <h2 id="choices">Your choices</h2>
       <ul>
-        <li>Delete a website from the dashboard, or clear site data in your browser settings.</li>
+        <li>Delete a website to move it to Trash, then choose Delete forever or Empty trash to remove it for good.</li>
+        <li>Clear site data in your browser settings to remove everything at once, including Trash and Deleted pages.</li>
         <li>Export a project file or ZIP before clearing anything you want to keep.</li>
         <li>Use a private window if you do not want the session saved on that device.</li>
         <li>Use Settings, Data to keep a folder backup and ask the browser to keep the library.</li>

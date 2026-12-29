@@ -1,4 +1,4 @@
-# WebForge Studio 3.12.4
+# WebForge Studio 3.13.0
 
 A manual visual website builder that runs entirely in your browser. Compose pages from real blocks, style every layer, and export plain HTML, CSS and JavaScript you can host anywhere.
 
@@ -6,7 +6,7 @@ The public website and the studio chrome use the XPDevs design system, shared in
 
 **No account. No backend. No copy written by AI. Your files, hosted anywhere.**
 
-Since the 3.12.4 release, the current build adds drag and drop for layers, pages and media files; Trash for websites and deleted pages; one click backups with a reminder and ZIP restore; a Continue card; view memory for each website; and a two tab warning. It also adds storage warnings and save failure alerts, progress and Cancel for large ZIP exports and imports, ZIP project import, Safari video conversion, lazy template loading, and complete interface translations. Version 3.12.4 is a stability and speed release. Video and audio files are checked for real playback when you import them: files that do not play are not added, the dialog lists the supported formats and offers another file, and playable formats outside the list can be converted in the browser: video to WebM or MP4, and audio to WebM, OGG, M4A or WAV. Video and audio now play on the canvas, in Preview and in Review, without a strict format attribute blocking them. Conversion streams small blobs and the Chromium test keeps the studio JavaScript heap under 20 MB. Preview and Review labels are easier to read, saved templates in the template store appear at once, and the home page shows the correct version. Version 3.12.3 adds My Templates, a History panel and chunked video and audio imports up to 1 GB. Save any website as a template from the Page tab, then find it in the dashboard and the template store, where you can preview, use, rename or delete it. Start a new template from either page and build it as a normal website. The History tab in the right panel lists each restore point with a short action name. Video and audio files up to 1 GB now import in 8 MB chunks, so large media no longer crashes the browser, and ZIP exports write the real files into a media folder. Version 3.12 adds full editing at each screen size. On the tablet and mobile canvases, drag a block to reorder that screen, drag its side handles to resize it, and change any style in the Inspector for that screen only. Tablet overrides now stop at 640 pixels so they do not leak into the phone layout. Version 3.11 adds a language setting for the WebForge Studio interface, makes the site language follow it by default, carries the chosen language to every public page with a small top dropdown, links Code mode to the visual builder's own files and edits, removes the small toast messages at the bottom of the screen, adds video and audio files to the shared media library and adds a full factory reset. The dashboard library can rename and delete media. The interface supports 27 languages: British English (default), American English, French, Spanish, German, Italian, Portuguese, Dutch, Swedish, Norwegian Bokmål, Danish, Finnish, Polish, Russian, Ukrainian, Turkish, Arabic, Hebrew, Hindi, Indonesian, Vietnamese, Thai, Chinese Simplified, Chinese Traditional, Japanese, Korean (South Korea) and Korean (North Korea). Block names, categories, the Insert panel, Layers, style controls, dialogs, the Check tab, status text and dashboard counts are translated. Choosing a supported site language also switches the interface and element names to that language. Language updates arrive in one frame and skip canvas content and previews. The automated suite passes on Chromium, Firefox and WebKit. Version 3.10 adds a full manual code builder and a deep code guide. Switch the studio to Code mode to write HTML, CSS and JavaScript in virtual files with a live preview on the right. Choose Split, Code, Preview or Full screen, test Desktop, Tablet and Mobile widths, and export one HTML file with CSS and JS inline or a ZIP of every file. The new code guide has 19 chapters and teaches HTML, CSS and JavaScript from the first tag to publishing, with examples for the code builder. Everything from 3.9 stays, including the table builder, the full right click menu and clean, minimal code export. The editor now also keeps responsive image sets, warns about heavy images, shows preview errors in the code builder and offers a compact editing view on a phone.
+Version 3.13.0 adds drag and drop for layers, pages and media files. It also adds ten quality of life features to the studio and the dashboard: Trash for websites and deleted pages; one click backups with a reminder and ZIP restore; a Continue card; view memory for each website; a two tab warning; storage warnings and save failure alerts; progress and Cancel for large ZIP exports and imports; ZIP project import; Safari video conversion; and lazy template loading with complete interface translations. Version 3.12.4 is a stability and speed release. Video and audio files are checked for real playback when you import them: files that do not play are not added, the dialog lists the supported formats and offers another file, and playable formats outside the list can be converted in the browser: video to WebM or MP4, and audio to WebM, OGG, M4A or WAV. Video and audio now play on the canvas, in Preview and in Review, without a strict format attribute blocking them. Conversion streams small blobs and the Chromium test keeps the studio JavaScript heap under 20 MB. Preview and Review labels are easier to read, saved templates in the template store appear at once, and the home page shows the correct version. Version 3.12.3 adds My Templates, a History panel and chunked video and audio imports up to 1 GB. Save any website as a template from the Page tab, then find it in the dashboard and the template store, where you can preview, use, rename or delete it. Start a new template from either page and build it as a normal website. The History tab in the right panel lists each restore point with a short action name. Video and audio files up to 1 GB now import in 8 MB chunks, so large media no longer crashes the browser, and ZIP exports write the real files into a media folder. Version 3.12 adds full editing at each screen size. On the tablet and mobile canvases, drag a block to reorder that screen, drag its side handles to resize it, and change any style in the Inspector for that screen only. Tablet overrides now stop at 640 pixels so they do not leak into the phone layout. Version 3.11 adds a language setting for the WebForge Studio interface, makes the site language follow it by default, carries the chosen language to every public page with a small top dropdown, links Code mode to the visual builder's own files and edits, removes the small toast messages at the bottom of the screen, adds video and audio files to the shared media library and adds a full factory reset. The dashboard library can rename and delete media. The interface supports 27 languages: British English (default), American English, French, Spanish, German, Italian, Portuguese, Dutch, Swedish, Norwegian Bokmål, Danish, Finnish, Polish, Russian, Ukrainian, Turkish, Arabic, Hebrew, Hindi, Indonesian, Vietnamese, Thai, Chinese Simplified, Chinese Traditional, Japanese, Korean (South Korea) and Korean (North Korea). Block names, categories, the Insert panel, Layers, style controls, dialogs, the Check tab, status text and dashboard counts are translated. Choosing a supported site language also switches the interface and element names to that language. Language updates arrive in one frame and skip canvas content and previews. The automated suite passes on Chromium, Firefox and WebKit. Version 3.10 adds a full manual code builder and a deep code guide. Switch the studio to Code mode to write HTML, CSS and JavaScript in virtual files with a live preview on the right. Choose Split, Code, Preview or Full screen, test Desktop, Tablet and Mobile widths, and export one HTML file with CSS and JS inline or a ZIP of every file. The new code guide has 19 chapters and teaches HTML, CSS and JavaScript from the first tag to publishing, with examples for the code builder. Everything from 3.9 stays, including the table builder, the full right click menu and clean, minimal code export. The editor now also keeps responsive image sets, warns about heavy images, shows preview errors in the code builder and offers a compact editing view on a phone.
 
 ## Contents
 
@@ -27,7 +27,7 @@ Since the 3.12.4 release, the current build adds drag and drop for layers, pages
 
 | Item | Detail |
 | --- | --- |
-| **Version** | 3.12.4 |
+| **Version** | 3.13.0 |
 | **Type** | Static browser app, no backend |
 | **Licence** | GNU General Public License, version 3 |
 | **Templates** | 276 complete sites across 49 categories |
@@ -46,7 +46,7 @@ These are captures of the running studio in a desktop browser, not mockups. The 
 
 **Landing page**
 
-![The WebForge Studio landing page at version 3.12.4 with the hero and editor preview, three real studio views, the code builder section and browser support](assets/screenshots/dashboard.png)
+![The WebForge Studio landing page at version 3.13.0 with the hero and editor preview, three real studio views, the code builder section and browser support](assets/screenshots/dashboard.png)
 
 **Your websites, saved in the browser**
 
@@ -172,7 +172,7 @@ Host configuration files live in `export/`, not the project root. Copy the files
 | `assets/favicon.svg` | Site favicon, logo mark and installable app icon: the blue rounded square with the white WebForge W |
 | `assets/screenshots/` | Desktop captures of the landing page, library, editor, drag and drop, store, guide, publishing and responsive views, plus a taller editor capture |
 | `assets/home-editor.png`, `assets/home-code.png` | Hero editor view and code builder view used on the landing page |
-| `assets/og-image.png` | 1200 by 630 social share card, updated for version 3.12.4 |
+| `assets/og-image.png` | 1200 by 630 social share card, updated for version 3.13.0 |
 | `assets/fonts/` | WOFF2 font files served from this site instead of a font service |
 | `assets/apple-touch-icon.png`, `assets/icon-*.png` | Home screen icons for iOS and Android |
 | `tools/host.html` | Standalone preview helper for HTML snippets |
@@ -380,7 +380,7 @@ On load, when the tab becomes visible after six hours, every six hours, when the
 
 ### Publishing a release
 
-1. Change `<meta name="wf-version" content="3.12.4">` in `studio.html`. Update the same value in `index.html` and `dashboard.html` if you want the pages to agree.
+1. Change `<meta name="wf-version" content="3.13.0">` in `studio.html`. Update the same value in `index.html` and `dashboard.html` if you want the pages to agree.
 2. Change `version`, `build`, `released` and `notes` in `updates.json`.
 3. Change `CACHE` in `sw.js` and the cache note in `updates.json`, so returning visitors get the new files.
 
@@ -661,7 +661,7 @@ Ten local tools in one dialog. Nothing is uploaded.
 - Fonts are served from this site. No request goes to a Google font service, in the studio, in Review mode or on the public pages.
 - Exported pages carry the font files as data, so a downloaded or published site also loads no remote font.
 - Neutral labels: sentence case headings, one muted text colour and no coloured dots or coloured status text.
-- Privacy and terms pages audited for accuracy on 18 December 2026, with the local fonts, sample media hosts, checkout handoff and GNU GPL v3 licence described in plain words.
+- Privacy and terms pages audited for accuracy, with the privacy policy updated on 29 December 2026 to cover Trash and Deleted pages, and the local fonts, sample media hosts, checkout handoff and GNU GPL v3 licence described in plain words.
 
 ### Licence and source
 
