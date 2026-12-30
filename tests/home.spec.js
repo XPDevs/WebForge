@@ -95,8 +95,10 @@ test.describe('Home page and dashboard', () => {
       await expect.poll(async () => page.evaluate(() => [...document.querySelectorAll('a[href]')]
         .filter((a) => !a.hasAttribute('download'))
         .filter((a) => {
+          const href = a.getAttribute('href') || '';
+          if (href.charAt(0) === '#') return false;
           try {
-            const url = new URL(a.getAttribute('href'), location.href);
+            const url = new URL(href, location.href);
             return url.origin === location.origin && /\.html?$/i.test(url.pathname);
           } catch (e) { return false; }
         }).map((a) => a.getAttribute('href'))), `${path} links`).toEqual([]);

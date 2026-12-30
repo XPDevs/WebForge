@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Privacy Policy · WebForge Studio</title>
-<meta name="description" content="How WebForge Studio handles data: no account, no analytics, no uploads, and your websites stored in your own browser.">
+<meta name="description" content="How WebForge Studio handles data: browser storage, no account, no analytics, no uploads, and how support email and your own backend are handled.">
 <link rel="canonical" href="https://xpdevs.github.io/WebForge/privacy">
 <meta property="og:title" content="Privacy Policy · WebForge Studio">
-<meta property="og:description" content="How WebForge Studio handles data: no account, no analytics, no uploads, and your websites stored in your own browser.">
+<meta property="og:description" content="How WebForge Studio handles data: browser storage, no account, no analytics, no uploads, and how support email and your own backend are handled.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://xpdevs.github.io/WebForge/privacy">
 <meta property="og:site_name" content="WebForge Studio">
@@ -18,7 +18,7 @@
 <meta property="og:image:alt" content="The WebForge Studio editor on a light card, beside the words Build a website you own.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Privacy Policy · WebForge Studio">
-<meta name="twitter:description" content="How WebForge Studio handles data: no account, no analytics, no uploads, and your websites stored in your own browser.">
+<meta name="twitter:description" content="How WebForge Studio handles data: browser storage, no account, no analytics, no uploads, and how support email and your own backend are handled.">
 <meta name="twitter:image" content="https://xpdevs.github.io/WebForge/assets/og-image.png">
 <meta name="theme-color" content="#1a73e8">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -65,7 +65,7 @@
   <article class="legal-doc">
     <div class="chapter-kicker"><span>Legal</span><span class="dot"></span><span>Privacy</span><span class="dot"></span><span class="time">Last updated 29 December 2026</span></div>
     <h1>Privacy Policy</h1>
-    <p class="chapter-lead">WebForge Studio is built to keep your work on your own machine. This policy explains what the studio stores in your browser, what it never sends anywhere, and the small number of third party requests a normal page load can make.</p>
+    <p class="chapter-lead">WebForge Studio is built to keep your work on your own machine. This policy explains what the studio stores in your browser, what it never sends anywhere, and how we handle the small amount of personal data we may receive.</p>
 
     <div class="legal-meta">
       <span>Applies to WebForge Studio and this website</span>
@@ -78,57 +78,74 @@
       <ul>
         <li>There is no WebForge account, sign in or user profile.</li>
         <li>There is no analytics, advertising, session recording or tracking pixel.</li>
-        <li>Your websites stay in this browser unless you export them.</li>
+        <li>Your websites stay in this browser unless you export them or send them to an address you choose.</li>
         <li>There is no WebForge application server that receives your projects.</li>
+        <li>The only personal data we receive is what you choose to send us, for example in a support email.</li>
       </ul>
-      <p>WebForge is a static website and an editor that runs in the browser. It has no backend database, so the usual reasons a design tool collects data do not apply here.</p>
+      <p>WebForge is a static website and an editor that runs in the browser. It has no backend database or user accounts, so the usual reasons a design tool collects data do not apply here.</p>
+
+      <h2 id="who-we-are">Who we are</h2>
+      <p>WebForge Studio and this website are made and run by XPDevs, a small software company in the United Kingdom. For the personal data described in this policy, XPDevs is the data controller. You can contact us at <a href="mailto:xpdevs.github.io.com@gmail.com">xpdevs.github.io.com@gmail.com</a>.</p>
 
       <h2 id="stored-in-browser">What is stored in your browser</h2>
-      <p>The studio uses your browser's own storage to keep the editor working between visits:</p>
+      <p>The studio uses your browser's own storage so the editor works between visits. Nothing in this storage is sent to XPDevs.</p>
       <ul>
-        <li><strong>Projects and pages.</strong> Websites, pages, blocks, collections and imported assets are saved in IndexedDB. This includes websites in Trash and deleted pages. When a browser blocks IndexedDB, the studio falls back to local storage and says so on the dashboard.</li>
-        <li><strong>Preferences and presets.</strong> Theme settings, saved style presets, layout presets and the last opened website are kept in local storage.</li>
+        <li><strong>Projects and library.</strong> Websites, pages, blocks, components, shared assets, My Templates, named versions, undo points and drafts are saved in IndexedDB or local storage. This includes websites in Trash and deleted pages. When a browser blocks IndexedDB, the studio falls back to local storage and says so on the dashboard.</li>
+        <li><strong>Settings and editor memory.</strong> Theme settings, density, motion, interface and site language, export defaults, style and layout presets, image size limits, the last opened website, per website view memory, the backup folder you choose, backup reminder times, update check times and latest release details, the copy and paste clipboard, recent blocks, and any optional backend address and switch are kept in local storage or IndexedDB.</li>
+        <li><strong>Shop previews.</strong> When a shop page with cart controls runs on this site, the cart contents are kept in local storage for that page address until you remove the items or clear site data.</li>
         <li><strong>Offline application files.</strong> If you allow the service worker, Cache Storage keeps the studio files on your device so it can open without a connection.</li>
       </ul>
-      <p>That data stays on your device until you remove it. Delete website moves a website to Trash; it does not delete the website at once. The website and its pages stay in Trash until you choose Delete forever or Empty trash. A deleted page stays in Deleted pages for that website until you delete it forever or remove the website. Clearing this site's data in your browser or uninstalling the app removes everything, including Trash and Deleted pages. Clearing site data is permanent unless you exported a project file or ZIP first. Export is the backup.</p>
+      <p>That data stays on your device until you remove it. Delete website moves a website to Trash; it does not delete the website at once. The website and its pages stay in Trash until you choose Delete forever or Empty trash. Delete page moves a page to Deleted pages, where up to 30 deleted pages are kept for each website; when a 31st page is deleted, the oldest one drops off. Delete forever removes a deleted page at once. Clearing this site's data in your browser or uninstalling the app removes everything in browser storage, including Trash and Deleted pages. Clearing site data does not remove exported files or backups you saved to a folder; delete those yourself if you no longer want them. Clearing site data is permanent unless you exported a project file or ZIP first. Export is the backup.</p>
+      <p>The studio also asks this site for <code>updates.json</code> when it checks for a new version. That request goes only to this site, carries no project data and is not analytics.</p>
 
       <h2 id="not-collected">What we do not collect</h2>
       <ul>
-        <li>No name, email address, password or account details.</li>
+        <li>No name, email address, password or account details are needed to use the studio.</li>
         <li>No analytics events, page views, heatmaps or session recordings.</li>
         <li>No advertising identifiers or tracking across sites.</li>
-        <li>No copies of your projects, pages, copy, images or exported files.</li>
-        <li>No payment details. A shop or checkout you build opens a payment link you supply.</li>
+        <li>No copies of your projects, pages, copy, images, cart contents or exported files.</li>
+        <li>No payment details. A shop or checkout you build uses a payment link you supply or a backend you run.</li>
       </ul>
+      <p>The studio does not ask for personal details. We receive personal data only when you choose to send it to us, for example in a support email.</p>
 
-      <h2 id="third-parties">Third-party requests</h2>
+      <h2 id="email">If you email us</h2>
+      <p>If you email the support address or use the XPDevs contact page, we receive your email address, your message and any attachments you include. We use that information to answer your message, keep our records straight and handle any follow up or dispute. Our lawful basis is our legitimate interest in providing support and running the project. We do not use your email for marketing.</p>
+      <p>The support mailbox is provided by Google (Gmail), so Google processes the message as our email provider under its own <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">privacy policy</a>. Google and GitHub process data in the United Kingdom, the United States and other countries. Their privacy statements explain where they process data and the safeguards they use.</p>
+      <p>We keep support emails only as long as needed to answer you and deal with any follow up. We normally delete them within 12 months of the last reply, unless we need to keep a copy longer for a legal claim or the law requires it. Please do not send passwords, payment card details, health information or other sensitive personal data by email.</p>
+
+      <h2 id="third-parties">Third party requests</h2>
       <p>The studio is static. These are the requests that can leave the page:</p>
       <ul>
-        <li><strong>Fonts.</strong> The Inter, Bricolage Grotesque and JetBrains Mono files are served from this site. Exported pages embed the font data or keep the font files beside the page. No font request goes to Google or any other font service.</li>
-        <li><strong>Sample media in templates.</strong> Some templates and blocks carry sample pictures from picsum.photos and i.pravatar.cc, and the embed block starts with a YouTube example. Those services receive a request when the store, the canvas or an exported page shows the sample. Replace the sample with your own media before you publish.</li>
-        <li><strong>Links you follow.</strong> XPDevs, GitHub and any other link you choose open on their own sites under their own privacy policies.</li>
-        <li><strong>Content you add.</strong> An image, script or embed you paste into a project can load from the address you supplied when the canvas or an exported page is viewed.</li>
-        <li><strong>Forms and checkout.</strong> A form only posts to the endpoint you configure. A checkout you build only opens the payment link you provide. WebForge does not receive those submissions or payments.</li>
-        <li><strong>The hosting provider.</strong> Whoever serves this website may keep standard access logs such as IP address, user agent and requested file. That is the host's processing, not a WebForge analytics system.</li>
+        <li><strong>Fonts.</strong> The Inter, Bricolage Grotesque and JetBrains Mono files are served from this site. Exported pages embed the font data or keep the font files beside the page. No font request goes to Google or any other font service for these fonts. A font you add yourself loads from the address you supply.</li>
+        <li><strong>Sample media in templates.</strong> Some templates and blocks carry sample pictures from picsum.photos and i.pravatar.cc, a sample video from w3schools.com, and the embed block starts with a YouTube example. Those services receive a request when the store, the canvas, a preview or an exported page shows the sample. Replace the sample with your own media before you publish.</li>
+        <li><strong>Links you follow.</strong> XPDevs, GitHub and any other link you choose open on their own sites under their own privacy policies. The XPDevs contact page is separate from this site.</li>
+        <li><strong>Content you add.</strong> An image, font, script or embed you paste into a project can load from the address you supplied when the canvas, a preview or an exported page is viewed.</li>
+        <li><strong>Forms, checkout and your own backend.</strong> A form only posts to the endpoint you configure. A checkout either opens the payment link you provide or, if you turn on your own backend in Studio settings, sends the cart items, quantities, prices and total to the backend address you enter. WebForge and XPDevs do not receive those submissions, cart details or payments, and we do not control the services you choose.</li>
+        <li><strong>The hosting provider.</strong> The public copy at <code>xpdevs.github.io/WebForge</code> is hosted by GitHub Pages. GitHub may keep standard server logs such as IP address, browser details and the file requested for security and operation, under the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">GitHub Privacy Statement</a>. GitHub Pages does not give us access to those logs, and we keep no separate access log. Any other host that serves a copy of this site keeps its own logs.</li>
       </ul>
 
-      <h2 id="cookies">Cookies and local storage</h2>
-      <p>WebForge does not set advertising or analytics cookies. Browser storage is used only to run the studio: IndexedDB or local storage for projects and settings, and Cache Storage for offline files. If you choose a backup folder, the browser writes backup files to that folder; they are never uploaded. Because that storage is functional rather than tracking, there is no tracking consent banner. Blocking site storage prevents projects from being saved.</p>
+      <h2 id="cookies">Cookies and browser storage</h2>
+      <p>WebForge does not set advertising or analytics cookies, and we do not use browser storage to track you. The storage described above is needed to run the studio and the features you choose to use, such as saving projects, remembering settings, keeping a shop cart in a preview and caching files for offline use. Blocking site storage prevents projects from being saved. Sample media and links from other services may set their own cookies or storage when they load; those services are covered by their own policies.</p>
 
-      <h2 id="choices">Your choices</h2>
+      <h2 id="choices">Your choices and rights</h2>
+      <p>You control the work stored in your browser:</p>
       <ul>
-        <li>Delete a website to move it to Trash, then choose Delete forever or Empty trash to remove it for good.</li>
-        <li>Clear site data in your browser settings to remove everything at once, including Trash and Deleted pages.</li>
+        <li>Delete a website to move it to Trash, then choose Delete forever or Empty trash to remove it for good. Delete a page to move it to Deleted pages, then use Delete forever to remove it at once.</li>
+        <li>Clear site data in your browser settings to remove everything in browser storage at once, including Trash and Deleted pages. Delete any exported files or folder backups you also want to remove.</li>
         <li>Export a project file or ZIP before clearing anything you want to keep.</li>
         <li>Use a private window if you do not want the session saved on that device.</li>
         <li>Use Settings, Data to keep a folder backup and ask the browser to keep the library.</li>
       </ul>
+      <p>For the personal data we actually hold, which is normally limited to support emails, UK data protection law gives you the right to ask for a copy of your data, to correct it, to delete it, to restrict how we use it, and to object to processing based on our legitimate interests. The right to data portability normally does not apply to support emails because we rely on legitimate interests rather than consent or a contract. You can make a request by emailing <a href="mailto:xpdevs.github.io.com@gmail.com">xpdevs.github.io.com@gmail.com</a>. We will reply within one month. You can complain to us first, and you can also complain to the Information Commissioner's Office (ICO) at <a href="https://ico.org.uk/make-a-complaint/" target="_blank" rel="noopener">ico.org.uk/make-a-complaint</a>.</p>
 
       <h2 id="children">Children</h2>
-      <p>WebForge Studio is a general purpose design tool, not a service directed at children. It does not ask for a name, email, age or any other personal detail.</p>
+      <p>WebForge Studio is a general purpose design tool. It is not directed at children, and it does not ask for a name, email, age or any other personal detail. We do not knowingly collect personal data from children. If a parent or guardian believes a child has sent us personal data by email, contact us and we will delete it.</p>
+
+      <h2 id="security">Security</h2>
+      <p>We use the security controls of our hosting and email providers for the limited data we receive. No method of sending or storing data is completely secure, so keep your own backups and do not send sensitive information by email.</p>
 
       <h2 id="changes">Changes to this policy</h2>
-      <p>If this policy changes, the date at the top of the page changes with it.</p>
+      <p>If this policy changes, the date at the top of the page changes with it. If a change is significant, we will mention it on the <a href="changelog">changelog</a> page.</p>
 
       <h2 id="contact">Contact</h2>
       <p>Questions about privacy can go to <a href="mailto:xpdevs.github.io.com@gmail.com">xpdevs.github.io.com@gmail.com</a> or through the <a href="https://xpdevs.github.io/#contact" target="_blank" rel="noopener">XPDevs contact page</a>.</p>
@@ -177,7 +194,7 @@
         <h3>Site</h3>
         <ul>
           <li><a href="sitemap">Site map</a></li>
-          <li><a href="privacy">Privacy Policy</a></li>
+          <li><a href="privacy" aria-current="page">Privacy Policy</a></li>
           <li><a href="terms">Terms of Service</a></li>
           <li><a href="guide#privacy">Privacy and limits</a></li>
         </ul>
