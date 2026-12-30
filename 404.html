@@ -4,10 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#1a73e8">
 <link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/xpdevs.css">
 <link rel="stylesheet" href="css/site-footer.css">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <title>Page not found · WebForge Studio</title>
 <meta property="og:title" content="Page not found · WebForge Studio">
 <meta property="og:description" content="The page you asked for is not here. Go back to WebForge Studio, the template store or the guide.">
@@ -57,9 +59,11 @@ h1{margin:0 0 var(--space-3);font-size:2.25rem;line-height:1.2;font-weight:700;l
 @media (prefers-reduced-motion:reduce){.spinner{animation:none}}
 </style>
 <link rel="stylesheet" href="css/site-controls.css">
+<noscript><style>.hide{display:block !important}.loading{display:none !important}</style></noscript>
 <script src="js/site-i18n.js"></script>
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to content</a>
 
 <header class="site-header">
   <div class="topbar">
@@ -73,6 +77,7 @@ h1{margin:0 0 var(--space-3);font-size:2.25rem;line-height:1.2;font-weight:700;l
       <a href="store" data-app-link="store">Templates</a>
       <a href="guide" data-app-link="guide">Guide</a>
       <a href="code-guide" data-app-link="code-guide">Code guide</a>
+      <a href="changelog" data-app-link="changelog">Changelog</a>
     </nav>
     <div class="topbar-actions">
       <a class="btn-primary" href="studio" data-app-link="studio">Open the studio</a>
@@ -80,7 +85,7 @@ h1{margin:0 0 var(--space-3);font-size:2.25rem;line-height:1.2;font-weight:700;l
   </div>
 </header>
 
-<main class="main">
+<main class="main" id="main">
   <section class="card" aria-live="polite">
     <div class="card-top">
       <div class="eyebrow" id="eyebrow">Page not found</div>
@@ -108,7 +113,6 @@ h1{margin:0 0 var(--space-3);font-size:2.25rem;line-height:1.2;font-weight:700;l
   </section>
 </main>
 
-<div class="foot-wrap">
 <footer class="site-footer">
   <div class="sf-top">
     <div class="sf-brand">
@@ -163,7 +167,6 @@ h1{margin:0 0 var(--space-3);font-size:2.25rem;line-height:1.2;font-weight:700;l
     <span>Built in the United Kingdom</span>
   </div>
 </footer>
-</div>
 
 <script>
 (function () {

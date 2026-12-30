@@ -1,5 +1,11 @@
 const { test, expect } = require('@playwright/test');
 
+/* The studio registers a service worker on load. Firefox can stall the first
+   navigation after the worker claims the page, and these tests do not test
+   offline mode. Block the worker so page changes stay reliable, and open the
+   dashboard in a new tab instead of leaving a just loaded studio. */
+test.use({ serviceWorkers: 'block' });
+
 const READY = () => window.__wfReady === true;
 const STUDIO = () => typeof state !== 'undefined' && state.pages.length >= 1;
 
@@ -95,8 +101,10 @@ test.describe('Home page and dashboard', () => {
       await expect.poll(async () => page.evaluate(() => [...document.querySelectorAll('a[href]')]
         .filter((a) => !a.hasAttribute('download'))
         .filter((a) => {
+          const href = a.getAttribute('href') || '';
+          if (href.charAt(0) === '#') return false;
           try {
-            const url = new URL(a.getAttribute('href'), location.href);
+            const url = new URL(href, location.href);
             return url.origin === location.origin && /\.html?$/i.test(url.pathname);
           } catch (e) { return false; }
         }).map((a) => a.getAttribute('href'))), `${path} links`).toEqual([]);
@@ -139,48 +147,50 @@ test.describe('Home page and dashboard', () => {
     expect(review).toContain('@font-face');
   });
 
-  test('the dashboard renames a website and filters by status', async ({ page }) => {
-    await seed(page, 2);
-    await page.goto('/dashboard.html');
-    await expect(page.locator('.site')).toHaveCount(2);
+  test('the dashboard renames a website and filters by status', async ({ page: studio, context }) => {
+    await seed(studio, 2);
+    const dashboard = await context.newPage();
+    await dashboard.goto('/dashboard.html');
+    await expect(dashboard.locator('.site')).toHaveCount(2);
 
-    const first = page.locator('.site').first();
+    const first = dashboard.locator('.site').first();
     await first.locator('.menu summary').click();
     await first.locator('[data-act="rename"]').click();
-    await expect(page.locator('#dlg')).toBeVisible();
-    await page.fill('#dlgInput', 'Harbour Walk');
-    await page.click('#dlgOk');
-    await expect(page.locator('.site h3').first()).toHaveText('Harbour Walk');
+    await expect(dashboard.locator('#dlg')).toBeVisible();
+    await dashboard.fill('#dlgInput', 'Harbour Walk');
+    await dashboard.click('#dlgOk');
+    await expect(dashboard.locator('.site h3').first()).toHaveText('Harbour Walk');
 
     await first.locator('.menu summary').click();
     await first.locator('[data-act="ready"]').click();
     await expect(first.locator('.status')).toHaveText('Ready');
 
-    await page.click('[data-f="ready"]');
-    await expect(page.locator('.site')).toHaveCount(1);
-    await expect(page.locator('.site h3')).toHaveText('Harbour Walk');
-    await page.click('[data-f="draft"]');
-    await expect(page.locator('.site')).toHaveCount(1);
-    await expect(page.locator('.site h3')).not.toHaveText('Harbour Walk');
+    await dashboard.click('[data-f="ready"]');
+    await expect(dashboard.locator('.site')).toHaveCount(1);
+    await expect(dashboard.locator('.site h3')).toHaveText('Harbour Walk');
+    await dashboard.click('[data-f="draft"]');
+    await expect(dashboard.locator('.site')).toHaveCount(1);
+    await expect(dashboard.locator('.site h3')).not.toHaveText('Harbour Walk');
 
-    await page.click('[data-f="all"]');
-    await page.reload();
-    await expect(page.locator('.site')).toHaveCount(2);
-    await expect(page.locator('.site h3').first()).toHaveText('Harbour Walk');
-    await expect(page.locator('.site .status').first()).toHaveText('Ready');
+    await dashboard.click('[data-f="all"]');
+    await dashboard.reload();
+    await expect(dashboard.locator('.site')).toHaveCount(2);
+    await expect(dashboard.locator('.site h3').first()).toHaveText('Harbour Walk');
+    await expect(dashboard.locator('.site .status').first()).toHaveText('Ready');
   });
 
-  test('the dashboard deletes only the chosen website', async ({ page }) => {
-    await seed(page, 2);
-    await page.goto('/dashboard.html');
-    await expect(page.locator('.site')).toHaveCount(2);
-    const removed = await page.locator('.site').first().getAttribute('data-id');
+  test('the dashboard deletes only the chosen website', async ({ page: studio, context }) => {
+    await seed(studio, 2);
+    const dashboard = await context.newPage();
+    await dashboard.goto('/dashboard.html');
+    await expect(dashboard.locator('.site')).toHaveCount(2);
+    const removed = await dashboard.locator('.site').first().getAttribute('data-id');
 
-    await page.locator('.site').first().locator('.menu summary').click();
-    await page.locator('.site').first().locator('[data-act="del"]').click();
-    await expect(page.locator('#dlg')).toBeVisible();
-    await page.click('#dlgOk');
-    await expect(page.locator('.site')).toHaveCount(1);
-    expect(await page.locator('.site[data-id="' + removed + '"]').count()).toBe(0);
+    await dashboard.locator('.site').first().locator('.menu summary').click();
+    await dashboard.locator('.site').first().locator('[data-act="del"]').click();
+    await expect(dashboard.locator('#dlg')).toBeVisible();
+    await dashboard.click('#dlgOk');
+    await expect(dashboard.locator('.site')).toHaveCount(1);
+    expect(await dashboard.locator('.site[data-id="' + removed + '"]').count()).toBe(0);
   });
 });

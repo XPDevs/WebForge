@@ -110,6 +110,7 @@ test.describe('Public pages and content', () => {
     const file = pathToFileURL(path.join(__dirname, '..', '404.html')).href;
     await page.goto(file);
     const links = await page.evaluate(() => [...document.querySelectorAll('a[href]')]
+      .filter((a) => !(a.getAttribute('href') || '').startsWith('#'))
       .filter((a) => /^file:/.test(a.href))
       .map((a) => a.getAttribute('href')));
     expect(links.length).toBeGreaterThan(0);

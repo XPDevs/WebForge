@@ -661,7 +661,7 @@ Ten local tools in one dialog. Nothing is uploaded.
 - Fonts are served from this site. No request goes to a Google font service, in the studio, in Review mode or on the public pages.
 - Exported pages carry the font files as data, so a downloaded or published site also loads no remote font.
 - Neutral labels: sentence case headings, one muted text colour and no coloured dots or coloured status text.
-- Privacy and terms pages audited for accuracy, with the privacy policy updated on 29 December 2026 to cover Trash and Deleted pages, and the local fonts, sample media hosts, checkout handoff and GNU GPL v3 licence described in plain words.
+- Privacy and terms pages updated on 29 December 2026 to match 3.13.0: Trash and Deleted pages limits, browser storage, the optional user backend, sample media hosts, support email handling, UK data protection rights, GPL v3 primacy and user built shops. The 404 page uses the current navigation, footer, skip link and metadata, and still shows its links when JavaScript is off.
 
 ### Licence and source
 
