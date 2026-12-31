@@ -1,8 +1,11 @@
-/* Public page header controls: language dropdown on every page, and the settings icon in the studio phone view. */
+/* Public page header controls: language dropdown on every page, the footer copyright year, and the settings icon in the studio phone view. */
 (function () {
   'use strict';
   var LANGS = window.WFi18n ? WFi18n.langs : [];
-  var T = function (s) { return window.WFi18n ? WFi18n.t(s) : s; };
+  var T = function (s, vars) {
+    if (window.WFi18n) return WFi18n.t(s, vars);
+    return s.replace(/\{(\w+)\}/g, function (m, k) { return vars && vars[k] !== undefined ? vars[k] : m; });
+  };
   var SVG_GLOBE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 010 18 15 15 0 010-18z"/></svg>';
   var SVG_CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
   var SVG_GEAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>';
@@ -148,6 +151,36 @@
   }
   window.WFControls = { mount: mount };
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build);
-  else build();
+  /* Footer copyright: show the start year through the current year, as on the
+     XPDevs website. The footer text is translated with a {years} placeholder. */
+  var COPYRIGHT_TEXT = 'Copyright © {years} XPDevs. WebForge Studio is free software under the';
+
+  function updateCopyrightYear() {
+    var els = document.querySelectorAll('[data-copyright-start]');
+    Array.prototype.forEach.call(els, function (el) {
+      var start = parseInt(el.getAttribute('data-copyright-start'), 10);
+      if (isNaN(start)) return;
+      var now = new Date().getFullYear();
+      var range = now > start ? start + '\u2013' + now : String(start);
+      var label = el.firstChild;
+      if (label && label.nodeType === 3) {
+        label.nodeValue = T(COPYRIGHT_TEXT, { years: range }) + ' ';
+      }
+      var link = el.querySelector('a');
+      if (link) link.textContent = T('GNU GPL v3');
+    });
+  }
+
+  function initCopyrightYear() {
+    updateCopyrightYear();
+    window.addEventListener('wf-lang', updateCopyrightYear);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', build);
+    document.addEventListener('DOMContentLoaded', initCopyrightYear);
+  } else {
+    build();
+    initCopyrightYear();
+  }
 })();
