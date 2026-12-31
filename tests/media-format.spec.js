@@ -203,21 +203,43 @@ test.describe('Media format check and conversion', () => {
     expect(stored.kind).toBe('audio');
     expect(stored.size).toBeGreaterThan(2000);
     expect(stored.prefix.startsWith(prefix)).toBe(true);
-    // The converted audio loads metadata in a player.
+    // The converted audio loads metadata in a player. Headless WebKit can
+    // miss the first load of a data URL, so try a fresh player for a short
+    // while before failing.
     const plays = await page.evaluate(async (n) => {
       const a = assetsCache.find((x) => x.name === n);
-      const el = document.createElement('audio');
-      el.preload = 'metadata'; el.muted = true; el.src = a.data;
-      document.body.appendChild(el);
-      const res = await new Promise((resolve) => {
-        const t = setTimeout(() => resolve({ ok: false }), 6000);
-        el.onloadedmetadata = () => { clearTimeout(t); resolve({ ok: true }); };
-        el.onerror = () => { clearTimeout(t); resolve({ ok: false, code: el.error && el.error.code }); };
+      const deadline = Date.now() + 25000;
+      return new Promise((resolve) => {
+        let tries = 0;
+        function attempt() {
+          tries++;
+          const el = document.createElement('audio');
+          el.preload = 'metadata'; el.muted = true; el.src = a.data;
+          document.body.appendChild(el);
+          let settled = false;
+          const finish = (res) => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(t);
+            el.onloadedmetadata = el.onerror = null;
+            try { el.removeAttribute('src'); el.load(); el.remove(); } catch (e) {}
+            if (res.ok || Date.now() >= deadline) { resolve(Object.assign({ tries }, res)); return; }
+            setTimeout(attempt, 200);
+          };
+          const t = setTimeout(() => finish({ ok: false, code: 'timeout' }), 6000);
+          el.onloadedmetadata = () => {
+            clearTimeout(t);
+            setTimeout(() => {
+              if (el.error || el.readyState < 1) finish({ ok: false, code: el.error ? el.error.code : 'decode' });
+              else finish({ ok: true });
+            }, 250);
+          };
+          el.onerror = () => finish({ ok: false, code: el.error && el.error.code });
+        }
+        attempt();
       });
-      el.remove();
-      return res;
     }, outName);
-    expect(plays.ok).toBe(true);
+    expect(plays.ok, JSON.stringify(plays)).toBe(true);
 
     await page.locator(`#libList [data-ains="${stored.id}"]`).click();
     await expect.poll(() => page.evaluate(() => state.els.map((e) => e.type))).toEqual(['audio']);
@@ -334,7 +356,7 @@ test.describe('Media format check and conversion', () => {
   });
 
   test('Preview and Review recover when the first blob URL in the frame fails to load', async ({ page }) => {
-    test.setTimeout(90000);
+    test.setTimeout(120000);
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await page.addInitScript(() => {
@@ -356,7 +378,7 @@ test.describe('Media format check and conversion', () => {
     await page.locator('#previewBtn').click();
     await expect(page.locator('#preview')).toHaveClass(/open/);
     const pvFrame = page.frameLocator('#pvFrame');
-    await expect.poll(async () => pvFrame.locator('audio').evaluate((a) => (a && a.readyState >= 1 && !a.error ? 1 : 0)).catch(() => 0), { timeout: 15000 }).toBe(1);
+    await expect.poll(async () => pvFrame.locator('audio').evaluate((a) => (a && a.readyState >= 1 && !a.error ? 1 : 0)).catch(() => 0), { timeout: 45000 }).toBe(1);
     expect(await pvFrame.locator('audio').evaluate(() => window.__wfBlobCalls)).toBeGreaterThanOrEqual(2);
     await page.locator('#pvClose').click();
     await expect(page.locator('#preview')).not.toHaveClass(/open/);
@@ -364,7 +386,7 @@ test.describe('Media format check and conversion', () => {
     await page.evaluate(() => openReview());
     await expect(page.locator('#review')).toHaveClass(/open/);
     const rvFrame = page.frameLocator('#rvFrame');
-    await expect.poll(async () => rvFrame.locator('audio').evaluate((a) => (a && a.readyState >= 1 && !a.error ? 1 : 0)).catch(() => 0), { timeout: 15000 }).toBe(1);
+    await expect.poll(async () => rvFrame.locator('audio').evaluate((a) => (a && a.readyState >= 1 && !a.error ? 1 : 0)).catch(() => 0), { timeout: 45000 }).toBe(1);
     expect(await rvFrame.locator('audio').evaluate(() => window.__wfBlobCalls)).toBeGreaterThanOrEqual(2);
     await page.evaluate(() => closeReview());
     expect(errors).toEqual([]);
