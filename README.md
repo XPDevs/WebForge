@@ -95,6 +95,8 @@ On the live site: [builder guide](https://xpdevs.github.io/WebForge/guide), [cod
 
 WebForge Studio is free software, licensed under the [GNU General Public License, version 3](LICENSE.md).
 
+The bundled fonts in `assets/fonts/` are licensed under the SIL Open Font License, Version 1.1. See [assets/fonts/README.md](assets/fonts/README.md) for the copyright notices and the licence files.
+
 You may run, study, change and share the studio, and share changed versions, under the same licence with the copyright notices and source code. You may charge for a copy, but you may not remove these rights. The licence covers copyright only; it does not grant rights to the WebForge or XPDevs names or logos. The websites you build and the files you export stay yours.
 
 ## Credits and contact

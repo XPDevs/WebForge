@@ -41,7 +41,7 @@ This is the full feature reference for WebForge Studio 3.13.0. Every step runs i
 - **Position and size:** element sizing with Stretch, Scale, Reflow and Crop, with content scale from 35 to 300 percent.
 - **Layer fields:** layer name, visibility and lock.
 - **Content:** text, media address, alt text, link target, link to a page and placeholder text.
-- **Typography:** 12 fonts, size, weight, alignment, line height, letter spacing, case, wrapping, text shadow, italic, underline and strikethrough.
+- **Typography:** 18 fonts, including 9 bundled web fonts (Inter, Bricolage Grotesque, Plus Jakarta Sans, DM Sans, Space Grotesk, Playfair Display, Lora, Oswald and JetBrains Mono), plus size, weight, alignment, line height, letter spacing, case, wrapping, text shadow, italic, underline and strikethrough.
 - **Colour and surface:** colour, surface, spacing, border, corners and shadow.
 - **Layout and flow:** display, gap, flex, alignment, grid, aspect ratio, image fit and position, minimum and maximum size, overflow, position and offsets.
 - **Effects:** transform, filter, transition, backdrop blur, clip path, blend mode, entrance animation and cursor.
@@ -116,6 +116,7 @@ This is the full feature reference for WebForge Studio 3.13.0. Every step runs i
 ## Assets and media
 
 - **Upload types:** images, SVG, video, audio and web fonts (WOFF, WOFF2, TTF, OTF), held in the browser database. Long imports show progress with Cancel in the Assets pane.
+- **Custom fonts:** upload a WOFF2, WOFF, TTF or OTF font from Settings, Site theme, the Theme panel or the Assets pane. The font joins the Heading font, Body font and font family lists, is shown on the canvas and in previews, stays in the browser database and is included in exports when a website uses it.
 - **Asset library:** shows the media type for each file. Video and audio files can be inserted into a new matching block or used to replace the source on a selected video or audio block.
 - **Size limits:** images, SVG and fonts can be up to 25 MB each. Video and audio files can be up to 1 GB each. Video and audio files above 2 MB are split into 8 MB chunks in the browser database, so large files do not slow the studio or crash the browser. Smaller video and audio files stay inline as before.
 - **Format check on import:** each video and audio import is tested with a hidden player first. Files the browser cannot play, such as AVI and WMA, are not stored. A playable file outside the recommended list (MP4, WebM and M4V for video; MP3, WAV, OGG, M4A, FLAC and WebM for audio) offers a conversion in the browser. The dialog lists the supported formats and lets you choose another file. The recommended formats play without a `type` attribute on the source, so a strict format hint cannot block a file the browser can read.

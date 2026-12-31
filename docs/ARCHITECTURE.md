@@ -27,7 +27,7 @@ The public pages are `index.html`, `dashboard.html`, `store.html`, `guide.html`,
 - `js/studio-content.js` adds extra blocks, templates and colour themes.
 - `js/studio-templates.js` adds 180 generated sector templates and is loaded on demand or after idle time.
 - `js/studio-mytemplates.js` stores user templates and shares them with the studio, dashboard and store.
-- `js/studio-fonts.js` holds generated font data used by exports.
+- `js/studio-fonts.js` fetches the bundled WOFF2 files from `assets/fonts/` at runtime and registers uploaded fonts from the asset library, so the canvas, previews and exports share the same font data. No base64 font data is stored in JavaScript. The bundled fonts are under the SIL Open Font License, Version 1.1, with attribution in `assets/fonts/README.md` and licence files in `assets/fonts/licenses/`.
 
 ### 3. Editor core and feature modules
 
@@ -40,8 +40,6 @@ The editor core in `studio.html` owns the project state, page and block model, c
 
 The dashboard loads its own smaller set: `studio-routes.js`, `studio-mytemplates.js`, `dashboard-qol.js` and `studio-storage-guard.js`, plus `site-i18n.js` and `site-controls.js`. The template store loads `studio-data.js`, `studio-content.js`, `studio-templates.js` and `studio-mytemplates.js`.
 
-`studio-cloud.js` and `wf-cloud-config.js` are experimental cloud copy files and are not loaded by any page.
-
 ### 4. Editing model
 
 - A website has pages. Each page has metadata, optional CSS and head tags, and a list of blocks in `els`.
@@ -53,7 +51,7 @@ The dashboard loads its own smaller set: `studio-routes.js`, `studio-mytemplates
 
 Exports are built in the browser from the same renderer:
 
-- **ZIP package:** one HTML file per page with used CSS, script features and fonts, plus `fonts/`, a `media/` folder for chunked video and audio, optional host files, `robots.txt`, `sitemap.xml`, a README and the editable project file.
+- **ZIP package:** one HTML file per page with used CSS, script features and fonts, plus `fonts/` (bundled and uploaded fonts in use), a `media/` folder for chunked video and audio, optional host files, `robots.txt`, `sitemap.xml`, a README and the editable project file.
 - **Website file:** one routed HTML file with hash page addresses, fonts and images inline.
 - **Project file:** the editable project data.
 - **Separate files:** HTML pages with shared `styles.css` and `script.js`, plus responsive image folders and `fonts/`.

@@ -1868,6 +1868,7 @@ html[dir="rtl"] #canvas #hint{direction:rtl}
       <div class="page-sec">
         <h4>Type pairing</h4>
         <div id="fontPairs" style="display:flex;flex-direction:column;gap:5px"></div>
+        <button class="btn sm" type="button" id="themeFontUpload" style="margin-top:8px;width:100%">Upload font</button>
       </div>
       <div class="page-sec">
         <h4>Surface</h4>
@@ -2234,6 +2235,7 @@ html[dir="rtl"] #canvas #hint{direction:rtl}
           <div class="set-grid2">
             <div class="set-field"><label>Heading font</label><select class="fin" id="setHeadFont"></select></div>
             <div class="set-field"><label>Body font</label><select class="fin" id="setBodyFont"></select></div>
+            <div class="set-field"><label>Custom fonts</label><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><button class="btn sm" type="button" id="setFontUpload">Upload font</button><small style="color:var(--li);font-size:12px">WOFF2, WOFF, TTF or OTF, up to 25 MB.</small></div><input type="file" id="fontInput" accept=".woff,.woff2,.ttf,.otf" style="display:none"></div>
           </div>
           <div class="set-field"><label>Corner radius <span id="setRadiusVal" style="float:right;font-family:var(--mo);font-weight:500">10</span></label><div class="rng"><input type="range" id="setRadius" min="0" max="24" value="10"></div></div>
           <div class="set-field"><label>Content width <span id="setWidthVal" style="float:right;font-family:var(--mo);font-weight:500">1280</span></label><div class="rng"><input type="range" id="setWidth" min="720" max="1440" step="20" value="1280"></div></div>
@@ -2508,17 +2510,29 @@ clipboard=readClipboard();
 const FONTS=[
   {v:"'Bricolage Grotesque',Georgia,serif",n:'Bricolage Grotesque'},
   {v:'Inter,system-ui,sans-serif',n:'Inter'},
+  {v:"'Plus Jakarta Sans',system-ui,sans-serif",n:'Plus Jakarta Sans'},
+  {v:"'DM Sans',system-ui,sans-serif",n:'DM Sans'},
+  {v:"'Space Grotesk',system-ui,sans-serif",n:'Space Grotesk'},
+  {v:"'Playfair Display',Georgia,serif",n:'Playfair Display'},
+  {v:"'Lora',Georgia,serif",n:'Lora'},
+  {v:"'Oswald',Impact,sans-serif",n:'Oswald'},
+  {v:"'JetBrains Mono',monospace",n:'JetBrains Mono'},
   {v:'Georgia,serif',n:'Georgia'},
   {v:"'Times New Roman',serif",n:'Times New Roman'},
   {v:'Verdana,sans-serif',n:'Verdana'},
   {v:'Trebuchet MS,sans-serif',n:'Trebuchet MS'},
   {v:'Impact,sans-serif',n:'Impact'},
   {v:"'Courier New',monospace",n:'Courier New'},
-  {v:"'JetBrains Mono',monospace",n:'JetBrains Mono'},
   {v:'Palatino,serif',n:'Palatino'},
   {v:'Garamond,serif',n:'Garamond'},
   {v:'system-ui,sans-serif',n:'System UI'}
 ];
+/* Uploaded fonts join the font menus after the bundled and system fonts. */
+function customFontOptions(){
+  const list=Array.isArray(window.WFCustomFonts)?window.WFCustomFonts:[];
+  return list.map(f=>({v:"'"+String(f.family).replace(/\\/g,'\\\\').replace(/'/g,"\\'")+"',sans-serif",n:f.family,custom:true}));
+}
+function fontOptions(){return FONTS.concat(customFontOptions())}
 const ANIMS=[['','None'],['fadeIn .6s ease both','Fade in'],['slideUp .55s ease both','Slide up'],['pulse 2.4s ease-in-out infinite','Pulse'],['float 3.6s ease-in-out infinite','Float'],['spin 8s linear infinite','Spin slowly']];
 const WEIGHTS=[['300','Light'],['400','Regular'],['500','Medium'],['600','Semibold'],['700','Bold'],['800','Heavy']];
 const ALIGNS=[['left','Left'],['center','Centre'],['right','Right'],['justify','Justify']];
@@ -4001,7 +4015,7 @@ const SECTIONS=[
     {k:'text',l:'Text or content',ty:'area'},{k:'src',l:'Media URL',ty:'text'},{k:'alt',l:'Alternative text',ty:'text'},{k:'href',l:'Link target',ty:'text'},{k:'ph',l:'Placeholder',ty:'text'}
   ]},
   {t:'Typography',open:true,f:[
-    {k:'ff',l:'Font family',ty:'select',opts:FONTS.map(f=>[f.v,f.n])},{k:'fs',l:'Font size',ty:'range',min:8,max:160,step:1,suf:'px'},{k:'fw',l:'Weight',ty:'btnset',opts:WEIGHTS},{k:'ta',l:'Alignment',ty:'btnset',opts:ALIGNS},{k:'lh',l:'Line height',ty:'text',ph:'1.6'},{k:'ls',l:'Letter spacing',ty:'text',ph:'0.02em'},
+    {k:'ff',l:'Font family',ty:'select',opts:()=>fontOptions().map(f=>[f.v,f.n])},{k:'fs',l:'Font size',ty:'range',min:8,max:160,step:1,suf:'px'},{k:'fw',l:'Weight',ty:'btnset',opts:WEIGHTS},{k:'ta',l:'Alignment',ty:'btnset',opts:ALIGNS},{k:'lh',l:'Line height',ty:'text',ph:'1.6'},{k:'ls',l:'Letter spacing',ty:'text',ph:'0.02em'},
     {k:'tt',l:'Letter case',ty:'select',opts:[['','As written'],['uppercase','Uppercase'],['lowercase','Lowercase'],['capitalize','Capitalise']]},
     {k:'ws',l:'Line wrapping',ty:'select',opts:[['','Normal'],['nowrap','No wrap'],['pre-wrap','Preserve lines'],['balance','Balance lines']]},
     {k:'tsh',l:'Text shadow',ty:'text',ph:'0 2px 8px rgba(16,24,40,.2)'},{k:'fsi',l:'Italic',ty:'tog'},{k:'tdu',l:'Underline',ty:'tog'},{k:'tds',l:'Strike through',ty:'tog'}
@@ -4143,10 +4157,10 @@ function fieldHTML(f,el){
     const hint=td&&td.text?`<div class="stroke-note" style="margin-top:2px">${td.head===false?'Table: one row on each line. Put | between cells.':'Table: one row on each line. Put | between cells. The first row is the header.'}<div style="margin-top:5px"><button type="button" class="btn sm" data-open-tablebuilder>Open in table builder</button></div></div>`:'';
     return `<div class="fg"><label class="fl">${f.l}</label><textarea class="fin" data-k="${f.k}" data-ty="text" placeholder="${f.ph||''}" rows="3">${esc(v)}</textarea>${hint}</div>`;
   }
-  if(f.ty==='select')return `<div class="fg"><label class="fl">${f.l}</label><select class="fin" data-k="${f.k}" data-ty="text">${f.opts.map(o=>`<option value="${esc(o[0])}" ${String(v||'')===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></div>`;
+  if(f.ty==='select')return `<div class="fg"><label class="fl">${f.l}</label><select class="fin" data-k="${f.k}" data-ty="text">${(typeof f.opts==='function'?f.opts():f.opts).map(o=>`<option value="${esc(o[0])}" ${String(v||'')===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></div>`;
   if(f.ty==='color')return `<div class="fg"><label class="fl">${f.l}</label><div class="color-row"><div class="sw"><input type="color" data-k="${f.k}" data-ty="text" value="${normalizeHex(v,'#ffffff')}"></div><input class="fin" type="text" data-k="${f.k}" data-ty="text" value="${esc(v||'')}" placeholder="transparent"></div></div>`;
   if(f.ty==='range'){const rv=v===undefined||v===''?(f.k==='scPct'?100:f.min):v;return `<div class="fg"><label class="fl">${f.l}<em data-out="${f.k}">${esc(rv+(f.suf||''))}</em></label><div class="rng"><input type="range" data-k="${f.k}" data-ty="num" min="${f.min}" max="${f.max}" step="${f.step||1}" value="${escA(rv)}"></div></div>`}
-  if(f.ty==='btnset')return `<div class="fg"><label class="fl">${f.l}</label><div class="btn-set">${f.opts.map(o=>`<button type="button" class="bset ${String(v||'')===o[0]?'on':''}" data-k="${f.k}" data-v="${o[0]}">${o[1]}</button>`).join('')}</div></div>`;
+  if(f.ty==='btnset')return `<div class="fg"><label class="fl">${f.l}</label><div class="btn-set">${(typeof f.opts==='function'?f.opts():f.opts).map(o=>`<button type="button" class="bset ${String(v||'')===o[0]?'on':''}" data-k="${f.k}" data-v="${o[0]}">${o[1]}</button>`).join('')}</div></div>`;
   if(f.ty==='tog')return `<div class="toggler"><span>${f.l}</span><button type="button" class="tg ${v?'on':''}" data-k="${f.k}" data-ty="tog" aria-label="${f.l}"></button></div>`;
   return '';
 }
@@ -5636,7 +5650,9 @@ const PAIRS=[
   {h:'Georgia,serif',b:'Inter,system-ui,sans-serif',n:'Classic',s:'Georgia and Inter'},
   {h:"'JetBrains Mono',monospace",b:'Inter,system-ui,sans-serif',n:'Technical',s:'Monospace headings'},
   {h:'Trebuchet MS,sans-serif',b:'Verdana,sans-serif',n:'Humanist',s:'Trebuchet and Verdana'},
-  {h:"'Times New Roman',serif",b:'Georgia,serif',n:'Structural',s:'Times and Georgia'}
+  {h:"'Times New Roman',serif",b:'Georgia,serif',n:'Structural',s:'Times and Georgia'},
+  {h:"'Playfair Display',Georgia,serif",b:"'DM Sans',system-ui,sans-serif",n:'Playfair',s:'Playfair Display and DM Sans'},
+  {h:"'Space Grotesk',system-ui,sans-serif",b:'Inter,system-ui,sans-serif',n:'Grotesk',s:'Space Grotesk and Inter'}
 ];
 const PRESET_KEY='webforge.presets.v1';
 function syncPage(){
@@ -5906,7 +5922,7 @@ function mediaTypeOf(file){
   if(window.WFMedia&&WFMedia.typeOf){const via=WFMedia.typeOf(file);if(via)return via}
   const raw=String((file&&file.type)||'').toLowerCase();
   const m=String((file&&file.name)||'').toLowerCase().match(/\.([a-z0-9]+)$/);const k=m?m[1]:'';
-  const guessed=({png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',gif:'image/gif',svg:'image/svg+xml',avif:'image/avif',bmp:'image/bmp',mp4:'video/mp4',webm:'video/webm',mov:'video/quicktime',m4v:'video/mp4',ogv:'video/ogg',mp3:'audio/mpeg',wav:'audio/wav',ogg:'audio/ogg',m4a:'audio/mp4',flac:'audio/flac',aac:'audio/aac'}[k])||'';
+  const guessed=({png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',gif:'image/gif',svg:'image/svg+xml',avif:'image/avif',bmp:'image/bmp',mp4:'video/mp4',webm:'video/webm',mov:'video/quicktime',m4v:'video/mp4',ogv:'video/ogg',mp3:'audio/mpeg',wav:'audio/wav',ogg:'audio/ogg',m4a:'audio/mp4',flac:'audio/flac',aac:'audio/aac',woff2:'font/woff2',woff:'font/woff',ttf:'font/ttf',otf:'font/otf'}[k])||'';
   if(raw&&raw!=='application/octet-stream')return raw;
   return guessed||raw||'application/octet-stream';
 }
@@ -6253,6 +6269,7 @@ function assetKindOf(a){
   if(window.WFMedia&&WFMedia.kindOf){const mk=WFMedia.kindOf(a);if(mk)return mk}
   if(/^video\//.test(t)||/\.(mp4|webm|mov|m4v|ogv|mkv|avi|wmv|flv|3gp|mpg|mpeg|ts)$/.test(n))return 'video';
   if(/^audio\//.test(t)||/\.(mp3|wav|ogg|m4a|flac|aac|wma|opus|aiff|aif|amr|weba|mka)$/.test(n))return 'audio';
+  if(/^font\//.test(t)||/\.(woff2?|ttf|otf)$/.test(n))return 'font';
   return 'file';
 }
 function renderLibrary(){
@@ -6269,12 +6286,15 @@ function renderLibrary(){
   if(!list.length){box.innerHTML=all.length?'<div class="theme-note" style="grid-column:1/-1;margin:0">Every asset is in use on a website.</div>':'';return}
   box.innerHTML=list.map(a=>{
     const kind=assetKindOf(a),isImg=kind==='image';
-    const label=kind==='video'?'Video':kind==='audio'?'Audio':kind==='image'?'Image':'File';
+    const label=kind==='video'?'Video':kind==='audio'?'Audio':kind==='image'?'Image':kind==='font'?'Font':'File';
     const thumb=isImg?`<div class="lth" style="background-image:url('${a.data}')"></div>`:`<div class="lth kind-${kind}">${esc(extOf(a.name))}</div>`;
     const use=uses[assetKey(a)],used=use?use.count:0,sites=assetSiteCount(use);
     const where=used?(sites?'in use on '+sites+(sites===1?' website':' websites'):'in use in a component'):'unused';
+    const acts=kind==='font'
+      ? `<div class="lacts"><button type="button" class="dg" data-adel="${escA(a.id)}" title="Delete asset">Delete</button></div>`
+      : `<div class="lacts"><button type="button" data-ains="${escA(a.id)}" title="Insert or replace on the selected ${kind==='file'?'media':kind} block">Insert</button><button type="button" data-arep="${escA(a.id)}" title="Use on the selected ${kind==='file'?'media':kind} block">Replace</button><button type="button" class="dg" data-adel="${escA(a.id)}" title="Delete asset">Delete</button></div>`;
     return `<div class="lib-item">${thumb}<div class="lmeta"><b title="${esc(a.name)}">${esc(a.name)}</b>${label} · ${fmtBytes(a.size)} ${where}</div>
-      <div class="lacts"><button type="button" data-ains="${escA(a.id)}" title="Insert or replace on the selected ${kind==='file'?'media':kind} block">Insert</button><button type="button" data-arep="${escA(a.id)}" title="Use on the selected ${kind==='file'?'media':kind} block">Replace</button><button type="button" class="dg" data-adel="${escA(a.id)}" title="Delete asset">Delete</button></div></div>`;
+      ${acts}</div>`;
   }).join('');
 }
 function insertAsset(id,replaceOnly){
@@ -6299,6 +6319,7 @@ function insertAsset(id,replaceOnly){
     save();
     return;
   }
+  if(kind==='font')return;
   if(kind!=='image')return toast('That file is stored for download and custom code, it cannot be placed on the page');
   const canMedia=!!(el&&MEDIA_TYPES.has(el.type)&&!['video','audio','iframe'].includes(el.type));
   if(replaceOnly&&!canMedia)return toast('Select an image or media block first');
@@ -6322,6 +6343,76 @@ function mergeSignals(a,b){
   try{a.addEventListener('abort',stop,{once:true});b.addEventListener('abort',stop,{once:true})}catch(e){}
   return out.signal;
 }
+/* Uploaded fonts are stored in the shared asset library and registered as
+   custom font faces for the canvas, previews and exports. */
+const FONT_EXT_TYPE={woff2:'font/woff2',woff:'font/woff',ttf:'font/ttf',otf:'font/otf'};
+function fontExtOf(name){const m=String(name||'').toLowerCase().match(/\.(woff2|woff|ttf|otf)$/);return m?m[1]:''}
+function builtInFontFamilies(){const f=(window.SD&&SD.FONT_FAMILIES)||{};return Object.keys(f).map(k=>String(f[k].family||'').toLowerCase())}
+function fontFamilyFromName(name,ext){
+  const base=String(name||'').replace(new RegExp('\\.'+ext+'$','i'),'').replace(/[-_]+/g,' ').replace(/[<>{};"'\\]/g,'').replace(/\s+/g,' ').trim().slice(0,60)||'Custom Font';
+  const taken=assetsCache.filter(a=>a&&a.fontFamily).map(a=>String(a.fontFamily).toLowerCase()).concat(builtInFontFamilies());
+  let fam=base,n=2;
+  while(taken.indexOf(fam.toLowerCase())>=0){fam=base+' '+n;n++}
+  return fam;
+}
+function fontFileSlug(fam){return String(fam).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'font'}
+async function readFontAsset(f){
+  const ext=fontExtOf(f&&f.name);
+  if(!ext)return {status:'skipped'};
+  let raw;
+  try{raw=await readAsDataURL(f)}catch(err){return {status:'unreadable'}}
+  const comma=raw.indexOf(',');
+  if(comma<0)return {status:'unreadable'};
+  const type=FONT_EXT_TYPE[ext],data='data:'+type+';base64,'+raw.slice(comma+1),hash=hashStr(data);
+  const existing=assetsCache.find(a=>a.hash===hash);
+  if(existing){
+    if(!existing.fontFamily){
+      existing.fontFamily=fontFamilyFromName(f.name||existing.name||'Custom Font',ext);
+      existing.fontExt=ext;existing.fontFile='custom-'+fontFileSlug(existing.fontFamily)+'.'+ext;
+      persistAsset(existing);
+      return {status:'added',asset:existing};
+    }
+    return {status:'dupe',asset:existing};
+  }
+  const family=fontFamilyFromName(f.name,ext);
+  const id='a'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+  const asset={id,name:f.name,type,size:f.size,data,hash,fontFamily:family,fontExt:ext,fontFile:'custom-'+fontFileSlug(family)+'.'+ext,w:0,h:0,variants:null,created:Date.now()};
+  persistAsset(asset);
+  return {status:'added',asset};
+}
+function applyCustomFontFaces(){
+  const list=Array.isArray(window.WFCustomFonts)?window.WFCustomFonts:[];
+  let st=document.getElementById('wfCustomFonts');
+  if(!st){st=document.createElement('style');st.id='wfCustomFonts';document.head.appendChild(st)}
+  st.textContent=list.map(f=>"@font-face{font-family:'"+String(f.family).replace(/\\/g,'\\\\').replace(/'/g,"\\'")+"';font-style:normal;font-weight:normal;font-display:swap;src:url("+f.data+") format('"+(f.format||'woff2')+"')}").join('\n');
+}
+function syncCustomFonts(updateUi){
+  if(window.WFFonts&&WFFonts.syncCustomFonts)WFFonts.syncCustomFonts(assetsCache);
+  applyCustomFontFaces();
+  if(updateUi&&typeof refreshFontSelects==='function')refreshFontSelects();
+}
+async function uploadFontFile(f){
+  if(!f)return;
+  const ext=fontExtOf(f.name);
+  if(!ext){toast(tr('Choose a font file in WOFF2, WOFF, TTF or OTF format.'));return}
+  if(f.size>ASSET_MAX_BYTES){toast(tr('That font is too large.'));return}
+  if(f.size>512*1024&&window.WFStorageGuard&&typeof WFStorageGuard.checkWrite==='function'){
+    let room=null;
+    try{room=await WFStorageGuard.checkWrite(Math.ceil(f.size*1.4))}catch(err){room=null}
+    if(room&&!room.ok){toast(tr('Not enough browser storage for {name}. Export a backup, then delete files you no longer need.',{name:f.name}));return}
+  }
+  let res;
+  try{res=await readFontAsset(f)}catch(err){res={status:'unreadable'}}
+  if(!res||res.status==='unreadable'){toast(tr('That file could not be read.'));return}
+  if(res.status==='skipped'){toast(tr('Choose a font file in WOFF2, WOFF, TTF or OTF format.'));return}
+  syncCustomFonts(true);
+  renderLibrary();
+  if(res.status==='dupe'){toast(tr('That font is already in the library.'));return}
+  commit();
+  save();
+  try{if(window.WFStorageGuard&&WFStorageGuard.refresh)WFStorageGuard.refresh()}catch(err){}
+  toast(tr('Font added. Choose it in Heading font or Body font.'));
+}
 /* Store one picture, font or media file in the shared library. Video and audio
    files over 2 MB are split into 8 MB blobs. Returns an object with the status
    (added, dupe, skipped or cancelled) and the library asset when one is kept. */
@@ -6329,6 +6420,7 @@ async function importLibraryFile(f,setProg,signal){
   if(signal&&signal.aborted)return {status:'cancelled'};
   if(f.size>assetLimitOf(f))return {status:'skipped'};
   const kind=assetKindOf({name:f.name,type:mediaTypeOf(f)});
+  if(kind==='font')return await readFontAsset(f);
   if((kind==='video'||kind==='audio')&&f.size>MEDIA_INLINE_MAX){
     const id='a'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
     const type=mediaTypeOf(f);
@@ -6495,12 +6587,16 @@ window.WFMediaDrop={
 };
 function initLibrary(){
   renderLibrary();
+  ['setFontUpload','themeFontUpload'].forEach(id=>{const b=$(id);if(b)b.addEventListener('click',()=>{const inp=$('fontInput');if(inp)inp.click()})});
+  const fontInp=$('fontInput');
+  if(fontInp)fontInp.addEventListener('change',async e=>{const f=(e.target.files||[])[0];e.target.value='';if(f)await uploadFontFile(f)});
   $('assetUploadBtn').addEventListener('click',()=>$('assetInput').click());
   $('assetInput').addEventListener('change',async e=>{
     const files=[...e.target.files||[]];
     e.target.value='';
     if(!files.length)return;
     const res=await importAssetFiles(files);
+    if(files.some(f=>fontExtOf(f.name)))syncCustomFonts(true);
     if(res&&res.pickedAnother)$('assetInput').click();
   });
   $('assetUnusedBtn').addEventListener('click',()=>{libUnused=!libUnused;renderLibrary()});
@@ -6512,7 +6608,7 @@ function initLibrary(){
       const a=assetsCache.find(x=>x.id===del.dataset.adel);if(!a)return;
       const uses=(assetUsage()[assetKey(a)]||{}).count||0;
       if(a.chunked&&uses){askConfirm({title:'This media is still in use',msg:'It is placed on a website or saved in a template. Remove it there before you delete it from the library.',ok:'Close',onOk:()=>{}});return}
-      askConfirm({title:tr('Delete {name}',{name:a.name}),msg:uses?tr(uses===1?'This asset is placed {n} time on your websites. Deleting it only removes it from the shared library. Placed pictures keep their own copy.':'This asset is placed {n} times on your websites. Deleting it only removes it from the shared library. Placed pictures keep their own copy.',{n:uses}):tr('This asset is not used on any website. It is removed from the browser database.'),ok:'Delete asset',onOk:()=>{dropAsset(a.id);render();commit();save();toast('Asset deleted')}});
+      askConfirm({title:tr('Delete {name}',{name:a.name}),msg:uses?tr(uses===1?'This asset is placed {n} time on your websites. Deleting it only removes it from the shared library. Placed pictures keep their own copy.':'This asset is placed {n} times on your websites. Deleting it only removes it from the shared library. Placed pictures keep their own copy.',{n:uses}):tr('This asset is not used on any website. It is removed from the browser database.'),ok:'Delete asset',onOk:()=>{dropAsset(a.id);syncCustomFonts(true);render();commit();save();toast('Asset deleted')}});
     }
   });
 }
@@ -8158,6 +8254,14 @@ function syncSettingsUI(){
   if($('setStorageBadge'))$('setStorageBadge').textContent=storeMode==='indexeddb'?'IndexedDB':'Local';
   if($('setFooter'))$('setFooter').textContent=tr('Studio: {theme} · Density: {density} · Site: {site}',{theme:tr(prefs.uiTheme==='system'?'System':prefs.uiTheme==='dark'?'Dark':'Light'),density:tr(prefs.density==='compact'?'Compact':'Comfortable'),site:state.meta.lang||uiLang()});
 }
+function fillFontSelectOptions(){
+  ['setHeadFont','setBodyFont'].forEach(id=>{const el=$(id);if(!el)return;el.innerHTML=fontOptions().map(f=>'<option value="'+esc(f.v)+'">'+esc(f.n)+'</option>').join('')});
+}
+function refreshFontSelects(){
+  fillFontSelectOptions();
+  if(typeof syncSettingsSite==='function')syncSettingsSite();
+  if(typeof syncStyle==='function'&&selected())syncStyle();
+}
 function syncSettingsSite(){
   if(!$('setAccent'))return;
   const t=state.theme||{},
@@ -8233,7 +8337,7 @@ window.openSettings=openSettings;
 function initSettings(){
   if(!$('settingsNav'))return;
   qa('#settingsNav [data-set-tab]').forEach(b=>b.addEventListener('click',()=>selectSettingsTab(b.dataset.setTab)));
-  ['setHeadFont','setBodyFont'].forEach(id=>{const el=$(id);if(!el)return;el.innerHTML=FONTS.map(f=>'<option value="'+esc(f.v)+'">'+esc(f.n)+'</option>').join('')});
+  fillFontSelectOptions();
   qa('[data-open="m-settings"]').forEach(b=>b.addEventListener('click',()=>{syncSettingsUI();syncSettingsSite()}));
   $('setDone').addEventListener('click',()=>closeModal('m-settings'));
   const B=window.WFBackend,backendToggle=$('setBackendOn'),backendUrl=$('setBackendUrl');
@@ -9154,6 +9258,8 @@ let hadDraft=false,bootRoute=true;
 (async function boot(){
   loadPrefs();
   await initStorage();
+  if(window.WFFonts){try{await WFFonts.loadBuiltins()}catch(e){}try{WFFonts.syncCustomFonts(assetsCache)}catch(e){}}
+  applyCustomFontFaces();
   if(projectList().length){WFRoutes.ensureProjectNums(projectList());writeProjects(projectList())}
   const list=projectList();
   const wantsNew=new URLSearchParams(location.search).has('new')||/^#\/new\b/.test(location.hash);

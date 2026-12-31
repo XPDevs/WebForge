@@ -4,7 +4,7 @@ How to export a WebForge Studio website, what each export contains, and how clea
 
 ## Before you publish
 
-The export dialog has a size report and a preview of the files it will write. Keep **Clean, minimal code** on to strip comments and extra whitespace from exported pages. Exported pages carry only the HTML, CSS rules and script features their blocks use, and only the fonts the page shows. The weight panel measures each page as it will download.
+The export dialog has a size report and a preview of the files it will write. Keep **Clean, minimal code** on to strip comments and extra whitespace from exported pages. Exported pages carry only the HTML, CSS rules and script features their blocks use, and only the fonts the page shows, whether bundled or uploaded. The weight panel measures each page as it will download.
 
 Host configuration files such as `vercel.json`, `netlify.toml`, `_redirects`, `_headers` and `.nojekyll` are optional: turn on **Include hosting files** in the export dialog to add them at the root of the ZIP, or use the Deployment assistant, which adds the files for the host you pick. The guide's Export and publish chapter has the exact steps: [guide, Export and publish](https://xpdevs.github.io/WebForge/guide#publish).
 
@@ -43,7 +43,7 @@ The code builder has its own export: Export HTML writes the preview page as one 
 ## What the ZIP contains
 
 - One HTML file per page, with only the styles, script features and fonts that page uses.
-- Only the font files the pages need, stored once in `fonts/`. A page with no text has no font files and no font request.
+- Only the font files the pages need, stored once in `fonts/`. This includes bundled fonts and uploaded custom fonts that a page uses. A page with no text has no font files and no font request.
 - Optional `vercel.json`, `netlify.toml`, `_redirects`, `_headers` and `.nojekyll` when **Include hosting files** is on. The Deployment assistant can add the files for one host, including `CNAME` for a custom domain.
 - A `media/` folder with the real video and audio files when a site uses chunked media.
 - No runtime script when the site has no interactive blocks.

@@ -41786,5 +41786,240 @@
     "or click to choose a file": "또는 눌러서 화일 선택",
     "or click to choose one or more pages": "또는 눌러서 페지 하나 이상 선택"
   });
+  /* Font uploads. */
+  add("en-US", {
+    "Upload font": "Upload font",
+    "Custom fonts": "Custom fonts",
+    "WOFF2, WOFF, TTF or OTF, up to 25 MB.": "WOFF2, WOFF, TTF or OTF, up to 25 MB.",
+    "Font added. Choose it in Heading font or Body font.": "Font added. Choose it in Heading font or Body font.",
+    "Choose a font file in WOFF2, WOFF, TTF or OTF format.": "Choose a font file in WOFF2, WOFF, TTF or OTF format.",
+    "That font is too large.": "That font is too large.",
+    "That font is already in the library.": "That font is already in the library."
+  });
+  add("fr", {
+    "Upload font": "Importer une police",
+    "Custom fonts": "Polices personnalisées",
+    "WOFF2, WOFF, TTF or OTF, up to 25 MB.": "WOFF2, WOFF, TTF ou OTF, jusqu’à 25 Mo.",
+    "Font added. Choose it in Heading font or Body font.": "Police ajoutée. Choisissez-la dans Police des titres ou Police du texte.",
+    "Choose a font file in WOFF2, WOFF, TTF or OTF format.": "Choisissez un fichier de police au format WOFF2, WOFF, TTF ou OTF.",
+    "That font is too large.": "Cette police est trop volumineuse.",
+    "That font is already in the library.": "Cette police se trouve déjà dans la bibliothèque."
+  });
+  add("es", {
+    "Upload font": "Subir fuente",
+    "Custom fonts": "Fuentes personalizadas",
+    "WOFF2, WOFF, TTF or OTF, up to 25 MB.": "WOFF2, WOFF, TTF u OTF, hasta 25 MB.",
+    "Font added. Choose it in Heading font or Body font.": "Fuente añadida. Elígela en Fuente de títulos o Fuente del texto.",
+    "Choose a font file in WOFF2, WOFF, TTF or OTF format.": "Elige un archivo de fuente en formato WOFF2, WOFF, TTF u OTF.",
+    "That font is too large.": "Esa fuente es demasiado grande.",
+    "That font is already in the library.": "Esa fuente ya está en la biblioteca."
+  });
+  add("de", {
+    "Upload font": "Schriftart hochladen",
+    "Custom fonts": "Eigene Schriftarten",
+    "WOFF2, WOFF, TTF or OTF, up to 25 MB.": "WOFF2, WOFF, TTF oder OTF, bis 25 MB.",
+    "Font added. Choose it in Heading font or Body font.": "Schriftart hinzugefügt. Wähle sie bei Überschriftenschrift oder Textschrift.",
+    "Choose a font file in WOFF2, WOFF, TTF or OTF format.": "Wähle eine Schriftdatei im Format WOFF2, WOFF, TTF oder OTF.",
+    "That font is too large.": "Diese Schriftart ist zu groß.",
+    "That font is already in the library.": "Diese Schriftart ist bereits in der Mediathek."
+  });
+  add("it", {
+    "Upload font": "Carica carattere",
+    "Custom fonts": "Caratteri personalizzati",
+    "WOFF2, WOFF, TTF or OTF, up to 25 MB.": "WOFF2, WOFF, TTF o OTF, fino a 25 MB.",
+    "Font added. Choose it in Heading font or Body font.": "Carattere aggiunto. Sceglilo in Font dei titoli o Font del testo.",
+    "Choose a font file in WOFF2, WOFF, TTF or OTF format.": "Scegli un file di carattere in formato WOFF2, WOFF, TTF o OTF.",
+    "That font is too large.": "Quel carattere è troppo grande.",
+    "That font is already in the library.": "Quel carattere è già nella libreria."
+  });
+  add("pt", {
+    "Upload font": "Carregar tipo de letra",
+    "Custom fonts": "Tipos de letra personalizados",
+    "WOFF2, WOFF, TTF or OTF, up to 25 MB.": "WOFF2, WOFF, TTF ou OTF, até 25 MB.",
+    "Font added. Choose it in Heading font or Body font.": "Tipo de letra adicionado. Escolha-o em Tipo de letra dos títulos ou Tipo de letra do texto.",
+    "Choose a font file in WOFF2, WOFF, TTF or OTF format.": "Escolha um ficheiro de tipo de letra no formato WOFF2, WOFF, TTF ou OTF.",
+    "That font is too large.": "Esse tipo de letra é demasiado grande.",
+    "That font is already in the library.": "Esse tipo de letra já está na biblioteca."
+  });
+  add("nl", {
+    "Upload font": "Lettertype uploaden",
+    "Custom fonts": "Aangepaste lettertypen",
+    "WOFF2, WOFF, TTF or OTF, up to 25 MB.": "WOFF2, WOFF, TTF of OTF, tot 25 MB.",
+    "Font added. Choose it in Heading font or Body font.": "Lettertype toegevoegd. Kies het bij Koptekstlettertype of Tekstlettertype.",
+    "Choose a font file in WOFF2, WOFF, TTF or OTF format.": "Kies een lettertypebestand in WOFF2, WOFF, TTF of OTF.",
+    "That font is too large.": "Dat lettertype is te groot.",
+    "That font is already in the library.": "Dat lettertype staat al in de bibliotheek."
+  });
+  add("sv", {
+    "Upload font": "Ladda upp teckensnitt",
+    "Custom fonts": "Anpassade teckensnitt",
+    "WOFF2, WOFF, TTF or OTF, up to 25 MB.": "WOFF2, WOFF, TTF eller OTF, upp till 25 MB.",
+    "Font added. Choose it in Heading font or Body font.": "Teckensnitt tillagt. Välj det i Rubrikteckensnitt eller Brödtextteckensnitt.",
+    "Choose a font file in WOFF2, WOFF, TTF or OTF format.": "Välj en teckensnittsfil i WOFF2, WOFF, TTF eller OTF.",
+    "That font is too large.": "Det teckensnittet är för stort.",
+    "That font is already in the library.": "Det teckensnittet finns redan i biblioteket."
+  });
+  add("nb", {
+    "Upload font": "Last opp skrift",
+    "Custom fonts": "Egendefinerte skrifter",
+    "WOFF2, WOFF, TTF or OTF, up to 25 MB.": "WOFF2, WOFF, TTF eller OTF, opptil 25 MB.",
+    "Font added. Choose it in Heading font or Body font.": "Skrift lagt til. Velg den i Overskriftsskrift eller Brødtekstskrift.",
+    "Choose a font file in WOFF2, WOFF, TTF or OTF format.": "Velg en skriftfil i WOFF2, WOFF, TTF eller OTF.",
+    "That font is too large.": "Den skriften er for stor.",
+    "That font is already in the library.": "Den skriften finnes allerede i biblioteket."
+  });
+  add("da", {
+    "Upload font": "Upload skrifttype",
+    "Custom fonts": "Tilpassede skrifttyper",
+    "WOFF2, WOFF, TTF or OTF, up to 25 MB.": "WOFF2, WOFF, TTF eller OTF, op til 25 MB.",
+    "Font added. Choose it in Heading font or Body font.": "Skrifttype tilføjet. Vælg den i Overskriftsskrift eller Brødtekstskrift.",
+    "Choose a font file in WOFF2, WOFF, TTF or OTF format.": "Vælg en skrifttypefil i WOFF2, WOFF, TTF eller OTF.",
+    "That font is too large.": "Den skrifttype er for stor.",
+    "That font is already in the library.": "Den skrifttype findes allerede i biblioteket."
+  });
+  add("fi", {
+    "Upload font": "Lataa fontti",
+    "Custom fonts": "Omat fontit",
+    "WOFF2, WOFF, TTF or OTF, up to 25 MB.": "WOFF2, WOFF, TTF tai OTF, enintään 25 MB.",
+    "Font added. Choose it in Heading font or Body font.": "Fontti lisätty. Valitse se kohdassa Otsikkofontti tai Leipätekstifontti.",
+    "Choose a font file in WOFF2, WOFF, TTF or OTF format.": "Valitse fonttitiedosto muodossa WOFF2, WOFF, TTF tai OTF.",
+    "That font is too large.": "Tämä fontti on liian suuri.",
+    "That font is already in the library.": "Tämä fontti on jo kirjastossa."
+  });
+  add("pl", {
+    "Upload font": "Prześlij czcionkę",
+    "Custom fonts": "Czcionki niestandardowe",
+    "WOFF2, WOFF, TTF or OTF, up to 25 MB.": "WOFF2, WOFF, TTF lub OTF, do 25 MB.",
+    "Font added. Choose it in Heading font or Body font.": "Dodano czcionkę. Wybierz ją w Czcionka nagłówków lub Czcionka tekstu.",
+    "Choose a font file in WOFF2, WOFF, TTF or OTF format.": "Wybierz plik czcionki w formacie WOFF2, WOFF, TTF lub OTF.",
+    "That font is too large.": "Ta czcionka jest za duża.",
+    "That font is already in the library.": "Ta czcionka jest już w bibliotece."
+  });
+  add("ru", {
+    "Upload font": "Загрузить шрифт",
+    "Custom fonts": "Свои шрифты",
+    "WOFF2, WOFF, TTF or OTF, up to 25 MB.": "WOFF2, WOFF, TTF или OTF, до 25 МБ.",
+    "Font added. Choose it in Heading font or Body font.": "Шрифт добавлен. Выберите его в Шрифт заголовков или Шрифт текста.",
+    "Choose a font file in WOFF2, WOFF, TTF or OTF format.": "Выберите файл шрифта в формате WOFF2, WOFF, TTF или OTF.",
+    "That font is too large.": "Этот шрифт слишком большой.",
+    "That font is already in the library.": "Этот шрифт уже есть в библиотеке."
+  });
+  add("uk", {
+    "Upload font": "Завантажити шрифт",
+    "Custom fonts": "Власні шрифти",
+    "WOFF2, WOFF, TTF or OTF, up to 25 MB.": "WOFF2, WOFF, TTF або OTF, до 25 МБ.",
+    "Font added. Choose it in Heading font or Body font.": "Шрифт додано. Виберіть його в Шрифт заголовків або Шрифт тексту.",
+    "Choose a font file in WOFF2, WOFF, TTF or OTF format.": "Виберіть файл шрифту у форматі WOFF2, WOFF, TTF або OTF.",
+    "That font is too large.": "Цей шрифт завеликий.",
+    "That font is already in the library.": "Цей шрифт уже є в бібліотеці."
+  });
+  add("tr", {
+    "Upload font": "Yazı tipi yükle",
+    "Custom fonts": "Özel yazı tipleri",
+    "WOFF2, WOFF, TTF or OTF, up to 25 MB.": "WOFF2, WOFF, TTF veya OTF, en fazla 25 MB.",
+    "Font added. Choose it in Heading font or Body font.": "Yazı tipi eklendi. Başlık yazı tipi veya Metin yazı tipi bölümünden seçin.",
+    "Choose a font file in WOFF2, WOFF, TTF or OTF format.": "WOFF2, WOFF, TTF veya OTF biçiminde bir yazı tipi dosyası seçin.",
+    "That font is too large.": "Bu yazı tipi çok büyük.",
+    "That font is already in the library.": "Bu yazı tipi zaten kütüphanede."
+  });
+  add("ar", {
+    "Upload font": "رفع خط",
+    "Custom fonts": "خطوط مخصصة",
+    "WOFF2, WOFF, TTF or OTF, up to 25 MB.": "WOFF2 أو WOFF أو TTF أو OTF، حتى 25 ميغابايت.",
+    "Font added. Choose it in Heading font or Body font.": "تمت إضافة الخط. اختره في خط العناوين أو خط النص.",
+    "Choose a font file in WOFF2, WOFF, TTF or OTF format.": "اختر ملف خط بصيغة WOFF2 أو WOFF أو TTF أو OTF.",
+    "That font is too large.": "هذا الخط كبير جدًا.",
+    "That font is already in the library.": "هذا الخط موجود بالفعل في المكتبة."
+  });
+  add("he", {
+    "Upload font": "העלאת גופן",
+    "Custom fonts": "גופנים מותאמים",
+    "WOFF2, WOFF, TTF or OTF, up to 25 MB.": "WOFF2, WOFF, TTF או OTF, עד 25 MB.",
+    "Font added. Choose it in Heading font or Body font.": "הגופן נוסף. בחרו אותו ב'גופן כותרות' או ב'גופן טקסט'.",
+    "Choose a font file in WOFF2, WOFF, TTF or OTF format.": "בחרו קובץ גופן בפורמט WOFF2, WOFF, TTF או OTF.",
+    "That font is too large.": "הגופן הזה גדול מדי.",
+    "That font is already in the library.": "הגופן הזה כבר נמצא בספרייה."
+  });
+  add("hi", {
+    "Upload font": "फ़ॉन्ट अपलोड करें",
+    "Custom fonts": "कस्टम फ़ॉन्ट",
+    "WOFF2, WOFF, TTF or OTF, up to 25 MB.": "WOFF2, WOFF, TTF या OTF, 25 MB तक।",
+    "Font added. Choose it in Heading font or Body font.": "फ़ॉन्ट जोड़ा गया। इसे शीर्षक फ़ॉन्ट या मुख्य पाठ फ़ॉन्ट में चुनें।",
+    "Choose a font file in WOFF2, WOFF, TTF or OTF format.": "WOFF2, WOFF, TTF या OTF प्रारूप में फ़ॉन्ट फ़ाइल चुनें।",
+    "That font is too large.": "वह फ़ॉन्ट बहुत बड़ा है।",
+    "That font is already in the library.": "वह फ़ॉन्ट पहले से लाइब्रेरी में है।"
+  });
+  add("id", {
+    "Upload font": "Unggah fon",
+    "Custom fonts": "Fon kustom",
+    "WOFF2, WOFF, TTF or OTF, up to 25 MB.": "WOFF2, WOFF, TTF, atau OTF, hingga 25 MB.",
+    "Font added. Choose it in Heading font or Body font.": "Fon ditambahkan. Pilih di Fon judul atau Fon teks.",
+    "Choose a font file in WOFF2, WOFF, TTF or OTF format.": "Pilih berkas fon dalam format WOFF2, WOFF, TTF, atau OTF.",
+    "That font is too large.": "Fon itu terlalu besar.",
+    "That font is already in the library.": "Fon itu sudah ada di pustaka."
+  });
+  add("vi", {
+    "Upload font": "Tải phông lên",
+    "Custom fonts": "Phông tùy chỉnh",
+    "WOFF2, WOFF, TTF or OTF, up to 25 MB.": "WOFF2, WOFF, TTF hoặc OTF, tối đa 25 MB.",
+    "Font added. Choose it in Heading font or Body font.": "Đã thêm phông. Chọn trong Phông tiêu đề hoặc Phông nội dung.",
+    "Choose a font file in WOFF2, WOFF, TTF or OTF format.": "Chọn tệp phông ở định dạng WOFF2, WOFF, TTF hoặc OTF.",
+    "That font is too large.": "Phông đó quá lớn.",
+    "That font is already in the library.": "Phông đó đã có trong thư viện."
+  });
+  add("th", {
+    "Upload font": "อัปโหลดฟอนต์",
+    "Custom fonts": "ฟอนต์ที่กำหนดเอง",
+    "WOFF2, WOFF, TTF or OTF, up to 25 MB.": "WOFF2, WOFF, TTF หรือ OTF สูงสุด 25 MB",
+    "Font added. Choose it in Heading font or Body font.": "เพิ่มฟอนต์แล้ว เลือกในฟอนต์หัวเรื่องหรือฟอนต์เนื้อหา",
+    "Choose a font file in WOFF2, WOFF, TTF or OTF format.": "เลือกไฟล์ฟอนต์ในรูปแบบ WOFF2, WOFF, TTF หรือ OTF",
+    "That font is too large.": "ฟอนต์นั้นมีขนาดใหญ่เกินไป",
+    "That font is already in the library.": "ฟอนต์นั้นอยู่ในคลังแล้ว"
+  });
+  add("zh-CN", {
+    "Upload font": "上传字体",
+    "Custom fonts": "自定义字体",
+    "WOFF2, WOFF, TTF or OTF, up to 25 MB.": "WOFF2、WOFF、TTF 或 OTF，最大 25 MB。",
+    "Font added. Choose it in Heading font or Body font.": "已添加字体。请在标题字体或正文字体中选择。",
+    "Choose a font file in WOFF2, WOFF, TTF or OTF format.": "请选择 WOFF2、WOFF、TTF 或 OTF 格式的字体文件。",
+    "That font is too large.": "该字体太大。",
+    "That font is already in the library.": "该字体已在资源库中。"
+  });
+  add("zh-TW", {
+    "Upload font": "上傳字型",
+    "Custom fonts": "自訂字型",
+    "WOFF2, WOFF, TTF or OTF, up to 25 MB.": "WOFF2、WOFF、TTF 或 OTF，最大 25 MB。",
+    "Font added. Choose it in Heading font or Body font.": "已新增字型。請在標題字型或內文字型中選擇。",
+    "Choose a font file in WOFF2, WOFF, TTF or OTF format.": "請選擇 WOFF2、WOFF、TTF 或 OTF 格式的字型檔案。",
+    "That font is too large.": "該字型太大。",
+    "That font is already in the library.": "該字型已在資源庫中。"
+  });
+  add("ja", {
+    "Upload font": "フォントをアップロード",
+    "Custom fonts": "カスタムフォント",
+    "WOFF2, WOFF, TTF or OTF, up to 25 MB.": "WOFF2、WOFF、TTF、OTF、最大 25 MB。",
+    "Font added. Choose it in Heading font or Body font.": "フォントを追加しました。見出しフォントまたは本文フォントで選択してください。",
+    "Choose a font file in WOFF2, WOFF, TTF or OTF format.": "WOFF2、WOFF、TTF、OTF 形式のフォントファイルを選択してください。",
+    "That font is too large.": "そのフォントは大きすぎます。",
+    "That font is already in the library.": "そのフォントはすでにライブラリにあります。"
+  });
+  add("ko-KR", {
+    "Upload font": "글꼴 업로드",
+    "Custom fonts": "사용자 글꼴",
+    "WOFF2, WOFF, TTF or OTF, up to 25 MB.": "WOFF2, WOFF, TTF 또는 OTF, 최대 25MB.",
+    "Font added. Choose it in Heading font or Body font.": "글꼴을 추가했습니다. 제목 글꼴 또는 본문 글꼴에서 선택하세요.",
+    "Choose a font file in WOFF2, WOFF, TTF or OTF format.": "WOFF2, WOFF, TTF 또는 OTF 형식의 글꼴 파일을 선택하세요.",
+    "That font is too large.": "이 글꼴은 너무 큽니다.",
+    "That font is already in the library.": "이 글꼴은 이미 라이브러리에 있습니다."
+  });
+  add("ko-KP", {
+    "Upload font": "글자체 올리기",
+    "Custom fonts": "사용자 글자체",
+    "WOFF2, WOFF, TTF or OTF, up to 25 MB.": "WOFF2, WOFF, TTF 또는 OTF, 최대 25 MB.",
+    "Font added. Choose it in Heading font or Body font.": "글자체를 넣었습니다. 제목 글자체 또는 본문 글자체에서 선택하십시오.",
+    "Choose a font file in WOFF2, WOFF, TTF or OTF format.": "WOFF2, WOFF, TTF 또는 OTF 형식의 글자체 화일을 선택하십시오.",
+    "That font is too large.": "이 글자체는 너무 큽니다.",
+    "That font is already in the library.": "이 글자체는 이미 자원실에 있습니다."
+  });
   /* LANGS_END */
 })();

@@ -43,6 +43,7 @@ Keep the files together when you move the folder: stylesheets live in `css/`, sc
 - **Pages, theme and assets:** manage page addresses, menus, the brand palette, design tokens and imported images in one place.
 - **Command palette:** press Ctrl K (or Cmd K) and search every action instead of opening panels.
 - **Studio settings:** open Studio settings for appearance, editor, site theme, language, export defaults and data. Choose the interface language and the site language, or use Settings, Data for factory reset. The full list of settings is in [FEATURES.md](FEATURES.md#getting-started).
+- **Fonts:** choose the heading and body fonts in Settings, Site theme or pick a type pairing in the Theme panel. Use **Upload font** in Settings, Site theme or the Theme panel, or upload a font in the Assets pane, to add your own WOFF2, WOFF, TTF or OTF file up to 25 MB. Uploaded fonts stay in this browser and appear in the font lists.
 - **Preview overlay:** preview the current page at 1440, 1280, 834 and 390 pixels, with a page picker, refresh, open in a tab and print.
 - **Review mode:** open Review to see the built site full screen with page controls, so you can check it on a phone or tablet.
 - **On a phone:** at 700 pixels wide and below, the compact phone view lets you add headings, text, buttons, images and quotes, edit text, links and image descriptions, replace pictures, remove blocks, switch or add pages, save, open the read only preview and open publishing and export.
