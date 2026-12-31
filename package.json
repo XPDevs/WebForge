@@ -4,7 +4,6 @@
   "private": true,
   "description": "Browser smoke tests for WebForge Studio",
   "scripts": {
-    "fonts": "node tools/embed-fonts.js",
     "test": "playwright test"
   },
   "devDependencies": {

@@ -2106,15 +2106,41 @@ function pruneCss(css, ctx, extraRefs) {
   });
   return kept.join('\n');
 }
-/* The font families this site sets or renders. */
+/* The font families this site sets or renders. Each file lives in
+   assets/fonts/ and is fetched at runtime by js/studio-fonts.js. */
 const FONT_FAMILIES = {
   bricolage: { family: 'Bricolage Grotesque', weights: '400 800', file: 'bricolage-grotesque.woff2', google: 'family=Bricolage+Grotesque:opsz,wght@12..96,400;500;600;700;800' },
   inter: { family: 'Inter', weights: '400 700', file: 'inter.woff2', google: 'family=Inter:wght@400;500;600;700' },
-  mono: { family: 'JetBrains Mono', weights: '400 500', file: 'jetbrains-mono.woff2', google: 'family=JetBrains+Mono:wght@400;500' }
+  mono: { family: 'JetBrains Mono', weights: '400 500', file: 'jetbrains-mono.woff2', google: 'family=JetBrains+Mono:wght@400;500' },
+  jakarta: { family: 'Plus Jakarta Sans', weights: '200 800', file: 'plus-jakarta-sans.woff2', google: 'family=Plus+Jakarta+Sans:wght@200..800' },
+  dmsans: { family: 'DM Sans', weights: '100 1000', file: 'dm-sans.woff2', google: 'family=DM+Sans:opsz,wght@9..40,100..1000' },
+  spacegrotesk: { family: 'Space Grotesk', weights: '300 700', file: 'space-grotesk.woff2', google: 'family=Space+Grotesk:wght@300..700' },
+  playfair: { family: 'Playfair Display', weights: '400 900', file: 'playfair-display.woff2', google: 'family=Playfair+Display:wght@400..900' },
+  lora: { family: 'Lora', weights: '400 700', file: 'lora.woff2', google: 'family=Lora:wght@400..700' },
+  oswald: { family: 'Oswald', weights: '200 700', file: 'oswald.woff2', google: 'family=Oswald:wght@200..700' }
 };
+/* Uploaded fonts live in the studio asset library. Their definitions are
+   registered at runtime as window.WFCustomFonts. */
+function customFontDefs() {
+  const list = typeof window !== 'undefined' && Array.isArray(window.WFCustomFonts) ? window.WFCustomFonts : [];
+  const out = {};
+  list.forEach(f => { if (f && f.key && f.family) out[f.key] = f; });
+  return out;
+}
+function allFontDefs() {
+  const out = {};
+  Object.keys(FONT_FAMILIES).forEach(k => { out[k] = Object.assign({ key: k, format: 'woff2' }, FONT_FAMILIES[k]); });
+  const custom = customFontDefs();
+  Object.keys(custom).forEach(k => { out[k] = custom[k]; });
+  return out;
+}
+function fontFamilyPattern(family) {
+  return new RegExp('(^|[^A-Za-z0-9-])' + String(family).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?=$|[^A-Za-z0-9-])', 'i');
+}
 /* The font files an exported page needs, so a ZIP can store each one once. */
 function fontFiles(theme, markup, css) {
-  return fontKeys(theme, markup, css).map(k => ({ key: k, file: FONT_FAMILIES[k].file, family: FONT_FAMILIES[k].family }));
+  const defs = allFontDefs();
+  return fontKeys(theme, markup, css).map(k => ({ key: k, file: defs[k].file, family: defs[k].family }));
 }
 function fontKeys(theme, markup, css) {
   const t = Object.assign(freshTheme(), theme || {});
@@ -2135,23 +2161,22 @@ function fontKeys(theme, markup, css) {
   const literal = (sheetNoRoot + '\n' + styles).replace(/var\([^)]*\)/g, ' ');
   const keys = [];
   const add = k => { if (keys.indexOf(k) < 0) keys.push(k); };
+  const defs = allFontDefs();
+  const list = Object.keys(defs).map(k => defs[k]);
   const addStack = stack => {
     const s = String(stack || '');
-    if (/Bricolage Grotesque/i.test(s)) add('bricolage');
-    if (/\bInter\b/i.test(s)) add('inter');
-    if (/JetBrains Mono/i.test(s)) add('mono');
+    list.forEach(def => { if (fontFamilyPattern(def.family).test(s)) add(def.key); });
   };
   if (usesVar('body')) addStack(t.body);
   if (usesVar('head')) addStack(t.head);
   if (usesVar('mono')) add('mono');
-  if (/Bricolage Grotesque/i.test(literal)) add('bricolage');
-  if (/\bInter\b/i.test(literal)) add('inter');
-  if (/JetBrains Mono/i.test(literal)) add('mono');
+  list.forEach(def => { if (fontFamilyPattern(def.family).test(literal)) add(def.key); });
   return keys;
 }
 /* Only request the Google fonts a host needs when the page cannot carry them. */
 function fontFamilies(theme, markup, css) {
-  const families = fontKeys(theme, markup, css).map(k => FONT_FAMILIES[k].google);
+  const defs = allFontDefs();
+  const families = fontKeys(theme, markup, css).map(k => defs[k] && defs[k].google).filter(Boolean);
   return families.length ? 'https://fonts.googleapis.com/css2?' + families.join('&') + '&display=swap' : '';
 }
 /* An exported page carries its fonts as data URLs. It needs no font service
@@ -2160,11 +2185,15 @@ function embeddedFontCss(theme, markup, css, mode) {
   const data = typeof window !== 'undefined' && window.WFFontData;
   const shared = mode === 'files';
   if (!data && !shared) return '';
+  const defs = allFontDefs();
   return fontKeys(theme, markup, css).map(k => {
-    const f = FONT_FAMILIES[k], src = data && data[k];
+    const f = defs[k], src = (data && data[k]) || (f && f.data);
     if (!f || (!shared && !src)) return '';
     const url = shared ? `fonts/${f.file}` : src;
-    return `@font-face{font-family:'${f.family}';font-style:normal;font-weight:${f.weights};font-display:swap;src:url(${url}) format('woff2')}`;
+    const format = f.format || 'woff2';
+    const weights = f.weights || 'normal';
+    const family = String(f.family).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    return `@font-face{font-family:'${family}';font-style:normal;font-weight:${weights};font-display:swap;src:url(${url}) format('${format}')}`;
   }).filter(Boolean).join('\n');
 }
 
@@ -2603,7 +2632,7 @@ window.StudioData = {
   REG, TPL, TPL_THEMES, SHADOWS, tokenVars, freshTheme, tplTheme, tplPages, tplCounts, templatePages, elFromTemplate,
   cs, S, D, T, esc, split, mix, hexToRgb, normalizeHex, clamp, elHeight, fitImages, isDemoMedia, swapMedia, blockHtml,
   BLOCK_CSS, RUNTIME_CSS, RESPONSIVE_CSS, ANIM_CSS, FONT_LINK, canvasDeviceCSS, deviceRules, respRule, respCssFor, respSafeCss, cleanDeviceBucket, RESP_FIELDS, RESP_STYLE_KEYS, richHtml,
-  fontFiles, buildDoc, previewDoc, pageSection, elMarkup, siteRuntime, finalizeBlocks, lines, pairsOf,
+  FONT_FAMILIES, fontFiles, buildDoc, previewDoc, pageSection, elMarkup, siteRuntime, finalizeBlocks, lines, pairsOf,
   bind: function (o) {
     if (o.state) state = o.state;
     if (o.pageHref) PAGEFN = o.pageHref;

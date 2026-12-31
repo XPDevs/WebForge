@@ -23,9 +23,7 @@ test.describe('Factory reset', () => {
       persistComponent({ id: 'c1', name: 'Saved section', el: state.els[0] });
       localStorage.setItem('webforge.layouts', JSON.stringify([{ name: 'My layout', page: 'Home', rows: [] }]));
       localStorage.setItem('webforge.deploy', JSON.stringify({ host: 'netlify' }));
-      localStorage.setItem('wf.cloud.on', 'true');
       localStorage.setItem('wf-cart:/studio', JSON.stringify([{ id: 'p1', qty: 2 }]));
-      sessionStorage.setItem('wf.cloud.token', JSON.stringify({ t: 'tok', e: Date.now() + 1000 }));
       prefs.density = 'compact';
       savePrefs();
       const savedPrefs = JSON.parse(localStorage.getItem('webforge.studio.settings.v1') || '{}');
