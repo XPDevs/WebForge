@@ -1869,6 +1869,7 @@ html[dir="rtl"] #canvas #hint{direction:rtl}
         <h4>Type pairing</h4>
         <div id="fontPairs" style="display:flex;flex-direction:column;gap:5px"></div>
         <button class="btn sm" type="button" id="themeFontUpload" style="margin-top:8px;width:100%">Upload font</button>
+        <small id="themeFontHint" style="display:block;font-size:12px;color:var(--li);margin-top:5px;text-align:center">WOFF2, WOFF, TTF or OTF, up to 25 MB.</small>
       </div>
       <div class="page-sec">
         <h4>Surface</h4>
@@ -6854,6 +6855,7 @@ const ACTIONS=[
   {g:'File',l:'Keyboard shortcuts',k:'',r:()=>openModal('m-shortcuts')},
   {g:'File',l:'Studio settings',k:'Ctrl ,',r:()=>openSettings()},
   {g:'File',l:'Preview the page',k:'',r:openPreview},
+  {g:'Theme',l:'Upload font',k:'',r:()=>{const inp=$('fontInput');if(inp)inp.click()}},
   {g:'Theme',l:'Forge blue accent',k:'',r:()=>{state.theme.accent='#2f5bea';applyTheme();render();commit()}},
   {g:'Theme',l:'Ink accent',k:'',r:()=>{state.theme.accent='#101318';applyTheme();render();commit()}},
   {g:'Theme',l:'Forest accent',k:'',r:()=>{state.theme.accent='#0b7a4b';applyTheme();render();commit()}},
